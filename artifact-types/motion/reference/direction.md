@@ -21,7 +21,7 @@ For other films the draw replaces those five ideas. Keep the plan, backdrop and 
 
 ## In thought, before the first batch
 
-Take the film's id (`<id>` in its url, `open-artifacts://artifact/<id>`; standalone, the name of the film's folder) and
+Take the film's id (`<id>` in its url, `open-handoff://artifact/<id>`; standalone, the name of the film's folder) and
 read its characters from the end backwards, ignoring dashes. Turn each into a number: a digit stays as it is, and a
 letter, upper or lower case, counts from a = 10 up to z = 35. On a film's second take (versions.md) add 1 to each
 number, on the third add 2, and so on.

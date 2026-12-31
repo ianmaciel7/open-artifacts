@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import * as ReactDOM from 'react-dom';
 import { Field, type FieldProps } from './field.tsx';
 import { TextInput, type TextInputProps } from './text-input.tsx';

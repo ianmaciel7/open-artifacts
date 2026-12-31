@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, parseDeckIndex, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, parseDeckIndex, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { usedFamilies } from '../src/lib/font-use.ts';
 import { facesLeftOut } from '../src/lib/font-words.ts';
 import { copiedFaces, pastedFaces, readCopiedFaces, takeOnFaces, type PastedFontSources } from '../src/lib/pasted-fonts.ts';
@@ -122,7 +122,7 @@ describe('a paste into the deck', () => {
   });
 
   it('brings the text and its font in one step, taken back and done again together', () => {
-    const deck = JSON.stringify({ openArtifacts: 'slides', v: 1, order: ['a'] });
+    const deck = JSON.stringify({ openHandoff: 'slides', v: 1, order: ['a'] });
     configureDeck(parseDeckIndex(deck).index, null, ['a']);
     useDeck.getState().load({ title: 'Deck', readOnly: false, index: { text: deck, hash: 'h' }, slides: { a: { text: '<section id="a"></section>', hash: 'h-a' } } });
     const pasted: Slide = compileSlide('<section id="a"><p style="font-family: Fraunces, serif">A</p></section>', { id: 'a', faces: ['Fraunces'] }).slide!;

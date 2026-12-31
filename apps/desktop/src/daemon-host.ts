@@ -1,5 +1,5 @@
-import type { Harness } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import type { Harness } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import type { DaemonHostInfo, DaemonHostMarker } from './types.ts';
 /**
  * Where the home's daemon lives: the files it runs from (never `ps`). The daemon runs with an executable and a runtime

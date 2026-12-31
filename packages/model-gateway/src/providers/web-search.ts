@@ -7,7 +7,7 @@
  * answers shown with search suggestions, which a page's result has no place for.
  */
 
-import { DEFAULT_MODEL_BASE_URLS, SAMPLE_SEARCH_UNAVAILABLE, type SampleSource } from '@openartifactsai/protocol';
+import { DEFAULT_MODEL_BASE_URLS, SAMPLE_SEARCH_UNAVAILABLE, type SampleSource } from '@openhandoff/protocol';
 import { SampleFailure } from '../failure.ts';
 import { type KeySourceOptions, trimBase } from './http.ts';
 

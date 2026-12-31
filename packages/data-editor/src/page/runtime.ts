@@ -1,7 +1,6 @@
-import { LEGACY_RUNTIME_GLOBAL } from '@openartifactsai/runtime';
-import { respectMotion } from '@openartifactsai/ui/svg-motion';
+import { respectMotion } from '@openhandoff/ui/svg-motion';
 import { create } from 'zustand';
-import { readMentionedNames, readTopLevelNames, type CalculationReport, type DashboardFile, type Dataset, type DatasetRun, type SourceAddress, type Table } from '@openartifactsai/data-core';
+import { readMentionedNames, readTopLevelNames, type CalculationReport, type DashboardFile, type Dataset, type DatasetRun, type SourceAddress, type Table } from '@openhandoff/data-core';
 import {
   DASHBOARD_ENTRY_FILENAME,
   MAX_LOOK_CHARTS,
@@ -10,7 +9,7 @@ import {
   isValidDatasetId,
   parseParameters,
   readSourceAddress,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { notLoadedPageDataResult, type DataEngine, type PageDataResult } from '../data/engine.ts';
 import { getDatasetLoadKey, IDLE_DATASET_RUN } from '../data/query-store.ts';
 import { applyPageLanguage } from '../platform/color-scheme.ts';
@@ -237,7 +236,7 @@ const throwRemovedHelper = (): never => {
 const REMOVED_HELPER: unknown = new Proxy(throwRemovedHelper, { get: throwRemovedHelper });
 
 /** The names every page script already has: a script's own declaration of one isn't handed on. */
-const RUNTIME_NAMES = new Set(['dash', 'openartifacts', LEGACY_RUNTIME_GLOBAL]);
+const RUNTIME_NAMES = new Set(['dash', 'openhandoff']);
 
 /** What a script shares with the scripts after it: how to read each of its top-level names that they mention. */
 export type HandedNames = ReadonlyMap<string, () => unknown>;
@@ -294,7 +293,7 @@ function freeName(mentioned: ReadonlySet<string>, base: string): string {
   return name;
 }
 
-type ScriptRun = (dash: DashApi, capabilities: PageCapabilities, legacy: PageCapabilities, scope: object) => unknown;
+type ScriptRun = (dash: DashApi, capabilities: PageCapabilities, scope: object) => unknown;
 
 /** Compiles a script that shares names: it reads borrowed names through a `with` scope and returns readers for kept ones. */
 function compileSharing(text: string, sourceUrl: string, names: SharedNames): ScriptRun {
@@ -302,7 +301,7 @@ function compileSharing(text: string, sourceUrl: string, names: SharedNames): Sc
   const handOut = names.keep.length === 0 ? '' : `\n;return {${names.keep.map((name) => `${JSON.stringify(name)}: () => ${name}`).join(', ')}};`;
   const run = `return (function () {${text}${handOut}\n}).call(this);`;
   const body = names.borrow.length === 0 ? run : `with (${scope}) {\n${run}\n}`;
-  return Function('dash', 'openartifacts', LEGACY_RUNTIME_GLOBAL, scope, `${body}\n${sourceUrl}`) as ScriptRun;
+  return Function('dash', 'openhandoff', scope, `${body}\n${sourceUrl}`) as ScriptRun;
 }
 
 const handedFrom = (value: unknown): HandedNames =>
@@ -332,10 +331,10 @@ export function runPageScript(
     }
   }
   try {
-    if (sharing !== null) return handedFrom(sharing(dash, capabilities, capabilities, borrowedScope(names.borrow, earlier, assigned)));
-    // Page scripts are the author's own code, run as plain scripts with `dash` and `openartifacts` in scope; also as
-    // `openartifact`, its name before the rename, which scripts written then use.
-    Function('dash', 'openartifacts', LEGACY_RUNTIME_GLOBAL, `(function () {${script.text}\n${sourceUrl}\n}).call(this);`)(dash, capabilities, capabilities);
+    if (sharing !== null) return handedFrom(sharing(dash, capabilities, borrowedScope(names.borrow, earlier, assigned)));
+    // Page scripts are the author's own code, run as plain scripts with `dash` and `openhandoff` in scope; also as
+    // `openhandoff`, its name before the rename, which scripts written then use.
+    Function('dash', 'openhandoff', `(function () {${script.text}\n${sourceUrl}\n}).call(this);`)(dash, capabilities);
   } catch (error) {
     failed(script.file, error);
   }
@@ -395,7 +394,7 @@ export interface PageMountOptions {
   editing?: boolean;
   /** `dash.setLink(fragment)`. */
   onLink?: (fragment: string) => void;
-  /** What `openartifacts.use` gives the page's scripts (the session's, narrowed for a page, when left out). */
+  /** What `openhandoff.use` gives the page's scripts (the session's, narrowed for a page, when left out). */
   capabilities?: PageCapabilities;
 }
 

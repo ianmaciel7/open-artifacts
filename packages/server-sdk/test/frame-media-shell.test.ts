@@ -11,7 +11,7 @@ type Factory = (host: MediaShellHost) => MediaShellModule;
 let factory: Factory;
 
 before(async () => {
-  (globalThis as { window?: unknown }).window = { __openArtifactsMediaShell: (f: Factory) => (factory = f) };
+  (globalThis as { window?: unknown }).window = { __openHandoffMediaShell: (f: Factory) => (factory = f) };
   await import('../src/frame/client/media-shell.ts');
   delete (globalThis as { window?: unknown }).window;
 });
@@ -52,7 +52,7 @@ describe('media-shell', () => {
     assert.equal(t.outer.at(-1)?.method, 'call');
     t.next();
     t.module.dropBefore(2);
-    assert.deepEqual(t.outer.at(-1), { openArtifacts: 'media_call', id: t.outer.at(-1)!.id, method: 'cancel', args: [callKey] });
+    assert.deepEqual(t.outer.at(-1), { openHandoff: 'media_call', id: t.outer.at(-1)!.id, method: 'cancel', args: [callKey] });
     t.module.event(askKey, { t: 'result', value: {} });
     t.module.event(callKey, { t: 'error', code: 'cancelled', message: 'x' });
     assert.deepEqual(replies, [], 'nothing reaches the new document');

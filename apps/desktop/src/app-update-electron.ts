@@ -8,7 +8,7 @@ import { downloadUpdateZip, nativeUpdateServer } from './app-update-download.ts'
 /** Chromium networking follows the system proxy, as in BaoCut. All remote endpoints are derived in the main process. */
 async function fetchJson(url: string, signal: AbortSignal) {
   const response = await net.fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]), cache: 'no-store', headers: {
-    Accept: 'application/json', 'User-Agent': `Open-Artifacts-Desktop/${app.getVersion()}`,
+    Accept: 'application/json', 'User-Agent': `Open-Handoff-Desktop/${app.getVersion()}`,
   } });
   if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`);
   if (!response.body) throw new Error('Empty GitHub response');
@@ -40,7 +40,7 @@ function standInUpdates(options: Options, versions: string[]) {
   const updates: AppUpdates = new AppUpdates({
     ...options, current: app.getVersion(), unavailable: null,
     releases: async () => versions.slice(0, out).map(version => ({ draft: false, prerelease: false, tag_name: `desktop-v${version}`, body: `Stand-in notes for ${version}`,
-      assets: [asset(UPDATE_FEED, 1), asset(`Open-Artifacts-${version}-darwin-arm64.zip`, size)] })),
+      assets: [asset(UPDATE_FEED, 1), asset(`Open-Handoff-${version}-darwin-arm64.zip`, size)] })),
     feed: async (url) => {
       const version = versions.find(one => url === `${releaseBase(one)}/${UPDATE_FEED}`);
       if (!version) throw new Error(`not the stand-in feed: ${url}`);
@@ -58,9 +58,7 @@ function standInUpdates(options: Options, versions: string[]) {
 
 export function electronAppUpdates(options: Options & { testMode: boolean; testReleases?: string[] | null }) {
   if (options.testMode && options.testReleases) return standInUpdates(options, options.testReleases);
-  let release = false;
-  try { release = JSON.parse(readFileSync(join(app.getAppPath(), 'package.json'), 'utf8')).desktopUpdates === true; } catch { /* development */ }
-  const unavailable = updateAvailability(app.isPackaged, release, options.testMode, process.platform, process.arch);
+  const unavailable = updateAvailability(app.isPackaged, false, options.testMode, process.platform, process.arch);
   const updates: AppUpdates = new AppUpdates({
     ...options, current: app.getVersion(), unavailable,
     releases: signal => githubReleases(fetchJson, signal),
@@ -70,7 +68,7 @@ export function electronAppUpdates(options: Options & { testMode: boolean; testR
       const info = feed.releases[0]!.updateTo;
       const archive = await downloadUpdateZip(info, {
         cache: join(app.getPath('userData'), 'updates'), signal, progress,
-        fetch: (url, init) => net.fetch(url, { ...init, headers: { 'User-Agent': `Open-Artifacts-Desktop/${app.getVersion()}` } }),
+        fetch: (url, init) => net.fetch(url, { ...init, headers: { 'User-Agent': `Open-Handoff-Desktop/${app.getVersion()}` } }),
       });
       const server = await nativeUpdateServer(archive, info, signal);
       updates.handoff();

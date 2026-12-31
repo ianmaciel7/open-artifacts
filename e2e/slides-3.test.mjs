@@ -11,7 +11,7 @@ import { browserOff, install, removeTmp, skipFor, tmpDir, typePath } from './lib
 
 const frame = spec => `<x-embed id="scene" aria-label="Sky" style="position:absolute;left:0;top:0;width:1920px;height:1080px"><script>frame({${spec}})</script></x-embed>`;
 const caption = '<h1 id="name" style="position:absolute;left:80px;top:100px;width:740px;font-size:56px">Ocean</h1>';
-const mode = (name, id) => `[data-open-artifacts-mode="${name}"][data-open-artifacts-slide="${id}"]`;
+const mode = (name, id) => `[data-open-handoff-mode="${name}"][data-open-handoff-slide="${id}"]`;
 const pixel = (selector, color) => `(() => {
   const canvas = document.querySelector('${selector}');
   if (!canvas?.width || (canvas instanceof HTMLImageElement && !canvas.naturalWidth)) return false;
@@ -26,7 +26,7 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
   before(async () => {
     const home = tmpDir('slides-show-home');
     dir = path.join(home, 'Downloads');
-    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-show-state') });
+    run = cli(install(typePath('slides')).dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('slides-show-state') });
     browser = await launch();
   });
   after(async () => {
@@ -66,7 +66,7 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     const item = `[...document.querySelectorAll('[role="menuitem"]')].find(b => b.textContent.startsWith('This window'))`;
     assert.ok(await page.waitFor(`!!${item}`));
     await page.evaluate(`(${item}).click()`);
-    assert.ok(await page.waitFor(`!!document.querySelector('[data-open-artifacts-mode="present"]')`));
+    assert.ok(await page.waitFor(`!!document.querySelector('[data-open-handoff-mode="present"]')`));
   }
 
   it('pauses a code frame without a page timer and resumes from the same time on S', async t => {
@@ -268,7 +268,7 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     const placed = slide => `(() => {
       const s = document.querySelector('${mode('present', slide)}');
       if (!s) return null;
-      const r = s.getBoundingClientRect(), b = s.querySelector('[data-open-artifacts-path="0"]').getBoundingClientRect();
+      const r = s.getBoundingClientRect(), b = s.querySelector('[data-open-handoff-path="0"]').getBoundingClientRect();
       return { top: Math.round(r.top), height: Math.round(r.height), band: Math.round(b.top), view: innerHeight };
     })()`;
     assert.ok(await page.waitFor(`(${placed('start')})?.top === 0`), JSON.stringify(await page.evaluate(placed('start'))));
@@ -297,8 +297,8 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     t.after(() => saved.close());
     await saved.cdp('Emulation.setDeviceMetricsOverride', size);
     const shown = `(() => {
-      const s = document.querySelector('.open-artifacts-frame.open-artifacts-on .open-artifacts-slide');
-      const r = s.getBoundingClientRect(), b = s.querySelector('[data-open-artifacts-path="0"]').getBoundingClientRect();
+      const s = document.querySelector('.open-handoff-frame.open-handoff-on .open-handoff-slide');
+      const r = s.getBoundingClientRect(), b = s.querySelector('[data-open-handoff-path="0"]').getBoundingClientRect();
       return { top: Math.round(r.top), height: Math.round(r.height), band: Math.round(b.top), view: innerHeight };
     })()`;
     assert.ok(await saved.waitFor(`(${shown}).top === 0`), JSON.stringify(await saved.evaluate(shown)));
@@ -331,8 +331,8 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     assert.ok(await until(file, 15000), await page.evaluate('document.body.innerText.slice(-500)'));
     const saved = await browser.load(pathToFileURL(path.join(dir, file())).href);
     t.after(() => saved.close());
-    assert.ok(await saved.waitFor(pixel('.open-artifacts-frame img', '18,52,86')), 'missing code-frame still');
-    const look = await saved.evaluate(`JSON.parse(document.getElementById('open-artifacts-plan').textContent).slides[0].transitionStyle`);
+    assert.ok(await saved.waitFor(pixel('.open-handoff-frame img', '18,52,86')), 'missing code-frame still');
+    const look = await saved.evaluate(`JSON.parse(document.getElementById('open-handoff-plan').textContent).slides[0].transitionStyle`);
     assert.deepEqual(look, { as: 'wipe', from: 'top', ms: 1400 });
     await saved.press('ArrowRight');
     assert.ok(await saved.waitFor(`document.getAnimations().some(a => a.effect?.getTiming().duration === 1400 &&
@@ -342,7 +342,7 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     await finger('touchStart', 700, 400);
     for (let x = 650; x >= 450; x -= 50) await finger('touchMove', x, 400);
     await finger('touchEnd');
-    assert.ok(await saved.waitFor(`document.querySelector('.open-artifacts-frame.open-artifacts-on')?.textContent.includes('Ocean')`));
+    assert.ok(await saved.waitFor(`document.querySelector('.open-handoff-frame.open-handoff-on')?.textContent.includes('Ocean')`));
     assert.deepEqual(await crashes(saved), []);
   });
 
@@ -351,13 +351,13 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
       start: '<x-chart kind="column" style="position:absolute;left:100px;top:100px;width:900px;height:600px">' +
         '<table><tr><th></th><th>Sales</th></tr><tr><td>Q1</td><td>10</td></tr></table></x-chart>',
     });
-    const chart = `document.querySelector('${mode('edit', 'start')} [data-open-artifacts-path="0"]')`;
+    const chart = `document.querySelector('${mode('edit', 'start')} [data-open-handoff-path="0"]')`;
     const center = await page.evaluate(`(() => {
       const r = ${chart}.getBoundingClientRect();
       return [r.x + r.width * 0.4, r.y + r.height * 0.4];
     })()`);
     await page.click(...center);
-    assert.ok(await page.waitFor(`!!document.querySelector('[data-open-artifacts-properties] table[aria-label="Chart data"]')`, 3000));
+    assert.ok(await page.waitFor(`!!document.querySelector('[data-open-handoff-properties] table[aria-label="Chart data"]')`, 3000));
     await page.press('Backspace');
     assert.ok(await page.waitFor(`!${chart}`, 2500), 'chart still present');
     assert.ok(await page.waitFor(`[...document.querySelectorAll('[role="status"]')].some(s => s.textContent.includes('Chart deleted'))`, 2000),
@@ -394,7 +394,7 @@ describe('slides playback and output', { skip: skipFor('slides') || browserOff |
     }, undefined, undefined, soundProject);
     await show(page);
     const stage = mode('present', 'start');
-    const button = `document.querySelector('${stage} .open-artifacts-clip-button')`;
+    const button = `document.querySelector('${stage} .open-handoff-clip-button')`;
     const audio = `document.querySelector('${stage} audio')`;
     const label = `document.querySelector('${stage} button[aria-label]')?.getAttribute('aria-label')`;
     const clickSound = async () => {

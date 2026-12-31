@@ -1,7 +1,7 @@
-/** Copying an address, by this page or by the Open Artifacts page around it, and what is said when it isn't copied. */
-import { writeClipboardText } from '@openartifactsai/editor-kit';
-import { ShellNoAnswerError } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+/** Copying an address, by this page or by the Open Handoff page around it, and what is said when it isn't copied. */
+import { writeClipboardText } from '@openhandoff/editor-kit';
+import { ShellNoAnswerError } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import { maybeSession } from '../app/session.ts';
 
 /** Call it on the person's press, before anything is awaited. */

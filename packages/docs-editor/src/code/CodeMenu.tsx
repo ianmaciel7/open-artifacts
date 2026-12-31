@@ -2,8 +2,8 @@
  * What the dots of a code block offer: Comment and a reaction; a picture of a diagram, the code, the language; Delete.
  * A reader is offered what they may do.
  */
-import { ChromeMenuItem, ChromeMenuSeparator, useExportAllowed } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromeMenuItem, ChromeMenuSeparator, useExportAllowed } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { Fragment, type ReactNode } from 'react';
 import { type SelectionActionKey, useSelectionActions } from '../app/selection-actions.ts';
 import { session } from '../app/session.ts';

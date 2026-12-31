@@ -7,8 +7,8 @@
 
 import { uiText } from '../../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { formatBackground, isTextPicture, toRgba, type Background, type Gradient, type Slide } from '@openartifactsai/slides-core';
-import { errorToast } from '@openartifactsai/ui';
+import { formatBackground, isTextPicture, toRgba, type Background, type Gradient, type Slide } from '@openhandoff/slides-core';
+import { errorToast } from '@openhandoff/ui';
 import { formatPicked } from '../../lib/colorspace.ts';
 import { pickFiles, uploadImage } from '../../services/assets.ts';
 import { maybeSession, resolveSrc } from '../../services/session.ts';

@@ -3,8 +3,8 @@
  * the effects heard in it. Pure.
  */
 
-import { resolveBandPatch, resolvePatch, soundExtent, type ResolvedPatch } from '@openartifactsai/motion-audio';
-import { isBandTrack, isEffectsEvent, type ScoreEvent, type ScoreMix } from '@openartifactsai/motion-core';
+import { resolveBandPatch, resolvePatch, soundExtent, type ResolvedPatch } from '@openhandoff/motion-audio';
+import { isBandTrack, isEffectsEvent, type ScoreEvent, type ScoreMix } from '@openhandoff/motion-core';
 
 /** A score's events on any clock (the film's, or as played), with its hand-set mix. */
 export interface HeardScore {

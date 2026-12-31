@@ -4,8 +4,8 @@
  */
 
 import { builtInName } from '../i18n/labels.ts';
-import { toast } from '@openartifactsai/ui';
-import { PALETTE_WORDS, RECOLORED_MODULE, paletteFallReply, recordForChoice, recordVersion, serializeRecoloredRecord, type PaletteChoice } from '@openartifactsai/motion-core';
+import { toast } from '@openhandoff/ui';
+import { PALETTE_WORDS, RECOLORED_MODULE, paletteFallReply, recordForChoice, recordVersion, serializeRecoloredRecord, type PaletteChoice } from '@openhandoff/motion-core';
 import { useCameUp, type CameUp } from '../engine/came-up.ts';
 import { clearUndo, pushUndo } from '../engine/undo.ts';
 import { useFilm } from '../stores/film.ts';

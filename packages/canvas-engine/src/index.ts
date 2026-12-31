@@ -1,6 +1,6 @@
 /**
- * @openartifactsai/canvas-engine: a generic WebGL2 canvas engine in Rust/WASM
- * (`crates/open-artifacts-canvas`) with a TypeScript API. See `CanvasEngine`.
+ * @openhandoff/canvas-engine: a generic WebGL2 canvas engine in Rust/WASM
+ * (`crates/open-handoff-canvas`) with a TypeScript API. See `CanvasEngine`.
  */
 
 export { CanvasEngine } from './engine.ts';

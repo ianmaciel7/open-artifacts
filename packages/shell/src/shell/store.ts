@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { ArtifactDetail, ArtifactUsageSummary, ArtifactView, ChromeExportItem, ChromeReport, DeviceCapability, DeviceConsentUnit, GrantAskEvent, GrantsListResponse, MediaListResponse, ModelsListResponse, SampleUsedEvent, ShareFacts, ShareView, SharesView, ShellBoot, SiteProbe, SiteSignInStart, SyncMode, WebShareAccountView, WebShareFacts, WebShareSignInStart, WebShareStatusView, WorkHere } from '@openartifactsai/protocol';
+import type { ArtifactDetail, ArtifactUsageSummary, ArtifactView, ChromeExportItem, ChromeReport, DeviceCapability, DeviceConsentUnit, GrantAskEvent, GrantsListResponse, MediaListResponse, ModelsListResponse, SampleUsedEvent, ShareFacts, ShareView, SharesView, ShellBoot, SiteProbe, SiteSignInStart, SyncMode, WebShareAccountView, WebShareFacts, WebShareSignInStart, WebShareStatusView, WorkHere } from '@openhandoff/protocol';
 import type { StartNote } from '../home/start-note.ts';
 import type { DataPublishInfo } from '../lib/api.ts';
 import { EMPTY_COPY, type LocalCopyState } from '../lib/local-copy.ts';

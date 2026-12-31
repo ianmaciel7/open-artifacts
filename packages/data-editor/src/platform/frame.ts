@@ -32,13 +32,13 @@ export function plainEmbed(root: EmbedRoot | null = typeof document === 'undefin
 
 /** A host which owns the tab title can still expose the dashboard name to assistive technology. */
 export function nameDashboard(title: string): void {
-  if (document.head.querySelector('meta[name="open-artifacts:title"][content="page"]')) document.documentElement.setAttribute('aria-label', title);
+  if (document.head.querySelector('meta[name="open-handoff:title"][content="page"]')) document.documentElement.setAttribute('aria-label', title);
   else document.title = title;
 }
 
 /** Keep editor tab history separate from the parent even on a shared origin. */
 function frameStorage(tab: Storage): Storage {
-  const prefix = 'open-artifacts:editing/';
+  const prefix = 'open-handoff:editing/';
   function entries(): string[] {
     const names: string[] = [];
     for (let i = 0; i < tab.length; i++) {

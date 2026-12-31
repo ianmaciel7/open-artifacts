@@ -10,23 +10,23 @@
 模板不用你手写。用一句话说清楚每件作品是什么，你的 agent 会把整个模板做出来、检查好，再做一个示例。做好以后，可以像
 分享 agent skill 一样，把它导出成 `.zip` 文件，或者放进 GitHub 仓库给别人装。
 
-这一页写给人看。agent 按 Open Artifacts skill 里带的[模板制作指南](../skills/open-artifacts/reference/new-template.md)
+这一页写给人看。agent 按 Open Handoff skill 里带的[模板制作指南](../skills/open-handoff/reference/new-template.md)
 来做。要做一个有自己页面的类型（有自己的交互或数据，而不是用内置编辑器），看[自己做作品类型](custom-types.zh-CN.md)。
 
 ## 用一句话做一个
 
 **在首页上。** 打开**模板库**，在最后一张卡片**做一个自己的模板**上点**开始做**，写下用它做出来的每件作品是什么。对话框会把这句话
-变成一段提示词：点**复制提示词**，粘贴给你的 agent（Claude Code、Codex、Cursor，或者其他装了 Open Artifacts 的应用）。
+变成一段提示词：点**复制提示词**，粘贴给你的 agent（Claude Code、Codex、Cursor，或者其他装了 Open Handoff 的应用）。
 **设置 → 类型 → 新建类型**的表单最上面也有同样的入口。
 
 **直接跟 agent 说。** 比如：
 
 ```text
-帮我做一个 Open Artifacts 模板：把播客逐字稿整理成两部分的导读，
+帮我做一个 Open Handoff 模板：把播客逐字稿整理成两部分的导读，
 先讲要点，再按章节整理原文，语气轻松。
 ```
 
-也可以输入 `/open-artifacts new-template`，后面跟上你的这句话。两种说法 agent 都会在 skill 里找到制作指南。
+也可以输入 `/open-handoff new-template`，后面跟上你的这句话。两种说法 agent 都会在 skill 里找到制作指南。
 
 agent 会自己做完这些，不用来问你：
 
@@ -34,7 +34,7 @@ agent 会自己做完这些，不用来问你：
 2. 定开始时要你提供什么（这里是逐字稿或它的链接），以及一次请求怎么写。
 3. 写模板的说明：步骤、风格，素材不合适时怎么办。
 4. 每件作品都有相同骨架时（同样的章节、同样的幻灯片版式），加上起步内容。
-5. 用 `open-artifacts types check <id> --for-share` 检查，用它做一个示例作品；示例不对，就改模板本身。
+5. 用 `open-handoff types check <id> --for-share` 检查，用它做一个示例作品；示例不对，就改模板本身。
 6. 告诉你它叫什么、放在哪里、怎么用、怎么分享，并附上示例的链接。
 
 ### 这句话怎么写
@@ -60,7 +60,7 @@ agent 会自己做完这些，不用来问你：
 
 - **一件满意的作品。** 在首页这件作品卡片的「更多操作」菜单里选**存成模板…**：它的内容成为模板的起步内容。然后让
   agent 收尾（“把我的模板 weekly-deck 做完：示例文字换成占位内容，写好它的说明”）。
-- **一个 agent skill。** 让 agent 把它变成模板（“把 ~/.claude/skills/translate 这个 skill 做成 Open Artifacts 模板”）。
+- **一个 agent skill。** 让 agent 把它变成模板（“把 ~/.claude/skills/translate 这个 skill 做成 Open Handoff 模板”）。
   它的说明和参考文件会带过来；脚本不会，agent 会把调用脚本的步骤改写成自己来做。
 - **用表单。** 在“做一个模板”对话框里点**自己填写 id 和内置类型**，就是原来的表单：id、名字、内置类型、放在哪里。
   它建好文件夹，再给你一段提示词，交给 agent 填完。
@@ -68,16 +68,16 @@ agent 会自己做完这些，不用来问你：
 ## 使用
 
 - 用你自己的话跟任何 agent 说：模板里写着它适合什么时候用，agent 会选上它。
-- 输入 `/open-artifacts <模板> <要做什么>`。模板写在类型名的位置，看名字就知道是哪一种：
+- 输入 `/open-handoff <模板> <要做什么>`。模板写在类型名的位置，看名字就知道是哪一种：
 
   | 你输入 | 指的是 |
   | --- | --- |
-  | `/open-artifacts slides …` | 类型，用它的 id：内置的，或你自己加的。 |
-  | `/open-artifacts my-template …` | 这台电脑上的模板，用它的 id。 |
-  | `/open-artifacts podcast-digest@open-artifacts …` | 市场里的模板，用它的条目 `<id>@<市场>`。不管装成什么 id 都能找到。 |
+  | `/open-handoff slides …` | 类型，用它的 id：内置的，或你自己加的。 |
+  | `/open-handoff my-template …` | 这台电脑上的模板，用它的 id。 |
+  | `/open-handoff podcast-digest@open-handoff …` | 市场里的模板，用它的条目 `<id>@<市场>`。不管装成什么 id 都能找到。 |
 
-  市场里的模板不能占用内置类型的 id，所以装了什么模板都不会改变 `slides` 的意思。官方模板（`<id>@open-artifacts`，或只写 `<id>`）本机
-  还没装时，Open Artifacts 会自动检索官方市场，精确命中后自动校验并安装（前提是官方市场未被移除或被
+  市场里的模板不能占用内置类型的 id，所以装了什么模板都不会改变 `slides` 的意思。官方模板（`<id>@open-handoff`，或只写 `<id>`）本机
+  还没装时，Open Handoff 会自动检索官方市场，精确命中后自动校验并安装（前提是官方市场未被移除或被
   `allowedMarketplaces` 排除），然后立即开始使用。
 - 在首页，在作品上方那一行**模板**里点它、在**新建 → 模板**里选它，或者在模板库里点它的卡片（你自己做的和装过的，在来源菜单的**已安装**里）。给出
   你的材料，再在**交给**里选谁来做：已经开着的对话、能自动开始的或内容已填好的新对话，别的应用就选**复制提示词**。点**开始**，
@@ -90,28 +90,28 @@ agent 会自己做完这些，不用来问你：
 
   提示词里的地址指明了要用哪个模板，模板需要而你没说的，agent 会问你。来自市场的模板按条目
   （`<id>@<市场>`）命名，不管它装成什么 id 都能找到。同一段提示词在别的电脑上也能用：如果是官方模板
-  （`<id>@open-artifacts`），agent 会自动从官方市场检索、安装并开始使用；如果是其他市场的模板，那台电脑没装时，agent
+  （`<id>@open-handoff`），agent 会自动从官方市场检索、安装并开始使用；如果是其他市场的模板，那台电脑没装时，agent
   会说明并给出一个链接，在那台电脑的首页打开它，主人点一下就能装上（也可以明确要求有[完整访问权限](settings.zh-CN.md#agent-权限)的 Agent 代为安装）。
   在首页点**开始**时（或者在**交给**里选了**复制提示词**，再点**复制**时），还没装的官方模板也会先装好。**开始**旁边的
   **复制提示词**只复制，不安装。
-- 在任何 agent 的对话里，用表单左边给出的那一行（**在对话里也能直接用**）：`/open-artifacts <模板> <材料>`，后面只写和模板
+- 在任何 agent 的对话里，用表单左边给出的那一行（**在对话里也能直接用**）：`/open-handoff <模板> <材料>`，后面只写和模板
   默认值不一样的几项。市场里的模板在这一行里始终写成 `<id>@<市场>`，装没装都一样，换台电脑也能用。
 - 完全不填表单：点模板卡片图角上的**复制提示词**（快速预览和模板详情里也有），粘贴给 agent，再说要做什么。这段提示词只写了模板和
   语言。在详情里它放在一个框里（**交给智能体**），可以先写好要做什么再复制。
 
 用模板做出来的作品就是那个内置类型的作品：在任何电脑上都一样打开、导出，哪怕那台电脑没装这个模板。之后你改了模板，
 已经做好的作品保持原样，只有新作品从新版本开始。默认情况下，agent 还会在作品的元信息区块或署名行里补上一句简短说明，
-注明使用了 Open Artifacts 的哪个模板，并附上 Open Artifacts 开源仓库链接和模板链接：官方模板链到它在
-[open-artifacts.ai](https://open-artifacts.ai/templates/) 上的页面，其他模板链到它的开源仓库或主页（来自模板的
+注明使用了 Open Handoff 的哪个模板，并附上 Open Handoff 开源仓库链接和模板链接：官方模板链到它在
+[artifacts.example.com](https://artifacts.example.com/templates/) 上的页面，其他模板链到它的开源仓库或主页（来自模板的
 `homepage` 或其 GitHub/市场来源）。可以在任意模板启动表单的**更多选项**里、**设置 → 类型**里，或用
-`open-artifacts config set templateAttribution off` 关闭这项功能；选项会自动记住，对后续所有模板和对话生效。
+`open-handoff config set templateAttribution off` 关闭这项功能；选项会自动记住，对后续所有模板和对话生效。
 
 ## 分享
 
 ### 导出成 `.zip` 文件
 
 在**设置 → 类型**里这个模板旁边，或者**模板库**里它的详情中，点**导出**。下载文件夹里会出现 `<id>-<version>.zip`，
-像普通文件一样发给别人。命令行里用 `open-artifacts types pack <id>`，得到的是同一个文件。
+像普通文件一样发给别人。命令行里用 `open-handoff types pack <id>`，得到的是同一个文件。
 
 导出前会先检查。还不能分享时（文件夹里有脚本、缺字段、起步内容打不开），它会告诉你还差什么，并给你一段提示词让
 agent 修好；修好再导出一次。
@@ -121,13 +121,13 @@ agent 修好；修好再导出一次。
 把模板的文件夹放进一个 GitHub 仓库：文件放在仓库最上层，或者仓库里的某个文件夹。别人用地址就能装：
 
 ```bash
-open-artifacts types install jim/podcast-digest                      # 文件在仓库最上层
-open-artifacts types install jim/templates/podcast-digest           # 仓库里的一个文件夹
-open-artifacts types install jim/templates/podcast-digest#v1.2      # 指定分支或标签
-open-artifacts types install https://github.com/jim/templates/tree/main/podcast-digest
+open-handoff types install jim/podcast-digest                      # 文件在仓库最上层
+open-handoff types install jim/templates/podcast-digest           # 仓库里的一个文件夹
+open-handoff types install jim/templates/podcast-digest#v1.2      # 指定分支或标签
+open-handoff types install https://github.com/jim/templates/tree/main/podcast-digest
 ```
 
-也可以把地址粘贴到**安装类型**里。安装读的是最新一次提交；`open-artifacts types update <id>` 会再读一次。仓库要是
+也可以把地址粘贴到**安装类型**里。安装读的是最新一次提交；`open-handoff types update <id>` 会再读一次。仓库要是
 公开的；私有仓库请分享 `.zip`。
 
 ### 放进市场
@@ -138,7 +138,7 @@ open-artifacts types install https://github.com/jim/templates/tree/main/podcast-
 
 ### 放到你的网站
 
-如果你有自己的 Open Artifacts 网站，可以把模板发布上去：见[发布到网站](custom-types.zh-CN.md#发布到网站)。
+如果你有自己的 Open Handoff 网站，可以把模板发布上去：见[发布到网站](custom-types.zh-CN.md#发布到网站)。
 
 ## 安装
 
@@ -147,10 +147,10 @@ open-artifacts types install https://github.com/jim/templates/tree/main/podcast-
 `github.com` 地址。命令行里：
 
 ```bash
-open-artifacts types install ./podcast-digest-1.0.0.zip
-open-artifacts types install ./podcast-digest                         # 一个文件夹
-open-artifacts types install jim/templates/podcast-digest             # 从 GitHub
-open-artifacts types install ./podcast-digest-1.0.0.zip --as digest   # 换一个 id
+open-handoff types install ./podcast-digest-1.0.0.zip
+open-handoff types install ./podcast-digest                         # 一个文件夹
+open-handoff types install jim/templates/podcast-digest             # 从 GitHub
+open-handoff types install ./podcast-digest-1.0.0.zip --as digest   # 换一个 id
 ```
 
 安装之前会先给你看它是什么：名字、版本、来源、能用什么，以及它的完整说明（agent 会读到的内容）。0.34 以前的
@@ -199,7 +199,7 @@ podcast-digest/
 
 告诉 agent 这个模板是给别人用的，它会补上这些：
 
-- 能通过 `open-artifacts types check <id> --for-share`，用它做的示例看起来没问题。
+- 能通过 `open-handoff types check <id> --for-share`，用它做的示例看起来没问题。
 - 名字清楚，一句话的描述，开始时问的问题少。
 - 许可证和作者，有主页的话也写上。
 - 一个图标，以及一到六张用它做的真实作品的截图。

@@ -11,7 +11,7 @@
  */
 
 import Anthropic, { APIConnectionError, APIError, APIUserAbortError } from '@anthropic-ai/sdk';
-import { DEFAULT_MODEL_BASE_URLS, type SampleToolCall } from '@openartifactsai/protocol';
+import { DEFAULT_MODEL_BASE_URLS, type SampleToolCall } from '@openhandoff/protocol';
 import { cancelled, errorMessageOf, failureFromStatus, SampleFailure } from '../failure.ts';
 import type { ModelProvider, ProviderDescription, RoundRequest, RoundResult } from '../types.ts';
 import { describeKeySource, fetchOf, hostOf, type KeySourceOptions, NO_ARGUMENTS, noRedirectFetch, streamFailure, trimBase } from './http.ts';

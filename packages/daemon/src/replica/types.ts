@@ -15,7 +15,7 @@ import type {
   ReplicaStatus,
   ReplicaSyncResult,
   ReplicaVersionText,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 // ---- the merge -----------------------------------------------------------------------------------------------------
 

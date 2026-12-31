@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, updateNodeAt, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, updateNodeAt, type Slide } from '@openhandoff/slides-core';
 import { deckAt, frameMove, frameVisit, isSlidePlace, turnedFrom } from '../src/lib/card-turn.ts';
 import { cardAt, isCard } from '../src/lib/cards.ts';
 import type { HistoryStep } from '../src/state/deck.ts';
 
-const DECK = 'open-artifacts://artifact/art_a1234567890';
-const OTHER = 'open-artifacts://artifact/art_b1234567890';
-const PAGE = 'http://127.0.0.1:9/a/art_a1234567890?toolbar=0&open_artifacts_card=read';
+const DECK = 'open-handoff://artifact/art_a1234567890';
+const OTHER = 'open-handoff://artifact/art_b1234567890';
+const PAGE = 'http://127.0.0.1:9/a/art_a1234567890?toolbar=0&open_handoff_card=read';
 
 describe('a deck turned in its frame', () => {
   it('leaves the link alone where the deck opens, and returns to that link', () => {

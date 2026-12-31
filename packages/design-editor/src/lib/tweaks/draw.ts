@@ -6,7 +6,7 @@
  * and how long the picture may be.
  */
 
-import { escapeAttribute, escapeText } from '@openartifactsai/dc';
+import { escapeAttribute, escapeText } from '@openhandoff/dc';
 import { FormulaError, evaluate, fill, formatValue, type Budget, type FormulaScope } from './formula.ts';
 import type { DrawNode, Layer } from './recipe.ts';
 

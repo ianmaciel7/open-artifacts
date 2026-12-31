@@ -1,5 +1,5 @@
 {
-  "name": "@openartifactsai/motion-editor",
+  "name": "@openhandoff/motion-editor",
   "version": "0.43.2",
   "private": true,
   "type": "module",
@@ -9,15 +9,15 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@openartifactsai/editor-kit": "0.43.2",
-    "@openartifactsai/live-store": "0.43.2",
-    "@openartifactsai/runtime": "0.43.2",
-    "@openartifactsai/ui": "0.43.2",
-    "@openartifactsai/motion-audio": "0.43.2",
-    "@openartifactsai/motion-core": "0.43.2",
-    "@openartifactsai/motion-export": "0.43.2",
-    "@openartifactsai/motion-stage": "0.43.2",
-    "@openartifactsai/wasm-motion": "0.43.2"
+    "@openhandoff/editor-kit": "0.43.2",
+    "@openhandoff/live-store": "0.43.2",
+    "@openhandoff/runtime": "0.43.2",
+    "@openhandoff/ui": "0.43.2",
+    "@openhandoff/motion-audio": "0.43.2",
+    "@openhandoff/motion-core": "0.43.2",
+    "@openhandoff/motion-export": "0.43.2",
+    "@openhandoff/motion-stage": "0.43.2",
+    "@openhandoff/wasm-motion": "0.43.2"
   },
   "license": "Apache-2.0"
 }

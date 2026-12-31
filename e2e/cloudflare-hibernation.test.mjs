@@ -1,5 +1,5 @@
 // End-to-end test of pages that stay connected while an artifact's Durable Object hibernates, on the product Worker
-// under `wrangler dev` (local workerd) with `OA_DEBUG_STATS=1`. The room's stats (`/__open-artifacts/stats?id=`) name
+// under `wrangler dev` (local workerd) with `OA_DEBUG_STATS=1`. The room's stats (`/__open-handoff/stats?id=`) name
 // the object's instance (`instance.id`, a new one after a hibernation) and how many sockets it took over from the one
 // before (`instance.resumedSockets`). Reading them wakes the object, so a test sleeps, then reads them once.
 //
@@ -74,14 +74,14 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
 
   /** Imports a whiteboard as `owner`; answers its id. */
   const whiteboard = async owner => {
-    const imported = await owner.as('/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip', origin: s.app }, body: await zipFolder(SAMPLE) });
+    const imported = await owner.as('/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip', origin: s.app }, body: await zipFolder(SAMPLE) });
     assert.equal(imported.status, 201, await imported.clone().text());
     return (await imported.json()).id;
   };
 
   /** `who`'s page of artifact `id`: its URL, its origin, and its room's stats. */
   const pageOf = async (who, id) => {
-    const res = await who.as(`/api/open-artifacts.artifacts.boot?id=${id}`);
+    const res = await who.as(`/api/open-handoff.artifacts.boot?id=${id}`);
     assert.equal(res.status, 200, await res.clone().text());
     const page = (await res.json()).pageUrl;
     assert.match(page, /^http:\/\/.*\.content\.localhost:\d+\/whiteboard\/[^/]+\/$/);
@@ -89,7 +89,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
   };
 
   const stats = async id => {
-    const res = await fetch(`${s.app}/__open-artifacts/stats?id=${id}`);
+    const res = await fetch(`${s.app}/__open-handoff/stats?id=${id}`);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.ok(body.room && !body.room.error, JSON.stringify(body.room));
@@ -161,7 +161,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
         OA_OWNER_KEY: OWNER_KEY,
         OA_DEBUG_STATS: '1',
       },
-      ready: async origin => (await fetch(`${origin}/__open-artifacts/health`)).status === 200,
+      ready: async origin => (await fetch(`${origin}/__open-handoff/health`)).status === 200,
     });
   }, T);
   after(async () => {
@@ -173,7 +173,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
     const ada = person('Ada');
     const bob = person('Bob');
     const id = await whiteboard(ada);
-    const shared = await ada.post('/api/open-artifacts.artifact.share', { id, members: { [`user:${bob.id}`]: 'editor' } });
+    const shared = await ada.post('/api/open-handoff.artifact.share', { id, members: { [`user:${bob.id}`]: 'editor' } });
     assert.equal(shared.status, 200, await shared.clone().text());
     const adaWs = await socket(await pageOf(ada, id), 'ada-i');
     const bobPage = await pageOf(bob, id);
@@ -188,7 +188,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
       assert.equal(woken.connections, 2);
       assert.ok(adaWs.isOpen() && bobWs.isOpen());
       // Removed while the new instance runs: the change reaches it (the hub's queue) and closes his socket.
-      const removed = await ada.post('/api/open-artifacts.artifact.share', { id, members: { [`user:${bob.id}`]: null } });
+      const removed = await ada.post('/api/open-handoff.artifact.share', { id, members: { [`user:${bob.id}`]: null } });
       assert.equal(removed.status, 200, await removed.clone().text());
       const removedAt = Date.now();
       assert.ok(await until(() => bobWs.closing(), 5000, 50), `Bob's socket was not closed within 5 s of his removal:\n${roomLog()}`);
@@ -217,7 +217,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
     const ada = person('Ana');
     const bob = person('Ben');
     const id = await whiteboard(ada);
-    const opened = await ada.post('/api/open-artifacts.artifact.share', { id, access: 'link', links: { viewer: true } });
+    const opened = await ada.post('/api/open-handoff.artifact.share', { id, access: 'link', links: { viewer: true } });
     assert.equal(opened.status, 200, await opened.clone().text());
     const link = (await opened.json()).links?.viewer?.url;
     assert.ok(link, 'no viewer link');
@@ -233,7 +233,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
       // Left alone, then restricted while (as the stats read after shows) it slept: the hub's queue and alarm wake the
       // room, which checks every socket again before anything else.
       await sleep(SLEEP_MS);
-      const restricted = await ada.post('/api/open-artifacts.artifact.share', { id, access: 'restricted' });
+      const restricted = await ada.post('/api/open-handoff.artifact.share', { id, access: 'restricted' });
       assert.equal(restricted.status, 200, await restricted.clone().text());
       const restrictedAt = Date.now();
       assert.ok(await until(() => benWs.closing(), 10000, 50), `Ben's socket was not closed within 10 s of the whiteboard going restricted:\n${roomLog()}`);
@@ -257,7 +257,7 @@ describe('cloudflare: pages connected while the object hibernates', { skip: skip
     const bob = person('Bo');
     const cy = person('Cy');
     const id = await whiteboard(ada);
-    const shared = await ada.post('/api/open-artifacts.artifact.share', { id, members: { [`user:${bob.id}`]: 'editor', [`user:${cy.id}`]: 'viewer' } });
+    const shared = await ada.post('/api/open-handoff.artifact.share', { id, members: { [`user:${bob.id}`]: 'editor', [`user:${cy.id}`]: 'viewer' } });
     assert.equal(shared.status, 200, await shared.clone().text());
     const avaPage = await pageOf(ada, id);
     const boPage = await pageOf(bob, id);

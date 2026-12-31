@@ -127,12 +127,12 @@ describe('the line to type in a conversation', () => {
   };
 
   it('starts as the template and where the material goes, with nothing the template does by itself', () => {
-    assert.deepEqual(made(zh), { text: '/open-artifacts podcast-digest <链接或逐字稿>', files: [] });
-    assert.equal(made(en, {}, 'podcast-digest@open-artifacts').text, '/open-artifacts podcast-digest@open-artifacts <Link or transcript>');
+    assert.deepEqual(made(zh), { text: '/open-handoff podcast-digest <链接或逐字稿>', files: [] });
+    assert.equal(made(en, {}, 'podcast-digest@open-handoff').text, '/open-handoff podcast-digest@open-handoff <Link or transcript>');
   });
 
   it("names a marketplace's template by its entry, installed or not, and any other by its id here", () => {
-    const entry = 'podcast-digest@open-artifacts';
+    const entry = 'podcast-digest@open-handoff';
     const listed = { key: entry, source: { kind: 'marketplace' }, local: null } as Parameters<typeof cardTypeUrl>[0];
     assert.equal(commandName(cardTypeUrl(listed)!), entry, 'not installed: its card');
     assert.equal(commandName(tileTypeUrl({ id: 'podcast-digest', entry })), entry, 'installed: its tile');
@@ -142,28 +142,28 @@ describe('the line to type in a conversation', () => {
 
   it('follows the form: the material, then only what was changed, then what else they want', () => {
     const over = { prompt: 'one', base: 'slides', values: { source: ' https://youtu.be/x ', language: 'English', length: 'long', shots: false }, note: '给销售看' };
-    assert.equal(made(zh, over).text, '/open-artifacts podcast-digest https://youtu.be/x 做什么：只要精华；做成：幻灯片；输出语言：英文；长短：长；视频截图：否；给销售看');
-    assert.equal(made(en, { ...over, note: 'for sales' }).text, '/open-artifacts podcast-digest https://youtu.be/x What to make: Digest only; Make it as: Slides; Output language: English; Length: long; Screenshots: no; for sales');
+    assert.equal(made(zh, over).text, '/open-handoff podcast-digest https://youtu.be/x 做什么：只要精华；做成：幻灯片；输出语言：英文；长短：长；视频截图：否；给销售看');
+    assert.equal(made(en, { ...over, note: 'for sales' }).text, '/open-handoff podcast-digest https://youtu.be/x What to make: Digest only; Make it as: Slides; Output language: English; Length: long; Screenshots: no; for sales');
     // Picking the first concrete start prompt away from Auto is also included.
-    assert.equal(made(en, { prompt: 'both', values: { source: 'https://youtu.be/x' } }).text, '/open-artifacts podcast-digest https://youtu.be/x What to make: Digest and transcript');
+    assert.equal(made(en, { prompt: 'both', values: { source: 'https://youtu.be/x' } }).text, '/open-handoff podcast-digest https://youtu.be/x What to make: Digest and transcript');
     // Clearing a concrete select default back to Auto says Auto.
-    assert.equal(made(en, { values: { source: 'https://youtu.be/x', length: '' } }).text, '/open-artifacts podcast-digest https://youtu.be/x Length: Auto');
+    assert.equal(made(en, { values: { source: 'https://youtu.be/x', length: '' } }).text, '/open-handoff podcast-digest https://youtu.be/x Length: Auto');
   });
 
   it('puts a long text after the line, and says so; several are told apart', () => {
     const transcript = 'A: hi\nB: hello';
-    assert.equal(made(zh, { values: { source: transcript } }).text, `/open-artifacts podcast-digest 链接或逐字稿：见下面\n\n${transcript}`);
-    assert.equal(made(en, { values: { source: transcript }, note: 'One\nTwo' }).text, `/open-artifacts podcast-digest Link or transcript: below; Also: below\n\nLink or transcript:\n${transcript}\n\nAlso:\nOne\nTwo`);
+    assert.equal(made(zh, { values: { source: transcript } }).text, `/open-handoff podcast-digest 链接或逐字稿：见下面\n\n${transcript}`);
+    assert.equal(made(en, { values: { source: transcript }, note: 'One\nTwo' }).text, `/open-handoff podcast-digest Link or transcript: below; Also: below\n\nLink or transcript:\n${transcript}\n\nAlso:\nOne\nTwo`);
   });
 
   it('names the files it cannot carry, and then asks for no material', () => {
-    assert.deepEqual(made(zh, { files: { source: [new File(['x'], 'talk.srt')] } }), { text: '/open-artifacts podcast-digest 另附文件：talk.srt', files: ['talk.srt'] });
+    assert.deepEqual(made(zh, { files: { source: [new File(['x'], 'talk.srt')] } }), { text: '/open-handoff podcast-digest 另附文件：talk.srt', files: ['talk.srt'] });
   });
 
   it('asks a template with no fields what to make', () => {
     const view = startFormView({ id: 'blank', title: 'Blank', description: '' }, 'en');
     const state = initialStartForm(view);
-    assert.equal(startCommand(words(en), view, state, 'blank').text, '/open-artifacts blank <What to make>');
-    assert.equal(startCommand(words(en), view, { ...state, note: 'A poster' }, 'blank').text, '/open-artifacts blank A poster');
+    assert.equal(startCommand(words(en), view, state, 'blank').text, '/open-handoff blank <What to make>');
+    assert.equal(startCommand(words(en), view, { ...state, note: 'A poster' }, 'blank').text, '/open-handoff blank A poster');
   });
 });

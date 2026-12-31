@@ -43,7 +43,7 @@ import {
   type Box,
   type CarriedArrowEnds,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point, Rect } from '../lib/camera.ts';
 import { LOCKED_MESSAGE, announce, duplicatedMessage, movedMessage, refuse, selectionCountMessage } from '../services/announce.ts';
 import { boardElements, canEditBoard, duplicateIds, editContent, selectedIds } from '../services/actions.ts';

@@ -13,7 +13,7 @@ import type {
   SharedCellFormat,
   SheetId,
   StretchOfADropdown,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import { areaToA1AsStored } from '../formulas/from-words/where.ts';
 import { ownRowOrderOfSheet } from '../model/line-ids.ts';
 import {

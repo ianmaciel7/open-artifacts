@@ -8,9 +8,9 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it, test } from 'node:test';
-import { startFakeModel, type FakeModelServer } from '@openartifactsai/model-gateway/testing';
-import type { GrantAskEvent, SampleLibraryEvent, SampleUsageRecord } from '@openartifactsai/protocol';
-import type { SampleProgressEvent } from '@openartifactsai/runtime';
+import { startFakeModel, type FakeModelServer } from '@openhandoff/model-gateway/testing';
+import type { GrantAskEvent, SampleLibraryEvent, SampleUsageRecord } from '@openhandoff/protocol';
+import type { SampleProgressEvent } from '@openhandoff/runtime';
 import { BrowserModels, type BrowserProviderView } from '../src/lib/browser-models.ts';
 import { JsonStore, USAGE_KEPT, USAGE_REFUSALS_KEPT, USAGE_TODAY_KEPT, mergeUsage, type StorageEvents } from '../src/lib/browser-storage.ts';
 import {

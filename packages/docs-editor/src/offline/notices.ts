@@ -3,9 +3,9 @@
  * Show for the first place and Next for the ones after it. When every place already has its card in sight, the cards
  * say it, and the note is only read out.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import { followDocLink } from '../selbar/navigate.ts';
 import { useOpenSuggestions } from '../suggest/model.ts';

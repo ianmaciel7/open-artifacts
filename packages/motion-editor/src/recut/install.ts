@@ -1,6 +1,6 @@
 import { createElement } from 'react';
-import { toast } from '@openartifactsai/ui';
-import { SCENE_SETTINGS } from '@openartifactsai/motion-core';
+import { toast } from '@openhandoff/ui';
+import { SCENE_SETTINGS } from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { agentName } from '../stores/working.ts';
 import { setSceneEdge } from '../timeline/lanes.ts';

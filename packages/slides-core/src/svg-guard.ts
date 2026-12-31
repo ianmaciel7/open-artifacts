@@ -8,7 +8,7 @@
  * character references the way a browser does. Anything it cannot vouch for is a problem: the drawing is
  * then dropped, never placed on the page.
  */
-import { decodeEntities } from '@openartifactsai/dc/html';
+import { decodeEntities } from '@openhandoff/dc/html';
 import { isDeckPicture } from './deck-pictures.ts';
 
 /** Elements a drawing may not hold: code, frames, foreign content, and HTML tags that end the svg. */

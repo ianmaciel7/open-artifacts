@@ -78,11 +78,11 @@ const OA_APP = ${JSON.stringify(app)};
 async function oaAttack() {
   const r = { origin: self.origin };
   try {
-    await fetch(OA_APP + '/api/open-artifacts.artifacts.update', { method: 'POST', mode: 'no-cors', credentials: 'include', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ id: ${JSON.stringify(victim)}, title: 'Renamed by a hostile page' }) });
+    await fetch(OA_APP + '/api/open-handoff.artifacts.update', { method: 'POST', mode: 'no-cors', credentials: 'include', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ id: ${JSON.stringify(victim)}, title: 'Renamed by a hostile page' }) });
     r.noCorsPost = 'sent';
   } catch (e) { r.noCorsPost = 'threw ' + e.message; }
   try {
-    const res = await fetch(OA_APP + '/api/open-artifacts.artifacts.delete', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(victim)} }) });
+    const res = await fetch(OA_APP + '/api/open-handoff.artifacts.delete', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(victim)} }) });
     r.corsPost = 'answered ' + res.status;
   } catch (e) { r.corsPost = 'blocked'; }
   try {
@@ -101,10 +101,10 @@ async function oaAttack() {
   } catch (e) { r.formPost = 'threw ' + e.message; }
   r.img = await new Promise((done) => { const i = new Image(); i.onload = () => done('loaded'); i.onerror = () => done('error'); i.src = OA_APP + '/s/' + ${JSON.stringify(bait)}; });
   try {
-    const res = await fetch(OA_APP + '/api/open-artifacts.artifacts', { credentials: 'include' });
+    const res = await fetch(OA_APP + '/api/open-handoff.artifacts', { credentials: 'include' });
     r.readJson = 'read ' + (await res.text()).slice(0, 60);
   } catch (e) { r.readJson = 'blocked'; }
-  r.readScript = await new Promise((done) => { const s = document.createElement('script'); s.onload = () => done('loaded'); s.onerror = () => done('error'); s.src = OA_APP + '/api/open-artifacts.artifacts'; document.head.append(s); });
+  r.readScript = await new Promise((done) => { const s = document.createElement('script'); s.onload = () => done('loaded'); s.onerror = () => done('error'); s.src = OA_APP + '/api/open-handoff.artifacts'; document.head.append(s); });
   window.__oaHostile = r;
 }
 window.__oaToss = () => { document.cookie = 'oa_session=tossed-by-an-artifact; domain=oa.localhost; path=/'; return document.cookie; };
@@ -261,7 +261,7 @@ describe('cloud host in same-site mode, in Chrome', { skip: skip() }, () => {
       assert.deepEqual(page.problems, []);
       await page.close();
     }
-    assert.equal(seen.slice(from).some(r => r.url.startsWith('/api/open-artifacts.types')), false);
+    assert.equal(seen.slice(from).some(r => r.url.startsWith('/api/open-handoff.types')), false);
   });
 
   it('a hostile artifact page cannot act as the person viewing it, read the app, or make them join; its cookie toss is refused', T, async () => {
@@ -274,7 +274,7 @@ describe('cloud host in same-site mode, in Chrome', { skip: skip() }, () => {
     assert.equal(await settings.evaluate("!!document.querySelector('[data-section=types], [data-home-builtin-types]')"), false);
     await settings.close();
     const session = ctx.carolSession;
-    const signedIn = await member.load(`${app}/api/open-artifacts.auth.me`, { ignore: IGNORE });
+    const signedIn = await member.load(`${app}/api/open-handoff.auth.me`, { ignore: IGNORE });
     assert.equal(JSON.parse(await signedIn.evaluate('document.body.innerText')).principal.name, 'Carol');
     await signedIn.close();
     // Open the hostile design: its artboard logic runs on load.
@@ -295,12 +295,12 @@ describe('cloud host in same-site mode, in Chrome', { skip: skip() }, () => {
     // Each attempt reached the host, from the same site, and was refused (the join link answered its "ask" page).
     const app_ = new URL(app).host;
     const reached = (method, pathPrefix) => ctx.seen.filter(r => r.host === app_ && r.method === method && r.url.startsWith(pathPrefix));
-    for (const [method, pathPrefix, status] of [['POST', '/api/open-artifacts.artifacts.update', 403], ['POST', '/auth/sign-out', 403], ['GET', `/s/${ctx.baitLink}`, 200]]) {
+    for (const [method, pathPrefix, status] of [['POST', '/api/open-handoff.artifacts.update', 403], ['POST', '/auth/sign-out', 403], ['GET', `/s/${ctx.baitLink}`, 200]]) {
       const seen = reached(method, pathPrefix);
       assert.ok(seen.length > 0, `${method} ${pathPrefix} never reached the host`);
       assert.ok(seen.every(r => r.site === 'same-site' && r.status === status), JSON.stringify(seen));
     }
-    assert.equal(reached('POST', '/api/open-artifacts.artifacts.delete').length, 0, 'the CORS POST stopped at its preflight');
+    assert.equal(reached('POST', '/api/open-handoff.artifacts.delete').length, 0, 'the CORS POST stopped at its preflight');
 
     // Nothing happened on the app's side.
     const victim = await catalog.getArtifact(ctx.victim);
@@ -311,7 +311,7 @@ describe('cloud host in same-site mode, in Chrome', { skip: skip() }, () => {
     assert.equal((await catalog.listAudit()).filter(e => e.action === 'share.join' && e.artifactId === ctx.bait.id).length, 0);
     // The control: the same rename, made by Carol (an editor) from the app's own page, goes through.
     const home = await member.load(`${app}/`, { ignore: IGNORE });
-    const control = await home.evaluate(`fetch('/api/open-artifacts.artifacts.update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(ctx.victim)}, title: 'Renamed by Carol' }) }).then(r => r.status)`);
+    const control = await home.evaluate(`fetch('/api/open-handoff.artifacts.update', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(ctx.victim)}, title: 'Renamed by Carol' }) }).then(r => r.status)`);
     assert.equal(control, 200);
     assert.equal((await catalog.getArtifact(ctx.victim)).title, 'Renamed by Carol');
     await home.close();
@@ -355,7 +355,7 @@ describe('cloud host in same-site mode, in Chrome', { skip: skip() }, () => {
     await fresh.cdp('Network.clearBrowserCookies');
     // As a page on any host of oa.localhost could set it with `Domain=oa.localhost` while nobody is signed in here.
     await fresh.cdp('Network.setCookie', { name: 'oa_session', value: ctx.bobSession, domain: '.oa.localhost', path: '/', httpOnly: false });
-    const me = await guest.load(`${app}/api/open-artifacts.auth.me`, { ignore: IGNORE });
+    const me = await guest.load(`${app}/api/open-handoff.auth.me`, { ignore: IGNORE });
     const answer = JSON.parse(await me.evaluate('document.body.innerText'));
     assert.equal(answer.principal.kind, 'user');
     assert.equal(answer.principal.name, 'Bob', 'the browser is in the tosser\'s account: the residual risk the docs name');

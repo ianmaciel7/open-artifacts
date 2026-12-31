@@ -28,15 +28,15 @@ import {
   type ShellBoot,
   type StartFileResult,
   type StartSessionResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { START_REQUEST_PREFIX, saveStartFile, startedTakeOverPrompt } from '../src/start-request.ts';
 import { sessionKeyOf } from '../src/store.ts';
 import { UNOWNED_KEY } from '../src/wake.ts';
 
-const userTypes = process.env.OPEN_ARTIFACTS_USER_TYPES!;
-const home = tempDir('open-artifacts-start-form-ws-');
+const userTypes = process.env.OPEN_HANDOFF_USER_TYPES!;
+const home = tempDir('open-handoff-start-form-ws-');
 let daemon: Daemon;
 let state: DaemonState;
 let n = 0;
@@ -100,7 +100,7 @@ function writeOpenTemplate(
 before(async () => {
   writeTemplate();
   writeOpenTemplate();
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
@@ -108,7 +108,7 @@ after(() => daemon.close());
 
 /** A JSON POST from the daemon's own page (same origin), as the home page sends; or with other headers. */
 async function post<T>(name: string, body: unknown, headers: Record<string, string> = { origin: state.url }): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
   return { status: response.status, body: (await response.json()) as T };
 }
 
@@ -116,7 +116,7 @@ type SourceAnswer = StartFileResult & { code?: string; message?: string };
 
 /** A start form's file, as the home page sends it: its bytes, from the daemon's own page. */
 async function source(id: string, name: string, bytes: Uint8Array | string, headers: Record<string, string> = { origin: state.url }): Promise<{ status: number; body: SourceAnswer }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.source?id=${id}&name=${encodeURIComponent(name)}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.source?id=${id}&name=${encodeURIComponent(name)}`, {
     method: 'POST',
     headers: { 'content-type': 'application/octet-stream', ...headers },
     body: typeof bytes === 'string' ? bytes : Buffer.from(bytes),
@@ -124,7 +124,7 @@ async function source(id: string, name: string, bytes: Uint8Array | string, head
   return { status: response.status, body: (await response.json()) as SourceAnswer };
 }
 
-const boot = async (id: string): Promise<ShellBoot> => (await (await fetch(`${state.url}/api/open-artifacts.artifacts.boot?id=${id}`)).json()) as ShellBoot;
+const boot = async (id: string): Promise<ShellBoot> => (await (await fetch(`${state.url}/api/open-handoff.artifacts.boot?id=${id}`)).json()) as ShellBoot;
 const unownedOf = (id: string): InboxMessage[] => daemon.inbox.peek(UNOWNED_KEY).filter((m) => m.artifactId === id);
 const stateOf = (artifact: string, request: string) => daemon.requests.of(artifact).find((r) => r.id === request)?.state;
 
@@ -183,14 +183,14 @@ describe('the start files', () => {
   });
 
   test('saveStartFile: into sources/, a file there replaced, a folder of that name or a sources/ leading out refused', () => {
-    const root = tempDir('open-artifacts-start-file-');
+    const root = tempDir('open-handoff-start-file-');
     assert.deepEqual(saveStartFile(root, 'a.txt', new TextEncoder().encode('one')), { path: 'sources/a.txt', size: 3 });
     assert.deepEqual(saveStartFile(root, 'a.txt', new TextEncoder().encode('two!')), { path: 'sources/a.txt', size: 4 });
     assert.equal(readFileSync(join(root, 'sources', 'a.txt'), 'utf8'), 'two!');
     mkdirSync(join(root, 'sources', 'dir'));
     assert.throws(() => saveStartFile(root, 'dir', new Uint8Array(1)), /is there already and is not a file/);
-    const out = tempDir('open-artifacts-start-out-');
-    const linked = tempDir('open-artifacts-start-linked-');
+    const out = tempDir('open-handoff-start-out-');
+    const linked = tempDir('open-handoff-start-linked-');
     symlinkSync(out, join(linked, 'sources'));
     assert.throws(() => saveStartFile(linked, 'x.txt', new Uint8Array(1)), /leaves the artifact folder/);
     assert.equal(existsSync(join(out, 'x.txt')), false);
@@ -231,12 +231,12 @@ describe('the first request', () => {
     assert.deepEqual([...readFileSync(join(root, 'sources', 'plan.pdf'))], [1, 2, 3]);
 
     // From inside an agent's session, from another origin, or as a form could send it: refused, nothing written.
-    const agent = await source(made.id, 'agent.txt', 'x', { origin: state.url, 'x-open-artifacts-agent': 'dsh' });
+    const agent = await source(made.id, 'agent.txt', 'x', { origin: state.url, 'x-open-handoff-agent': 'dsh' });
     assert.equal(agent.status, 403);
     assert.equal(agent.body.code, 'not_granted');
     const other = await source(made.id, 'other.txt', 'x', { origin: 'http://evil.example' });
     assert.equal(other.status, 403);
-    const form = await fetch(`${state.url}/api/open-artifacts.artifacts.source?id=${made.id}&name=form.txt`, { method: 'POST', headers: { 'content-type': 'text/plain', origin: state.url }, body: 'x' });
+    const form = await fetch(`${state.url}/api/open-handoff.artifacts.source?id=${made.id}&name=form.txt`, { method: 'POST', headers: { 'content-type': 'text/plain', origin: state.url }, body: 'x' });
     assert.equal(form.status, 403);
     for (const name of ['agent.txt', 'other.txt', 'form.txt']) assert.equal(existsSync(join(root, 'sources', name)), false, name);
     // The CLI's token may.
@@ -244,7 +244,7 @@ describe('the first request', () => {
     assert.equal(cli.status, 200, JSON.stringify(cli.body));
 
     // Too large: refused by its length before it is read.
-    const big = await fetch(`${state.url}/api/open-artifacts.artifacts.source?id=${made.id}&name=big.bin`, {
+    const big = await fetch(`${state.url}/api/open-handoff.artifacts.source?id=${made.id}&name=big.bin`, {
       method: 'POST',
       headers: { 'content-type': 'application/octet-stream', origin: state.url },
       body: Buffer.alloc(START_FILE_LIMITS.bytes + 1),
@@ -277,7 +277,7 @@ describe('the first request', () => {
     assert.match(open.request.note!, /^The person left it to you what to make this as\. The artifact is made already, with that template, as docs/);
     assert.match(open.request.note!, /Where it does not say, or you are unsure, keep docs: choose another only for what docs cannot do well, such as animation or interaction that carries the content \(a page\)\./);
     assert.match(open.request.note!, /When docs fits, build it in this artifact's own folder and create no other\./);
-    assert.match(open.request.note!, /When page fits, make that one with Artifact \{action: "publish", type_url: "open-artifacts:\/\/type\/open-kit", base: "page", title\}, copy this artifact's sources\/ folder/);
+    assert.match(open.request.note!, /When page fits, make that one with Artifact \{action: "publish", type_url: "open-handoff:\/\/type\/open-kit", base: "page", title\}, copy this artifact's sources\/ folder/);
     assert.match(open.request.note!, /\(its author's, not the person's\): Whatever fits Tides\.$/);
     assert.doesNotMatch(open.request.note!, /Do not create another one/);
     // Without the form's prompt (values only), the note says it too.
@@ -300,9 +300,9 @@ describe('the first request', () => {
     // The way out the note gives works for the session that takes it: the page is made, the empty doc leaves the list.
     const caller = { harness: 'claude-code', session: `open-${n}`, workspace: home };
     await daemon.tools.call('Artifact', { action: 'adopt', url: artifactUrl(open.made.id) }, caller);
-    const page = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/open-kit', base: 'page', title: 'Tides' }, caller);
+    const page = await daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/open-kit', base: 'page', title: 'Tides' }, caller);
     assert.equal(page.error, undefined, JSON.stringify(page.error));
-    assert.equal(page.type_url, 'open-artifacts://type/page');
+    assert.equal(page.type_url, 'open-handoff://type/page');
     const gone = await daemon.tools.call('Artifact', { action: 'delete', url: artifactUrl(open.made.id) }, caller);
     assert.equal(gone.error, undefined, JSON.stringify(gone.error));
     assert.equal(daemon.store.get(open.made.id), null);
@@ -329,7 +329,7 @@ describe('the first request', () => {
   });
 
   test('the prompt the form showed is the request word for word; what only the agent needs goes beside it', async () => {
-    const shown = 'Use the Open Artifacts template “Brief kit” (open-artifacts://type/brief-kit).\n\n- What to make: Long [long]\n- Subject: Tidal power\n- Also: One page, please.';
+    const shown = 'Use the Open Handoff template “Brief kit” (open-handoff://type/brief-kit).\n\n- What to make: Long [long]\n- Subject: Tidal power\n- Also: One page, please.';
     const long = 'x'.repeat(300);
     const made = await started({ prompt: 'long', values: { subject: long }, request: `\n${shown}\n` });
     const waiting = unownedOf(made.id)[0]!;

@@ -1,6 +1,6 @@
 /** The panel's Files: the doc's uploads as the server lists them, their words, and which of them may be deleted. */
 
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 import { IMAGE_TYPES } from '../images/geometry.ts';
 

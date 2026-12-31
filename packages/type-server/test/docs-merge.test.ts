@@ -7,8 +7,8 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, test } from 'node:test';
-import { type Block, blockText, type DocState, shapeProblems, subtreeIds } from '@openartifactsai/docs-core';
-import { linkSynced, type StoreConflict } from '@openartifactsai/protocol';
+import { type Block, blockText, type DocState, shapeProblems, subtreeIds } from '@openhandoff/docs-core';
+import { linkSynced, type StoreConflict } from '@openhandoff/protocol';
 import { birth } from '../src/docs/calls.ts';
 import { isOwnFile, mergeDocFiles } from '../src/docs/merge.ts';
 import { DocStore, docDirOf } from '../src/docs/store.ts';
@@ -21,7 +21,7 @@ after(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 const folder = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-merge-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-docs-merge-'));
   dirs.push(dir);
   return dir;
 };

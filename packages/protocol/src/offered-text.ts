@@ -1,6 +1,6 @@
 /**
  * The texts an agent gets (the skill, the always-on prompt, the tools' definitions) without the built-in types that are
- * not offered: an app that carries Open Artifacts offers some of them (`host.json`, `types.builtins`), a runtime may be
+ * not offered: an app that carries Open Handoff offers some of them (`host.json`, `types.builtins`), a runtime may be
  * packaged with some of them, and a person may turn one off. The texts are written once, with marks where they speak of
  * a built-in type; {@link offeredText} reads the marks.
  *

@@ -1,7 +1,7 @@
 /** Who has the doc open, in the top bar: this person first, then the agent, then everyone else; a click goes to them. */
-import { inkOnPeerColor } from '@openartifactsai/editor-kit';
-import { Tip, initials } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { inkOnPeerColor } from '@openhandoff/editor-kit';
+import { Tip, initials } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { Bot } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { useDocs } from '../app/store.ts';
@@ -9,7 +9,7 @@ import { usePeople } from './hooks.ts';
 import { jumpTo } from './jump.ts';
 import type { Person } from './people.ts';
 import { usePresence, useSelf } from './presence.ts';
-import { uiText, uiFormat, uiLocale } from '@openartifactsai/ui/language';
+import { uiText, uiFormat, uiLocale } from '@openhandoff/ui/language';
 
 /** Most faces drawn before "+n". */
 const MAX_FACES = 5;

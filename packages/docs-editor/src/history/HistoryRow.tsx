@@ -1,8 +1,8 @@
 /** One row of the history list: a version, the current one, a restore, or a folded run of one author's versions. */
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { ChromeMenu, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Bot, ChevronRight, Ellipsis, User } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { ForWhom } from '../app/ForWhom.tsx';

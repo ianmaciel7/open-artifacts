@@ -2,7 +2,7 @@ import type { AgentAppView, AgentGuideView, AgentResultView, AgentsAnswer, Agent
 import type { WordsProps } from './types.ts';
 import { agentConfirmWord, type Translate } from './words.ts';
 // Agent plugins (the home tab's page of that name, opened from the sidebar's row, the app menu or the notice of a new
-// version): the agent apps on this computer and the Open Artifacts plugin in each (one main button per app, the rest in
+// version): the agent apps on this computer and the Open Handoff plugin in each (one main button per app, the rest in
 // its ⋯ menu; Update all, a plain button with the version it goes to said beside it, is off once every plugin is up to
 // date), the apps not found, the
 // skill for any other agent as a list of places (every global skills folder, installed or not, any other folder with a
@@ -12,7 +12,7 @@ import { agentConfirmWord, type Translate } from './words.ts';
 // (`agent-apps.ts`) and decides what is asked first; this page names apps, actions, folders and copies only as the view
 // gave them, shows the questions and the Steps dialog, and words every code of the engine's (its English when this app
 // has no words for one yet).
-import { Dialog, SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSegmented, SettingsSelect, SettingsSwitch, fill } from '@openartifactsai/library-page';
+import { Dialog, SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSegmented, SettingsSelect, SettingsSwitch, fill } from '@openhandoff/library-page';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Menu } from '../../../../packages/library-page/src/components/Menu.tsx';
 import {
@@ -69,7 +69,7 @@ async function agentsDo(request: AgentsRequest): Promise<AgentsAnswer> {
 
 /** A sentence of the engine's in this app's words, else in the engine's English. */
 export function agentSay(t: Translate, note: { code: string; args?: Record<string, string> }) {
-  // A plugin folder in the app's own folder that Open Artifacts did not put there has no "installed from" to name.
+  // A plugin folder in the app's own folder that Open Handoff did not put there has no "installed from" to name.
   const key = `agents.code.${note.code}${note.code === 'replaces-other-source' && note.args?.source === 'copy' ? '.copy' : ''}`;
   const own = t(key, note.args);
   if (own !== key) return own;
@@ -774,7 +774,7 @@ interface ProjectChoice {
   links: string[];
   added: string[];
 }
-const PROJECT_KEY = 'openartifacts.agents.project';
+const PROJECT_KEY = 'openhandoff.agents.project';
 const KNOWN_DIRS = PROJECT_DIRS.map((entry) => entry.dir);
 
 /** The choice kept from last time (each folder checked again), else the defaults. */
@@ -848,7 +848,7 @@ function ProjectDialog({ t, onChoose, onClose }: WordsProps & { onChoose(subdir:
             id="agents-project-subdir"
             data-testid="agents-project-subdir"
             value={choice.subdir}
-            options={dirs.map((dir) => ({ value: dir, label: `${dir}/open-artifacts · ${owner(dir)}` }))}
+            options={dirs.map((dir) => ({ value: dir, label: `${dir}/open-handoff · ${owner(dir)}` }))}
             onChange={(next) => change({ subdir: dirs.includes(next) ? next : DEFAULT_PROJECT_DIR })}
           />
           <SettingsNote data-testid="agents-project-size">{t('agents.projectSize')}</SettingsNote>

@@ -7,7 +7,7 @@
  * - what it says, for the person who chooses: a paragraph's words, a cell's value.
  */
 
-import { serverWrittenPath } from '@openartifactsai/protocol';
+import { serverWrittenPath } from '@openhandoff/protocol';
 import { etagOf } from '../link-files.ts';
 
 /** A workbook is the edits that made it, one after another. */

@@ -1,5 +1,5 @@
 /**
- * A site's home page is the library page (`@openartifactsai/library-page`, as on the daemon's own home page, DSH and
+ * A site's home page is the library page (`@openhandoff/library-page`, as on the daemon's own home page, DSH and
  * Desktop): {@link siteApi} is the page's routes over the site's Library API (artifacts with the person's role and the
  * folder each is in; the folders, shared ones among them, for a person who is signed in), {@link siteHost} what the
  * page asks of the site (opening an artifact, a folder's link, its Share dialog), {@link siteWords} the page's words
@@ -8,11 +8,11 @@
  *
  * Nothing here touches the DOM when imported, so the tests run it in Node.
  */
-import type { CardAction, PageApi, PageHost, SettingsApi } from '@openartifactsai/library-page';
-import { deleteAnswer, folderList, pageView, RouteError, type PageArtifact, type PageFolder, type SettingsRoute } from '@openartifactsai/library-page/library';
-import type { Key } from '@openartifactsai/library-page/words';
-import { LIBRARY_ROUTES, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent } from '@openartifactsai/protocol';
-import type { MediaDescribeRequest, MediaDescribeResult, MediaListResponse, MediaSetRequest, MediaTestRequest, MediaTestResult, UsageSummaryResponse } from '@openartifactsai/protocol';
+import type { CardAction, PageApi, PageHost, SettingsApi } from '@openhandoff/library-page';
+import { deleteAnswer, folderList, pageView, RouteError, type PageArtifact, type PageFolder, type SettingsRoute } from '@openhandoff/library-page/library';
+import type { Key } from '@openhandoff/library-page/words';
+import { LIBRARY_ROUTES, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent } from '@openhandoff/protocol';
+import type { MediaDescribeRequest, MediaDescribeResult, MediaListResponse, MediaSetRequest, MediaTestRequest, MediaTestResult, UsageSummaryResponse } from '@openhandoff/protocol';
 import { loadInChoice } from '../lib/host-language.ts';
 import { libraryText, type Locale, type MessageKey } from '../lib/i18n.ts';
 import { appLanguage, chosenLanguage, keepLanguage } from '../lib/language.ts';
@@ -160,7 +160,7 @@ export function siteHost(env: SiteHostEnv): PageHost {
       const id = /\/a\/([^/?#]+)/.exec(answer.url)?.[1];
       if (app?.caps.artifacts && id) {
         const artifact = decodeURIComponent(id);
-        env.toApp({ openArtifacts: 'open_artifact', url: new URL(answer.url, env.appOrigin).href, id: artifact, title: answer.title, type: env.typeOf(artifact) });
+        env.toApp({ openHandoff: 'open_handoff', url: new URL(answer.url, env.appOrigin).href, id: artifact, title: answer.title, type: env.typeOf(artifact) });
       } else if (from && id && !app) {
         // The reading view keeps the folder's tree. The card's Share action can request its panel here too.
         const at = new URL(answer.url, env.appOrigin);

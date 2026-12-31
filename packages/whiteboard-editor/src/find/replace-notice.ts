@@ -3,7 +3,7 @@
  * stays as the replacing left it. One at a time; it outlives the find bar.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { undo } from '../services/commands.ts';
 import { useBoard } from '../state/board.ts';

@@ -12,7 +12,7 @@
  * - Windows: the scheme's key under `HKEY_CLASSES_ROOT`;
  * - Linux: `xdg-mime query default x-scheme-handler/<scheme>`, where there is a display.
  *
- * `$OPEN_ARTIFACTS_APP_LINKS` is `off` (also `none`, `0`, `false`) to offer none, or the path of a program that is run
+ * `$OPEN_HANDOFF_APP_LINKS` is `off` (also `none`, `0`, `false`) to offer none, or the path of a program that is run
  * with the link instead of the system's opener (tests): every scheme then counts as one with an app.
  */
 
@@ -25,8 +25,8 @@ import {
   hasScreen,
   type HarnessLink,
   type SessionStarterInfo,
-} from '@openartifactsai/protocol';
-import { hasOpenArtifacts } from './agent-apps/ready.ts';
+} from '@openhandoff/protocol';
+import { hasOpenHandoff } from './agent-apps/ready.ts';
 import { linkScheme, linksOf, profiledHarnesses } from './harness-profiles.ts';
 
 /** Which of `schemes` this computer has an app for. */
@@ -42,7 +42,7 @@ export interface AppLinksOptions {
   /** The harnesses to look at (default: those with a profile file). */
   harnesses?: () => string[];
   linksOf?: (harness: string) => HarnessLink[];
-  /** Whether a harness's app has Open Artifacts, `null` when that cannot be told (default: {@link hasOpenArtifacts}). */
+  /** Whether a harness's app has Open Handoff, `null` when that cannot be told (default: {@link hasOpenHandoff}). */
   ready?: (harness: string) => boolean | null;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
@@ -58,9 +58,9 @@ export interface OfferedLink extends HarnessLink {
 const SYSTEM_TIMEOUT_MS = 10_000;
 const OPENER_WAIT_MS = 5_000;
 
-/** The value of `$OPEN_ARTIFACTS_APP_LINKS`: `off`, the program to open links with, or `null` for the system's. */
+/** The value of `$OPEN_HANDOFF_APP_LINKS`: `off`, the program to open links with, or `null` for the system's. */
 export function appLinksSetting(env: NodeJS.ProcessEnv): { off: true } | { program: string | null; off?: undefined } {
-  const set = (env.OPEN_ARTIFACTS_APP_LINKS ?? '').trim();
+  const set = (env.OPEN_HANDOFF_APP_LINKS ?? '').trim();
   return /^(off|none|0|false|no)$/i.test(set) ? { off: true } : { program: set || null };
 }
 
@@ -145,7 +145,7 @@ const oneLine = (text: string, max: number): string => {
 export function linkMessage(names: { type: string; title: string }, parts: Array<string | null | undefined>): string {
   const type = oneLine(names.type, 60);
   const title = oneLine(names.title, 80);
-  const lead = ['Open Artifacts', type, title === type ? '' : title].filter(Boolean).join(' · ');
+  const lead = ['Open Handoff', type, title === type ? '' : title].filter(Boolean).join(' · ');
   return [lead, ...parts.filter((part): part is string => !!part?.trim())].join('\n\n');
 }
 
@@ -210,7 +210,7 @@ export class AppLinks {
     });
     const links = await Promise.race([this.#offered(), late]).finally(() => clearTimeout(timer));
     const offered = links.filter((link) => !skip.has(link.harness));
-    const ready = this.#options.ready ?? hasOpenArtifacts;
+    const ready = this.#options.ready ?? hasOpenHandoff;
     const missing = new Set([...new Set(offered.map((link) => link.harness))].filter((harness) => !connected.has(harness) && ready(harness) === false));
     return offered.map((link) => ({
       id: `${LINK_STARTER_PREFIX}${link.harness}:${link.id}`,
@@ -230,12 +230,12 @@ export class AppLinks {
 
   /**
    * The link to open a new session with, while an app for it is here: the first of `harness`'s; with no harness, the
-   * first of an app that has Open Artifacts as far as can be told. `connected` as in {@link starters}.
+   * first of an app that has Open Handoff as far as can be told. `connected` as in {@link starters}.
    */
   async first(harness: string | null, connected: ReadonlySet<string> = new Set()): Promise<OfferedLink | null> {
     const links = await this.#offered();
     if (harness) return links.find((link) => link.harness === harness) ?? null;
-    const ready = this.#options.ready ?? hasOpenArtifacts;
+    const ready = this.#options.ready ?? hasOpenHandoff;
     return links.find((link) => connected.has(link.harness) || ready(link.harness) === true) ?? null;
   }
 

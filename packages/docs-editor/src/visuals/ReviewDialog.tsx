@@ -1,5 +1,5 @@
-import { Button, Dialog } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { Button, Dialog } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type ReactNode } from 'react';
 import { dateLocale } from '../i18n/dates.ts';
 import { type Publication, visibleSource } from './model.ts';

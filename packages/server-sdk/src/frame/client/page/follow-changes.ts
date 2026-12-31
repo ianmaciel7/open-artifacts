@@ -7,7 +7,7 @@
 import { fromShell, hash, isRecord, loaded, pagePath, readStored, store, unstore } from './frame.ts';
 import { bringIntoView, canBeSeen } from './into-view.ts';
 
-const KEY = 'open-artifacts:follow';
+const KEY = 'open-handoff:follow';
 /** A version that comes later than this after the last one is looked at on its own. */
 const FOLLOW_MS = 600_000;
 /** After the page is shown, for what it draws itself; and after its load when the shell never shows it. */

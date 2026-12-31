@@ -1,4 +1,4 @@
-import { MAX_SCENE_DURATION_SCALE } from '@openartifactsai/motion-core';
+import { MAX_SCENE_DURATION_SCALE } from '@openhandoff/motion-core';
 import { spokenLength, type SpeechPart } from '../voiceover/speech-clock.ts';
 
 /** Whether the voiceover still fits the scenes after a change of length: a line may run this far past its scene's end. */

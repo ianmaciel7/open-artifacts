@@ -10,9 +10,9 @@ export type DocSurface = 'page' | 'read' | 'edit';
 export function surfaceAt(framed: boolean, search: string): DocSurface {
   if (!framed) return 'page';
   const params = new URLSearchParams(search);
-  const card = params.get('open_artifacts_card');
+  const card = params.get('open_handoff_card');
   if (card === 'read') return 'read';
-  return card === 'edit' || params.get('open_artifacts_embed') === '1' ? 'edit' : 'page';
+  return card === 'edit' || params.get('open_handoff_embed') === '1' ? 'edit' : 'page';
 }
 
 export const surface: DocSurface = typeof window === 'undefined' ? 'page' : surfaceAt(window.parent !== window, window.location?.search ?? '');

@@ -22,26 +22,26 @@ import {
   type OfficialKey,
   type SignedListPayload,
   type WithdrawnTemplate,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { onceAPass } from './one-pass.ts';
 import { files, readJson, writeJson } from './paths.ts';
 
 /**
- * The keys whose signature counts here: {@link OFFICIAL_KEYS}, or the JSON list in `OPEN_ARTIFACTS_OFFICIAL_KEYS` (the
+ * The keys whose signature counts here: {@link OFFICIAL_KEYS}, or the JSON list in `OPEN_HANDOFF_OFFICIAL_KEYS` (the
  * text itself, or a file), for a mirror that signs its own list and for tests. An empty list turns the check off. One
  * that cannot be read is an error, never "no check".
  */
 export function officialKeys(): readonly OfficialKey[] {
-  const given = process.env.OPEN_ARTIFACTS_OFFICIAL_KEYS?.trim();
+  const given = process.env.OPEN_HANDOFF_OFFICIAL_KEYS?.trim();
   if (!given) return OFFICIAL_KEYS;
   let value: unknown;
   try {
     value = JSON.parse(given.startsWith('[') ? given : readFileSync(given, 'utf8'));
   } catch (error) {
-    throw new Error(`OPEN_ARTIFACTS_OFFICIAL_KEYS is not a list of keys: ${(error as Error).message}`);
+    throw new Error(`OPEN_HANDOFF_OFFICIAL_KEYS is not a list of keys: ${(error as Error).message}`);
   }
   const isKey = (k: Partial<OfficialKey> | null): k is OfficialKey => !!k && typeof k.id === 'string' && (k.alg === 'p256' || k.alg === 'ed25519') && typeof k.publicKey === 'string';
-  if (!Array.isArray(value) || !value.every(isKey)) throw new Error('OPEN_ARTIFACTS_OFFICIAL_KEYS is not a list of { id, alg, publicKey }.');
+  if (!Array.isArray(value) || !value.every(isKey)) throw new Error('OPEN_HANDOFF_OFFICIAL_KEYS is not a list of { id, alg, publicKey }.');
   return value;
 }
 
@@ -187,4 +187,4 @@ const WITHDRAWN = {};
 
 /** Why a withdrawn type is not used: a sentence for the person or the agent. */
 export const withdrawnSentence = (w: WithdrawnTemplate, id: string = w.slug): string =>
-  `The template ${id} ${w.version} was withdrawn by Open Artifacts and is not used here: ${w.reason}${w.url ? ` More at ${w.url}` : ''}`;
+  `The template ${id} ${w.version} was withdrawn by Open Handoff and is not used here: ${w.reason}${w.url ? ` More at ${w.url}` : ''}`;

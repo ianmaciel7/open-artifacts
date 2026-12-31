@@ -1,6 +1,6 @@
 /** A small picture of each chart kind, in the color of the text around it. */
 
-import { renderChartSvg, setChartDisplayKind, type ChartDisplayKind, type ChartSeriesSpec, type ChartSpec } from '@openartifactsai/slides-core';
+import { renderChartSvg, setChartDisplayKind, type ChartDisplayKind, type ChartSeriesSpec, type ChartSpec } from '@openhandoff/slides-core';
 
 /** Drawn this many times larger than it shows, where a chart has room for all of its parts. */
 const SCALE = 10;

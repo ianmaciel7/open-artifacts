@@ -1,4 +1,4 @@
-import type { DownloadsCapability } from '@openartifactsai/runtime';
+import type { DownloadsCapability } from '@openhandoff/runtime';
 import { useSyncExternalStore } from 'react';
 
 const noop = (): void => {};

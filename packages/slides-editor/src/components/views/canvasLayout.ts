@@ -9,7 +9,7 @@
  * directly.
  */
 
-import type { SectionEntry, SectionGroup } from '@openartifactsai/slides-core';
+import type { SectionEntry, SectionGroup } from '@openhandoff/slides-core';
 
 /** Width of one slide tile. */
 export const TILE_W = 480;

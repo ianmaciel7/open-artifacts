@@ -1,8 +1,8 @@
 /** Which controls an artifact card has while it is the one thing selected, in the format bar and in Properties. */
 
-import { canEditInCard } from '@openartifactsai/editor-kit/card-in-use';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
-import { cardLink } from '@openartifactsai/slides-core';
+import { canEditInCard } from '@openhandoff/editor-kit/card-in-use';
+import type { LinkedArtifact } from '@openhandoff/runtime';
+import { cardLink } from '@openhandoff/slides-core';
 import { isStandardFace } from './card-face.ts';
 import { cardDestination, coversSlide, placeIn, showsLive, type CardHost, type CardNode } from './cards.ts';
 

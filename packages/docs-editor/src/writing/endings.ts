@@ -1,7 +1,7 @@
 /** Inline ghost-text sentence endings powered by `sample` (opt-in, Tab to accept, Escape to dismiss). */
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';

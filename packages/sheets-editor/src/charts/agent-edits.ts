@@ -1,4 +1,4 @@
-import type { CopiedWidgetNode } from '@openartifactsai/sheets-core';
+import type { CopiedWidgetNode } from '@openhandoff/sheets-core';
 import type { ChartInputs } from '../chart-frame/messages.ts';
 import type { ChartChangeOutcome } from '../messages/charts.ts';
 import type { AgentAskedByPage, AgentThatMayBeAway } from '../state/controller.ts';

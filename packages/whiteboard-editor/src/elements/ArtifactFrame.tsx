@@ -1,11 +1,11 @@
 import { uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { watchCardInUse } from '@openartifactsai/editor-kit/card-in-use';
-import { watchCardEscape } from '@openartifactsai/editor-kit/part-report';
-import { useCardInput, useCardPart } from '@openartifactsai/editor-kit/react';
+import { watchCardInUse } from '@openhandoff/editor-kit/card-in-use';
+import { watchCardEscape } from '@openhandoff/editor-kit/part-report';
+import { useCardInput, useCardPart } from '@openhandoff/editor-kit/react';
 import { useCardInUse } from '../state/card-in-use.ts';
 import { Maximize2, X } from 'lucide-react';
-import { isElementLocked, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { isElementLocked, type LinkElement } from '@openhandoff/whiteboard-core';
 import { connectAskScale, connectionOverlay } from '../lib/link-connection.ts';
 import { awaitingCardSize, watchCardSize } from '../services/card-size.ts';
 import { canEditBoard } from '../services/actions.ts';

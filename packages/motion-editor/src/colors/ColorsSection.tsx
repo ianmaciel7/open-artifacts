@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, type ReactElement } from 'react';
-import { ColorPicker, ContrastBadge, Section } from '@openartifactsai/ui';
-import { baseColorLabels, baseColorRows, baseColorsShown, type BaseColor, type BaseColorRow, type RecoloredColor } from '@openartifactsai/motion-core';
+import { ColorPicker, ContrastBadge, Section } from '@openhandoff/ui';
+import { baseColorLabels, baseColorRows, baseColorsShown, type BaseColor, type BaseColorRow, type RecoloredColor } from '@openhandoff/motion-core';
 import { useCameUp } from '../engine/came-up.ts';
 import { ResetButton } from '../layers/AppearanceGroup.tsx';
 import { paintColor, settleColor, useColorEdit } from './actions.ts';

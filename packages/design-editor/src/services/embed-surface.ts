@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { watchPagePresence } from '@openartifactsai/editor-kit';
+import { watchPagePresence } from '@openhandoff/editor-kit';
 import { embedSurface, type EmbedSurface } from '../lib/embed-surface.ts';
 import { useView } from '../state/view.ts';
 

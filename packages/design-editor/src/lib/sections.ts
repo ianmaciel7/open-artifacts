@@ -1,4 +1,4 @@
-import { expandNotesToGroups, groupItems, isLockedObject, pageOf, type Canvas, type CanvasNote, type Rect } from '@openartifactsai/design-core';
+import { expandNotesToGroups, groupItems, isLockedObject, pageOf, type Canvas, type CanvasNote, type Rect } from '@openhandoff/design-core';
 import { noteBounds, rotatedNoteBounds } from './notes.ts';
 
 export function nextSectionName(canvas: Canvas): string {

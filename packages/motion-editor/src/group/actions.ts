@@ -5,10 +5,10 @@
 
 import { uiText } from '../i18n/labels.ts';
 import { distributeOffsets } from './picks.ts';
-import { alignInfo, alignOffsets, announce, type AlignAction } from '@openartifactsai/editor-kit';
-import { removeLaidItem, upsertLaidItem, laidHasRoom, newLaidId, type LaidItem, type LaidRecord } from '@openartifactsai/motion-core';
-import { flattenLayers } from '@openartifactsai/motion-stage/layers';
-import { toast } from '@openartifactsai/ui';
+import { alignInfo, alignOffsets, announce, type AlignAction } from '@openhandoff/editor-kit';
+import { removeLaidItem, upsertLaidItem, laidHasRoom, newLaidId, type LaidItem, type LaidRecord } from '@openhandoff/motion-core';
+import { flattenLayers } from '@openhandoff/motion-stage/layers';
+import { toast } from '@openhandoff/ui';
 import { joinUndo } from '../engine/undo.ts';
 import { changeLaid, previewLaid, selectLaid, shownLaid, useLaidUi } from '../laid/state.ts';
 import { deleteDuplicate, dropDuplicate, duplicateLayers } from '../layers/copies.ts';

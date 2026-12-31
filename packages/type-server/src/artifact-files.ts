@@ -10,7 +10,7 @@
 import { existsSync, type Dirent } from 'node:fs';
 import { readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, join, relative, resolve, sep } from 'node:path';
-import { readWhole, WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { readWhole, WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { DocStore, docDirOf } from './docs/store.ts';
 import { drawingIds } from './docs/visuals.ts';
 import { ArtifactStore } from './store.ts';
@@ -105,7 +105,7 @@ export async function deleteAsset(root: string, given: string | undefined): Prom
 }
 
 /** What `open` writes as a new artifact folder's `.gitignore`. */
-export const ARTIFACT_GITIGNORE = `# Open Artifacts: this machine's state, not the artifact.
+export const ARTIFACT_GITIGNORE = `# Open Handoff: this machine's state, not the artifact.
 _agent/
 history/
 .artifact*

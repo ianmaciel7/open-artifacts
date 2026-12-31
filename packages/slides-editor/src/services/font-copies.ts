@@ -1,7 +1,7 @@
 /** Copies of installed fonts, made once a font has been in use for a moment, so that other people see it too. */
 
-import { isTooLarge, type FontAssets } from '@openartifactsai/editor-kit';
-import { googleFontStylesheetUrl, lookupGoogleFont } from '@openartifactsai/ui';
+import { isTooLarge, type FontAssets } from '@openhandoff/editor-kit';
+import { googleFontStylesheetUrl, lookupGoogleFont } from '@openhandoff/ui';
 import { usedFamilies } from '../lib/font-use.ts';
 import { faceNamed, googleFont, webSafeFont } from '../lib/fonts.ts';
 import { hasWholeCopy } from '../lib/missing-fonts.ts';

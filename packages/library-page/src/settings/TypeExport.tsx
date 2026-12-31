@@ -4,7 +4,7 @@
  * type. One that does not pass the share check is not zipped: a dialog says what it lacks and gives the prompt that
  * has the person's agent fix it. Settings → Types and a template's details in Templates both offer it.
  */
-import type { TypesPackJson } from '@openartifactsai/protocol';
+import type { TypesPackJson } from '@openhandoff/protocol';
 import { useState, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { CopyBlock, download, errorCode, errorText, useSettings } from './shared.tsx';

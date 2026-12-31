@@ -26,7 +26,7 @@ Give the next clue its own line. Leave 16px (`space-4`) between specimens and 24
 
 > The tide is low. Look for a violet star under the ledge.
 
-<!-- open-artifacts:usage (generated, do not edit) -->
+<!-- open-handoff:usage (generated, do not edit) -->
 ## Consuming this system (generated — do not edit)
 
 Load the compiled tokens; every token is a CSS custom property and every text style a class:
@@ -52,4 +52,4 @@ Text styles are classes: `<h1 class="species">`.
 - `api/components/RecordButton.md` — RecordButton
 - `api/components/Specimen.md` — Specimen
 - `api/README.md` — Tidepool — agent reference
-<!-- /open-artifacts:usage -->
+<!-- /open-handoff:usage -->

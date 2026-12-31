@@ -1,4 +1,4 @@
-import { ChromeMenuItem, ChromeMenuSeparator } from '@openartifactsai/editor-kit/react';
+import { ChromeMenuItem, ChromeMenuSeparator } from '@openhandoff/editor-kit/react';
 import { Copy, CopyPlus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { focusTextIfLost } from '../editor/focus-keys.ts';

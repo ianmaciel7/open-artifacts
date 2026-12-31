@@ -1,8 +1,8 @@
 /** Builds the Motion editor into the type server's asset folder. */
 
 import tailwindcss from '@tailwindcss/vite';
-import { motionExportScripts } from '@openartifactsai/motion-export/vite';
-import { motionStageRuntime } from '@openartifactsai/motion-stage/vite';
+import { motionExportScripts } from '@openhandoff/motion-export/vite';
+import { motionStageRuntime } from '@openhandoff/motion-stage/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 

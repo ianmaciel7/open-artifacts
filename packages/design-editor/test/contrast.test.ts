@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Backdrop } from '@openartifactsai/dc';
+import type { Backdrop } from '@openhandoff/dc';
 import { contrastVerdict, groundColor, isLargeText, ratioFigure } from '../src/lib/contrast.ts';
 import { inkSamples, readableInk } from '../src/lib/readable-ink.ts';
 

@@ -42,7 +42,7 @@ import {
   type TextNode,
   type VideoSpec,
 } from './model.ts';
-import type { VideoLink } from '@openartifactsai/protocol/video-links';
+import type { VideoLink } from '@openhandoff/protocol/video-links';
 import { hasPickedHighlight, highlightInInk } from './highlight.ts';
 import { dropLineLook } from './line-looks.ts';
 import { isBulletMarker, numberMarker } from './list-markers.ts';

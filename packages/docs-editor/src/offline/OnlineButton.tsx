@@ -1,5 +1,5 @@
-import { TipButton } from '@openartifactsai/editor-kit/react';
-import { useFocusReturn } from '@openartifactsai/ui';
+import { TipButton } from '@openhandoff/editor-kit/react';
+import { useFocusReturn } from '@openhandoff/ui';
 import type { ComponentProps, ReactNode } from 'react';
 
 /** A button that is off for as long as there is a reason in `held`, which is then its tip. */

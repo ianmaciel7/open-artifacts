@@ -15,8 +15,8 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { arrowBoundsBox, boardPointTarget, commentAreaCover, elementBounds, type BoardElement, type Box, type ElementId } from '@openartifactsai/whiteboard-core';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { arrowBoundsBox, boardPointTarget, commentAreaCover, elementBounds, type BoardElement, type Box, type ElementId } from '@openhandoff/whiteboard-core';
 import { surfaceRef } from '../canvas/surface.ts';
 import { areaCommentDraft, boardComments, itemCommentDraft, leaveCommentMode, pointCommentDraft, useCommentDrag, useComments } from '../collab/comments.ts';
 import { currentPickedWords } from '../collab/word-pick.ts';

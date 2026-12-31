@@ -7,7 +7,7 @@ import { inCard } from '../app/embedded.ts';
 import { PHONE_QUERY, useMedia } from '../app/media.ts';
 import { slotViews } from '../app/slots.ts';
 import { Slot } from './Slot.tsx';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 const ON_PHONE = ['tabs-picker'];
 

@@ -1,6 +1,6 @@
 /** Text broken into lines by hand keeps them: `text-wrap: pretty` is for text that wraps by itself. */
 
-import type { ListNode, Run, TextBoxNode, TextNode } from '@openartifactsai/slides-core';
+import type { ListNode, Run, TextBoxNode, TextNode } from '@openhandoff/slides-core';
 
 const breaks = (runs: readonly Run[]): boolean => runs.some((run) => run.text.includes('\n'));
 

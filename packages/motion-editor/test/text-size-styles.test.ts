@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { TextSizeStyle } from '@openartifactsai/motion-core';
+import type { TextSizeStyle } from '@openhandoff/motion-core';
 import { sizeRowPreviewPx, sizeStyleChanges, sizeStyleRows, wornSizeStyle } from '../src/layers/text-size-styles.ts';
 
 const size = (name: TextSizeStyle['name'], px: number, extra: Partial<TextSizeStyle> = {}): TextSizeStyle => ({ name, px, weight: 400, italic: 0, leading: 1.2, tracking: 0, ...extra });

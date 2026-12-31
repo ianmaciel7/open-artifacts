@@ -6,7 +6,7 @@
  */
 
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { noteToolbarFocus } from '../lib/popup-focus.ts';
 import { clearerSide, sideFits, underSelection, type ScreenBox } from '../lib/floating.ts';
 import { stageRoot } from '../services/stage-measure.ts';
@@ -57,7 +57,7 @@ export function StripSeat({ strip, left, limit, top, placed, shift, room, sideKe
       width: strip.current.offsetWidth,
       height: room.height,
       words: lineBoxes(root),
-      pictures: Array.from(root.querySelectorAll('.open-artifacts-img'), (picture) => picture.getBoundingClientRect()),
+      pictures: Array.from(root.querySelectorAll('.open-handoff-img'), (picture) => picture.getBoundingClientRect()),
     });
     kept.current = null;
     setChosen({ key: sideKey, side });
@@ -72,7 +72,7 @@ export function StripSeat({ strip, left, limit, top, placed, shift, room, sideKe
   return (
     <div
       ref={strip}
-      data-open-artifacts-format-bar
+      data-open-handoff-format-bar
       onFocus={(event) => noteToolbarFocus(event.target)}
       data-measuring={measuring || undefined}
       className={cn('pointer-events-none fixed z-30 flex', aside && 'opacity-0 **:pointer-events-none!')}

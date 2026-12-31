@@ -8,7 +8,7 @@
  * and asks again who there is: sessions come and go while a form is filled in.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import type { SessionModelsResult } from '@openartifactsai/protocol';
+import type { SessionModelsResult } from '@openhandoff/protocol';
 import { keepLastModel, lastModels, modelGroups, modelPick, offersAppDefault, type HandOverChoices, type ModelPick } from '../hand-over.ts';
 import type { Translate } from '../i18n.ts';
 import { Icon, ICON } from '../look.tsx';

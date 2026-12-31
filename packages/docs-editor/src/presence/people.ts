@@ -1,9 +1,9 @@
 /** The people (and the agent) here, as the avatars, tab dots and carets draw them. */
-import { AGENT_COLOR, peerColorFor, type PeerView } from '@openartifactsai/editor-kit';
-import { CHROME_PEER_KEY, type ChromePeer, MAX_CHROME_PEERS } from '@openartifactsai/runtime';
+import { AGENT_COLOR, peerColorFor, type PeerView } from '@openhandoff/editor-kit';
+import { CHROME_PEER_KEY, type ChromePeer, MAX_CHROME_PEERS } from '@openhandoff/runtime';
 import type { AgentPresenceState } from './agent-presence.ts';
 import type { DocsPresence } from './places.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** Id of the agent's entry when it is not in the room itself. */
 export const AGENT_ENTRY = 'agent';

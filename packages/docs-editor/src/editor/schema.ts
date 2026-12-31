@@ -4,7 +4,7 @@
  * `suggestIns` / `suggestDel` / `suggestFormat` mark.
  */
 import { type DOMOutputSpec, type Mark, type Node as PMNode, type NodeSpec, type MarkSpec, Schema } from 'prosemirror-model';
-import { colorParts, lightTextOn, type ThemeFill, type ThemeInk, textColorOf, DEVICE_FONTS, type DocFont, footnoteKeyOf, hostedVideoAttrs, hostedVideoOf, isDeviceFont, isDocFont, isFontSize, PARAGRAPH_STYLES, type ParagraphStyle, readFormatChanges, storedBlockStyle, TABLE_STYLES, videoStills, webFontBySlug } from '@openartifactsai/docs-core';
+import { colorParts, lightTextOn, type ThemeFill, type ThemeInk, textColorOf, DEVICE_FONTS, type DocFont, footnoteKeyOf, hostedVideoAttrs, hostedVideoOf, isDeviceFont, isDocFont, isFontSize, PARAGRAPH_STYLES, type ParagraphStyle, readFormatChanges, storedBlockStyle, TABLE_STYLES, videoStills, webFontBySlug } from '@openhandoff/docs-core';
 import { isAllowedHref, normalizeHref } from '../selbar/link-url.ts';
 import type { EditorView } from 'prosemirror-view';
 import { ensureWebFontLoaded } from '../page/web-fonts.ts';

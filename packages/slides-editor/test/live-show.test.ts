@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, pinNode, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, pinNode, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { cardFace } from '../src/lib/card-face.ts';
 import { setCardMode } from '../src/lib/cards.ts';
 import { hasLiveFrame, mountedSlides, slideAhead, walkedAddress, walksDeck } from '../src/lib/live-show.ts';
 
-const link = (name: string): string => `open-artifacts://artifact/art_a12345678${name}`;
+const link = (name: string): string => `open-handoff://artifact/art_a12345678${name}`;
 const card = (href: string, rect: [number, number, number, number], live?: 'read'): SlideNode => {
   const [x, y, w, h] = rect;
   return pinNode(setCardMode(pinNode(cardFace(href, 'row', 'light'), { x, y, w, h }, false) as Parameters<typeof setCardMode>[0], live), { x, y, w, h }, false);
@@ -70,7 +70,7 @@ describe('walking a deck inside the show', () => {
   });
 
   it('asks the page of the deck to listen, at the same place', () => {
-    assert.equal(walkedAddress('http://127.0.0.1:9001/a/art_1?toolbar=0#slide-~a'), 'http://127.0.0.1:9001/a/art_1?toolbar=0&open_artifacts_embed=1#slide-~a');
+    assert.equal(walkedAddress('http://127.0.0.1:9001/a/art_1?toolbar=0#slide-~a'), 'http://127.0.0.1:9001/a/art_1?toolbar=0&open_handoff_embed=1#slide-~a');
   });
 });
 

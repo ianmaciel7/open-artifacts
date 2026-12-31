@@ -3,7 +3,7 @@
  * A host can supply its own strings, or just name the language it wants.
  */
 
-import { setKitLanguage } from '@openartifactsai/editor-kit/language';
+import { setKitLanguage } from '@openhandoff/editor-kit/language';
 
 export const languages = [
   'am', 'bho', 'bn', 'da', 'de-DE', 'es-419', 'es-ES', 'fi', 'fil', 'fr-FR', 'gu', 'ha', 'hi-IN', 'id-ID', 'it-IT',
@@ -119,7 +119,7 @@ export function uiFormat(parts: TemplateStringsArray, ...values: (string | numbe
 }
 
 export async function loadLanguage(): Promise<void> {
-  const host = (window as Window & { openArtifactsDesignLanguage?: HostLanguage }).openArtifactsDesignLanguage;
+  const host = (window as Window & { openHandoffDesignLanguage?: HostLanguage }).openHandoffDesignLanguage;
   active = await dictionaryFor({ host, search: location.search, frameName: window.parent === window ? undefined : window.name }, async (lang, signal) => {
     const response = await fetch(`./locales/${lang}.json`, { signal, credentials: 'same-origin' });
     return response.ok ? response.json() : null;

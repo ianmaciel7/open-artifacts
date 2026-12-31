@@ -1,4 +1,4 @@
-import type { FilmView } from '@openartifactsai/motion-core';
+import type { FilmView } from '@openhandoff/motion-core';
 import { EDIT_LIFETIME, textToResume, type FocusedText } from '../text/restart-model.ts';
 
 export interface ResumePlace extends FilmView {

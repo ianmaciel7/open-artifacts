@@ -12,8 +12,8 @@ import {
   slideIdFromPath,
   slidePath,
   type SlideNode,
-} from '@openartifactsai/slides-core';
-import { isArtifactError } from '@openartifactsai/runtime';
+} from '@openhandoff/slides-core';
+import { isArtifactError } from '@openhandoff/runtime';
 import { applyRemote, flush } from '../services/sync.ts';
 import { fileMark, importBatches, planImport } from './import-plan.ts';
 import type { ImportStage } from './import-progress.ts';

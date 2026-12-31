@@ -3,7 +3,7 @@
  * and the tables `status.ts` keys by kind. Kept apart so the section's shared code only names them.
  */
 
-import type { MediaKindOffer, MediaSecondsRange } from '@openartifactsai/protocol';
+import type { MediaKindOffer, MediaSecondsRange } from '@openhandoff/protocol';
 
 /** The kinds this file speaks for. */
 export type ClipKind = 'music' | 'sfx' | 'video';

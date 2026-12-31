@@ -2,7 +2,7 @@
 /**
  * Builds everything the type server serves into `dist/server/`:
  *
- *   dist/server/cli.mjs                 the `open-artifacts-type-server` CLI and type server (one file, Node ≥ 22)
+ *   dist/server/cli.mjs                 the `open-handoff-type-server` CLI and type server (one file, Node ≥ 22)
  *   dist/server/motion-tools.html       the page the CLI's `stills` draws a motion artifact's stills in (headless Chromium)
  *   dist/server/support.js              the board runtime loaded by every artboard
  *   dist/server/editors/<type>/         each editor page (Vite)
@@ -125,8 +125,8 @@ async function buildCli() {
     logLevel: 'warning',
   });
   await chmod(outfile, 0o755);
-  // The workbook engine, read from beside the bundle (`@openartifactsai/wasm-sheets/node`).
-  await cp(join(ROOT, 'packages/wasm-sheets/generated/open_artifacts_sheets_bg.wasm'), join(OUT, 'sheets.wasm'));
+  // The workbook engine, read from beside the bundle (`@openhandoff/wasm-sheets/node`).
+  await cp(join(ROOT, 'packages/wasm-sheets/generated/open_handoff_sheets_bg.wasm'), join(OUT, 'sheets.wasm'));
   // The page `stills` loads a motion artifact into in a headless Chromium: the stage runtime and its driver, in one file.
   const { buildToolsPage } = await import('../packages/motion-stage/src/build.ts');
   const { STILLS_TOOLS_PAGE } = await import('../packages/motion-stage/src/stills.ts');
@@ -267,7 +267,7 @@ async function buildMediaProviders() {
   });
   await chmod(outfile, 0o755);
   const pkg = JSON.parse(await readFile(join(ROOT, 'packages/media-providers/package.json'), 'utf8'));
-  const published = { name: pkg.name, version: pkg.version, description: pkg.description, type: 'module', bin: { 'open-artifacts-media': 'media.mjs' }, license: pkg.license };
+  const published = { name: pkg.name, version: pkg.version, description: pkg.description, type: 'module', bin: { 'open-handoff-media': 'media.mjs' }, license: pkg.license };
   await writeFile(join(dir, 'package.json'), `${JSON.stringify(published, null, 2)}\n`);
   await cp(join(ROOT, 'packages/media-providers/README.md'), join(dir, 'README.md'));
 }

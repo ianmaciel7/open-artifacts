@@ -3,8 +3,8 @@
  * so a pick made just after another, an undo, or a take-back reads and writes here.
  */
 
-import { errorToast, toast } from '@openartifactsai/ui';
-import { MAX_MODULES, isModuleDocument, moduleDocumentPath } from '@openartifactsai/motion-core';
+import { errorToast, toast } from '@openhandoff/ui';
+import { MAX_MODULES, isModuleDocument, moduleDocumentPath } from '@openhandoff/motion-core';
 import { filmSource, writeFilmDocument } from '../host/live-film.ts';
 import { useFilm } from '../stores/film.ts';
 import { agentName, useWorking } from '../stores/working.ts';

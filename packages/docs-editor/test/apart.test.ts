@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyOps, blockText, type DocState, parseMarkdown, subtreeIds, suggestionAsOf, walk } from '@openartifactsai/docs-core';
+import { applyOps, blockText, type DocState, parseMarkdown, subtreeIds, suggestionAsOf, walk } from '@openhandoff/docs-core';
 import { rejoin, type Rejoined, unaccounted } from '../src/sync/apart.ts';
 import { diffPage } from '../src/sync/diff.ts';
 import { docToPage, type PageNode } from '../src/sync/page.ts';

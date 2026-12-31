@@ -12,7 +12,7 @@ export const ARTIFACT_SEARCH_PAGE = 10;
 
 export interface ArtifactMatch {
   id: string;
-  /** Its address (`open-artifacts://artifact/<id>`). */
+  /** Its address (`open-handoff://artifact/<id>`). */
   href: string;
   title: string;
   /** Its type's id (`slides`, `docs` and so on). */

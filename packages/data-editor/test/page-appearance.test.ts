@@ -76,9 +76,9 @@ describe('find highlight and panel wording', () => {
   it('paints the current match apart from the others, underlined', () => {
     const css = read('styles.css');
     const rule = (name: string): string => new RegExp(`::highlight\\(${name}\\) \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
-    assert.match(rule('open-artifacts-find'), /rgb\(255 213 0\)/);
-    assert.match(rule('open-artifacts-find-current'), /rgb\(196 86 0\).*underline.*max\(2px, 0\.08em\)/);
-    assert.match(css, /svg text \*::highlight\(open-artifacts-find-current\) \{ background-color: rgb\(255 150 50\)/);
+    assert.match(rule('open-handoff-find'), /rgb\(255 213 0\)/);
+    assert.match(rule('open-handoff-find-current'), /rgb\(196 86 0\).*underline.*max\(2px, 0\.08em\)/);
+    assert.match(css, /svg text \*::highlight\(open-handoff-find-current\) \{ background-color: rgb\(255 150 50\)/);
   });
 
   it('names the white look and the monospace font in full', () => {

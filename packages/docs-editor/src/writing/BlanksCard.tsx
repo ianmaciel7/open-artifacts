@@ -1,7 +1,7 @@
 /** Floating popover for filling an active `[blank]` placeholder. */
-import { Card } from '@openartifactsai/editor-kit/react';
-import { isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { Card } from '@openhandoff/editor-kit/react';
+import { isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { LoaderCircle, Sparkles, X } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 import { currentView } from '../editor/format.ts';

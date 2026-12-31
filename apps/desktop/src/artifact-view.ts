@@ -1,5 +1,5 @@
-import type { Harness } from '@openartifactsai/harness-kit';
-import type { EmbedArtifactOptions, EmbedSavedState, EmbedTransport, HostTheme } from '@openartifactsai/harness-kit/embed';
+import type { Harness } from '@openhandoff/harness-kit';
+import type { EmbedArtifactOptions, EmbedSavedState, EmbedTransport, HostTheme } from '@openhandoff/harness-kit/embed';
 import type { Session, WebContents, WebFrameMain } from 'electron';
 import { NOT_LENT, type DeviceGate } from './devices.ts';
 import type { OriginAllowlist, SiteSignIn } from './navigation.ts';
@@ -50,15 +50,15 @@ export interface SiteNavigationOptions {
  *
  * Electron only through the objects the caller passes (a view's `webContents`, a session) and `WebContentsView`.
  */
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
-import { WORK_HERE_PARAMS } from '@openartifactsai/protocol';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
+import { WORK_HERE_PARAMS } from '@openhandoff/protocol';
 import { WebContentsView, nativeTheme } from 'electron';
 import { decide, decideServer, httpish, serverSubframeAllowed, siteSignIn, subframeAllowed, worksLocal } from './navigation.ts';
 
 /** The views' own storage: nothing the window keeps (or a page sets) is shared with it. */
-export const PARTITION = 'persist:open-artifacts-pages';
+export const PARTITION = 'persist:open-handoff-pages';
 /** The sites' pages (published artifacts, a site's home page): a partition of their own, apart from the local pages'. */
-export const SERVER_PARTITION = 'persist:open-artifacts-servers';
+export const SERVER_PARTITION = 'persist:open-handoff-servers';
 /**
  * The permissions a page gets without being asked about (and only on an allowed origin): writing to the clipboard, and
  * full screen (a deck's Present → Full screen, a motion piece's player): refused, `requestFullscreen()` never settles
@@ -86,8 +86,8 @@ export const STAYED: EmbedSavedState = { state: 'unsaved', leaveLosesWork: true 
 /** The status of a page kept for its unsaved work once the connection is back: only one that cannot go on asks for Reload. */
 export const keptStatus = (channel: Channel | undefined) => (channel === 'open' ? 'ready' : channel === 'away' ? 'reconnecting' : 'stale');
 
-/** `open-artifacts://artifact/<id>`. */
-export const artifactLink = (id: string) => `open-artifacts://artifact/${id}`;
+/** `open-handoff://artifact/<id>`. */
+export const artifactLink = (id: string) => `open-handoff://artifact/${id}`;
 
 /**
  * Permissions for every page in a partition: clipboard writes and full screen from an origin `allows` lets in; with

@@ -1,5 +1,5 @@
 // End-to-end test of Settings → Models' media part on the daemon's home page, in Chrome: a real daemon
-// (`open-artifacts daemon run`, from source, in a temporary home) with the built-in types, and a fake command source
+// (`open-handoff daemon run`, from source, in a temporary home) with the built-in types, and a fake command source
 // (packages/daemon/test/fixtures/media-source.mjs: silent WAVs, a fixed transcript, grey PNGs) standing for a vendor.
 // Nothing here reaches a service: the providers package is never run, the registry it would download from is a closed
 // port, and the key variables a person may have are removed.
@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import { createServer as createNetServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, createHarness, readDaemon } from '@openartifactsai/harness-kit';
+import { api, createHarness, readDaemon } from '@openhandoff/harness-kit';
 import { silentWav } from '../packages/daemon/src/media/service.ts';
 import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
@@ -36,7 +36,7 @@ import { browserOff, removeTmp, repoRoot, target, tmpDir } from './lib/target.mj
 
 const T = { timeout: 90000 };
 const IGNORE = [/favicon\.ico/];
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'packages', 'daemon', 'test', 'fixtures', 'media-source.mjs');
 // The command line as the person types it: the path quoted, so a folder with a space in it stays one word.
 const COMMAND = `node "${FIXTURE}"`;
@@ -130,18 +130,18 @@ describe("Settings → Models' media part on the home page", { skip: skip() }, (
       ...process.env,
       HOME: path.join(root, 'user-home'),
       XDG_CACHE_HOME: path.join(root, 'cache'),
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: target,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_BUILTIN_TYPES: target,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
       // A download of the providers package would fail at once: nothing listens there.
-      OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/',
+      OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/',
       npm_config_registry: 'http://127.0.0.1:9/',
       // Settings reads the official site: here a port nobody listens on, so nothing leaves this computer.
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
     };
-    for (const name of ['OPEN_ARTIFACTS_USER_TYPES', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY', 'OPEN_ARTIFACTS_MODELS', 'OPEN_ARTIFACTS_MEDIA_PROVIDERS', 'OPEN_ARTIFACTS_CONNECTORS']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_USER_TYPES', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY', 'OPEN_HANDOFF_MODELS', 'OPEN_HANDOFF_MEDIA_PROVIDERS', 'OPEN_HANDOFF_CONNECTORS']) delete ctx.env[name];
     // Keys a person may have in their shell: offered by the page when set, so none here.
     for (const name of Object.keys(ctx.env)) if (/_API_KEY$|^OPENAI_|^ELEVENLABS_|^GEMINI_|^GOOGLE_/.test(name)) delete ctx.env[name];
     fs.mkdirSync(ctx.env.HOME);
@@ -400,7 +400,7 @@ describe("Settings → Models' media part on the home page", { skip: skip() }, (
     assert.deepEqual(saved, { kinds: ['speech'], tool: { server: 'host:studio', name: 'say_block' }, map });
     const caller = { harness: 'e2e', session: 'media-ui', workspace: ctx.workspace };
     const artifact = args => api(ctx.state, 'tools.call', { name: 'Artifact', arguments: args, caller });
-    const page = await artifact({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Studio', open: 'never' });
+    const page = await artifact({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Studio', open: 'never' });
     const result = await artifact({ action: 'call', url: page.url, name: 'media', args: { kind: 'speech', lines: [{ text: 'Hello' }] } });
     assert.equal(result.error, undefined, JSON.stringify(result));
     assert.equal(result.clips[0].dur, 1);

@@ -1,9 +1,9 @@
 /** Over a live link card while the person works in it. */
 
 import { useEffect, useReducer } from 'react';
-import { nodeAt } from '@openartifactsai/slides-core';
-import { cardEditsOriginal } from '@openartifactsai/editor-kit/card-in-use';
-import { CardInUseBar } from '@openartifactsai/editor-kit/react';
+import { nodeAt } from '@openhandoff/slides-core';
+import { cardEditsOriginal } from '@openhandoff/editor-kit/card-in-use';
+import { CardInUseBar } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import { artifactName } from '../lib/artifact-words.ts';
 import { cardDestination, coversSlide, isCard, placeIn } from '../lib/cards.ts';

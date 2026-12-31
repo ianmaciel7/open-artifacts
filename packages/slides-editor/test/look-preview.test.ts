@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { endLookPreview, hoverLook } from '../src/components/stage/look-preview.ts';
 import { useStageGesture } from '../src/components/stage/store.ts';
 

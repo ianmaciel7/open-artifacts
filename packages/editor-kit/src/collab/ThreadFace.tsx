@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from 'react';
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { useAuthorColor } from './author-colors.tsx';
 import { initials, RobotGlyph } from './cds/cds.tsx';
 import { PIN_SIZE, pinColors, threadAuthor } from './pin-face.ts';

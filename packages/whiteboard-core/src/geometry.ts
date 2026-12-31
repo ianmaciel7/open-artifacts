@@ -5,7 +5,7 @@
  *
  * The numeric parts (bounds, the drawn arrow polyline, the camera,
  * rotation, section title scales, the grid layout) run in WebAssembly
- * (`crates/open-artifacts-wb-geom/src/geometry.rs`); text size estimates and the
+ * (`crates/open-handoff-wb-geom/src/geometry.rs`); text size estimates and the
  * element dispatch stay here.
  *
  * Everything here is pure. Sizes the page measured in the DOM come in as an
@@ -15,7 +15,7 @@
  * here pass the measured sizes through.
  */
 
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { arrowLabelBox, offLineArrowLabelBox, type ArrowLabelBox, type LabelMeasure } from './arrows/labels.ts';
 import { arrowGeometry, type ArrowGeometry, type ElementLayoutBoxResolver } from './arrows/layout.ts';
 import { detouredLine } from './arrows/detours.ts';

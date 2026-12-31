@@ -4,7 +4,7 @@
  * the pictures the clipboard also carries.
  */
 
-import { shortcutLetter } from '@openartifactsai/ui/keys';
+import { shortcutLetter } from '@openhandoff/ui/keys';
 
 /** How long after the key its paste counts as plain, in milliseconds. */
 const PLAIN_PASTE_WINDOW = 1000;

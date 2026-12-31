@@ -8,10 +8,10 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
-import type { Viewer } from '@openartifactsai/runtime/capabilities';
-import type { DocCallRequest, DocFrame } from '@openartifactsai/runtime/doc-api';
-import { blockText } from '@openartifactsai/docs-core';
-import { linkSynced, STORE_ACTIONS, type StoreApplyRequest, type StoreFileMap, type StoreMergeResult, type StoreWrite } from '@openartifactsai/protocol';
+import type { Viewer } from '@openhandoff/runtime/capabilities';
+import type { DocCallRequest, DocFrame } from '@openhandoff/runtime/doc-api';
+import { blockText } from '@openhandoff/docs-core';
+import { linkSynced, STORE_ACTIONS, type StoreApplyRequest, type StoreFileMap, type StoreMergeResult, type StoreWrite } from '@openhandoff/protocol';
 import { runDocAction } from '../src/docs/actions.ts';
 import { birth } from '../src/docs/calls.ts';
 import { DocHost } from '../src/docs/host.ts';
@@ -28,7 +28,7 @@ after(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 const folder = (): string => {
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-store-apply-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-store-apply-'));
   dirs.push(dir);
   return dir;
 };

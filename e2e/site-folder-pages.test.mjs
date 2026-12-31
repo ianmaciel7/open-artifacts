@@ -41,7 +41,7 @@ const IGNORE = [/favicon\.ico/, /HTTP 40[13]/, /status of 40[13]/];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shots = screenshots();
 const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
-const LIBRARY = '[data-site-library] [data-testid=open-artifacts-page]';
+const LIBRARY = '[data-site-library] [data-testid=open-handoff-page]';
 const TITLE = '[data-testid=folder-title]';
 const SHARE = '[data-folder-share-dialog]';
 const RAIL = 'nav.oa-f-rail';
@@ -92,12 +92,12 @@ async function startSite(dir, env = {}) {
   };
   /** A Library API route as `email`: its JSON (a POST with `body`). */
   site.api = async (email, route, body) => {
-    const answer = await site.as(email, `/api/open-artifacts.${route}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const answer = await site.as(email, `/api/open-handoff.${route}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
     const text = await answer.text();
     assert.ok(answer.ok, `${route} as ${email}: ${answer.status} ${text}`);
     return JSON.parse(text);
   };
-  const me = await site.as(ANN, '/api/open-artifacts.auth.me');
+  const me = await site.as(ANN, '/api/open-handoff.auth.me');
   assert.equal(me.status, 200);
   const session = (me.headers.getSetCookie?.() ?? []).map(line => line.split(';')[0]).find(pair => pair.startsWith('oa_session='));
   if (session) site.sessions[ANN] = session;
@@ -123,7 +123,7 @@ describe("a library folder's pages on a site", { skip: skip() }, () => {
     const { api, as } = ctx.site;
     const zip = await zipFolder(SAMPLE);
     for (const [key, title] of [['alpha', 'Alpha board'], ['beta', 'Beta board'], ['gamma', 'Gamma board'], ['delta', 'Delta board']]) {
-      const made = await as(ANN, '/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: zip });
+      const made = await as(ANN, '/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: zip });
       assert.equal(made.status, 201, await made.clone().text());
       ids[key] = (await made.json()).id;
       await api(ANN, 'artifacts.update', { id: ids[key], title });

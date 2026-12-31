@@ -3,7 +3,7 @@
  * type's join (`slides.ts`, `design.ts`…) takes the paths it knows; `index.ts` joins the rest by the general rules.
  */
 
-import type { ConflictChoice } from '@openartifactsai/protocol';
+import type { ConflictChoice } from '@openhandoff/protocol';
 import type { FileTree, MergeConflict, MergeInput, MergeOutput } from '../types.ts';
 import { alike, fieldNames, joinValue, type FieldJoin, type Shape } from './fields.ts';
 import { mergeHtml } from './html-join.ts';

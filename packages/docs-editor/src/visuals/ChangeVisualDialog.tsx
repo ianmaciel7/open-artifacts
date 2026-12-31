@@ -1,7 +1,7 @@
 /** A preview stays private until the owner keeps the change. */
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, Dialog, isComposingKey, toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, Dialog, isComposingKey, toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { LoaderCircle, Sparkles } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { CallDenied, docClient } from '../app/doc-client.ts';

@@ -9,7 +9,7 @@
  * window: never to the page, the inner shell, the site's server or its plugins. Signing out forgets the sources.
  */
 
-import { MEDIA_KINDS, type MediaKind, type SiteMediaConfig } from '@openartifactsai/protocol';
+import { MEDIA_KINDS, type MediaKind, type SiteMediaConfig } from '@openhandoff/protocol';
 import { accountOf, browserStorage, type KeyValueStorage } from './site-models.ts';
 
 /** The `localStorage` key of an account's media sources, before the account. */

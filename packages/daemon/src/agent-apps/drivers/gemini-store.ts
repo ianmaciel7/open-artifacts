@@ -73,7 +73,7 @@ function run(argv) {
     if (change.create) {
       row = $.NSEntityDescription.insertNewObjectForEntityForNameInManagedObjectContext(server, context);
       row.setValueForKey($(change.id), 'id');
-      row.setValueForKey($('Open Artifacts'), 'name');
+      row.setValueForKey($('Open Handoff'), 'name');
       row.setValueForKey($('Create and edit live local artifacts, including slides, docs, whiteboards, and dashboards.'), 'serverDescription');
       row.setValueForKey($(change.command), 'command');
       row.setValueForKey($.NSArray.alloc.init, 'arguments');

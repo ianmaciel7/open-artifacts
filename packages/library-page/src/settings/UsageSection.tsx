@@ -3,7 +3,7 @@
  * speech, transcripts, pictures, music, sound effects, video), sortable by tokens or calls of a period, exportable as JSON or CSV. A title opens its
  * artifact the way the library does.
  */
-import type { ModelsListResponse, UsageSummaryResponse } from '@openartifactsai/protocol';
+import type { ModelsListResponse, UsageSummaryResponse } from '@openhandoff/protocol';
 import { useMemo, useState } from 'react';
 import { Icon, ICON } from '../look.tsx';
 import { usePage } from '../store.ts';

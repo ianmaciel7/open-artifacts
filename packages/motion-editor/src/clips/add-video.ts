@@ -6,9 +6,9 @@
 
 import { videoFlags } from '../host/flags.ts';
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import type { DocumentValue } from '@openartifactsai/live-store';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import type { DocumentValue } from '@openhandoff/live-store';
 import {
   ASSETS_COLLECTION,
   FILM_SCRIPT_PATH,
@@ -38,9 +38,9 @@ import {
   type AddVideoBlock,
   type AddVideoFilm,
   type LaidItem,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { prepareVideo } from '../footage/prepare.ts';
-import { VideoPartError, readVideoFile, type VideoFileFacts } from '@openartifactsai/motion-export';
+import { VideoPartError, readVideoFile, type VideoFileFacts } from '@openhandoff/motion-export';
 import { filmSource, type FilmDocuments } from '../host/live-film.ts';
 import { maybeSession } from '../host/session.ts';
 import { agentName, editingShown, useWorking } from '../stores/working.ts';

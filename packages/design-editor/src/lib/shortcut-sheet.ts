@@ -6,8 +6,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isApplePlatform, sheetGroups, type HelpGroup, type HelpRow, type ShownGroup } from '@openartifactsai/editor-kit';
-import { chordLabel, type KeyChord } from '@openartifactsai/ui/key-chord';
+import { isApplePlatform, sheetGroups, type HelpGroup, type HelpRow, type ShownGroup } from '@openhandoff/editor-kit';
+import { chordLabel, type KeyChord } from '@openhandoff/ui/key-chord';
 
 export const ENTER_KEY = isApplePlatform() ? uiText('Return') : uiText('Enter');
 export const KEYBOARD_SHORTCUTS = uiText('Keyboard shortcuts');

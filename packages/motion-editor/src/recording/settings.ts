@@ -1,4 +1,4 @@
-import { readRecordInput, readRecordingSettings, type RecordingSettings } from '@openartifactsai/motion-core';
+import { readRecordInput, readRecordingSettings, type RecordingSettings } from '@openhandoff/motion-core';
 import { storedFlags, videoFlags } from '../host/flags.ts';
 
 export function recordingSettings(): RecordingSettings {

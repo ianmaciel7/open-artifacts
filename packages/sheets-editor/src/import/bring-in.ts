@@ -11,7 +11,7 @@ import { isDefaultSheetName } from '../grid/layout.ts';
 import { queueEdit, IF_QUEUED_PLACE_CHANGED } from '../model/edit-effects.ts';
 import { changesByHand, columnsLeftOutByHand } from './by-hand.ts';
 import { blankColumnsOf } from './blank-columns.ts';
-import type { ColumnToImport, Edit, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnToImport, Edit, SheetId } from '@openhandoff/sheets-core';
 import type { ImportOfAFile, ImportPlan, PageState } from '../state/initial-state.ts';
 import type { ImportReading, PageEvent } from '../state/event-reducer.ts';
 import type { WorkbookReads } from '../model/workbook.ts';

@@ -55,7 +55,7 @@ const report = board => `<!doctype html>
 <div id="end">The end</div>
 <script>
   (async () => {
-    const embed = await window.openArtifacts.use('embed');
+    const embed = await window.openHandoff.use('embed');
     await embed.render(document.getElementById('edit'), { slug: ${JSON.stringify(board)} });
     await embed.render(document.getElementById('read'), { slug: ${JSON.stringify(board)}, editable: false });
     document.body.dataset.ready = 'yes';
@@ -79,7 +79,7 @@ describe('a whiteboard shown on another page', { skip: skip() }, () => {
   const all = async expression => (await ctx.page.evaluateAll(expression).catch(() => [])).filter(v => v !== undefined && v !== null);
   const inReport = async expression => (await all(`${IN_REPORT} ? (${expression}) : undefined`))[0];
   /** What the board in the slot `edit` or `read` answers. */
-  const inBoard = async (slot, expression) => (await all(`${IN_BOARD} && location.search.includes('open_artifacts_card=read') === ${slot === 'read'} ? (${expression}) : undefined`))[0];
+  const inBoard = async (slot, expression) => (await all(`${IN_BOARD} && location.search.includes('open_handoff_card=read') === ${slot === 'read'} ? (${expression}) : undefined`))[0];
   const zoomOf = slot => inBoard(slot, "new DOMMatrix(getComputedStyle(document.querySelector('.wb-layer')).transform).a");
   const button = name => `[...document.querySelectorAll('.wb-corner-zoom button')].find(el => (el.getAttribute('aria-label') || el.textContent.trim()) === ${JSON.stringify(name)})`;
   const stored = id => JSON.parse(fs.readFileSync(path.join(ctx.root, 'db/elements', id + '.json'), 'utf8')).text;
@@ -91,7 +91,7 @@ describe('a whiteboard shown on another page', { skip: skip() }, () => {
       const inner = await inBoard(slot, `(el => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })(${element})`);
       const at = await inReport(`(r => [r.x, r.y])(document.getElementById(${JSON.stringify(slot)}).getBoundingClientRect())`);
       const frames = await all(`(() => {
-        const shell = window === window.top || (location.pathname.startsWith('/f/') && new URLSearchParams(location.search).get('open_artifacts_id') === ${JSON.stringify(ctx.report)});
+        const shell = window === window.top || (location.pathname.startsWith('/f/') && new URLSearchParams(location.search).get('open_handoff_id') === ${JSON.stringify(ctx.report)});
         const f = shell && document.querySelector('iframe');
         if (!f) return undefined;
         const r = f.getBoundingClientRect();
@@ -114,16 +114,16 @@ describe('a whiteboard shown on another page', { skip: skip() }, () => {
     const tmp = tmpDir('whiteboard-embed');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-whiteboard-embed', workspace };
-    const board = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Plan', open: 'never' });
+    const board = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Plan', open: 'never' });
     const record = ctx.daemon.store.require(board.url);
     ctx.board = record.id;
     ctx.root = record.root;
@@ -134,7 +134,7 @@ describe('a whiteboard shown on another page', { skip: skip() }, () => {
     };
     put('board/meta', { v: 1, title: 'Plan', order: Object.keys(items) });
     for (const [id, item] of Object.entries(items)) put('elements/' + id, item);
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Plan report', capabilities: {}, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Plan report', capabilities: {}, open: 'never' });
     ctx.report = ctx.daemon.store.require(made.url).id;
     await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': report(ctx.board) } });
     ctx.browser = await launch({ width: 1100, height: 900 });

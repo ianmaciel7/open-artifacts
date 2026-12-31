@@ -44,7 +44,7 @@ describe('a page of a site that was open for longer than its address holds', { s
     ctx.site = await startSite({ root, env: { OA_TEST_PAGE_TTL_SECONDS: String(TTL_S) } });
     ctx.owner = await launch({ width: 1280, height: 860 });
     await ctx.site.signIn(ctx.owner);
-    ctx.desk = await startComputer({ root: path.join(root, 'desk'), env: { OPEN_ARTIFACTS_LINK_RESCAN_MS: '250' } });
+    ctx.desk = await startComputer({ root: path.join(root, 'desk'), env: { OPEN_HANDOFF_LINK_RESCAN_MS: '250' } });
     await ctx.desk.link(ctx.site, ctx.owner);
   });
 
@@ -58,7 +58,7 @@ describe('a page of a site that was open for longer than its address holds', { s
   it('says that it ended and stops asking; Reload shows the latest and follows again', T, async () => {
     const { desk, owner, site } = ctx;
     const doc = await desk.adopt(path.join(repoRoot, 'test-artifacts', 'docs', 'review'), 'docs', 'notes');
-    const made = await desk.tool('artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Notice board', open: 'never' });
+    const made = await desk.tool('artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Notice board', open: 'never' });
     const board = { id: /art_[0-9a-z]+/.exec(made.url)?.[0], folder: made.root };
     const write = words => fs.writeFileSync(path.join(board.folder, 'index.html'), `<!doctype html><title>Notice board</title><p>${words}</p>`);
     write('First notice');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, normalizeCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas, normalizeCanvas } from '@openhandoff/design-core';
 import { rememberNoteSize, withContents as renderedContents } from '../src/services/note-metrics.ts';
 import { noteTouches } from '../src/lib/notes.ts';
 import { inSection, nextSectionName, onSectionEdge, sectionAt, withContents } from '../src/lib/sections.ts';

@@ -75,13 +75,13 @@ import {
   type PropSpec,
   type StylePatch,
   type TemplateModel,
-} from '@openartifactsai/dc';
-import { cleanNoteCss, SECTION_MIN, SECTION_MAX, sectionSide, isLockedObject, noteCssValue, NOTE_COLORS, type BoardEntry, type CanvasNote, type NoteSize } from '@openartifactsai/design-core';
+} from '@openhandoff/dc';
+import { cleanNoteCss, SECTION_MIN, SECTION_MAX, sectionSide, isLockedObject, noteCssValue, NOTE_COLORS, type BoardEntry, type CanvasNote, type NoteSize } from '@openhandoff/design-core';
 import { KEEP_RATIO_ATTRIBUTE, elementRatio, ratioLocked, shapeRatioLocked, shapeSize, sizeWrite, takesRatio, type RatioMemo } from '../lib/keep-ratio.ts';
 import { LOCK_ATTRIBUTE, LOCKED_REASON } from '../lib/locks.ts';
 import { useLockedWhy } from '../services/locks.ts';
 import { InspectorSlider } from './InspectorSlider.tsx';
-import { GradientEditor, SwitchInput, cn, isComposingKey, toast, type SliderLook } from '@openartifactsai/ui';
+import { GradientEditor, SwitchInput, cn, isComposingKey, toast, type SliderLook } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { boardApi } from '../services/frames.ts';
@@ -103,8 +103,8 @@ import { isPathNote, NOTE_PALETTE, noteStroke } from '../lib/notes.ts';
 import { NOTE_SIZE_PRESETS } from '../lib/note-style.ts';
 import { noteRect } from '../lib/scene.ts';
 import { describeElement, detailOf, selectorOf } from '../lib/outline.ts';
-import { FONT_FILE_TYPES, MOD } from '@openartifactsai/editor-kit';
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { FONT_FILE_TYPES, MOD } from '@openhandoff/editor-kit';
+import { Tip } from '@openhandoff/editor-kit/react';
 import { GuideInspector } from './LayoutGuides.tsx';
 import { Outline } from './Outline.tsx';
 import { ALL_FONTS, familyCss, isFontAvailable, isSystemFamily } from '../lib/fonts.ts';

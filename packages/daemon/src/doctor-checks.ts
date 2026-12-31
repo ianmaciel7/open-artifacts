@@ -1,5 +1,5 @@
 /**
- * The checks `open-artifacts doctor` runs, in order (the runner is `doctor.ts`).
+ * The checks `open-handoff doctor` runs, in order (the runner is `doctor.ts`).
  *
  * To add checks from another module: export a `DoctorCheck[]` there and spread it into {@link DOCTOR_CHECKS} below
  * (stage R's remote checks and the conformance suite come this way). Each finding is one line, and a `warn` or `fail`
@@ -8,8 +8,8 @@
 
 import { accessSync, constants, existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { api, daemonHealth, findDaemon } from '@openartifactsai/harness-kit';
-import { HARNESS_NAME, harnessProviderRef, MEDIA_KINDS, mediaHarnessOf, mediaHarnessRef, type DaemonHealth, type HarnessesResponse, type KeyStorageView, type MediaListResponse, type ModelsListResponse, type SendListResponse, type ToolDefinition } from '@openartifactsai/protocol';
+import { api, daemonHealth, findDaemon } from '@openhandoff/harness-kit';
+import { HARNESS_NAME, harnessProviderRef, MEDIA_KINDS, mediaHarnessOf, mediaHarnessRef, type DaemonHealth, type HarnessesResponse, type KeyStorageView, type MediaListResponse, type ModelsListResponse, type SendListResponse, type ToolDefinition } from '@openhandoff/protocol';
 import { AGENT_PLUGIN_CHECKS } from './agent-apps/doctor.ts';
 import type { DoctorCheck } from './doctor.ts';
 import { CONFORMANCE_CHECKS } from './doctor-conformance.ts';
@@ -42,24 +42,21 @@ const node: DoctorCheck = {
     const which = facts.sea ? `Node.js ${process.versions.node} (inside the single-file executable ${facts.execPath})` : `Node.js ${process.versions.node}`;
     return ok
       ? { status: 'ok', message: which }
-      : { status: 'fail', message: `${which} is older than ${NODE_MIN.join('.')}`, fix: facts.sea ? 'Update Open Artifacts: this executable carries its own Node.js.' : `Install Node.js ${NODE_MIN.join('.')} or newer.` };
+      : { status: 'fail', message: `${which} is older than ${NODE_MIN.join('.')}`, fix: facts.sea ? 'Update Open Handoff: this executable carries its own Node.js.' : `Install Node.js ${NODE_MIN.join('.')} or newer.` };
   },
 };
 
 const home: DoctorCheck = {
   id: 'home',
-  title: 'Open Artifacts home',
+  title: 'Open Handoff home',
   run: ({ home }) => {
-    if (!existsSync(home)) return { status: 'warn', message: `The home ${home} does not exist yet`, fix: 'Nothing to do: it is made when the daemon first starts (open-artifacts daemon ensure).' };
+    if (!existsSync(home)) return { status: 'warn', message: `The home ${home} does not exist yet`, fix: 'Nothing to do: it is made when the daemon first starts (open-handoff daemon ensure).' };
     try {
       accessSync(home, constants.W_OK);
     } catch {
-      return { status: 'fail', message: `The home ${home} is not writable`, fix: `Give your user write access to ${home} (or set OPEN_ARTIFACTS_HOME to a folder of yours).` };
+      return { status: 'fail', message: `The home ${home} is not writable`, fix: `Give your user write access to ${home} (or set OPEN_HANDOFF_HOME to a folder of yours).` };
     }
-    // The home from before 0.23 (`~/.agents/open-artifact`) kept where it is: both folders are there, or it could not move.
-    const found = homeResolution();
-    if (found.path === home && found.fix && (found.choice === 'both' || found.choice === 'move-failed')) return { status: 'warn', message: found.note ?? `Home ${home}`, fix: found.fix };
-    return { status: 'ok', message: found.path === home && found.note ? `Home ${home}. ${found.note}` : `Home ${home}` };
+    return { status: "ok", message: "Home " + home };
   },
 };
 
@@ -70,9 +67,9 @@ const daemon: DoctorCheck = {
     const state = await daemon();
     const silent = state ? null : await findDaemon();
     if (silent && !silent.answers) {
-      return { status: 'warn', message: `The daemon (pid ${silent.state.pid}) is running but does not answer`, fix: `Run open-artifacts doctor again in a moment. If it still does not answer, check that process ${silent.state.pid} is the daemon (its command line has "daemon run") and end it yourself.` };
+      return { status: 'warn', message: `The daemon (pid ${silent.state.pid}) is running but does not answer`, fix: `Run open-handoff doctor again in a moment. If it still does not answer, check that process ${silent.state.pid} is the daemon (its command line has "daemon run") and end it yourself.` };
     }
-    if (!state) return { status: 'warn', message: 'The daemon is not running', fix: 'Nothing to do if no agent is using Open Artifacts; it starts on demand (or: open-artifacts daemon ensure).' };
+    if (!state) return { status: 'warn', message: 'The daemon is not running', fix: 'Nothing to do if no agent is using Open Handoff; it starts on demand (or: open-handoff daemon ensure).' };
     const found = [{ status: 'ok' as const, message: `Daemon ${state.version ?? '?'} running at ${state.url} (pid ${state.pid})` }];
     if (process.platform !== 'win32') {
       try {
@@ -97,11 +94,11 @@ const nodeChildren: DoctorCheck = {
     try {
       health = (await daemonHealth(state, 3000)) as DaemonHealth;
     } catch {
-      return { status: 'warn', message: 'The daemon did not answer its health check', fix: 'Run open-artifacts doctor again; if it persists, restart the daemon (open-artifacts daemon stop).' };
+      return { status: 'warn', message: 'The daemon did not answer its health check', fix: 'Run open-handoff doctor again; if it persists, restart the daemon (open-handoff daemon stop).' };
     }
     const choice = health?.nodeChildren;
     if (!choice) return { status: 'n/a', message: `Daemon ${health?.version ?? '?'} does not say how it runs type servers (older than 0.14.1)` };
-    const why = choice.reason === 'env' ? 'set by OPEN_ARTIFACTS_NODE_CHILDREN' : choice.reason === 'node' ? 'plain Node.js' : choice.detail;
+    const why = choice.reason === 'env' ? 'set by OPEN_HANDOFF_NODE_CHILDREN' : choice.reason === 'node' ? 'plain Node.js' : choice.detail;
     return {
       status: 'ok',
       message:
@@ -119,14 +116,14 @@ const runtime: DoctorCheck = {
     const state = await daemon();
     const status = runtimeStatus({ running: state?.version ?? null, own: ownRuntime() });
     const found: Array<{ status: 'ok' | 'warn' | 'fail'; message: string; fix?: string }> = [];
-    if (!status.selected) found.push({ status: 'fail', message: 'No runtime compatible with this command was found', fix: 'Reinstall the agent app plugin, or run: npx @openartifactsai/cli daemon ensure.' });
+    if (!status.selected) found.push({ status: 'fail', message: 'No runtime compatible with this command was found', fix: 'Reinstall the agent app plugin, or run: npx @openhandoff/cli daemon ensure.' });
     else found.push({ status: 'ok', message: `Runtime ${status.selected.version} starts the daemon (${status.selected.source}${status.selected.dir ? `, ${status.selected.dir}` : ''})${status.selected.types ? `, packaged with ${status.selected.types.join(', ')}` : ''}${status.pin ? `, pinned to ${status.pin}` : ''}` });
-    if (status.pending) found.push({ status: 'warn', message: `Runtime ${status.pending} is installed; the daemon (${status.running}) switches to it once idle`, fix: 'Nothing to do; close open artifact pages to switch sooner, or run open-artifacts daemon stop.' });
+    if (status.pending) found.push({ status: 'warn', message: `Runtime ${status.pending} is installed; the daemon (${status.running}) switches to it once idle`, fix: 'Nothing to do; close open artifact pages to switch sooner, or run open-handoff daemon stop.' });
     for (const gone of status.missing) found.push({ status: 'warn', message: `${gone.harness ?? 'A host'} registered runtime ${gone.version} at ${gone.dir}, which is gone`, fix: 'Nothing to do if that app was uninstalled; it is skipped.' });
     const policy = status.policy;
     if (policy.update === 'off') found.push({ status: 'ok', message: 'Runtime updates are off for this computer' });
-    else if (status.check?.error) found.push({ status: 'warn', message: `The last update check failed: ${status.check.error}`, fix: `Check the registry (${status.registry}) is reachable, or set OPEN_ARTIFACTS_REGISTRY.` });
-    else if (status.check?.available) found.push({ status: 'warn', message: `Runtime ${status.check.available} is available (updates: ${policy.update}, ${policy.source})`, fix: 'Run open-artifacts runtime update.' });
+    else if (status.check?.error) found.push({ status: 'warn', message: `The last update check failed: ${status.check.error}`, fix: `Check the registry (${status.registry}) is reachable, or set OPEN_HANDOFF_REGISTRY.` });
+    else if (status.check?.available) found.push({ status: 'warn', message: `Runtime ${status.check.available} is available (updates: ${policy.update}, ${policy.source})`, fix: 'Run open-handoff runtime update.' });
     else found.push({ status: 'ok', message: `Runtime updates: ${policy.update} (${policy.source})${status.check ? `, checked ${status.check.at}` : ', not checked yet'}` });
     return found;
   },
@@ -140,9 +137,9 @@ const types: DoctorCheck = {
     try {
       const listed = registry.list(process.cwd(), { includeShadowed: true });
       const broken = listed.filter((t) => t.problems?.length);
-      if (!listed.length) return { status: 'fail', message: 'No artifact types are installed', fix: 'Reinstall Open Artifacts (its built-in types are missing).' };
+      if (!listed.length) return { status: 'fail', message: 'No artifact types are installed', fix: 'Reinstall Open Handoff (its built-in types are missing).' };
       if (!broken.length) return { status: 'ok', message: `${listed.length} artifact types` };
-      return broken.map((t) => ({ status: 'warn' as const, message: `Type ${t.id} (${t.dir}): ${t.problems!.join('; ')}`, fix: 'Fix or remove that type folder (open-artifacts types lists them).' }));
+      return broken.map((t) => ({ status: 'warn' as const, message: `Type ${t.id} (${t.dir}): ${t.problems!.join('; ')}`, fix: 'Fix or remove that type folder (open-handoff types lists them).' }));
     } finally {
       registry.close();
     }
@@ -156,7 +153,7 @@ const harnessProfileCheck: DoctorCheck = {
   run: ({ harness }) => {
     if (!HARNESS_NAME.test(harness!)) return { status: 'fail', message: `${harness} is not a harness name`, fix: 'A harness name is lowercase letters, digits, . _ -.' };
     const profile = harnessProfile(harness!);
-    if (!profile.source) return { status: 'warn', message: `No profile of ${harness}: the defaults apply (agent name "Agent", no session markers)`, fix: `Connect its adapter once (it reports a profile), or add one: open-artifacts harness add <profile.json>.` };
+    if (!profile.source) return { status: 'warn', message: `No profile of ${harness}: the defaults apply (agent name "Agent", no session markers)`, fix: `Connect its adapter once (it reports a profile), or add one: open-handoff harness add <profile.json>.` };
     const markers = profile.markers?.length ? `markers ${profile.markers.join(', ')}` : 'no session markers';
     return { status: 'ok', message: `Profile of ${harness} (${profile.source}): agent "${profile.agentName}", ${markers}` };
   },
@@ -171,7 +168,7 @@ const harnessAdapter: DoctorCheck = {
     if (!state) return { status: 'warn', message: `No adapter of ${harness} can be connected: the daemon is not running`, fix: `Open ${harness}; its adapter starts the daemon.` };
     const answer = await api<HarnessesResponse>(state, 'harnesses');
     const adapters = (answer.adapters ?? []).filter((a) => a.harness === harness);
-    if (!adapters.length) return { status: 'warn', message: `No adapter of ${harness} is connected`, fix: `Open ${harness} (or check its Open Artifacts plugin is installed and enabled).` };
+    if (!adapters.length) return { status: 'warn', message: `No adapter of ${harness} is connected`, fix: `Open ${harness} (or check its Open Handoff plugin is installed and enabled).` };
     const sessions = adapters.reduce((n, a) => n + a.sessions.length, 0);
     return { status: 'ok', message: `${adapters.length} adapter${adapters.length === 1 ? '' : 's'} of ${harness} connected, ${sessions} session${sessions === 1 ? '' : 's'} attached` };
   },
@@ -241,7 +238,7 @@ const tools: DoctorCheck = {
     const names = new Set<string>((answer.tools ?? []).map((t) => t.name));
     const missing = ['Artifact', 'ArtifactData', 'ArtifactComments'].filter((name) => !names.has(name));
     return missing.length
-      ? { status: 'fail', message: `The daemon does not list ${missing.join(', ')}`, fix: 'Restart the daemon (open-artifacts daemon stop), then try again.' }
+      ? { status: 'fail', message: `The daemon does not list ${missing.join(', ')}`, fix: 'Restart the daemon (open-handoff daemon stop), then try again.' }
       : { status: 'ok', message: `Tools: ${[...names].join(', ')}` };
   },
 };
@@ -264,7 +261,7 @@ const settings: DoctorCheck = {
 
 /**
  * Who makes speech, transcripts, pictures, music, sound effects and video for artifacts: read from `models.json` and the providers package's place,
- * nothing run and nothing sent (a source is tested by the person, in Settings or with `open-artifacts media test`).
+ * nothing run and nothing sent (a source is tested by the person, in Settings or with `open-handoff media test`).
  */
 const media: DoctorCheck = {
   id: 'media',
@@ -335,7 +332,7 @@ const keys: DoctorCheck = {
         return {
           status: 'warn' as const,
           message: `${name}: this computer's key store could not be used for all of them (${view.problem})${inFile ? `: ${many}` : ''}`,
-          fix: 'Unlock or set up the key store, then restart the daemon (open-artifacts daemon restart), or enter the key again in Settings; open-artifacts config set keyStorage file keeps keys in the file.',
+          fix: 'Unlock or set up the key store, then restart the daemon (open-handoff daemon restart), or enter the key again in Settings; open-handoff config set keyStorage file keeps keys in the file.',
         };
       }
       if (view.storage === 'file') return { status: 'ok' as const, message: `${name}: kept in the file${inFile ? `: ${many}` : ''}` };

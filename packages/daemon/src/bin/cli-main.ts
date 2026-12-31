@@ -1,17 +1,16 @@
 /**
- * `open-artifacts`: the Open Artifacts command line implementation.
+ * `open-handoff`: the Open Handoff command line implementation.
  *
- * The executable entry point is `./open-artifacts.ts`; tests can invoke {@link runCli} in-process without spawning
+ * The executable entry point is `./open-handoff.ts`; tests can invoke {@link runCli} in-process without spawning
  * Node.js for each command.
  */
 
-import { PLUGIN_SWITCH, pluginOff } from '@openartifactsai/harness-kit';
-import { adoptLegacyEnv } from '@openartifactsai/harness-kit/legacy';
+import { PLUGIN_SWITCH, pluginOff } from '@openhandoff/harness-kit';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { resolve as resolvePath, sep } from 'node:path';
 import { createInterface } from 'node:readline';
-import { LIBRARY_ROUTES, MCP_PROTOCOL_VERSIONS, OFFICIAL_MARKETPLACE, currentArtifactsUrl, parseEntryKey, parseGithubTypeSource, modernRequestHeaders, readSse, requestEra, withLegacyHeaderNames, type McpMessage, type ConfigScope, type ConfigSetRequest, type ConfigSetResponse, type DaemonState, type SessionRef, type StatisticsView, type ToolCallResult, type TypesFromResponse, type TypesNewResponse, type TypePackagePreview, type TypesSettingResponse, type TypesPublishResponse, type TypesUnpublishResponse } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, MCP_PROTOCOL_VERSIONS, OFFICIAL_MARKETPLACE, parseEntryKey, parseGithubTypeSource, modernRequestHeaders, readSse, requestEra, type McpMessage, type ConfigScope, type ConfigSetRequest, type ConfigSetResponse, type DaemonState, type SessionRef, type StatisticsView, type ToolCallResult, type TypesFromResponse, type TypesNewResponse, type TypePackagePreview, type TypesSettingResponse, type TypesPublishResponse, type TypesUnpublishResponse } from '@openhandoff/protocol';
 import type { OwnerStatus } from '../owner-access.ts';
 import { agentSessionOf, configAct, dataChoice, dataLeftOut, DATA_QUESTION, personOnlyRefusal, saidYes, type AgentSession, type PersonAct, type PluginAct } from '../agent-session.ts';
 import { api, ensureDaemon, findDaemon, readDaemon, restartDaemon } from '../client.ts';
@@ -25,7 +24,7 @@ import { typedCommandNote } from '../typed-command.ts';
 import { extractHookReply } from '../hook-reply.ts';
 import { loadingHeader, previewBridgeReply, uiHeaders } from '../mcp.ts';
 import { relaySamplingStream, samplingOf } from '../models/mcp-sampling.ts';
-import { files, isNoProjectFolder, openArtifactsHome } from '../paths.ts';
+import { files, isNoProjectFolder, openHandoffHome } from '../paths.ts';
 import { pluginOffRefusal, servePluginOff } from '../plugin-off.ts';
 import { remoteRemovedText, remoteStatusText } from '../remote-status.ts';
 import type { CloudStatus, RemoteStatus } from '../link.ts';
@@ -104,8 +103,8 @@ function defaultAsk(question: string): Promise<string> {
   });
 }
 
-const ACCESS_USAGE = `open-artifacts access enable --host <ip> --cert <pem> --key <pem> [--name <dns-or-ip>] [--port <n>] [--last-port <n>]
-open-artifacts access status | code | devices | logout <device> | disable
+const ACCESS_USAGE = `open-handoff access enable --host <ip> --cert <pem> --key <pem> [--name <dns-or-ip>] [--port <n>] [--last-port <n>]
+open-handoff access status | code | devices | logout <device> | disable
 
 Open this entire library from your other devices over HTTPS, served by this computer. Off by default.
 Use a dedicated address on a trusted network. The other device's browser must trust the certificate for --name
@@ -120,60 +119,60 @@ Use code to sign in again, status for the address and ports, devices for the bro
 them out (a lost phone) and disable to sign out every browser.
 The address and certificate paths persist across restarts. All these commands accept --json.`;
 
-export const USAGE = `open-artifacts daemon run [--port <n>] | ensure | status | stop | restart
-open-artifacts access enable --host <ip> --cert <pem> --key <pem> [--name <dns-or-ip>] [--port 4840] [--last-port 5864]
+export const USAGE = `open-handoff daemon run [--port <n>] | ensure | status | stop | restart
+open-handoff access enable --host <ip> --cert <pem> --key <pem> [--name <dns-or-ip>] [--port 4840] [--last-port 5864]
                                                      serve this entire library over HTTPS on a dedicated host
-open-artifacts access status | code | disable         inspect, issue a single-use browser sign-in code or close access
-open-artifacts access devices | logout <device>      the browsers signed in, and signing one of them out
-open-artifacts mcp [--harness <name>] [--session-env <VAR>] [--channel] [--events] [--no-workspace]   stdio MCP server, bridged to the daemon
+open-handoff access status | code | disable         inspect, issue a single-use browser sign-in code or close access
+open-handoff access devices | logout <device>      the browsers signed in, and signing one of them out
+open-handoff mcp [--harness <name>] [--session-env <VAR>] [--channel] [--events] [--no-workspace]   stdio MCP server, bridged to the daemon
                                                      (--session-env: the variable that holds the session id; --channel: push comment notices, claude/channel;
                                                      --events: MCP 2026-07-28 and its Events extension, feedback as artifact.feedback events;
                                                      --no-workspace: omit the bridge's folder when one server serves multiple sessions.
                                                      Without a unique session, comments on new artifacts wait for handover.)
-open-artifacts types [list] [--workspace <dir>]   the types here (JSON): scope, source (builtin | local | installed), version, uid…
-open-artifacts types new <id> [--scope user|project] [--template page|data] [--name <name>]
+open-handoff types [list] [--workspace <dir>]   the types here (JSON): scope, source (builtin | local | installed), version, uid…
+open-handoff types new <id> [--scope user|project] [--template page|data] [--name <name>]
                                                      make a starter type (default: in the user root, the page template)
-open-artifacts types new <id> --base <type>[,<type>] [--scope user|project] [--name <name>]
+open-handoff types new <id> --base <type>[,<type>] [--scope user|project] [--name <name>]
                                                      make a template on built-in types (slides, docs,page…): a manifest
                                                      with base, a SKILL.md draft and an empty starter/
-open-artifacts types check <id|folder> [--for-share]  what is wrong with a type (JSON); exits 1 when there are errors
-open-artifacts types from <page artifact | saved page> --id <id> [--scope user|project] [--name <name>]
+open-handoff types check <id|folder> [--for-share]  what is wrong with a type (JSON); exits 1 when there are errors
+open-handoff types from <page artifact | saved page> --id <id> [--scope user|project] [--name <name>]
                                                      make a type from a page artifact, or from a page saved
                                                      from claude.ai (a folder with index.html, or an .html file)
-open-artifacts types from <artifact> --as-template --id <id> [--base <type>[,<type>]] [--scope user|project]
+open-handoff types from <artifact> --as-template --id <id> [--base <type>[,<type>]] [--scope user|project]
                                                      make a template from an artifact of a built-in type: its content
                                                      becomes the starter (a doc's, as Markdown)
-open-artifacts types from-skill <folder> --base <type>[,<type>] --id <id> [--scope user|project]
+open-handoff types from-skill <folder> --base <type>[,<type>] --id <id> [--scope user|project]
                                                      make a template from an agent skill's folder (its SKILL.md and
                                                      reference files; its scripts are not copied)
-open-artifacts types enable <id> | disable <id>       turn a type on or off (settings.json disabledTypes)
-open-artifacts types trust [<dir>] | untrust [<dir>]  trust a project folder's types (default: this folder) or stop
-open-artifacts types pack <id|folder> [--out <file|dir>]   check a type for sharing and write <id>-<version>.zip
+open-handoff types enable <id> | disable <id>       turn a type on or off (settings.json disabledTypes)
+open-handoff types trust [<dir>] | untrust [<dir>]  trust a project folder's types (default: this folder) or stop
+open-handoff types pack <id|folder> [--out <file|dir>]   check a type for sharing and write <id>-<version>.zip
                                                      (prints its path, sha256 and size)
-open-artifacts types install <file.zip|folder|https://…|owner/repo[/path][#ref]> [--as <id>] [--yes]   show what the
+open-handoff types install <file.zip|folder|https://…|owner/repo[/path][#ref]> [--as <id>] [--yes]   show what the
                                                      package is (name, version, source, capabilities, network, its
                                                      SKILL.md), ask, then install it; a folder of a GitHub repository
                                                      is read at its newest commit (.oatype files still install)
-open-artifacts types update <id> [--yes] | uninstall <id>   fetch an installed type again from its source, or remove it
+open-handoff types update <id> [--yes] | uninstall <id>   fetch an installed type again from its source, or remove it
                                                      (one from a marketplace: that marketplace read again; the
                                                      question says what changed: capabilities, sites, SKILL.md)
-open-artifacts types install <slug>@<marketplace> [--as <id>] [--yes]   an entry of a marketplace (types search finds
+open-handoff types install <slug>@<marketplace> [--as <id>] [--yes]   an entry of a marketplace (types search finds
                                                      it), with the same preview and question
-open-artifacts types search <words> [--json]          the entries of every marketplace that match, as each was last
+open-handoff types search <words> [--json]          the entries of every marketplace that match, as each was last
                                                      read (no network), and how each stands here
-open-artifacts types publish <id> [--remote <site>] [--visibility private|site|link] | unpublish <id> [--remote <site>]
+open-handoff types publish <id> [--remote <site>] [--visibility private|site|link] | unpublish <id> [--remote <site>]
                                                      list a type of yours in a site's catalog, or take it off
-open-artifacts marketplace add <owner/repo[/path][#ref] | https://…/marketplace.json | folder> [--as <name>]
+open-handoff marketplace add <owner/repo[/path][#ref] | https://…/marketplace.json | folder> [--as <name>]
                                                      add a marketplace: its index is read now, nothing is installed
-open-artifacts marketplace list [--json] | update [<name>] | remove <name>   the marketplaces here (the official one
+open-handoff marketplace list [--json] | update [<name>] | remove <name>   the marketplaces here (the official one
                                                      is there by default); read one or all again; remove one (the
                                                      types installed from it stay)
-open-artifacts marketplace build [<folder>] [--check]   write marketplace.lock.json beside its marketplace.json (each
+open-handoff marketplace build [<folder>] [--check]   write marketplace.lock.json beside its marketplace.json (each
                                                      folder entry checked for sharing first); --check: exit 1 when the
                                                      lock there is out of date
-open-artifacts unrestrict <artifact id>              lift the restriction of an artifact made with a template you did not
+open-handoff unrestrict <artifact id>              lift the restriction of an artifact made with a template you did not
                                                      write, after review (agents need full access)
-open-artifacts import <artifact.zip | link> [--folder <dir>]   an artifact's archive (its Download zip) as an
+open-handoff import <artifact.zip | link> [--folder <dir>]   an artifact's archive (its Download zip) as an
                                                      artifact here, its type (the same uid) here too; or a Motion
                                                      film's source ZIP (Motion's Export, or claude.ai's) as a
                                                      motion artifact; or a copy of an artifact shared to the web,
@@ -181,26 +180,26 @@ open-artifacts import <artifact.zip | link> [--folder <dir>]   an artifact's arc
                                                      or an artifact on a site you are signed in to, as pull does;
                                                      or a design canvas, a slide deck, a design system or a page
                                                      shared on claude.ai (https://claude.ai/artifact/<id>)
-open-artifacts artifact '<json args>'                 the Artifact tool; also: open-artifacts data '<json>', open-artifacts comments '<json>'
+open-handoff artifact '<json args>'                 the Artifact tool; also: open-handoff data '<json>', open-handoff comments '<json>'
                                                      the JSON from a file (--file <path>) or stdin (-) instead, where the
                                                      shell drops its quotes (Windows PowerShell, cmd)
-open-artifacts open <url|id>                          print the view url (and ask the owner's harness to show it)
-open-artifacts wait [--timeout <ms>]                  wait for this session's next messages (OPEN_ARTIFACTS_SESSION / --session)
-open-artifacts hook <event> [--harness <name>]        harness hooks: SessionStart, UserPromptSubmit, Stop
-open-artifacts watch [--harness <name>] [--rewake]    print a line whenever comments wait for this session (a harness monitor)
+open-handoff open <url|id>                          print the view url (and ask the owner's harness to show it)
+open-handoff wait [--timeout <ms>]                  wait for this session's next messages (OPEN_HANDOFF_SESSION / --session)
+open-handoff hook <event> [--harness <name>]        harness hooks: SessionStart, UserPromptSubmit, Stop
+open-handoff watch [--harness <name>] [--rewake]    print a line whenever comments wait for this session (a harness monitor)
                                                      --rewake: a background Stop hook, ends with exit code 2 once they do
-open-artifacts chatgpt [--port <n>] [--workspace <dir>] [--rotate]   the tools over HTTP for ChatGPT on the web (behind an HTTPS tunnel)
-open-artifacts home                                   print the Open Artifacts home folder
+open-handoff chatgpt [--port <n>] [--workspace <dir>] [--rotate]   the tools over HTTP for ChatGPT on the web (behind an HTTPS tunnel)
+open-handoff home                                   print the Open Handoff home folder
 ${MEDIA_USAGE}
 ${SEND_USAGE}
-open-artifacts config [list] [--workspace <dir>] [--harness <name>]   the settings in effect here (JSON): each value, who
+open-handoff config [list] [--workspace <dir>] [--harness <name>]   the settings in effect here (JSON): each value, who
                                                      set it (you for this project, the project, you, the app, nobody),
                                                      and what of the project's settings file is not used
-open-artifacts config get <key> [--workspace <dir>]   one value in effect
-open-artifacts config set <key> <value> [--project | --local]   set artifactsLocation (home | workspace), artifactsDir,
+open-handoff config get <key> [--workspace <dir>]   one value in effect
+open-handoff config set <key> <value> [--project | --local]   set artifactsLocation (home | workspace), artifactsDir,
                                                      homeWorkspace, serverPort, agentAccess (protected|sharing|full),
                                                      statistics (on | off), templateAttribution (on | off: credit
-                                                     Open Artifacts and the template in artifact metadata),
+                                                     Open Handoff and the template in artifact metadata),
                                                      share.endpoint (the share service's
                                                      https address), share.enabled (true | false: sharing to the web
                                                      at all), sharing.sync (auto | manual: copies of published
@@ -209,100 +208,100 @@ open-artifacts config set <key> <value> [--project | --local]   set artifactsLoc
                                                      orca.wakeIdleAgents (auto | on | off: a line wakes an idle
                                                      agent in an Orca terminal or chat) or orca.wakeLine (that line)
                                                      in your settings.json; --project: in
-                                                     this project's .agents/open-artifacts/settings.json (for everyone
+                                                     this project's .agents/open-handoff/settings.json (for everyone
                                                      who uses the repository); --local: for you, in this project only
-open-artifacts config unset <key> [--project | --local]   remove it there, so the next source decides
-open-artifacts statistics [show] [--json] | on | off   the anonymous statistics: whether they are on, the counts sent
+open-handoff config unset <key> [--project | --local]   remove it there, so the next source decides
+open-handoff statistics [show] [--json] | on | off   the anonymous statistics: whether they are on, the counts sent
                                                      next and the requests sent, word for word; turn them on or off
-open-artifacts skill render [--command <name>] [--harness <name>] [--form entry|full] [--workspace <dir>] [--json]
-                                                     the /open-artifacts skill as that harness gets it (its command, rules…)
-open-artifacts skill install --command <name> --dir <skills folder> [--harness <name>] [--form entry|full] [--force]
+open-handoff skill render [--command <name>] [--harness <name>] [--form entry|full] [--workspace <dir>] [--json]
+                                                     the /open-handoff skill as that harness gets it (its command, rules…)
+open-handoff skill install --command <name> --dir <skills folder> [--harness <name>] [--form entry|full] [--force]
                                                      write <dir>/<name>/SKILL.md, only when it changed
-open-artifacts harness add <profile.json>             add your own profile of a harness (it wins over the shipped one
+open-handoff harness add <profile.json>             add your own profile of a harness (it wins over the shipped one
                                                      and over what the harness's adapter reports)
-open-artifacts harness list [--json]                  the harness profiles in effect, and where each comes from
-open-artifacts harness remove <name>                  remove a profile from <home>/harnesses (a shipped one stays)
-open-artifacts harness --stdio --harness <name>       the Harness API for a host, as JSON-RPC 2.0 lines on stdin/stdout
+open-handoff harness list [--json]                  the harness profiles in effect, and where each comes from
+open-handoff harness remove <name>                  remove a profile from <home>/harnesses (a shipped one stays)
+open-handoff harness --stdio --harness <name>       the Harness API for a host, as JSON-RPC 2.0 lines on stdin/stdout
                                                      (starts the daemon, says hello, reconnects; logs on stderr)
-open-artifacts runtime status [--json] [--check]      the runtimes here, which one starts, updates (--check asks now)
-open-artifacts runtime update [--version <x.y.z>]     install the newest compatible runtime from npm (checked by sha512)
-open-artifacts runtime pin <range> | --clear          keep the runtime within a version range, e.g. ^0.14
-open-artifacts runtime policy [auto|prompt|bundled|default]   the update policy in effect and where it comes from; a word
+open-handoff runtime status [--json] [--check]      the runtimes here, which one starts, updates (--check asks now)
+open-handoff runtime update [--version <x.y.z>]     install the newest compatible runtime from npm (checked by sha512)
+open-handoff runtime pin <range> | --clear          keep the runtime within a version range, e.g. ^0.14
+open-handoff runtime policy [auto|prompt|bundled|default]   the update policy in effect and where it comes from; a word
                                                      sets yours (default removes it)
-open-artifacts runtime pack <folder> --types <type,…> [--from <runtime folder>] [--json]
-                                                     for an app that carries Open Artifacts, in its own build: a copy of
+open-handoff runtime pack <folder> --types <type,…> [--from <runtime folder>] [--json]
+                                                     for an app that carries Open Handoff, in its own build: a copy of
                                                      the runtime with only these built-in types; --add <type,…> in place
                                                      of --types puts more in a copy made earlier
-open-artifacts agents list [--json]                  the agent apps here and their Open Artifacts plugin: found or not,
+open-handoff agents list [--json]                  the agent apps here and their Open Handoff plugin: found or not,
                                                      its state (absent, current, outdated, newer, legacy, broken, dev),
                                                      what can be done; the copies of the skill; node
-open-artifacts agents install | update | uninstall | migrate | repair | remove-legacy <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
+open-handoff agents install | update | uninstall | migrate | repair | remove-legacy <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
                                                      change an app's plugin with its own command line (or by copying its
                                                      folder; doubao: uploaded with Doubao's dbx, install also updates);
                                                      --replace: one from elsewhere is replaced; --restart-daemon: the
                                                      daemon runs from a folder this changes; --approve: what the app
                                                      asked you to approve (Orca or Gemini, using the printed fingerprint)
-open-artifacts agents prepare <app> [--restart-daemon] [--json]
+open-handoff agents prepare <app> [--restart-daemon] [--json]
                                                      make the plugin folder that hermes, devin or zcode is given to
                                                      install by hand, or the ZIP doubao or grok-bot is given (see agents
                                                      guide <app>)
-open-artifacts agents update --all [--restart-daemon] [--json]   update every outdated plugin
-open-artifacts agents guide <app> [--json]            the steps to do it by hand (for zcode and grok-bot, the only way;
+open-handoff agents update --all [--restart-daemon] [--json]   update every outdated plugin
+open-handoff agents guide <app> [--json]            the steps to do it by hand (for zcode and grok-bot, the only way;
                                                      for doubao and grok-bot, also a prompt for the app's agent)
-open-artifacts agents skill list [--json]             the copies of the skill, the folders it can go to, an MCP server entry
-open-artifacts agents skill install (--global [--dir <dir>] | --project <dir> [--subdir <dir>] [--link <dir>]... [--light]) [--json]
+open-handoff agents skill list [--json]             the copies of the skill, the folders it can go to, an MCP server entry
+open-handoff agents skill install (--global [--dir <dir>] | --project <dir> [--subdir <dir>] [--link <dir>]... [--light]) [--json]
                                                      a whole copy, global or in a project; --light: in a project only a
                                                      SKILL.md that runs the global copy; --link: another skills folder
                                                      of the project links to that copy
-open-artifacts agents skill update | remove <path> [--json]
-open-artifacts doctor [--harness <name>] [--workspace <dir>] [--json]   check this computer's setup, and where a session
+open-handoff agents skill update | remove <path> [--json]
+open-handoff doctor [--harness <name>] [--workspace <dir>] [--json]   check this computer's setup, and where a session
                                                      of that app in this folder keeps new artifacts; exits non-zero
                                                      when a check fails
-open-artifacts doctor --harness <name> --session <id> [--json]   also run the host's conformance steps as that session
+open-handoff doctor --harness <name> --session <id> [--json]   also run the host's conformance steps as that session
                                                      (makes and removes a test artifact, asks the session once)
-open-artifacts remote add <name> <https://host> [--insecure-http] [--no-browser]   link this computer to a cloud host (signs
+open-handoff remote add <name> <https://host> [--insecure-http] [--no-browser]   link this computer to a cloud host (signs
                                                      in in the browser; --no-browser prints the address and code instead;
                                                      http only on a private network, unless --insecure-http)
-open-artifacts remote list | status [--json] | remove <name> [--force] [--json]
-open-artifacts remote default <name> | --clear        the remote publish uses when none is named (the first one added)
-open-artifacts remote auto on|off                     publish every new artifact to the default remote by itself
-open-artifacts publish <id|folder> [--remote <name>] [--with-type]   publish an artifact to a cloud remote (a copy stays
+open-handoff remote list | status [--json] | remove <name> [--force] [--json]
+open-handoff remote default <name> | --clear        the remote publish uses when none is named (the first one added)
+open-handoff remote auto on|off                     publish every new artifact to the default remote by itself
+open-handoff publish <id|folder> [--remote <name>] [--with-type]   publish an artifact to a cloud remote (a copy stays
                                                      here and syncs; a folder not added yet is added first; --with-type
                                                      publishes its type to the site first)
-open-artifacts unpublish <id>                         take it off the host; it is local only again
+open-handoff unpublish <id>                         take it off the host; it is local only again
 ${SYNC_USAGE}
-open-artifacts account login [--endpoint <url>] [--no-browser] | logout | status [--json]   sign this computer in to the
+open-handoff account login [--endpoint <url>] [--no-browser] | logout | status [--json]   sign this computer in to the
                                                      share service (approve in the browser), sign it out, or see who
-open-artifacts share <id|url> [--yes] [--no-copy] [--auto on|off]   share an artifact to the web, read-only, for anyone
+open-handoff share <id|url> [--yes] [--no-copy] [--auto on|off]   share an artifact to the web, read-only, for anyone
                                                      with the link (says what goes and what is left out, then asks)
-open-artifacts share <id|url> --update | --stop | --refresh | --status | --auto on|off | --copy | --no-copy
+open-handoff share <id|url> --update | --stop | --refresh | --status | --auto on|off | --copy | --no-copy
                                                      a new revision now (only what changed is sent), stop sharing (the
                                                      link stops working), read it again, show it, update by itself 30 s
                                                      after you stop changing it, let viewers copy it or not
-open-artifacts share <id|url> --template on|off       made with a template: whether the share names it (from its next
+open-handoff share <id|url> --template on|off       made with a template: whether the share names it (from its next
                                                      update; also at the first share)
-open-artifacts share list [--all] [--json]            your shares at the share service
-open-artifacts site list [--fresh] [--json] | status [<site>] [--json]   the sites artifacts are shared to: this network,
+open-handoff share list [--all] [--json]            your shares at the share service
+open-handoff site list [--fresh] [--json] | status [<site>] [--json]   the sites artifacts are shared to: this network,
                                                      the official site and the ones you added, what each offers
-open-artifacts site add <url> [--name <name>] [--no-browser] [--insecure-http]   add a site and sign in to it (live first
+open-handoff site add <url> [--name <name>] [--no-browser] [--insecure-http]   add a site and sign in to it (live first
                                                      when it offers both)
-open-artifacts site remove <site> [--force] | default <site>|--clear | enable <site> | disable <site> [--stop-shares]
-open-artifacts site login <site> [--sync snapshot|live] [--no-browser] | logout <site>
-open-artifacts share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
+open-handoff site remove <site> [--force] | default <site>|--clear | enable <site> | disable <site> [--stop-shares]
+open-handoff site login <site> [--sync snapshot|live] [--no-browser] | logout <site>
+open-handoff share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
                      [--role viewer|commenter|editor] [--no-copy] [--with-type] [--data] [--yes]   share it on a site
-open-artifacts share <id|url> --update | --status | --stop [--site <site>]   on a site; share list --site <site>
-open-artifacts folder list | show <id> | create <name> [--in <folder>] [--description <text>] [--project [<dir>]]
+open-handoff share <id|url> --update | --status | --stop [--site <site>]   on a site; share list --site <site>
+open-handoff folder list | show <id> | create <name> [--in <folder>] [--description <text>] [--project [<dir>]]
                      [--session <id> --harness <app>] [--follow off|suggest|auto] [<artifact>…]   library folders
-open-artifacts folder rename <id> <name> | describe <id> <text> | home <id> <artifact>|none | follow <id> off|suggest|auto
-open-artifacts folder move <folder|artifact> <folder>|top [--yes] | delete <id> [--up]
-open-artifacts folder suggestions <id> | dismiss <id> <artifact>…   its source's artifacts suggested for it
-open-artifacts folder share <id> [--site <site>] [--sync snapshot|live] [--update] [--auto on|off] [--yes]
+open-handoff folder rename <id> <name> | describe <id> <text> | home <id> <artifact>|none | follow <id> off|suggest|auto
+open-handoff folder move <folder|artifact> <folder>|top [--yes] | delete <id> [--up]
+open-handoff folder suggestions <id> | dismiss <id> <artifact>…   its source's artifacts suggested for it
+open-handoff folder share <id> [--site <site>] [--sync snapshot|live] [--update] [--auto on|off] [--yes]
                      | --status | --stop | --exclude|--include <item>… [--site <site>]   share a folder on a site: one link
-open-artifacts --version | -v                         print this runtime's version
-open-artifacts --harness <name> [--session-env <VAR>] <command> …   any command, run for that agent app (its session
+open-handoff --version | -v                         print this runtime's version
+open-handoff --harness <name> [--session-env <VAR>] <command> …   any command, run for that agent app (its session
                                                      id in <VAR>)
 By default, sharing and administration are the person's decisions. In your own terminal, choose
-open-artifacts config set agentAccess protected|sharing|full. Sharing allows sharing artifacts and folders,
+open-handoff config set agentAccess protected|sharing|full. Sharing allows sharing artifacts and folders,
 including publishing and unpublishing. Full also delegates CLI administration, including installs and site changes.
 Only you can change agent permissions. Agents still identify themselves, and sign-in still needs your approval.`;
 
@@ -316,15 +315,15 @@ async function executeCli(rawArgs: readonly string[], ctx: CliContext): Promise<
 
   /**
    * `--harness <name>` and `--session-env <VAR>` written before the command, for an app whose agent is given one command
-   * line to put every command after (Grok Bot's: `npx -y @openartifactsai/cli@<version> --harness grok-bot …`): they count
-   * for the whole command, as `OPEN_ARTIFACTS_HARNESS` and `OPEN_ARTIFACTS_SESSION` do. Returns the agent app named.
+   * line to put every command after (Grok Bot's: `npx -y @openhandoff/cli@<version> --harness grok-bot …`): they count
+   * for the whole command, as `OPEN_HANDOFF_HARNESS` and `OPEN_HANDOFF_SESSION` do. Returns the agent app named.
    */
   function leadingFlags(): string | null {
     let harness: string | null = null;
     while (argv[0] === '--harness' || argv[0] === '--session-env') {
       const [name, value = ''] = argv.splice(0, 2);
-      if (name === '--harness') process.env.OPEN_ARTIFACTS_HARNESS = harness = value;
-      else if (/^[A-Z_][A-Z0-9_]*$/.test(value) && process.env[value]) process.env.OPEN_ARTIFACTS_SESSION ??= process.env[value];
+      if (name === '--harness') process.env.OPEN_HANDOFF_HARNESS = harness = value;
+      else if (/^[A-Z_][A-Z0-9_]*$/.test(value) && process.env[value]) process.env.OPEN_HANDOFF_SESSION ??= process.env[value];
     }
     return harness && harness !== 'cli' ? harness : null;
   }
@@ -344,7 +343,7 @@ async function executeCli(rawArgs: readonly string[], ctx: CliContext): Promise<
   const out = (value: unknown): void => void writeOut(`${typeof value === 'string' ? value : JSON.stringify(value, null, 2)}\n`);
 
   function die(message: string, code = 1): never {
-    writeErr(`open-artifacts: ${message}\n`);
+    writeErr(`open-handoff: ${message}\n`);
     throw new CommandEnded(code);
   }
 
@@ -355,7 +354,7 @@ function sessionFromEnv(harness: string): string | undefined {
   // commands as an agent's.
   const named = flag('session-env');
   const variable = named && /^[A-Z_][A-Z0-9_]*$/.test(named) ? named : harnessProfile(harness).sessionEnv;
-  return process.env.OPEN_ARTIFACTS_SESSION ?? (variable ? process.env[variable] : undefined);
+  return process.env.OPEN_HANDOFF_SESSION ?? (variable ? process.env[variable] : undefined);
 }
 
 /** The one session of an app that cannot tell its sessions apart ({@link appSession}). */
@@ -375,11 +374,11 @@ function appSession(harness: string, workspace: string | null, noWorkspace: bool
 }
 
 /**
- * Who this command runs for: `--session`, `OPEN_ARTIFACTS_SESSION`, or the harness's own variable; its workspace is
+ * Who this command runs for: `--session`, `OPEN_HANDOFF_SESSION`, or the harness's own variable; its workspace is
  * `--workspace`, else this process's folder unless that is a plugin's own ({@link ownWorkspace}).
  */
 function caller(): SessionRef {
-  const harness = flag('harness') ?? process.env.OPEN_ARTIFACTS_HARNESS ?? 'cli';
+  const harness = flag('harness') ?? process.env.OPEN_HANDOFF_HARNESS ?? 'cli';
   const session = flag('session') ?? sessionFromEnv(harness) ?? null;
   return { harness, session, workspace: flag('workspace') ?? ownWorkspace() };
 }
@@ -388,7 +387,7 @@ function caller(): SessionRef {
  * This process's folder as the caller's workspace, unless it is a plugin's own folder: agent apps (Codex, Antigravity)
  * start a plugin's MCP server and hooks there, an agent may run the command line from a skill's folder (Doubao Work's
  * plugin is only a skill), and what is made must not land in the plugin. The skill's launcher names its plugin
- * (`OPEN_ARTIFACTS_PLUGIN_DIR`; Doubao's launcher, its skill folder; MiniMax's, the plugin's root); the apps name theirs
+ * (`OPEN_HANDOFF_PLUGIN_DIR`; Doubao's launcher, its skill folder; MiniMax's, the plugin's root); the apps name theirs
  * too. Nor is a folder nobody works in ({@link isNoProjectFolder}: a drive's root, the temp folder), where desktop chat
  * apps start their MCP servers.
  */
@@ -403,7 +402,7 @@ function ownWorkspace(): string | null {
   if (isNoProjectFolder(cwd())) return null;
   const current = real(cwd());
   const env = process.env;
-  const plugins = [env.OPEN_ARTIFACTS_PLUGIN_DIR, env.PLUGIN_ROOT, env.CLAUDE_PLUGIN_ROOT, env.CODEBUDDY_PLUGIN_ROOT, env.CURSOR_PLUGIN_ROOT, env.DEVIN_PLUGIN_ROOT, env.GROK_PLUGIN_ROOT, env.KIMI_PLUGIN_ROOT, env.MINIMAX_PLUGIN_ROOT].filter((dir): dir is string => !!dir);
+  const plugins = [env.OPEN_HANDOFF_PLUGIN_DIR, env.PLUGIN_ROOT, env.CLAUDE_PLUGIN_ROOT, env.CODEBUDDY_PLUGIN_ROOT, env.CURSOR_PLUGIN_ROOT, env.DEVIN_PLUGIN_ROOT, env.GROK_PLUGIN_ROOT, env.KIMI_PLUGIN_ROOT, env.MINIMAX_PLUGIN_ROOT].filter((dir): dir is string => !!dir);
   return plugins.some((dir) => {
     const root = real(dir);
     return current === root || current.startsWith(root + sep);
@@ -477,14 +476,14 @@ async function tool(name: string, json: string | undefined): Promise<void> {
 
 /** The note a channel-mode bridge adds to the MCP `instructions`. */
 const CHANNEL_NOTE =
-  'Messages that arrive as <channel source="open-artifacts" …> say that the person sent comments or requests from an artifact\'s page. Call ArtifactComments {action: "read", url} with the url they name: its result carries the messages. Then handle them as any "[Artifact comment sent to agent]" message.';
+  'Messages that arrive as <channel source="open-handoff" …> say that the person sent comments or requests from an artifact\'s page. Call ArtifactComments {action: "read", url} with the url they name: its result carries the messages. Then handle them as any "[Artifact comment sent to agent]" message.';
 
 /**
- * Channel mode (`open-artifacts mcp --channel`, for harnesses whose MCP client takes server-pushed messages, such as
+ * Channel mode (`open-handoff mcp --channel`, for harnesses whose MCP client takes server-pushed messages, such as
  * Claude Code's `claude/channel`): watches the daemon's events and, when a comment or request for this session lands
  * in its inbox, pushes a short notice telling the agent to read it. The notice carries no comment text and takes
  * nothing from the inbox, so where the harness drops it (channels off) the messages still reach the agent through
- * its hooks or its next Open Artifacts call.
+ * its hooks or its next Open Handoff call.
  */
 function watchWakes(options: {
   harness: string;
@@ -521,7 +520,7 @@ function watchWakes(options: {
         const state = await options.daemon();
         const me = await resolveMine(state);
         // Says whose messages it listens for, so the artifact's page knows that its session is told of them.
-        const events = new URL('/api/open-artifacts.events', state.url);
+        const events = new URL('/api/open-handoff.events', state.url);
         events.search = new URLSearchParams({
           monitor: options.harness,
           ...(me?.session ? { session: me.session } : { pids: pids.join(','), ...(workspace ? { workspace } : {}) }),
@@ -571,9 +570,9 @@ function wakeNotice(url: string, title: string): string {
 }
 
 /**
- * `open-artifacts watch [--harness <name>]`: prints one line per comment notice for this session, for as long as it
+ * `open-handoff watch [--harness <name>]`: prints one line per comment notice for this session, for as long as it
  * runs (a harness's background monitor, such as a Claude Code plugin monitor, turns each line into a notification).
- * The session is OPEN_ARTIFACTS_SESSION / the profile's variable, else the one a hook registered for an ancestor
+ * The session is OPEN_HANDOFF_SESSION / the profile's variable, else the one a hook registered for an ancestor
  * process. It waits for a daemon rather than starting one. It ends once the app that started it is gone (its parent,
  * and past any shells the first process that is not one; see lifeline.ts), or when its output can no longer be written:
  * an app that quits does not always stop its monitor (on Windows a child outlives its parent).
@@ -583,7 +582,7 @@ async function watch(): Promise<void> {
   if (argv.includes('--rewake')) return rewake();
   process.stdout.on('error', () => process.exit(0));
   exitWithHolders();
-  const harness = flag('harness', process.env.OPEN_ARTIFACTS_HARNESS ?? 'mcp');
+  const harness = flag('harness', process.env.OPEN_HANDOFF_HARNESS ?? 'mcp');
   const session = sessionFromEnv(harness);
   const daemon = async (): Promise<DaemonState> => {
     for (;;) {
@@ -592,32 +591,32 @@ async function watch(): Promise<void> {
       await new Promise((done) => setTimeout(done, 5000));
     }
   };
-  watchWakes({ harness, session, daemon, depth: 4, notify: ({ url, title }) => out(`Open Artifacts: ${wakeNotice(url, title)}`) });
+  watchWakes({ harness, session, daemon, depth: 4, notify: ({ url, title }) => out(`Open Handoff: ${wakeNotice(url, title)}`) });
 }
 
 /**
- * `open-artifacts mcp`: one stdio MCP client, bridged to the daemon's `/mcp` (each line one POST).
+ * `open-handoff mcp`: one stdio MCP client, bridged to the daemon's `/mcp` (each line one POST).
  *
- * `--events` (or `OPEN_ARTIFACTS_EVENTS=1`) also bridges MCP revision 2026-07-28 and its Events extension: the client's
+ * `--events` (or `OPEN_HANDOFF_EVENTS=1`) also bridges MCP revision 2026-07-28 and its Events extension: the client's
  * `server/discover` probe is answered (without it, the bridge answers it and `events/*` with method not found, so a
  * client that speaks both revisions keeps to `initialize`); an `events/stream` is relayed as notifications on stdout,
  * until the client cancels it (`notifications/cancelled`) or closes stdin; a stream the daemon ends (it restarted or
  * went idle) is opened again, once a daemon runs, with the last cursor seen and the same request id.
  *
- * `--no-workspace` (or `OPEN_ARTIFACTS_NO_WORKSPACE=1`) omits the bridge's folder when it runs outside the
+ * `--no-workspace` (or `OPEN_HANDOFF_NO_WORKSPACE=1`) omits the bridge's folder when it runs outside the
  * sessions' workspaces (MiniMax Code starts one server in the home folder). The daemon can use a session's
  * folder when the request identifies it or exactly one session matches.
  */
 async function mcpBridge(): Promise<void> {
   // Off in this session: no tools, and no daemon for them (plugin-off.ts).
   if (pluginOff()) return servePluginOff({ version: pkg.version }).then(() => process.exit(0));
-  const harness = flag('harness', process.env.OPEN_ARTIFACTS_HARNESS ?? 'mcp');
-  const previewOnly = process.env.OPEN_ARTIFACTS_MCP_PREVIEW_ONLY === '1';
-  const channel = argv.includes('--channel') || process.env.OPEN_ARTIFACTS_CHANNEL === '1';
+  const harness = flag('harness', process.env.OPEN_HANDOFF_HARNESS ?? 'mcp');
+  const previewOnly = process.env.OPEN_HANDOFF_MCP_PREVIEW_ONLY === '1';
+  const channel = argv.includes('--channel') || process.env.OPEN_HANDOFF_CHANNEL === '1';
   if (argv.includes('--channel')) argv.splice(argv.indexOf('--channel'), 1);
-  const events = argv.includes('--events') || process.env.OPEN_ARTIFACTS_EVENTS === '1';
+  const events = argv.includes('--events') || process.env.OPEN_HANDOFF_EVENTS === '1';
   if (argv.includes('--events')) argv.splice(argv.indexOf('--events'), 1);
-  const noWorkspace = argv.includes('--no-workspace') || process.env.OPEN_ARTIFACTS_NO_WORKSPACE === '1';
+  const noWorkspace = argv.includes('--no-workspace') || process.env.OPEN_HANDOFF_NO_WORKSPACE === '1';
   if (argv.includes('--no-workspace')) argv.splice(argv.indexOf('--no-workspace'), 1);
   const workspace = noWorkspace ? null : ownWorkspace();
   const session = sessionFromEnv(harness) ?? appSession(harness, workspace, noWorkspace);
@@ -632,11 +631,11 @@ async function mcpBridge(): Promise<void> {
     ...(samplingSession ? { 'Mcp-Session-Id': samplingSession } : {}),
     'Content-Type': 'application/json',
     Authorization: `Bearer ${state.token}`,
-    'X-Open-Artifacts-Harness': harness,
+    'X-Open-Handoff-Harness': harness,
     ...loadingHeader(),
-    ...(workspace ? { 'X-Open-Artifacts-Workspace': encodeURIComponent(workspace) } : {}),
-    'X-Open-Artifacts-PPID': ppids,
-    ...(session ? { 'X-Open-Artifacts-Session': session } : {}),
+    ...(workspace ? { 'X-Open-Handoff-Workspace': encodeURIComponent(workspace) } : {}),
+    'X-Open-Handoff-PPID': ppids,
+    ...(session ? { 'X-Open-Handoff-Session': session } : {}),
     ...ui,
   });
   const write = (line: string): void => void process.stdout.write(`${line}\n`);
@@ -726,7 +725,7 @@ async function mcpBridge(): Promise<void> {
       }
     }
     if (message.id !== undefined) {
-      process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: message.id, error: { code: -32002, message: 'The open-artifacts daemon is not reachable.' } })}\n`);
+      process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: message.id, error: { code: -32002, message: 'The open-handoff daemon is not reachable.' } })}\n`);
     }
   };
   /**
@@ -811,7 +810,7 @@ async function mcpBridge(): Promise<void> {
   };
   let relaying = false;
   const startSampling = (id: string | null): void => {
-    if (!id || id === 'open-artifacts') return;
+    if (!id || id === 'open-handoff') return;
     samplingSession = id;
     if (relaying) return;
     relaying = true;
@@ -838,7 +837,7 @@ async function mcpBridge(): Promise<void> {
       const response = await fetch(`${state.url}/mcp`, { method: 'POST', headers: headers(), body: initialize });
       await response.text();
       const id = response.headers.get('mcp-session-id');
-      if (!response.ok || !id || id === 'open-artifacts') return false;
+      if (!response.ok || !id || id === 'open-handoff') return false;
       samplingSession = id;
       return true;
     } catch {
@@ -879,7 +878,7 @@ interface IdleAnswer {
 const REWAKE_ENTRYPOINTS = new Set(['claude-desktop']);
 
 /**
- * `open-artifacts watch --rewake --harness claude-code`: the plugin's background `Stop` hook (`asyncRewake`). It waits
+ * `open-handoff watch --rewake --harness claude-code`: the plugin's background `Stop` hook (`asyncRewake`). It waits
  * until messages wait for the idle session, writes a notice on stderr and ends with exit code 2, which starts a turn
  * there; that turn's `UserPromptSubmit` hook hands the messages over (idle-wait.ts). It ends at once where a monitor runs
  * (the terminal) and where the process is to end after its turn (`claude -p`, which would wait for this hook), in a
@@ -887,7 +886,7 @@ const REWAKE_ENTRYPOINTS = new Set(['claude-desktop']);
  */
 async function rewake(): Promise<void> {
   if (!REWAKE_ENTRYPOINTS.has(process.env.CLAUDE_CODE_ENTRYPOINT ?? '')) return;
-  const harness = flag('harness', process.env.OPEN_ARTIFACTS_HARNESS ?? 'mcp');
+  const harness = flag('harness', process.env.OPEN_HANDOFF_HARNESS ?? 'mcp');
   const session = hookDialectOf(harnessProfile(harness)).session(hookInput()) ?? sessionFromEnv(harness);
   if (!session) return;
   exitWithHolders();
@@ -900,8 +899,8 @@ async function rewake(): Promise<void> {
       : null;
     if (answer?.end === 'messages') {
       const notices = (answer.artifacts ?? []).map(({ url, title }) => wakeNotice(url, noticeTitle(title)));
-      const text = notices.length ? notices.join('\n') : 'Messages wait for this session: they come with this notice, or in `messages` of your next Open Artifacts call.';
-      process.stderr.write(`Open Artifacts: ${text}\n`, () => process.exit(2));
+      const text = notices.length ? notices.join('\n') : 'Messages wait for this session: they come with this notice, or in `messages` of your next Open Handoff call.';
+      process.stderr.write(`Open Handoff: ${text}\n`, () => process.exit(2));
       return;
     }
     // Nothing can come for it, a newer hook waits, or a daemon from before `session.idle`.
@@ -911,13 +910,13 @@ async function rewake(): Promise<void> {
   }
 }
 
-/** A harness hook: registers the session and hands it what waited, and says what a typed `/open-artifacts` asks for. */
+/** A harness hook: registers the session and hands it what waited, and says what a typed `/open-handoff` asks for. */
 async function hook(event: string | undefined): Promise<void> {
   if (!event) die('hook <event>');
   // Read also when the plugin is off here: an app writes its input whether or not the hook wants it.
   const input = hookInput();
   if (pluginOff()) return;
-  const harness = flag('harness', process.env.OPEN_ARTIFACTS_HARNESS ?? 'mcp');
+  const harness = flag('harness', process.env.OPEN_HANDOFF_HARNESS ?? 'mcp');
   // The harness's hook format (its profile's `hookDialect`, see hook-dialects.ts): event names, input and answer.
   const dialect = hookDialectOf(harnessProfile(harness));
   const session = dialect.session(input) ?? sessionFromEnv(harness) ?? null;
@@ -951,7 +950,7 @@ async function hook(event: string | undefined): Promise<void> {
   say(body.messages ?? []);
 }
 
-/** `open-artifacts chatgpt`: the ChatGPT connector, until stopped. */
+/** `open-handoff chatgpt`: the ChatGPT connector, until stopped. */
 async function chatgpt(): Promise<void> {
   const { chatgptSecret, serveChatGpt } = await import('../chatgpt.ts');
   const port = Number(flag('port', '4891'));
@@ -967,7 +966,7 @@ async function chatgpt(): Promise<void> {
   const local = `http://127.0.0.1:${port}/mcp/${secret}`;
   out(
     [
-      `Open Artifacts for ChatGPT, at ${local}`,
+      `Open Handoff for ChatGPT, at ${local}`,
       `New artifacts go under ${workspace}/artifacts/.`,
       '',
       'To add it to ChatGPT on the web:',
@@ -1012,14 +1011,14 @@ async function daemon(sub: string | undefined): Promise<void> {
       for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
       const started = await startDaemon({
         ...(port !== undefined ? { port: Number(port) } : {}),
-        ...(process.env.OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY === '1' ? { workspaceFoldersOnly: true } : {}),
+        ...(process.env.OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY === '1' ? { workspaceFoldersOnly: true } : {}),
       });
       running = started;
       started.on('exit', exit);
       if (asked) return stop(asked);
       process.on('uncaughtException', (error) => started.log(`uncaught: ${error?.stack ?? error}`));
       process.on('unhandledRejection', (error) => started.log(`unhandled: ${(error as Error)?.stack ?? error}`));
-      process.stderr.write(`open-artifacts daemon at ${started.origin}\n`);
+      process.stderr.write(`open-handoff daemon at ${started.origin}\n`);
       return;
     }
     case 'ensure': {
@@ -1028,11 +1027,11 @@ async function daemon(sub: string | undefined): Promise<void> {
     }
     case 'status': {
       const found = await findDaemon();
-      if (!found) return out({ running: false, home: openArtifactsHome() });
+      if (!found) return out({ running: false, home: openHandoffHome() });
       const { token: _token, ...shown } = found.state;
       // Busy, or held: it runs, and its harnesses cannot be asked for.
-      if (!found.answers) return out({ running: true, answering: false, home: openArtifactsHome(), ...shown });
-      return out({ running: true, home: openArtifactsHome(), ...shown, ...(await api<object>(found.state, 'harnesses')) });
+      if (!found.answers) return out({ running: true, answering: false, home: openHandoffHome(), ...shown });
+      return out({ running: true, home: openHandoffHome(), ...shown, ...(await api<object>(found.state, 'harnesses')) });
     }
     case 'stop': {
       const found = await findDaemon(undefined, STOP_ANSWER_MS);
@@ -1047,7 +1046,7 @@ async function daemon(sub: string | undefined): Promise<void> {
     }
     case 'restart': {
       // Every connected app and open page reconnects: the person's to do, not an agent's.
-      personOnly('daemon-restart', 'open-artifacts daemon restart');
+      personOnly('daemon-restart', 'open-handoff daemon restart');
       try {
         const { stopped, daemon: started } = await restartDaemon();
         const { token: _token, ...shown } = started;
@@ -1069,19 +1068,19 @@ async function daemon(sub: string | undefined): Promise<void> {
 // A command that names its harness first (`leadingFlags`) is that app's agent, also where the app's variables are missing.
 const AGENT: AgentSession | null =
   agentSessionOf(process.env, [shippedProfilesDir(), files.harnesses()]) ??
-  (NAMED_HARNESS ? { harness: NAMED_HARNESS, variable: '--harness', session: process.env.OPEN_ARTIFACTS_SESSION ?? null } : null);
+  (NAMED_HARNESS ? { harness: NAMED_HARNESS, variable: '--harness', session: process.env.OPEN_HANDOFF_SESSION ?? null } : null);
 
 /**
  * Who this command line is, for the daemon's log of publishing and site changes: the CLI, and the agent session it
  * runs in when there is one (only where the person allowed the act, or it would have been refused here).
  */
 function whoHeaders(): Record<string, string> {
-  // Under the older names too: a daemon from before the rename still running reads `X-Open-Artifact-Agent`, and refuses
+  // Under the older names too: a daemon from before the rename still running reads `X-Open-Handoff-Agent`, and refuses
   // the person's acts to an agent session only when it sees it.
-  return withLegacyHeaderNames({
-    'X-Open-Artifacts-Client': 'cli',
-    ...(AGENT ? { 'X-Open-Artifacts-Agent': encodeURIComponent(`${AGENT.harness}${AGENT.session ? ` session ${AGENT.session}` : ''}`) } : {}),
-  });
+  return {
+    'X-Open-Handoff-Client': 'cli',
+    ...(AGENT ? { 'X-Open-Handoff-Agent': encodeURIComponent(`${AGENT.harness}${AGENT.session ? ` session ${AGENT.session}` : ''}`) } : {}),
+  };
 }
 
 /**
@@ -1103,7 +1102,7 @@ function errorText(error: unknown): string {
 /** A Library API call whose body is a file's bytes (`types.preview`, `artifacts.import`); a failure ends the command. */
 async function daemonUpload<T>(name: string, bytes: Uint8Array, query: Record<string, string>): Promise<T> {
   const state = await ensureDaemon();
-  const url = new URL(`/api/open-artifacts.${name}`, state.url);
+  const url = new URL(`/api/open-handoff.${name}`, state.url);
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
   const response = await fetch(url, {
     method: 'POST',
@@ -1118,10 +1117,10 @@ async function daemonUpload<T>(name: string, bytes: Uint8Array, query: Record<st
 }
 
 /**
- * `open-artifacts import <zip | link> [--folder <dir>]`: an artifact's archive or a Motion film's source ZIP, or a copy
+ * `open-handoff import <zip | link> [--folder <dir>]`: an artifact's archive or a Motion film's source ZIP, or a copy
  * of an artifact shared to the web or of a design canvas, a slide deck, a design system or a page shared on claude.ai
  * (the daemon downloads it), made into an artifact of this computer. The address of an artifact on a site the person is
- * signed in to makes the same copy as `open-artifacts pull`.
+ * signed in to makes the same copy as `open-handoff pull`.
  */
 async function importCommand(file: string | undefined): Promise<void> {
   const folder = flag('folder');
@@ -1190,7 +1189,7 @@ function shareFailed(error: unknown): never {
   die(errorText(error));
 }
 
-/** `open-artifacts remote ...`: the cloud remotes this daemon is linked to. */
+/** `open-handoff remote ...`: the cloud remotes this daemon is linked to. */
 async function remote(sub: string | undefined): Promise<void> {
   switch (sub) {
     case 'add': {
@@ -1199,7 +1198,7 @@ async function remote(sub: string | undefined): Promise<void> {
       const noBrowser = argv.includes('--no-browser');
       const [name, host] = argv.filter((a) => a !== '--insecure-http' && a !== '--no-browser');
       if (!name || !host) die('remote add <name> <https://host> [--insecure-http] [--no-browser]');
-      personOnly('remote-add', `open-artifacts remote add ${name} ${host}${insecureHttp ? ' --insecure-http' : ''}${noBrowser ? ' --no-browser' : ''}`);
+      personOnly('remote-add', `open-handoff remote add ${name} ${host}${insecureHttp ? ' --insecure-http' : ''}${noBrowser ? ' --no-browser' : ''}`);
       const started = await daemonCall<{ host: string; user_code: string; verification_uri_complete: string; opened: boolean; warning?: string }>('remotes.add', {
         name,
         host,
@@ -1223,7 +1222,7 @@ async function remote(sub: string | undefined): Promise<void> {
     case 'list':
     case undefined: {
       const { remotes } = await daemonCall<{ remotes: RemoteStatus[] }>('remotes');
-      if (!remotes.length) return out('No remotes. Add one: open-artifacts remote add <name> <https://host>');
+      if (!remotes.length) return out('No remotes. Add one: open-handoff remote add <name> <https://host>');
       // The default remote ends with a `default` column.
       return out(
         remotes
@@ -1240,30 +1239,30 @@ async function remote(sub: string | undefined): Promise<void> {
       const clear = argv.includes('--clear');
       const name = argv.find((a) => a !== '--clear');
       if (!clear && !name) die('remote default <name> | --clear');
-      personOnly('remote-default', `open-artifacts remote default ${clear ? '--clear' : name}`);
+      personOnly('remote-default', `open-handoff remote default ${clear ? '--clear' : name}`);
       const { cloud } = await daemonCall<{ cloud: CloudStatus }>('cloud.settings', { default: clear ? null : name });
       if (cloud.default) return out(`The default remote is ${cloud.default}.`);
       return out(
-        `No default remote: publish asks which one (--remote <name>)${cloud.publish === 'auto' ? ', and automatic publishing has nowhere to go until you choose one (open-artifacts remote default <name>)' : ''}.`,
+        `No default remote: publish asks which one (--remote <name>)${cloud.publish === 'auto' ? ', and automatic publishing has nowhere to go until you choose one (open-handoff remote default <name>)' : ''}.`,
       );
     }
     case 'auto': {
       const [mode] = argv;
       if (mode !== 'on' && mode !== 'off') die('remote auto on|off');
-      personOnly('remote-auto', `open-artifacts remote auto ${mode}`);
+      personOnly('remote-auto', `open-handoff remote auto ${mode}`);
       const { cloud } = await daemonCall<{ cloud: CloudStatus }>('cloud.settings', { publish: mode === 'on' ? 'auto' : 'manual' });
       if (cloud.publish === 'manual') return out('New artifacts are published only when you publish them.');
       return out(
         cloud.default
           ? `New artifacts are now published to ${cloud.default} by themselves (artifacts made before are left as they are).`
-          : 'Automatic publishing is on, but there is no default remote yet: add one (open-artifacts remote add) or choose one (open-artifacts remote default <name>).',
+          : 'Automatic publishing is on, but there is no default remote yet: add one (open-handoff remote add) or choose one (open-handoff remote default <name>).',
       );
     }
     case 'remove': {
       const force = argv.includes('--force');
       const name = argv.find((a) => a !== '--force' && a !== '--json');
       if (!name) die('remote remove <name> [--force] [--json]');
-      personOnly('remote-remove', `open-artifacts remote remove ${name}${force ? ' --force' : ''}`);
+      personOnly('remote-remove', `open-handoff remote remove ${name}${force ? ' --force' : ''}`);
       const removed = await daemonCall<{ removed: string; unlinked: string[]; autoPublishOff?: boolean; default?: string | null }>('remotes.remove', { name, force });
       return out(argv.includes('--json') ? removed : remoteRemovedText(removed));
     }
@@ -1273,7 +1272,7 @@ async function remote(sub: string | undefined): Promise<void> {
 }
 
 /**
- * `open-artifacts publish <id|folder> [--remote <name>]`. Inside an agent session it is refused unless the person let
+ * `open-handoff publish <id|folder> [--remote <name>]`. Inside an agent session it is refused unless the person let
  * agents publish to that remote (`agent-session.ts`). A dashboard with live queries goes up without its rows unless the
  * person says yes at the terminal (the Share panel's question); an agent session never says it.
  */
@@ -1281,8 +1280,8 @@ async function publish(target: string | undefined): Promise<void> {
   const name = flag('remote');
   const withType = argv.includes('--with-type');
   if (!target) die('publish <artifact id | folder> [--remote <name>] [--with-type]');
-  const isId = /^(open-artifacts:\/\/artifact\/)?art_[0-9a-z]+$/.test(currentArtifactsUrl(target));
-  const command = `open-artifacts publish ${target}${name ? ` --remote ${name}` : ''}${withType ? ' --with-type' : ''}`;
+  const isId = /^(open-handoff:\/\/artifact\/)?art_[0-9a-z]+$/.test(target);
+  const command = `open-handoff publish ${target}${name ? ` --remote ${name}` : ''}${withType ? ' --with-type' : ''}`;
   if (AGENT) {
     // A site-specific grant covers only the artifact.
     if (withType) personOnly('type-publish', command);
@@ -1306,7 +1305,7 @@ async function publish(target: string | undefined): Promise<void> {
   });
   if (answer.adopted) out(`Added ${answer.adopted.root} as ${answer.url} (${answer.adopted.type}, "${answer.adopted.title}").`);
   out(`Published to ${answer.remote}: ${answer.view_url}`);
-  if (answer.local_url) out(`A copy stays on this computer, at ${answer.local_url}: go on working there. It syncs by itself, or with open-artifacts sync ${answer.id}.`);
+  if (answer.local_url) out(`A copy stays on this computer, at ${answer.local_url}: go on working there. It syncs by itself, or with open-handoff sync ${answer.id}.`);
   const choice = dataChoice({
     live: answer.data?.live === true,
     confirmed: answer.data?.publish === true,
@@ -1319,16 +1318,16 @@ async function publish(target: string | undefined): Promise<void> {
       await daemonCall<unknown>('artifacts.data', { id: answer.id, publish: true });
       return out('Its data is published too: this computer runs its live queries and puts the rows on the site.');
     }
-    return out(`Its data stays on this computer: the page there shows no figures. Publish it later from the dashboard's Share panel, or run open-artifacts publish ${answer.id} again.`);
+    return out(`Its data stays on this computer: the page there shows no figures. Publish it later from the dashboard's Share panel, or run open-handoff publish ${answer.id} again.`);
   }
   out(dataLeftOut(answer.id, choice));
 }
 
-/** `open-artifacts types …`: list, make, check and manage types (`type-authoring.ts`). */
-/** USAGE's `types` lines: each `open-artifacts types …` line and the indented lines that go on from it. */
+/** `open-handoff types …`: list, make, check and manage types (`type-authoring.ts`). */
+/** USAGE's `types` lines: each `open-handoff types …` line and the indented lines that go on from it. */
 function typesUsage(lines: string[], i: number): boolean {
   for (let j = i; j >= 0; j--) {
-    if (!lines[j]!.startsWith(' ')) return lines[j]!.startsWith('open-artifacts types ');
+    if (!lines[j]!.startsWith(' ')) return lines[j]!.startsWith('open-handoff types ');
   }
   return false;
 }
@@ -1344,7 +1343,7 @@ async function types(sub: string | undefined): Promise<void> {
           id: t.id,
           title: t.title,
           scope: t.scope,
-          // Where it came from: shipped with Open Artifacts, a folder on this computer, or installed (and from where).
+          // Where it came from: shipped with Open Handoff, a folder on this computer, or installed (and from where).
           ...typeSourceOf(t, lookup),
           // Installed from a marketplace entry: which one (installedFrom is <marketplace>:<slug>@<at>).
           ...((m) => (m ? { marketplace: m.name } : {}))(t.scope === 'installed' ? lookup(t.id)?.marketplace : undefined),
@@ -1407,7 +1406,7 @@ async function types(sub: string | undefined): Promise<void> {
       if (asTemplate) return out(await daemonCall<TypesFromResponse>(LIBRARY_ROUTES.typesFrom, { artifact: target, asTemplate: true, id, scope, name, project: dir, workspace: dir, ...(base ? { base } : {}) }));
       if (base) die('types from: --base goes with --as-template (or with types from-skill).');
       // A path that is there is a saved page (a folder, or an .html file); anything else names a page artifact.
-      const saved = !/^(art_|open-artifacts:\/\/)/.test(target) && existsSync(resolveFromCwd(target));
+      const saved = !/^(art_|open-handoff:\/\/)/.test(target) && existsSync(resolveFromCwd(target));
       const from = saved ? { path: resolveFromCwd(target) } : { artifact: target };
       return out(await daemonCall<TypesFromResponse>(LIBRARY_ROUTES.typesFrom, { ...from, id, scope, name, project: dir, workspace: dir }));
     }
@@ -1426,13 +1425,13 @@ async function types(sub: string | undefined): Promise<void> {
     case 'disable': {
       const [id] = argv;
       if (!id) die(`types ${sub} <id>`);
-      personOnly(sub === 'enable' ? 'type-enable' : 'type-disable', `open-artifacts types ${sub} ${id}`);
+      personOnly(sub === 'enable' ? 'type-enable' : 'type-disable', `open-handoff types ${sub} ${id}`);
       return out(await daemonCall<TypesSettingResponse>(sub === 'enable' ? LIBRARY_ROUTES.typesEnable : LIBRARY_ROUTES.typesDisable, { id }));
     }
     case 'trust':
     case 'untrust': {
       const dir = resolveFromCwd(argv[0] ?? cwd());
-      personOnly(sub === 'trust' ? 'type-trust' : 'type-untrust', `open-artifacts types ${sub} ${dir}`);
+      personOnly(sub === 'trust' ? 'type-trust' : 'type-untrust', `open-handoff types ${sub} ${dir}`);
       return out(await daemonCall<TypesSettingResponse>(LIBRARY_ROUTES.typesTrust, { dir, trusted: sub === 'trust' }));
     }
     case 'pack': {
@@ -1461,7 +1460,7 @@ async function types(sub: string | undefined): Promise<void> {
       // `<slug>@<marketplace>`, when it is not a file here: a marketplace entry (types search lists them).
       const entry = sub === 'install' && !isAddress(target) && !existsSync(resolveFromCwd(target)) && parseEntryKey(target) ? target : null;
       const officialTemplate = !!entry && parseEntryKey(entry)?.marketplace === OFFICIAL_MARKETPLACE.name && officialMarketplaceAllowed(loadSettings());
-      const command = sub === 'install' ? `open-artifacts types install ${target}${as ? ` --as ${as}` : ''}` : `open-artifacts types update ${target}`;
+      const command = sub === 'install' ? `open-handoff types install ${target}${as ? ` --as ${as}` : ''}` : `open-handoff types update ${target}`;
       personOnly(sub === 'install' ? 'type-install' : 'type-update', command, null, null, officialTemplate);
       let preview: TypePackagePreview;
       if (sub === 'update') preview = await daemonCall<TypePackagePreview>(LIBRARY_ROUTES.typesUpdate, { id: target });
@@ -1500,7 +1499,7 @@ async function types(sub: string | undefined): Promise<void> {
       const [id] = argv;
       if (!id) die(sub === 'publish' ? 'types publish <id> [--remote <site>] [--visibility private|site|link]' : 'types unpublish <id> [--remote <site>]');
       if (visibility !== undefined && visibility !== null && !['private', 'site', 'link'].includes(visibility)) die('--visibility is private, site or link.');
-      const command = `open-artifacts types ${sub} ${id}${remote ? ` --remote ${remote}` : ''}${visibility ? ` --visibility ${visibility}` : ''}`;
+      const command = `open-handoff types ${sub} ${id}${remote ? ` --remote ${remote}` : ''}${visibility ? ` --visibility ${visibility}` : ''}`;
       personOnly(sub === 'publish' ? 'type-publish' : 'type-unpublish', command);
       if (sub === 'unpublish') {
         const gone = await daemonCall<TypesUnpublishResponse>(LIBRARY_ROUTES.typesUnpublish, { id, ...(remote ? { remote } : {}) });
@@ -1523,7 +1522,7 @@ async function types(sub: string | undefined): Promise<void> {
     case 'uninstall': {
       const [id] = argv;
       if (!id) die('types uninstall <id>');
-      personOnly('type-uninstall', `open-artifacts types uninstall ${id}`);
+      personOnly('type-uninstall', `open-handoff types uninstall ${id}`);
       return out(await daemonCall<object>(LIBRARY_ROUTES.typesUninstall, { id }));
     }
     default:
@@ -1531,14 +1530,14 @@ async function types(sub: string | undefined): Promise<void> {
   }
 }
 
-/** `open-artifacts harness …`: the harness profiles in `<home>/harnesses/`. */
+/** `open-handoff harness …`: the harness profiles in `<home>/harnesses/`. */
 function harnessCommand(sub: string | undefined): void {
   switch (sub) {
     case 'add': {
       const [file] = argv;
       if (!file) die('harness add <profile.json>');
       // Standing configuration, which may carry a command the daemon runs (`nudge`): the person's to add.
-      personOnly('harness-add', `open-artifacts harness add ${resolveFromCwd(file)}`);
+      personOnly('harness-add', `open-handoff harness add ${resolveFromCwd(file)}`);
       let raw: unknown;
       try {
         raw = JSON.parse(readFileSync(resolveFromCwd(file), 'utf8'));
@@ -1560,7 +1559,7 @@ function harnessCommand(sub: string | undefined): void {
     case 'remove': {
       const [name] = argv;
       if (!name) die('harness remove <name>');
-      personOnly('harness-remove', `open-artifacts harness remove ${name}`);
+      personOnly('harness-remove', `open-handoff harness remove ${name}`);
       const removed = removeProfile(name);
       return out(`Removed ${removed.file}${harnessProfile(name).source === 'shipped' ? '; the shipped profile is in effect again' : ''}.`);
     }
@@ -1569,7 +1568,7 @@ function harnessCommand(sub: string | undefined): void {
   }
 }
 
-/** `open-artifacts config …`: reading needs no daemon; a change goes through it, so the running daemon has it at once. */
+/** `open-handoff config …`: reading needs no daemon; a change goes through it, so the running daemon has it at once. */
 async function config(sub: string | undefined): Promise<void> {
   const take = (name: string): boolean => {
     const i = argv.indexOf(`--${name}`);
@@ -1581,7 +1580,7 @@ async function config(sub: string | undefined): Promise<void> {
     case undefined:
     case 'list':
     case 'get': {
-      const harness = flag('harness') ?? process.env.OPEN_ARTIFACTS_HARNESS ?? AGENT?.harness ?? null;
+      const harness = flag('harness') ?? process.env.OPEN_HANDOFF_HARNESS ?? AGENT?.harness ?? null;
       const listed = configList(workspace, harness, harness ? harnessProfile(harness).policy?.artifacts : undefined);
       if (sub !== 'get') return out(listed);
       const [key] = argv;
@@ -1598,7 +1597,7 @@ async function config(sub: string | undefined): Promise<void> {
       const [key, value] = argv;
       if (!key || (sub === 'set' && value === undefined)) die(sub === 'set' ? 'config set <key> <value> [--project | --local]' : 'config unset <key> [--project | --local]');
       const scope: ConfigScope = project ? 'project' : local ? 'local' : 'user';
-      personOnly(configAct(key), `open-artifacts config ${sub} ${key}${sub === 'set' ? ` ${value}` : ''}${project ? ' --project' : local ? ' --local' : ''}`);
+      personOnly(configAct(key), `open-handoff config ${sub} ${key}${sub === 'set' ? ` ${value}` : ''}${project ? ' --project' : local ? ' --local' : ''}`);
       const request: ConfigSetRequest = { key, value: sub === 'set' ? value! : null, scope, workspace };
       const done = await daemonCall<ConfigSetResponse>(LIBRARY_ROUTES.configSet, request);
       const where = done.scope === 'project' ? `this project's settings (${done.file})` : done.scope === 'local' ? `your settings for the project ${done.project} (${done.file})` : `your settings (${done.file})`;
@@ -1614,7 +1613,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
   if (!['enable', 'status', 'code', 'devices', 'logout', 'disable'].includes(action)) die('access enable | status | code | devices | logout <device> | disable');
   const json = argv.includes('--json');
   if (json) argv.splice(argv.indexOf('--json'), 1);
-  if (action !== 'status') personOnly('owner-access', `open-artifacts access ${action}`);
+  if (action !== 'status') personOnly('owner-access', `open-handoff access ${action}`);
   let options;
   if (action === 'enable') {
     for (const [i, value] of argv.entries()) {
@@ -1628,24 +1627,24 @@ async function ownerAccess(action = 'status'): Promise<void> {
     options = { host, name: flag('name', host), port, lastPort: Number(flag('last-port', String(Math.min(port + 1024, 65535)))), cert: resolveFromCwd(cert), key: resolveFromCwd(key) };
   }
   const device = action === 'logout' ? argv.shift() : undefined;
-  if (action === 'logout' && !device) die('access logout <device>: its id is in open-artifacts access devices');
+  if (action === 'logout' && !device) die('access logout <device>: its id is in open-handoff access devices');
   if (argv.length) die(`Unknown access argument: ${argv[0]}`);
   const answer = await daemonCall<OwnerStatus>('owner.access', { action, options, device });
   if (json) return out(answer);
   if (!answer.enabled) {
     if (action === 'disable') return out('Remote access is off. Every browser that was signed in is signed out.');
-    if (answer.problem) return out(`Remote access is off: ${answer.problem}\nFix that, then run open-artifacts access enable again (open-artifacts access --help).`);
-    return out('Remote access is off. To open this library from your other devices, see open-artifacts access --help.');
+    if (answer.problem) return out(`Remote access is off: ${answer.problem}\nFix that, then run open-handoff access enable again (open-handoff access --help).`);
+    return out('Remote access is off. To open this library from your other devices, see open-handoff access --help.');
   }
-  if (action === 'logout') return out(`Signed out ${device}. It needs a new code to come back (open-artifacts access code).`);
+  if (action === 'logout') return out(`Signed out ${device}. It needs a new code to come back (open-handoff access code).`);
   if (answer.devices) {
-    if (!answer.devices.length) return out('No browser is signed in. Get a sign-in code with open-artifacts access code.');
+    if (!answer.devices.length) return out('No browser is signed in. Get a sign-in code with open-handoff access code.');
     const time = (iso: string): string => new Date(iso).toLocaleString();
     for (const d of answer.devices) {
       out(`${d.id}  ${[d.browser ?? 'Unknown browser', d.system].filter(Boolean).join(' on ')}`);
       out(`          last used ${time(d.lastUsedAt)}, signed in ${time(d.signedInAt)}, ${d.remembered ? 'stays signed in' : 'for up to 12 hours'}`);
     }
-    return out('\nSign one of them out with open-artifacts access logout <device>.');
+    return out('\nSign one of them out with open-handoff access logout <device>.');
   }
   out(`Remote access is on: ${answer.origin}`);
   out(`  Listening on ${answer.host}, ports in use ${answer.listening?.join(', ')}; editors may use ports up to ${answer.lastPort}.`);
@@ -1653,7 +1652,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
     out(`\nSign-in code: ${answer.loginCode}`);
     out('  Open the address above on your other device and enter this code. It works once, for 5 minutes.');
     out('  Anyone with it can manage your whole library: keep it private, and never give it to an agent.');
-  } else out('Get a sign-in code with open-artifacts access code. See the browsers signed in with open-artifacts access devices.');
+  } else out('Get a sign-in code with open-handoff access code. See the browsers signed in with open-handoff access devices.');
 }
 
   const [command, sub] = argv.splice(0, 2);
@@ -1696,7 +1695,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
     case 'comments':
       return tool('ArtifactComments', toolJson(command, sub));
     case 'open':
-      if (!sub) die('open <open-artifacts://artifact/… | art_…>');
+      if (!sub) die('open <open-handoff://artifact/… | art_…>');
       return tool('Artifact', JSON.stringify({ action: 'open', url: sub }));
     case 'wait': {
       if (sub) argv.unshift(sub);
@@ -1712,7 +1711,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
       if (sub) argv.unshift(sub);
       return chatgpt();
     case 'home':
-      return out(openArtifactsHome());
+      return out(openHandoffHome());
     case 'access':
       if (sub === '--json') argv.unshift(sub);
       return ownerAccess(sub === '--json' ? 'status' : sub);
@@ -1816,7 +1815,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
       if (AGENT) {
         // The site it is on decides whether the person allowed it.
         const record = await api<{ remote?: { name?: string } | null }>(await ensureDaemon(), 'artifact', undefined, { query: { id: sub } }).catch(() => null);
-        personOnly('unpublish', `open-artifacts unpublish ${sub}`, record?.remote?.name ?? null);
+        personOnly('unpublish', `open-handoff unpublish ${sub}`, record?.remote?.name ?? null);
       }
       const answer = await daemonCall<{ url: string; view_url: string }>('artifacts.unpublish', { id: sub });
       return out(`Unpublished ${answer.url}; it opens at ${answer.view_url} again.`);
@@ -1824,7 +1823,7 @@ async function ownerAccess(action = 'status'): Promise<void> {
     case 'unrestrict': {
       // An artifact made with a template the person did not write runs restricted until they lift it, having read it.
       if (!sub) die('unrestrict <artifact id>');
-      personOnly('artifact-unrestrict', `open-artifacts unrestrict ${sub}`);
+      personOnly('artifact-unrestrict', `open-handoff unrestrict ${sub}`);
       const answer = await daemonCall<{ url: string; changed: boolean }>(LIBRARY_ROUTES.unrestrict, { id: sub });
       return out(answer.changed ? `Lifted the restriction of ${answer.url}: it now runs as the ones you made do.` : `${answer.url} is not restricted.`);
     }
@@ -1837,11 +1836,11 @@ async function ownerAccess(action = 'status'): Promise<void> {
     case '-h':
       return out(USAGE);
     default:
-      die(`unknown command ${command}; open-artifacts help`);
+      die(`unknown command ${command}; open-handoff help`);
   }
 }
 
-/** Runs the CLI as the executable entry point (`open-artifacts.ts`). */
+/** Runs the CLI as the executable entry point (`open-handoff.ts`). */
 export async function runCliMain(rawArgs: readonly string[] = process.argv.slice(2)): Promise<void> {
   await executeCli(rawArgs, {
     writeOut: (chunk) => void process.stdout.write(chunk),
@@ -1881,7 +1880,6 @@ async function runCliOnce(args: readonly string[], options: CliRunOptions): Prom
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
-    adoptLegacyEnv();
   }
 
   try {
@@ -1909,7 +1907,7 @@ async function runCliOnce(args: readonly string[], options: CliRunOptions): Prom
     if (error instanceof CommandEnded) {
       code = error.code;
     } else {
-      stderr += `open-artifacts: ${(error as Error)?.message ?? String(error)}\n`;
+      stderr += `open-handoff: ${(error as Error)?.message ?? String(error)}\n`;
       options.onStderr?.(stderr);
       code = 1;
     }

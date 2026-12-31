@@ -375,7 +375,7 @@ function appendText(out: Segment[], text: string, marks: Marks | undefined): voi
  */
 export function safeHref(href: string | undefined): string | undefined {
   const value = href?.trim();
-  if (value?.startsWith('open-artifact')) return artifactHref(value);
+  if (value?.startsWith('open-handoff')) return artifactHref(value);
   if (!value || !/^(https?:|mailto:|tel:)/i.test(value)) return undefined;
   try {
     const { href } = new URL(value);

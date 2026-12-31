@@ -4,7 +4,7 @@
  * (`session.attach`'s `orca`, {@link OrcaApp}); a Remote Orca Server (`orca-ide serve`) runs no plugins, and the agents'
  * hooks alone say where they are.
  *
- * A session is in Orca when the plugin attached it with its terminal, when its hooks said so (`open-artifacts hook`
+ * A session is in Orca when the plugin attached it with its terminal, when its hooks said so (`open-handoff hook`
  * sends the terminal's pane, Orca's `ORCA_PANE_KEY`, or the chat, `ORCA_AGENT_SESSION_ID`; kept with the session in
  * `sessions.json`), or when it is an `orca` session, whose id is the pane key. When a message from a page lands in such a
  * session's inbox and nothing took it live, the wake router asks for a nudge; the daemon gives it to {@link OrcaWaker}
@@ -23,23 +23,23 @@
  * 3. sends the line at most once for the messages that came since the last one; forgets the session when its inbox is empty
  *    (it took them), when it left Orca (a hook without a pane or chat), or after 24 hours.
  *
- * The line is fixed, never page text: agents with Open Artifacts hooks get the `orca.wakeLine` setting's line (their
+ * The line is fixed, never page text: agents with Open Handoff hooks get the `orca.wakeLine` setting's line (their
  * hook hands them the messages at the start of the turn); the others (`orca`) a line that names the tool call that
  * hands them over. Claude Code sessions are never claimed: its own plugin's monitor wakes them.
  *
  * The commands run as `orca-cli.ts` runs them: no shell, each value one argument, without the variables of the
- * terminal that started the daemon. `OPEN_ARTIFACTS_ORCA=off` turns them all off.
+ * terminal that started the daemon. `OPEN_HANDOFF_ORCA=off` turns them all off.
  */
 
 import { existsSync, statSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { hasScreen, type OrcaSettings, type SessionRef, type SessionWakeResult, type WakePayload } from '@openartifactsai/protocol';
+import { hasScreen, type OrcaSettings, type SessionRef, type SessionWakeResult, type WakePayload } from '@openhandoff/protocol';
 import { harnessProfile, profiledHarnesses } from './harness-profiles.ts';
 import { envelopeOf, orcaChatAddress, orcaPaneKey, orcaPlaceText, orcaProgram, orcaRunner, saidBy, unknownFlag, type HostRun, type HostRunResult, type OrcaPlace } from './orca-cli.ts';
 import { sessionKeyOf } from './store.ts';
 
 /** The line typed for agents with hooks, when the person has not set one (as the Orca plugin's). */
-export const DEFAULT_WAKE_LINE = 'Open Artifacts: new messages from an artifact page are waiting. Handle them.';
+export const DEFAULT_WAKE_LINE = 'Open Handoff: new messages from an artifact page are waiting. Handle them.';
 
 /** The most characters a line may have. */
 export const WAKE_LINE_MAX = 200;
@@ -61,15 +61,15 @@ export function wakeLine(setting: unknown): string {
 
 /**
  * The line typed for an agent with no hooks: it names the tool call that hands it the messages, with the artifact's
- * `open-artifacts://` link (made from its id, which the daemon makes), never page text. With no single artifact, a wait.
+ * `open-handoff://` link (made from its id, which the daemon makes), never page text. With no single artifact, a wait.
  */
 export function toolLine(artifactId: string | null | undefined): string {
   const id = /^[A-Za-z0-9_-]{1,80}$/.test(String(artifactId ?? '')) ? artifactId : null;
-  const args = id ? `{action: "read", url: "open-artifacts://artifact/${id}"}` : '{action: "wait"}';
-  return `Open Artifacts: messages from an artifact page are waiting. Call ArtifactComments ${args} to receive them, then handle them.`;
+  const args = id ? `{action: "read", url: "open-handoff://artifact/${id}"}` : '{action: "wait"}';
+  return `Open Handoff: messages from an artifact page are waiting. Call ArtifactComments ${args} to receive them, then handle them.`;
 }
 
-/** The harness of agents with no Open Artifacts plugin, reached through an MCP server added in Orca: its session id is the pane key. */
+/** The harness of agents with no Open Handoff plugin, reached through an MCP server added in Orca: its session id is the pane key. */
 export const ORCA_HARNESS = 'orca';
 
 /**
@@ -78,7 +78,7 @@ export const ORCA_HARNESS = 'orca';
  */
 export const WOKEN_ELSEWHERE: ReadonlySet<string> = new Set(['claude-code']);
 
-/** Whether a harness's agents have Open Artifacts hooks (its profile names a hook dialect): the typed line starts a turn and the hook hands the messages over. */
+/** Whether a harness's agents have Open Handoff hooks (its profile names a hook dialect): the typed line starts a turn and the hook hands the messages over. */
 export function hasHooks(harness: string): boolean {
   return harness !== ORCA_HARNESS && !!harnessProfile(harness).hookDialect;
 }
@@ -317,11 +317,11 @@ export class OrcaWaker {
 
   /**
    * Orca's command line for these sessions, or `null`: the one found on this computer, else the one of the Orca app
-   * whose plugin attached one of them (installed where the daemon does not look). `OPEN_ARTIFACTS_ORCA` decides alone.
+   * whose plugin attached one of them (installed where the daemon does not look). `OPEN_HANDOFF_ORCA` decides alone.
    */
   #program(targets: Iterable<SessionRef>): string | null {
     const found = this.#options.program ? this.#options.program() : orcaProgram(this.#env);
-    if (found || this.#env.OPEN_ARTIFACTS_ORCA !== undefined) return found;
+    if (found || this.#env.OPEN_HANDOFF_ORCA !== undefined) return found;
     for (const target of targets) {
       const cli = this.#app(target)?.cli;
       if (cli && existsSync(cli)) return cli;
@@ -381,7 +381,7 @@ export class OrcaWaker {
       return false;
     }
     if (!this.#program([target])) {
-      this.#log(`orca wake: ${where}, but Orca's command line was not found (or OPEN_ARTIFACTS_ORCA is off)`);
+      this.#log(`orca wake: ${where}, but Orca's command line was not found (or OPEN_HANDOFF_ORCA is off)`);
       return false;
     }
     if (!this.#workspaceOf(target)) {
@@ -614,7 +614,7 @@ export class OrcaWaker {
 
   /**
    * Whether another kind of agent runs in the session's pane or chat now: the session's own ended there and another
-   * started (one without an Open Artifacts hook, which would have taken the place). Not for an `orca` session, which is the pane.
+   * started (one without an Open Handoff hook, which would have taken the place). Not for an `orca` session, which is the pane.
    */
   #another(target: SessionRef, row: OrcaAgentRow): boolean {
     if (target.harness === ORCA_HARNESS) return false;

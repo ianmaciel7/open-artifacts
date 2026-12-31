@@ -2,7 +2,7 @@
 
 [English](media.md)
 
-有些作品要用到 Open Artifacts 自己做不出来的媒体：由文字生成的语音（`speech`）、录音的转写（`transcript`）、由提示词生成的
+有些作品要用到 Open Handoff 自己做不出来的媒体：由文字生成的语音（`speech`）、录音的转写（`transcript`）、由提示词生成的
 图片（`image`）、配乐（`music`）、音效（`sfx`）和视频片段（`video`）。每一种由谁来做，由用户决定，agent 决定不了：这就是**媒体来源**（见[设置](../settings.zh-CN.md#媒体声音图片和视频)）。
 一个来源就是一个程序，daemon 每个请求启动它一次：它从标准输入读请求，在标准输出上一行一个 JSON 作答。读完这一页，你可以用
 任何语言写一个：包一层本机上的模型、接你们公司的语音服务，或者接内置来源不认识的厂商。
@@ -31,7 +31,7 @@
 
 ## 内置来源：providers 包
 
-`@openartifactsai/media-providers` 和你写的程序一样是命令来源，只是对接 Open Artifacts 认识的厂商。来源写 `provider`（而不是
+`@openhandoff/media-providers` 和你写的程序一样是命令来源，只是对接 Open Handoff 认识的厂商。来源写 `provider`（而不是
 `command`）时运行的就是它：
 
 | `provider` | 种类 | 说明 |
@@ -40,7 +40,7 @@
 | `elevenlabs` | 语音、转写、配乐、音效 | 语音带每个词的时间；配乐（付费套餐才有）、可无缝循环的音效 |
 | `gemini` | 图片、配乐、视频 | Google Gemini；配乐用 Lyria，视频用 Gemini Omni Flash（可以参照一张参考图，总是带声音） |
 | `ark` | 视频 | 火山方舟上的 Seedance（`ARK_API_KEY`）：可以从你给的图片开始，可以带声音也可以不带 |
-| `speech-sdk` | 语音 | 经 Speech SDK 库接更多语音厂商（Cartesia、Deepgram、Hume、MiniMax 等）：模型写成 `<厂商>/<模型>`，比如 `cartesia/sonic-2`。第一次用时用 npm 把库装进 `~/.cache/open-artifacts/media/speech-sdk/<版本>`；Motion 以前的配音工具留在 `~/.cache/open-artifacts/tts/<版本>` 的那份原地使用 |
+| `speech-sdk` | 语音 | 经 Speech SDK 库接更多语音厂商（Cartesia、Deepgram、Hume、MiniMax 等）：模型写成 `<厂商>/<模型>`，比如 `cartesia/sonic-2`。第一次用时用 npm 把库装进 `~/.cache/open-handoff/media/speech-sdk/<版本>`；Motion 以前的配音工具留在 `~/.cache/open-handoff/tts/<版本>` 的那份原地使用 |
 
 生成 Gemini 视频时，服务商组件在创建、轮询和取消[任务](https://ai.google.dev/gemini-api/docs/background-execution)时
 发送 `Api-Revision: 2026-05-20`，从 [REST 响应的 `steps`](https://ai.google.dev/gemini-api/docs/omni#rest-response-schema)
@@ -48,11 +48,11 @@
 
 daemon 按下面的顺序找这个包，用找到的第一个：
 
-1. `OPEN_ARTIFACTS_MEDIA_PROVIDERS`：另一份副本（它的文件夹，或者它的 `media.mjs`），给测试或开发者用；
-2. 运行时旁边：Open Artifacts Desktop 的运行时带着它，位置是 `<运行时>/media-providers/media.mjs`；
+1. `OPEN_HANDOFF_MEDIA_PROVIDERS`：另一份副本（它的文件夹，或者它的 `media.mjs`），给测试或开发者用；
+2. 运行时旁边：Open Handoff Desktop 的运行时带着它，位置是 `<运行时>/media-providers/media.mjs`；
 3. 这份检出（开发时）：`dist/media-providers/`（`npm run build`，或 `npm run build -- --only media`），没有就用包的源码；
-4. 缓存 `~/.cache/open-artifacts/media/<版本>/`（遵从 `$XDG_CACHE_HOME`）。命令行安装的 Open Artifacts 在第一次运行
-   provider 来源时，从 npm registry 下载和运行时同版本的包，并用 registry 给的 sha512 校验；`open-artifacts media install`
+4. 缓存 `~/.cache/open-handoff/media/<版本>/`（遵从 `$XDG_CACHE_HOME`）。命令行安装的 Open Handoff 在第一次运行
+   provider 来源时，从 npm registry 下载和运行时同版本的包，并用 registry 给的 sha512 校验；`open-handoff media install`
    现在就下载。
 
 连不上 npm registry 的电脑，照样可以用自己的程序做来源（`command`）。
@@ -130,7 +130,7 @@ daemon 拿这份描述做两件事：
 标准输入是一个请求：
 
 ```json
-{"v": 1, "kind": "speech", "request": {"kind": "speech", "lines": [{"text": "Hello"}]}, "options": {}, "inputs": [], "outDir": "/tmp/open-artifacts-media-Ab12/", "config": {"speech": {"voice": "calm"}}}
+{"v": 1, "kind": "speech", "request": {"kind": "speech", "lines": [{"text": "Hello"}]}, "options": {}, "inputs": [], "outDir": "/tmp/open-handoff-media-Ab12/", "config": {"speech": {"voice": "calm"}}}
 ```
 
 | 字段 | 含义 |
@@ -195,14 +195,14 @@ daemon 拿这份描述做两件事：
 
 ## 它在什么环境里运行
 
-- **不经过 shell。** 程序和参数按 `command` 列的原样运行。`command` 第一个词是 `node` 时，用运行 Open Artifacts 的那个
+- **不经过 shell。** 程序和参数按 `command` 列的原样运行。`command` 第一个词是 `node` 时，用运行 Open Handoff 的那个
   Node.js，所以 `PATH` 上不需要有 Node。`~`，以及以 `~/` 开头的程序或参数，指你的主目录；别的都不展开（没有 `$VAR`，也没有 `*`）。
 - **一个自己的空文件夹** `outDir`，也是它的工作文件夹。daemon 读完文件后把它删掉。
 - **很少的环境变量**：主目录、用户名、`PATH`、语言区域（`LANG`、`LC_*`）、`TZ`、临时目录和 `XDG_*` 目录、Windows 的系统
   变量、代理和证书（`HTTPS_PROXY`、`NO_PROXY`、`NODE_EXTRA_CA_CERTS`、`SSL_CERT_FILE` 等）、npm registry，以及
   `NO_COLOR=1`。daemon 的其他环境变量一概不给：程序要的设置写在 `models.json` 里这个来源的 `options` 里，以
   `config.options` 交给它。
-- **密钥**在来源有密钥时放在 `OPEN_ARTIFACTS_MEDIA_KEY` 里，从不放在参数或标准输入里。它就是来源的 `apiKey`：原样写的，或者
+- **密钥**在来源有密钥时放在 `OPEN_HANDOFF_MEDIA_KEY` 里，从不放在参数或标准输入里。它就是来源的 `apiKey`：原样写的，或者
   `${ENV_VAR}`，在来源运行时从 daemon 的环境里读。不要把它打印出来；daemon 记日志和往外传时也会把它去掉。
 - **自己的进程组。** 超时（或取消）时结束整个进程组：先 `SIGTERM`，2 秒后 `SIGKILL`（Windows 上结束整棵进程树）。程序自己
   退出时，它留在进程组里还在跑的东西也一并结束。
@@ -287,12 +287,12 @@ echo '{"v":1,"kind":"speech","request":{"kind":"speech","lines":[{"text":"Hello"
 ## 加上它
 
 ```bash
-open-artifacts media add mine --kinds speech -- node /path/to/silent-voice.mjs
-open-artifacts media test mine --out ~/silent.wav
+open-handoff media add mine --kinds speech -- node /path/to/silent-voice.mjs
+open-handoff media test mine --out ~/silent.wav
 ```
 
 `--` 后面的都是命令。某一种的第一个来源自动成为这一种的来源；否则加 `--default`，或者运行
-`open-artifacts media use speech mine`。它在 `models.json` 里是这样：
+`open-handoff media use speech mine`。它在 `models.json` 里是这样：
 
 ```json
 {"media": {"sources": {"mine": {"command": ["node", "/path/to/silent-voice.mjs"], "kinds": ["speech"]}}, "default": {"speech": "mine"}}}
@@ -305,8 +305,8 @@ open-artifacts media test mine --out ~/silent.wav
 `{clips: [{n: 1, ref: "/_blob/<id>", mime: "audio/wav", dur: 0.75, bytes: 24044}], model: "silence-1", voice: "quiet"}`，
 用量记录记 5 个字符、0.75 秒。
 
-添加、修改和测试来源都由用户来做：在 agent 会话里，`open-artifacts media`（`list` 除外）和 daemon 的接口都会拒绝。
-`open-artifacts doctor` 有一项 `media`，说明每一种由谁来做；它只读文件，什么都不运行。
+添加、修改和测试来源都由用户来做：在 agent 会话里，`open-handoff media`（`list` 除外）和 daemon 的接口都会拒绝。
+`open-handoff doctor` 有一项 `media`，说明每一种由谁来做；它只读文件，什么都不运行。
 
 智能体应用也可以通过它的适配器、用它自己的模型做来源，见[用你应用自己的模型生成媒体](media-adapter.zh-CN.md)。
 
@@ -328,8 +328,8 @@ open-artifacts media test mine --out ~/silent.wav
 }}}}
 ```
 
-命令行里是 `open-artifacts media add studio --server studio --tool say --kinds speech --map-file map.json`，`map.json` 里放 `map`
-对象；`open-artifacts media tools` 列出连接器的工具。在设置 → 模型里，**添加来源** → **连接器里的工具**也会列出来。
+命令行里是 `open-handoff media add studio --server studio --tool say --kinds speech --map-file map.json`，`map.json` 里放 `map`
+对象；`open-handoff media tools` 列出连接器的工具。在设置 → 模型里，**添加来源** → **连接器里的工具**也会列出来。
 
 **现成的对应方式。** `preset` 指一份随版本发布的对应方式，照着官方服务器自己的源码写成；同时写的 `map` 按种类盖在它上面（`args`、
 `result` 和 `caps` 逐字段覆盖；`voices`、`perCall` 和 `wait` 整个替换）。命令行或设置页添加来源时，同名的工具自动用上它。
@@ -415,7 +415,7 @@ open-artifacts media test mine --out ~/silent.wav
 超时时间超过 5 分钟的调用只允许同源的 HTTP 307 和 308 重定向。智能体应用借出的服务器每次调用最多等 2 分钟。
 单次调用耗时 2 到 10 分钟时，在 `connectors.json` 中配置服务器。更长的任务用 `wait` 分多次轮询，总时长仍受这种媒体的时限约束。
 超时后，错误信息会写明触及哪个上限，以及服务可能已经生成文件并计费。用借出的服务器一次生成配乐或视频时，
-设置页、`open-artifacts media add` 和 `open-artifacts doctor` 会提醒你有 2 分钟的限制。
+设置页、`open-handoff media add` 和 `open-handoff doctor` 会提醒你有 2 分钟的限制。
 
 **调用。** 语音每句调用一次；工具失败的句子写在回答的 `failed` 里，其余照样保留。结果带 `isError: true` 时，调用失败，用工具自己的话
 说明（截到 300 字）。daemon 只调用绑定的工具、对应方式里列声音的那个工具，以及 `wait` 指定的那个工具。绑定就是用户的同意：不逐次确认，agent 的调用不询问；页面
@@ -423,5 +423,5 @@ open-artifacts media test mine --out ~/silent.wav
 和其他来源一样记字数、秒数、图片数和视频的像素。限额、排队、存成上传文件和出处记录也都一样。
 
 **用不了的时候。** 连接器不在 `connectors.json` 里、被关掉或读不出来，或者 `host:<名字>` 没有已连接的应用借出，这个来源就显示为不可用
-并写明原因：设置页、`open-artifacts media list` 和告诉 agent 的内容里都是；调用回答 `upstream_error` 并说明原因。`open-artifacts doctor`
+并写明原因：设置页、`open-handoff media list` 和告诉 agent 的内容里都是；调用回答 `upstream_error` 并说明原因。`open-handoff doctor`
 读 `connectors.json` 说明同样的情况，不启动任何东西。

@@ -1,4 +1,4 @@
-import { shapeBounds } from '@openartifactsai/motion-core';
+import { shapeBounds } from '@openhandoff/motion-core';
 /**
  * The snap lines on show while something is dragged on the picture, and the lines it can be caught by: the picture's
  * own and those of what else shows at the playhead (laid things, the scene's titles and, for a layer, the other layers). Cmd or Ctrl held turns
@@ -7,13 +7,13 @@ import { shapeBounds } from '@openartifactsai/motion-core';
 
 import { createElement, type ReactElement } from 'react';
 import { create } from 'zustand';
-import { laidSpan } from '@openartifactsai/motion-core';
+import { laidSpan } from '@openhandoff/motion-core';
 import { laidEndNow, laidNow, laidParts } from '../laid/state.ts';
 import { registerStageOverlay } from '../player/overlays.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { allTitlesNow, titleSceneAt, useTitles } from '../titles/store.ts';
 import { useLayers } from '../layers/store.ts';
-import type { LayerBox, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import type { LayerBox, LayerRow } from '@openhandoff/motion-stage/protocol';
 import { guidesOf, guidesToDraw, inPixels, type Guide, type Rect } from './geometry.ts';
 
 const NONE: readonly Guide[] = [];

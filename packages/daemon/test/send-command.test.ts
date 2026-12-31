@@ -10,13 +10,13 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { SendRecord, SendTargetConfig } from '@openartifactsai/protocol';
+import type { SendRecord, SendTargetConfig } from '@openhandoff/protocol';
 import { describeSendProgram, sendDescriptionOf, sendProgram, webAddress, type ProgramSendContext } from '../src/send/command.ts';
 import type { SendJob } from '../src/send/provider.ts';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'send-program.mjs');
 const KEY = 'send-program-SECRET-0123456789';
-const dir = tempDir('open-artifacts-send-command-');
+const dir = tempDir('open-handoff-send-command-');
 const runs = join(dir, 'runs');
 writeFileSync(join(dir, 'doc.md'), '# Hello\n');
 writeFileSync(join(dir, 'cover.png'), 'png');
@@ -115,10 +115,10 @@ test('run: the request on standard input, the key in one variable, progress and 
     previous: null,
   });
   assert.ok(!readFileSync(h.ctx.settings.dump!, 'utf8').includes(KEY));
-  assert.ok(asked.env.includes('OPEN_ARTIFACTS_SEND_KEY') && !asked.env.includes('MY_OWN_TOKEN') && !asked.env.includes('OPEN_ARTIFACTS_HOME'), asked.env.join(' '));
+  assert.ok(asked.env.includes('OPEN_HANDOFF_SEND_KEY') && !asked.env.includes('MY_OWN_TOKEN') && !asked.env.includes('OPEN_HANDOFF_HOME'), asked.env.join(' '));
   const again = await harness({}, { previous: { ...outcome.remote, version: '7' } }).deliver();
   assert.deepEqual([again.state, again.remote.id], ['updated', outcome.remote.id]);
-  assert.deepEqual(readdirSync(dir).filter((name) => name.startsWith('open-artifacts-send-program-')), [], 'its folder is gone');
+  assert.deepEqual(readdirSync(dir).filter((name) => name.startsWith('open-handoff-send-program-')), [], 'its folder is gone');
 });
 
 test('errors: its own code when it is one of ours, its words, and never the key', async () => {
@@ -157,7 +157,7 @@ test('only a web address becomes a link', () => {
 test('the example in the docs works as it is written', async () => {
   for (const page of ['send-program.md', 'send-program.zh-CN.md']) {
     const text = readFileSync(join(import.meta.dirname, '..', '..', '..', 'docs', 'integrating', page), 'utf8');
-    const program = join(tempDir('open-artifacts-send-example-'), 'to-blog.mjs');
+    const program = join(tempDir('open-handoff-send-example-'), 'to-blog.mjs');
     writeFileSync(program, /```js\r?\n([\s\S]*?)```/.exec(text)![1]!);
     const example: SendTargetConfig = { command: ['node', program] };
     const { ctx, job } = harness({ folder: dir });

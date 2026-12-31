@@ -4,7 +4,7 @@ import { dropCursor } from 'prosemirror-dropcursor';
 import { gapCursor } from 'prosemirror-gapcursor';
 import { closeHistory } from 'prosemirror-history';
 import { undoInputRule } from 'prosemirror-inputrules';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { enterInCode, indentCode, outdentCode } from '../code/indent.ts';
 import { showNotice } from '../suggest/store.ts';
 import { editHistory, redo, undo } from './edit-history.ts';
@@ -59,7 +59,7 @@ import { outsideChangesPlugin } from './outside-plugin.ts';
 import { struckTypingPlugin } from '../suggest/struck-typing.ts';
 import { typedGonePlugin } from '../suggest/typed-gone.ts';
 import { typedOverPlugin } from '../suggest/typed-over-plugin.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 const { nodes } = schema;
 

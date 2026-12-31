@@ -2,8 +2,8 @@
  * Confirms a tab's delete; a tab with subtabs asks whether they go with it or move up a level, and the comments that
  * would be detached are counted (they hang there again when the tab is restored from Deleted tabs).
  */
-import { Button, Dialog } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { Button, Dialog } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useDocs } from '../app/store.ts';
 import { parseAnchor } from '../comments/anchor.ts';

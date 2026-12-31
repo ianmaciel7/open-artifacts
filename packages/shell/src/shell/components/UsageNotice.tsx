@@ -5,7 +5,7 @@
  */
 
 import { CircleCheck, LoaderCircle, Sparkles, X } from "lucide-react";
-import { Button, IconButton } from "@openartifactsai/ui";
+import { Button, IconButton } from "@openhandoff/ui";
 import { t } from "../../lib/i18n.ts";
 import { useBoot, useShell } from "../store.ts";
 import { noticeStep } from "../usage-actions.ts";

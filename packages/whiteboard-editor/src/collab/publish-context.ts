@@ -10,7 +10,7 @@
  * context older than the request.
  */
 
-import { FIRST_PAGE_ID, boardPages, screenPartPlace } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, boardPages, screenPartPlace } from '@openhandoff/whiteboard-core';
 import { pickedDrawingLayer } from '../services/drawing-layers.ts';
 import { pickedScreenPart } from '../services/screen-parts.ts';
 import { maybeSession } from '../services/session.ts';

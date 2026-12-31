@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes } from 'react';
-import { longEnoughToLoop, type ClockPart } from '@openartifactsai/motion-core';
+import { longEnoughToLoop, type ClockPart } from '@openhandoff/motion-core';
 import { onPlaybackMoved, pause, play, seekTo, setLoopSpan } from '../engine/actions.ts';
 import { useLoopSpan } from '../review/loop-span.ts';
 import { usePlayback } from '../stores/playback.ts';

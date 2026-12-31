@@ -22,8 +22,8 @@ export const CLIP_BAR_REST_MS = 2000;
 /** The round play sign over a video in the editor and in thumbnails (`small`: drawn larger for its box, to read there). */
 export function ClipSign({ small = false }: { small?: boolean }): ReactNode {
   return (
-    <span className="open-artifacts-clip-play" data-open-artifacts-clip-sign={small ? 'small' : ''} aria-hidden>
-      <span className="open-artifacts-clip-button">
+    <span className="open-handoff-clip-play" data-open-handoff-clip-sign={small ? 'small' : ''} aria-hidden>
+      <span className="open-handoff-clip-button">
         <Play fill="currentColor" strokeWidth={0} />
       </span>
     </span>
@@ -33,12 +33,12 @@ export function ClipSign({ small = false }: { small?: boolean }): ReactNode {
 /** The play button of a video that waits to be played. */
 export function ClipPlayButton({ label = uiText('Play video'), onPlay, waiting, after }: { label?: string; onPlay(): void; waiting?: boolean; after?: number | 'none' }): ReactNode {
   return (
-    <span className="open-artifacts-clip-play">
+    <span className="open-handoff-clip-play">
       <button
         type="button"
         data-clip-waits={waiting ? '' : undefined}
         data-clip-turn={after}
-        className="open-artifacts-clip-button"
+        className="open-handoff-clip-button"
         aria-label={label}
         onClick={(event) => {
           event.stopPropagation();
@@ -143,7 +143,7 @@ export function ClipPlayer({ src, poster, sound, loop, audio, alt, hidden, trim,
         {!hidden && (
           <button
             type="button"
-            className="open-artifacts-clip-button"
+            className="open-handoff-clip-button"
             aria-label={soundButtonLabel(paused, alt)}
             onClick={(event) => {
               event.stopPropagation();
@@ -177,8 +177,8 @@ export function ClipPlayer({ src, poster, sound, loop, audio, alt, hidden, trim,
       />
       {/* Over the clip: a click plays or pauses it (and does not turn the slide); moving shows the bar. */}
       <span
-        className="open-artifacts-clip-controls"
-        data-open-artifacts-clip-controls=""
+        className="open-handoff-clip-controls"
+        data-open-handoff-clip-controls=""
         data-awake={awake || paused ? '' : undefined}
         onPointerMove={wake}
         onPointerDown={wake}
@@ -187,7 +187,7 @@ export function ClipPlayer({ src, poster, sound, loop, audio, alt, hidden, trim,
           toggle();
         }}
       >
-        <span role="group" aria-label={uiText('Video')} className="open-artifacts-clip-bar" onFocus={wake}>
+        <span role="group" aria-label={uiText('Video')} className="open-handoff-clip-bar" onFocus={wake}>
           <button
             type="button"
             aria-label={uiText('Restart')}

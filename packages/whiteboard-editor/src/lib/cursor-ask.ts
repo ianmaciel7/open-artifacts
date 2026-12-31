@@ -1,7 +1,7 @@
 /** What the cursor chat line says while it asks the agent, and how many requests it has sent. */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { boardPointTarget, expandSelectionToGroups, type BoardElement, type ElementId, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { boardPointTarget, expandSelectionToGroups, type BoardElement, type ElementId, type ElementMeasures } from '@openhandoff/whiteboard-core';
 import type { Point } from './camera.ts';
 import { hintKeyNames } from './item-hints.ts';
 
@@ -47,7 +47,7 @@ export function cursorAskSendHint(enter: string = hintKeyNames().enter): string 
   return uiFormat`${enter} sends this to the agent as a comment.`;
 }
 
-const ASKS_SENT_KEY = 'open-artifacts-whiteboard-line-asks';
+const ASKS_SENT_KEY = 'open-handoff-whiteboard-line-asks';
 
 /** How many requests sent from the line show {@link cursorAskSendHint} under it. */
 export const ASK_HINT_SHOWINGS = 2;

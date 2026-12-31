@@ -20,7 +20,7 @@ const licenceId = (id: string): string => (/^ofl/i.test(id) ? 'OFL-1.1' : /^apac
 
 export async function bundledLicenceTexts(): Promise<LicenceTexts> {
   try {
-    const { fontLicenceNotices, readFontLicenceInventory } = await import('@openartifactsai/motion-core');
+    const { fontLicenceNotices, readFontLicenceInventory } = await import('@openhandoff/motion-core');
     const inventory = await readFontLicenceInventory();
     if (!inventory) return NO_TEXTS;
     return {

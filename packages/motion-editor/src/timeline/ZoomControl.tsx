@@ -1,8 +1,8 @@
 import { MotionSlider } from '../controls/MotionSlider.tsx';
 import { useRef, type ReactElement } from 'react';
 import { ZoomIn, ZoomOut } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { ToolButton } from '@openhandoff/editor-kit/react';
 import { selectDuration, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { anchorShare, keepView, mostZoom, sliderShare, WHOLE_VIEW, zoomAtShare, zoomedIn, zoomedOut, zoomViewBy, useTimelineView, type TimelineView } from './view.ts';

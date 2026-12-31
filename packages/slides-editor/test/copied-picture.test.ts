@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compileSlide, type ImageNode, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, type ImageNode, type SlideNode } from '@openhandoff/slides-core';
 import { hasPicture, holdsLetters, isSeeThrough, looksLikeFile, pictureArea, pictureScale, pictureSlide, pictureWait, shownPart } from '../src/lib/copied-picture.ts';
 
 const pinned = (rest: string, x = 100, y = 100, w = 400, h = 300): string => `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;${rest}`;

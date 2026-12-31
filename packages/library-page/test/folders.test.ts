@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FOLDER_LIMITS } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS } from '@openhandoff/protocol';
 import type { FolderApi, PageApi } from '../src/api.ts';
 import { NO_FILTERS } from '../src/filters.ts';
 import { folderCells, folderTimes, listing, moveOptions, popupOn, refusalWords, type Entry, type FolderListQuery } from '../src/folders.ts';

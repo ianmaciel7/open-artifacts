@@ -32,7 +32,7 @@ import {
   type Canvas,
   type CanvasNote,
   type Rect,
-} from '@openartifactsai/design-core';
+} from '@openhandoff/design-core';
 import {
   attributeValue,
   defaultProps,
@@ -49,12 +49,12 @@ import {
   type InsertPosition,
   type StylePatch,
   type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { withRectRadius } from '../lib/note-look.ts';
 import { layerStep } from '../lib/layer-step.ts';
 import { placedPx } from '../lib/placed-px.ts';
 import { recalledRadius } from './radius-memory.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { detachMarkup, detachRefusal, instanceProps } from '../lib/detach.ts';
 import { freeBoardName, newBoardSource } from '../lib/frame.ts';
 import { importTargets, instanceWordsMessage, instanceWordsSource, textEditOptions } from '../lib/text-edit.ts';

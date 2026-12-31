@@ -8,7 +8,7 @@
  */
 
 import { create } from 'zustand';
-import type { DrawingStroke, DrawingStrokeTool, ElementId } from '@openartifactsai/whiteboard-core';
+import type { DrawingStroke, DrawingStrokeTool, ElementId } from '@openhandoff/whiteboard-core';
 
 /** The drawing being drawn on, and the layer strokes are kept to. */
 export interface PaintingOn {

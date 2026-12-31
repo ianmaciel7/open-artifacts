@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { Eye, EyeOff, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { IconButton, NumberInput, SwitchInput, cn, isComposingKey } from '@openartifactsai/ui';
+import { IconButton, NumberInput, SwitchInput, cn, isComposingKey } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
 import { unfoldSection } from '../panels/folds.ts';
-import { MAX_HAND_TITLE_LENGTH, MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, NEW_TITLE, type HandTitle, type TitleInk, type TitlePart } from '@openartifactsai/motion-core';
+import { MAX_HAND_TITLE_LENGTH, MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, NEW_TITLE, type HandTitle, type TitleInk, type TitlePart } from '@openhandoff/motion-core';
 import { useTextDraft } from '../text/restart-fields.ts';
 import { pause } from '../engine/actions.ts';
 import { useFilm } from '../stores/film.ts';

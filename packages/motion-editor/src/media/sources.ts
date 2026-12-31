@@ -5,8 +5,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { createMediaLookup, remakeRoute, transcriptTimed, type MediaLookup, type MediaOffers, type MediaProvenance, type MediaRemakeRoute } from '@openartifactsai/runtime';
-import { assetDocumentPath, isAssetDocument, parseAssetReference } from '@openartifactsai/motion-core';
+import { createMediaLookup, remakeRoute, transcriptTimed, type MediaLookup, type MediaOffers, type MediaProvenance, type MediaRemakeRoute } from '@openhandoff/runtime';
+import { assetDocumentPath, isAssetDocument, parseAssetReference } from '@openhandoff/motion-core';
 import { maybeSession } from '../host/session.ts';
 import type { FilmDocuments } from '../host/live-film.ts';
 

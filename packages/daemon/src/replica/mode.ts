@@ -1,6 +1,6 @@
 /** How this computer works with a published artifact, as its record says (`ArtifactRemote.mode`). */
 
-import { OpenArtifactsError, artifactUrl, type ArtifactRecord } from '@openartifactsai/protocol';
+import { OpenHandoffError, artifactUrl, type ArtifactRecord } from '@openhandoff/protocol';
 
 type Published = Pick<ArtifactRecord, 'remote'> | null | undefined;
 
@@ -20,9 +20,9 @@ export const mayEdit = (record: Published): boolean => !isSomeoneElses(record) |
 export const ownerOf = (record: Published): string => record?.remote?.owner?.name || 'someone else';
 
 /** Refuses what only the owner of an artifact may do: whose it is, and where that is done. `what` goes on after "may". */
-export function ownersOnly(record: Pick<ArtifactRecord, 'id' | 'remote'>, what: string): OpenArtifactsError {
+export function ownersOnly(record: Pick<ArtifactRecord, 'id' | 'remote'>, what: string): OpenHandoffError {
   const owner = record.remote?.owner?.name;
-  return new OpenArtifactsError('not_granted', `${artifactUrl(record.id)} is ${owner ? `${owner}'s` : "someone else's"} artifact, and this computer has a copy of it: only ${owner || 'its owner'} may ${what}.`, {
+  return new OpenHandoffError('not_granted', `${artifactUrl(record.id)} is ${owner ? `${owner}'s` : "someone else's"} artifact, and this computer has a copy of it: only ${owner || 'its owner'} may ${what}.`, {
     status: 403,
     fix: `That is done on its page on the site: ${record.remote?.url ?? ''}`,
   });

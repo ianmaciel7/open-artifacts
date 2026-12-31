@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
-import { createPluginHarness, PluginRefusedError } from '@openartifactsai/host-plugin/testing';
+import { createPluginHarness, PluginRefusedError } from '@openhandoff/host-plugin/testing';
 import plugin from './hosted-login.mjs';
 
 const KEY = 'login-signing-key-0123456789abcdef';

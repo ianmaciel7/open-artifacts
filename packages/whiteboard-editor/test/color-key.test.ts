@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type BoardElement, type ShapeElement, type StickerElement, type TextElement } from '@openartifactsai/whiteboard-core';
+import { type BoardElement, type ShapeElement, type StickerElement, type TextElement } from '@openhandoff/whiteboard-core';
 import { cellDetails, colorKey, firstPhrase, itemDetails } from '../src/lib/color-key.ts';
 
 const box = (id: string, color: ShapeElement['color'], x = 0, y = 160): ShapeElement =>

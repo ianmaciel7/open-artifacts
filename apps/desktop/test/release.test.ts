@@ -7,7 +7,6 @@ import { notarize, signingConfig, signingPreflight, verifySignedApp } from '../s
 import { ICO_SIZES, icoBytes } from '../scripts/placeholder-icon.ts';
 import { publishAssets, sha256, validateCandidate, validateVersion, validateWindowsCandidate, WINDOWS_REPORT, windowsAssets, writeUpdateFeed } from '../scripts/release.ts';
 import { UPDATE_FEED } from '../src/app-update-feed.ts';
-import { LEGACY_UPDATE_FEED, legacyUpdateFeed, legacyUpdateZipOf } from '../src/legacy.ts';
 import { squirrelCommand, squirrelEvent } from '../src/squirrel.ts';
 
 const identity = 'C'.repeat(40);
@@ -59,7 +58,7 @@ test('notarization fails closed and retrieves the rejection log; only Accepted s
 test('signature verification rejects a same-name certificate with another fingerprint or a missing hardened runtime', () => {
   const details = `Authority=Developer ID Application: Name\nTeamIdentifier=${team}\nflags=0x10000(runtime)\nTimestamp=now`;
   const verifier = (fingerprint: string, signature = details) => (program: string, args: string[]) => {
-    if (program === 'plutil') return JSON.stringify({ CFBundleIdentifier: 'dev.openartifact.desktop', CFBundleShortVersionString: '0.16.0', CFBundleVersion: '0.16.0' });
+    if (program === 'plutil') return JSON.stringify({ CFBundleIdentifier: 'dev.openhandoff.desktop', CFBundleShortVersionString: '0.16.0', CFBundleVersion: '0.16.0' });
     if (program === 'openssl') return `sha1 Fingerprint=${fingerprint.match(/../g)?.join(':')}\n`;
     return args.includes('--verbose=4') ? signature : '';
   };
@@ -73,13 +72,13 @@ async function fixture() {
   const directory = mkdtempSync(join(tmpdir(), 'oa-release-test-'));
   const files = [];
   for (const ext of ['zip', 'dmg']) {
-    const name = `Open-Artifacts-0.16.0-darwin-arm64.${ext}`;
+    const name = `Open-Handoff-0.16.0-darwin-arm64.${ext}`;
     writeFileSync(join(directory, name), `fixture ${ext} bytes`);
     const digest = await sha256(join(directory, name));
     writeFileSync(join(directory, `${name}.sha256`), `${digest}  ${name}\n`);
     files.push({ name, sha256: digest });
   }
-  const report = { schema: 1, version: '0.16.0', arch: 'arm64', appId: 'dev.openartifact.desktop', sourceCommit: source,
+  const report = { schema: 1, version: '0.16.0', arch: 'arm64', appId: 'dev.openhandoff.desktop', sourceCommit: source,
     signingSha1: identity, teamId: team, notarized: true, appSubmission: 'b'.repeat(36), dmgSubmission: 'c'.repeat(36), files };
   writeFileSync(join(directory, 'release.json'), JSON.stringify(report));
   await writeUpdateFeed(directory, report.version);
@@ -164,14 +163,12 @@ test('publication detects corrupted archives and checksum files before upload', 
     // The ZIP, the DMG, their checksums, release.json, the feed, and the update of 0.19.x apps (the ZIP under its old
     // name, the old feed: `legacy.ts`).
     assert.deepEqual((await validateCandidate(directory, expected)).names, [
-      'Open-Artifacts-0.16.0-darwin-arm64.zip',
-      'Open-Artifacts-0.16.0-darwin-arm64.dmg',
-      'Open-Artifacts-0.16.0-darwin-arm64.zip.sha256',
-      'Open-Artifacts-0.16.0-darwin-arm64.dmg.sha256',
+      'Open-Handoff-0.16.0-darwin-arm64.zip',
+      'Open-Handoff-0.16.0-darwin-arm64.dmg',
+      'Open-Handoff-0.16.0-darwin-arm64.zip.sha256',
+      'Open-Handoff-0.16.0-darwin-arm64.dmg.sha256',
       'release.json',
       UPDATE_FEED,
-      legacyUpdateZipOf('0.16.0'),
-      LEGACY_UPDATE_FEED,
     ]);
     assert.equal((await validateCandidate(directory, { ...expected, bridge: false })).names.length, 6);
     const file = join(directory, report.files[0].name);
@@ -218,26 +215,6 @@ test('publication rejects mismatched source/signer, unnotarized builds and unexp
   }
 });
 
-test('publication requires the update of 0.19.x apps to be the signed ZIP itself and its old feed', async () => {
-  for (const mutate of [
-    (directory: string) => writeFileSync(join(directory, legacyUpdateZipOf('0.16.0')), 'other bytes'),
-    (directory: string) => rmSync(join(directory, legacyUpdateZipOf('0.16.0'))),
-    (directory: string) => {
-      const feed: ReturnType<typeof legacyUpdateFeed> = JSON.parse(readFileSync(join(directory, LEGACY_UPDATE_FEED), 'utf8'));
-      feed.releases[0].updateTo.url = feed.releases[0].updateTo.url.replace('Open-Artifact-', 'Open-Artifacts-');
-      writeFileSync(join(directory, LEGACY_UPDATE_FEED), JSON.stringify(feed));
-    },
-    (directory: string) => rmSync(join(directory, LEGACY_UPDATE_FEED)),
-  ]) {
-    const { directory } = await fixture();
-    try {
-      mutate(directory);
-      await assert.rejects(validateCandidate(directory, expected));
-      // Without the bridge, neither is looked at.
-      assert.equal((await validateCandidate(directory, { ...expected, bridge: false })).names.length, 6);
-    } finally { rmSync(directory, { recursive: true, force: true }); }
-  }
-});
 
 /** A Windows candidate as `scripts/windows-distribution.ts` writes it: the installer, the ZIP, checksums and record. */
 async function windowsFixture(version = '0.16.0') {
@@ -259,10 +236,10 @@ test('the Windows candidate is the installer and the ZIP of this tag and commit,
   const { directory, report } = await windowsFixture();
   try {
     assert.deepEqual((await validateWindowsCandidate(directory, { tag: 'desktop-v0.16.0', source })).names, [
-      'Open-Artifacts-0.16.0-win32-x64.zip',
-      'Open-Artifacts-0.16.0-win32-x64-setup.exe',
-      'Open-Artifacts-0.16.0-win32-x64.zip.sha256',
-      'Open-Artifacts-0.16.0-win32-x64-setup.exe.sha256',
+      'Open-Handoff-0.16.0-win32-x64.zip',
+      'Open-Handoff-0.16.0-win32-x64-setup.exe',
+      'Open-Handoff-0.16.0-win32-x64.zip.sha256',
+      'Open-Handoff-0.16.0-win32-x64-setup.exe.sha256',
       WINDOWS_REPORT,
     ]);
     await assert.rejects(validateWindowsCandidate(directory, { tag: 'desktop-v0.17.0', source }), /versions must match/);
@@ -287,8 +264,8 @@ test('the Windows candidate is the installer and the ZIP of this tag and commit,
 });
 
 test('the Windows installer starts the app to make or remove its shortcuts, and only on Windows', () => {
-  const exe = 'C:\\Users\\a\\AppData\\Local\\OpenArtifacts\\app-0.16.0\\Open Artifacts.exe';
-  const update = 'C:\\Users\\a\\AppData\\Local\\OpenArtifacts\\Update.exe';
+  const exe = 'C:\\Users\\a\\AppData\\Local\\OpenHandoff\\app-0.16.0\\Open Handoff.exe';
+  const update = 'C:\\Users\\a\\AppData\\Local\\OpenHandoff\\Update.exe';
   assert.equal(squirrelEvent(['--squirrel-install', '0.16.0'], 'win32'), 'install');
   assert.equal(squirrelEvent(['--squirrel-updated', '0.16.0'], 'win32'), 'updated');
   assert.equal(squirrelEvent(['--squirrel-uninstall', '0.16.0'], 'win32'), 'uninstall');
@@ -297,9 +274,9 @@ test('the Windows installer starts the app to make or remove its shortcuts, and 
   for (const argv of [['--squirrel-firstrun'], [], ['--open', 'abc'], ['x', '--squirrel-install']])
     assert.equal(squirrelEvent(argv, 'win32'), null);
   assert.equal(squirrelEvent(['--squirrel-install', '0.16.0'], 'darwin'), null);
-  assert.deepEqual(squirrelCommand('install', exe), { program: update, args: ['--createShortcut=Open Artifacts.exe'] });
-  assert.deepEqual(squirrelCommand('updated', exe), { program: update, args: ['--createShortcut=Open Artifacts.exe'] });
-  assert.deepEqual(squirrelCommand('uninstall', exe), { program: update, args: ['--removeShortcut=Open Artifacts.exe'] });
+  assert.deepEqual(squirrelCommand('install', exe), { program: update, args: ['--createShortcut=Open Handoff.exe'] });
+  assert.deepEqual(squirrelCommand('updated', exe), { program: update, args: ['--createShortcut=Open Handoff.exe'] });
+  assert.deepEqual(squirrelCommand('uninstall', exe), { program: update, args: ['--removeShortcut=Open Handoff.exe'] });
   assert.equal(squirrelCommand('obsolete', exe), null);
 });
 

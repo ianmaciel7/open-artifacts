@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { clientScriptFromSource } from '../src/frame/local.ts';
 
 const RUNTIME_SRC = clientScriptFromSource(join(import.meta.dirname, '..', 'src', 'frame', 'client', 'runtime.ts'));
-const BEHAVIORS = '/_runtime/open-artifacts-page.js';
+const BEHAVIORS = '/_runtime/open-handoff-page.js';
 
 /** A script element as the runtime meets it. */
 class ScriptElement extends EventTarget {
@@ -40,7 +40,7 @@ function page(): { added: ScriptElement[]; fails(src: string): void } {
   const el = () => ({ style: {}, setAttribute: () => undefined, remove: () => undefined, addEventListener: () => undefined, append: () => undefined, appendChild: () => undefined });
   const head = { ...el(), append: (script: ScriptElement) => void added.push(script) };
   const win: Record<string, unknown> = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: 'http://127.0.0.1:1', id: 'art_x', grants: [], stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: 'http://127.0.0.1:1', id: 'art_x', grants: [], stubs: [], contract: '0.2.92' },
     location: { pathname: '/_f/abc/' },
     document: {
       readyState: 'complete',

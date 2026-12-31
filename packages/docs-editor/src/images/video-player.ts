@@ -3,7 +3,7 @@
  * Pause, the position, the time and Mute that fades while the video plays. The controls are reached with Enter on the
  * selected video and keep the keyboard among themselves; the rest of the frame selects the video like a picture.
  */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 
 /** Seconds an arrow key moves the position. */
 export const SEEK_STEP = 5;

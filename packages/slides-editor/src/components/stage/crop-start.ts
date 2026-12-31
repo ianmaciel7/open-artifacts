@@ -4,7 +4,7 @@
  * it; one stretched to its frame (`fill`) is cropped as it is stretched.
  */
 
-import { canCropPicture, isPinned, marginEdges, nodeAt, parseBorder, pinnedRectOf, readPx, round2, toRgba, type NodePath, type Slide, type StyleMap } from '@openartifactsai/slides-core';
+import { canCropPicture, isPinned, marginEdges, nodeAt, parseBorder, pinnedRectOf, readPx, round2, toRgba, type NodePath, type Slide, type StyleMap } from '@openhandoff/slides-core';
 import { CENTER, handleState, type CropPreview, type Size } from './crop.ts';
 
 /** Less empty room than this beside a picture, both sides together, is left as it is. */

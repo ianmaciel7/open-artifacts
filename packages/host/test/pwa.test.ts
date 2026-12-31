@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PWA_ICON_PATHS, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH, PWA_THEME_COLORS } from '@openartifactsai/protocol';
+import { PWA_ICON_PATHS, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH, PWA_THEME_COLORS } from '@openhandoff/protocol';
 import { answerManifest, answerServiceWorker, withSiteIcon } from '../src/core/site-identity.ts';
 import { cookiesSet, makeApp } from './app-fixture.ts';
 
 describe('host PWA routes and site identity', () => {
   it('withSiteIcon updates apple-touch-icon for raster icons only and keeps SVG untouched', () => {
     const html =
-      '<html><head><link rel="icon" href="data:," /><link rel="apple-touch-icon" sizes="180x180" href="/_open-artifacts/shell/pwa/apple-touch-icon.png" /></head></html>';
+      '<html><head><link rel="icon" href="data:," /><link rel="apple-touch-icon" sizes="180x180" href="/_open-handoff/shell/pwa/apple-touch-icon.png" /></head></html>';
     const png = withSiteIcon(html, 'https://cdn.example.com/acme.png');
     assert.ok(png.includes('<link rel="icon" href="https://cdn.example.com/acme.png">'));
     assert.ok(png.includes('<link rel="apple-touch-icon" href="https://cdn.example.com/acme.png">'));
 
     const svg = withSiteIcon(html, 'https://cdn.example.com/acme.svg');
     assert.ok(svg.includes('<link rel="icon" href="https://cdn.example.com/acme.svg">'));
-    assert.ok(svg.includes('href="/_open-artifacts/shell/pwa/apple-touch-icon.png"'), 'SVG keeps built-in PNG touch icon');
+    assert.ok(svg.includes('href="/_open-handoff/shell/pwa/apple-touch-icon.png"'), 'SVG keeps built-in PNG touch icon');
   });
 
   it('answerManifest and answerServiceWorker handle GET and HEAD only', async () => {
@@ -75,7 +75,7 @@ describe('host PWA routes and site identity', () => {
       assert.equal(swRes.headers.get('service-worker-allowed'), '/');
       assert.equal(swRes.headers.get('content-security-policy'), PWA_SW_CSP);
       const swBody = await swRes.text();
-      assert.match(swBody, /open-artifacts-static-/);
+      assert.match(swBody, /open-handoff-static-/);
       assert.match(swBody, /<h1 id=\\"t\\">Can’t reach this site/);
       assert.equal(authRan, 0, 'public PWA endpoints bypass auth plugins');
 
@@ -93,9 +93,9 @@ describe('host PWA routes and site identity', () => {
     const app = await makeApp({ env: { OA_SITE_ICON: icon } });
     try {
       const ada = await app.person('Ada');
-      const created = (await (await app.fetch('/api/open-artifacts.folders.create', { cookie: ada.cookie, body: { name: 'Guides' } })).json()) as { folder: { id: string } };
+      const created = (await (await app.fetch('/api/open-handoff.folders.create', { cookie: ada.cookie, body: { name: 'Guides' } })).json()) as { folder: { id: string } };
       const shared = (await (
-        await app.fetch('/api/open-artifacts.folder.share', {
+        await app.fetch('/api/open-handoff.folder.share', {
           cookie: ada.cookie,
           body: { id: created.folder.id, access: 'link', link: { role: 'viewer', on: true } },
         })

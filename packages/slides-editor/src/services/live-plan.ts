@@ -4,7 +4,7 @@
  * snapshots are taken in. No DOM here, so it is unit-tested directly.
  */
 
-import { walkNodes, type DeckFace, type Slide } from '@openartifactsai/slides-core';
+import { walkNodes, type DeckFace, type Slide } from '@openhandoff/slides-core';
 import { isCodeFrame } from '../lib/frame-picture.ts';
 
 /** A rectangle in screen px. */

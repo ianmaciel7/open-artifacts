@@ -24,7 +24,7 @@ import { registerHooks } from 'node:module';
 import { join, relative } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { installedTypeCsp } from '@openartifactsai/protocol';
+import { installedTypeCsp } from '@openhandoff/protocol';
 import { testStorage, type TestStorage } from './sqlite.ts';
 import { assertRulesHold, RULED_PAGE } from '../../host/test/editor-pushes.ts';
 import { fakeD1 } from './d1-fake.ts';
@@ -51,12 +51,12 @@ registerHooks({
   },
 });
 
-type Host = typeof import('@openartifactsai/host');
+type Host = typeof import('@openhandoff/host');
 type Rooms = typeof import('../src/room.ts');
 type RoomHosts = typeof import('../src/room-host.ts');
 type Frames = typeof import('../src/frames.ts');
 type D1 = typeof import('../src/d1.ts');
-type Archive = typeof import('@openartifactsai/type-server');
+type Archive = typeof import('@openhandoff/type-server');
 let core: Host;
 let rooms: Rooms;
 let roomHosts: RoomHosts;
@@ -81,7 +81,7 @@ function frameBuild(): import('../src/frames.ts').FrameBuild {
   if (existsSync(own)) walk(own);
   return {
     types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'test0000test0000', manifest: JSON.parse(readFileSync(join(pageType, 'artifact-type.json'), 'utf8')), skill: 'Write index.html.', indexHtml: null, files, page: true }],
-    client: { base: '/_open-artifacts/frame/test0000test0000/', files: CLIENT },
+    client: { base: '/_open-handoff/frame/test0000test0000/', files: CLIENT },
   };
 }
 
@@ -90,13 +90,13 @@ const assets = {
   async fetch(request: Request): Promise<Response> {
     const path = decodeURIComponent(new URL(request.url).pathname);
     fetched.push(path);
-    const client = /^\/_open-artifacts\/frame\/test0000test0000\/(.+)$/.exec(path);
+    const client = /^\/_open-handoff\/frame\/test0000test0000\/(.+)$/.exec(path);
     if (client) {
       const name = client[1]!;
       if (!CLIENT.includes(name)) return new Response(null, { status: 404 });
       return new Response(name === 'shell.html' ? '<!doctype html><title>inner shell</title><script src="./shell.js"></script>' : `/* ${name} */`);
     }
-    const file = join(editors, path.replace(/^\/_open-artifacts\//, ''));
+    const file = join(editors, path.replace(/^\/_open-handoff\//, ''));
     if (!file.startsWith(editors) || !existsSync(file) || statSync(file).isDirectory()) return new Response(null, { status: 404 });
     return new Response(readFileSync(file));
   },
@@ -139,8 +139,8 @@ interface Answer {
 }
 
 describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => {
-  let config: import('@openartifactsai/host').HostConfig;
-  let catalog: import('@openartifactsai/host').Catalog;
+  let config: import('@openhandoff/host').HostConfig;
+  let catalog: import('@openhandoff/host').Catalog;
   const emitted: Array<{ name: string; payload: unknown }> = [];
   const hub = {
     async emit(name: string, payload: unknown) {
@@ -150,10 +150,10 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
       return false;
     },
   };
-  type Principal = import('@openartifactsai/host').Principal;
-  type ArtifactRow = import('@openartifactsai/host').ArtifactRow;
-  type ArtifactRole = import('@openartifactsai/host').ArtifactRole;
-  type UserRecord = import('@openartifactsai/host').UserRecord;
+  type Principal = import('@openhandoff/host').Principal;
+  type ArtifactRow = import('@openhandoff/host').ArtifactRow;
+  type ArtifactRole = import('@openhandoff/host').ArtifactRole;
+  type UserRecord = import('@openhandoff/host').UserRecord;
   let ada: UserRecord, bob: UserRecord, cam: UserRecord, eve: UserRecord;
   let page: ArtifactRow, other: ArtifactRow, board: ArtifactRow;
   let guest: Principal;
@@ -200,7 +200,7 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
     const answer = await room.fetch(new Request(`http://${host}${path}`, { method: init.method ?? 'GET', headers: { [rooms.ARTIFACT_HEADER]: artifact.id, ...headers }, ...(init.body ? { body: init.body } : {}) }));
     return { status: answer.status, headers: answer.headers, body: await answer.text() };
   };
-  const shellPath = async (artifact: ArtifactRow, principal: Principal, role: ArtifactRole, claims: Partial<import('@openartifactsai/host').PageTokenClaims> = {}): Promise<string> => {
+  const shellPath = async (artifact: ArtifactRow, principal: Principal, role: ArtifactRole, claims: Partial<import('@openhandoff/host').PageTokenClaims> = {}): Promise<string> => {
     const token = await core.signPageToken({ ...core.pageTokenClaims({ artifact: artifact.id, principal, role, grantsVersion: artifact.grantsVersion, epoch: await catalog.siteEpoch(), now: new Date() }), ...claims }, KEYS);
     return `/page/${encodeURIComponent(token)}/`;
   };
@@ -215,12 +215,12 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
   };
 
   before(async () => {
-    core = await import('@openartifactsai/host');
+    core = await import('@openhandoff/host');
     rooms = await import('../src/room.ts');
     roomHosts = await import('../src/room-host.ts');
     frames = await import('../src/frames.ts');
     d1 = await import('../src/d1.ts');
-    archive = await import('@openartifactsai/type-server');
+    archive = await import('@openhandoff/type-server');
     config = {
       appOrigin: 'http://localhost:8787',
       contentOrigin: 'http://{id}.content.localhost:8787',
@@ -269,7 +269,7 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
     assert.equal(bare.status, 302);
     assert.equal(bare.headers.get('location'), `${path.split('/')[2]}/`);
     // The client's files came from the versioned assets path, once per isolate.
-    assert.ok(fetched.includes('/_open-artifacts/frame/test0000test0000/runtime.js'));
+    assert.ok(fetched.includes('/_open-handoff/frame/test0000test0000/runtime.js'));
     const script = await at(page, contentHost(page.id), `${path}shell.js`);
     assert.equal(script.body, '/* shell.js */');
   });
@@ -444,7 +444,7 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
     assert.equal(script.status, 200, script.body);
     assert.equal(script.body, '/* poll */');
     assert.equal(script.headers.get('content-security-policy'), installedTypeCsp([]));
-    const runtime = await at(page, host, '/_runtime/open-artifacts-frame.js');
+    const runtime = await at(page, host, '/_runtime/open-handoff-frame.js');
     assert.equal(runtime.status, 200);
     // A new instance of the object on the same storage (an eviction, then a request): it reads the index from its
     // storage, so the guest's page host (which the catalog cannot work out again) still opens. It serves from now on.
@@ -561,7 +561,7 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
     const { room, host: roomHost, ws } = live.get(page.id)!;
     const answer = await at(page, contentHost(page.id), `${path}api/frame/events?c=client-1234`, { upgrade: 'websocket', connection: 'Upgrade', origin: core.contentOriginOf(config, page.id) });
     assert.equal(answer.headers.get('x-upgraded'), '1', answer.body);
-    assert.equal(answer.headers.get('sec-websocket-protocol'), 'baoyu-sse');
+    assert.equal(answer.headers.get('sec-websocket-protocol'), 'open-handoff-sse');
     const socket = ws.made.at(-1)!;
     await until(() => socket.sent.length > 0);
     assert.ok(room.connected().some((ref) => ref.id === cam.id));
@@ -648,12 +648,12 @@ describe('page artifacts in an artifact\'s object', { skip: POSIX_ROOM }, () => 
     const pages = host.host.pages!;
     const adaRef = { kind: 'user' as const, id: ada.id };
     const bobRef = { kind: 'user' as const, id: bob.id };
-    assert.deepEqual(await pages.embed(`open-artifacts://artifact/${deck.id}`, adaRef), named);
+    assert.deepEqual(await pages.embed(`open-handoff://artifact/${deck.id}`, adaRef), named);
     assert.deepEqual(await pages.embed(`${config.appOrigin}/a/${deck.id}?toolbar=0`, adaRef), named);
     assert.equal(await pages.embed(`https://elsewhere.example/a/${deck.id}`, adaRef), null);
-    assert.equal(await pages.embed(`open-artifacts://artifact/${gone.id}`, adaRef), null, 'in the trash, for its owner too');
-    assert.equal(await pages.embed(`open-artifacts://artifact/${deck.id}`, bobRef), null);
-    assert.deepEqual(await pages.embed(`open-artifacts://artifact/${open.id}`, { kind: 'guest', id: joined.id }), { id: open.id, type: 'whiteboard', title: 'Open board' });
+    assert.equal(await pages.embed(`open-handoff://artifact/${gone.id}`, adaRef), null, 'in the trash, for its owner too');
+    assert.equal(await pages.embed(`open-handoff://artifact/${deck.id}`, bobRef), null);
+    assert.deepEqual(await pages.embed(`open-handoff://artifact/${open.id}`, { kind: 'guest', id: joined.id }), { id: open.id, type: 'whiteboard', title: 'Open board' });
 
     // Through the page's capability call: the principal its page token was placed as.
     const resolve = async (who: Principal, role: ArtifactRole, address: string): Promise<Record<string, any>> => {

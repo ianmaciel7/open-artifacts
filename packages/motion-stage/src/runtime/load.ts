@@ -13,8 +13,8 @@ import {
   soundWithLaid,
   soundInPreview,
   withMusicTake,
-} from '@openartifactsai/motion-core';
-import type { FilmSeconds, LaidPart, LaidPlan, LaidRecord, PlaySeconds, ScoreData } from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
+import type { FilmSeconds, LaidPart, LaidPlan, LaidRecord, PlaySeconds, ScoreData } from '@openhandoff/motion-core';
 import type { Chapter, NarrationReport, PlayedNarrationLine, StageFilm, StageMeta } from '../protocol.ts';
 import { addAssets, assetUrl } from './assets.ts';
 import { captionLayer, readNarration, type CaptionLine } from './captions.ts';

@@ -1,6 +1,6 @@
 /** What kind of file was picked, by its type or else its name; and the film's videos kept on another computer. Pure. */
 
-import { decodeHtmlEntities, ASSETS_COLLECTION, LOCAL_VIDEO_REF_PATTERN, isAssetDocument } from '@openartifactsai/motion-core';
+import { decodeHtmlEntities, ASSETS_COLLECTION, LOCAL_VIDEO_REF_PATTERN, isAssetDocument } from '@openhandoff/motion-core';
 
 const PHOTO_EXTENSIONS = /\.(png|jpe?g|webp|gif|avif|svg|heic|heif)$/i;
 
@@ -77,7 +77,7 @@ function pictureLabel(value: string): string {
 
 export function pastedImageText(text: string, html: string): string {
   if (!pictureOnlyMarkup(html)) return '';
-  const internal = /\bdata-(?:openartifacts|open-artifacts|oa)-/.test(html);
+  const internal = /\bdata-(?:openhandoff|open-handoff|oa)-/.test(html);
   const label = /\s(?:alt)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(html);
   if (!internal || !text.trim()) {
     const raw = label?.[1] ?? label?.[2] ?? label?.[3] ?? '';

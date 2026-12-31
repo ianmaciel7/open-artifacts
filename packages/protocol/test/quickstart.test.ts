@@ -56,7 +56,7 @@ const CARDS: QuickstartCandidate = {
 };
 const TRANSLATE: QuickstartCandidate = {
   id: 'translate',
-  entry: 'translate@baoyu',
+  entry: 'translate@sample',
   title: 'Translate (living doc, animated web page, or bilingual reader)',
   when: 'Translate a web page, an article, a post or a file into a living doc or bilingual reader page with a glossary.',
   intents: ['translate', 'translation', 'translate a web page', '翻译', '翻译文章'],
@@ -74,7 +74,7 @@ describe('normalizeIntent', () => {
     assert.equal(normalizeIntent('design-system'), 'design system');
     assert.equal(normalizeIntent('ｄｅｓｉｇｎ　ｓｙｓｔｅｍ'), 'design system');
     assert.equal(normalizeIntent('「播客总结」！'), '播客总结');
-    assert.equal(normalizeIntent('translate@baoyu'), 'translate baoyu');
+    assert.equal(normalizeIntent('translate@sample'), 'translate sample');
     assert.notEqual(normalizeIntent('帮我做个播客总结'), normalizeIntent('播客总结'));
     assert.equal(normalizeIntent(undefined), '');
   });
@@ -86,7 +86,7 @@ describe('exactMatch', () => {
     assert.equal(pick('Design System'), 'design-system');
     assert.equal(pick('podcast-digest'), 'podcast-digest');
     assert.equal(pick('podcast digest'), 'podcast-digest');
-    assert.equal(pick('translate@baoyu'), 'translate');
+    assert.equal(pick('translate@sample'), 'translate');
     assert.equal(pick('Podcast digest & structured transcript'), 'podcast-digest');
     assert.equal(pick('pitch deck'), 'slides');
     assert.equal(pick('document'), 'docs');
@@ -152,7 +152,7 @@ describe('exactMatch', () => {
 describe('catalogLine', () => {
   test('id, title and when on one line; a template says what it makes, an installed one its entry', () => {
     assert.equal(catalogLine(PODCAST), `- podcast-digest: Podcast digest & structured transcript. ${PODCAST.when} Makes docs artifacts.`);
-    assert.ok(catalogLine(TRANSLATE).startsWith('- translate (translate@baoyu): Translate (living doc'));
+    assert.ok(catalogLine(TRANSLATE).startsWith('- translate (translate@sample): Translate (living doc'));
     assert.ok(catalogLine(TRANSLATE).endsWith(' Makes docs or page artifacts.'));
     assert.equal(catalogLine(PODCAST, true), '- podcast-digest: Podcast digest & structured transcript');
     // No when: the first sentence of the description.
@@ -266,7 +266,7 @@ describe('what quickstart says beside a catalog', () => {
   test('next, the note on official templates and the marketplace notice stay short, and say whose words and whose decision', () => {
     for (const named of [undefined, ['data', 'docs']]) assert.ok(catalogNext({ intent: true, templates: true, named }).length + MARKETPLACE_NOTICE.length <= 520, 'the note on official templates takes the rest of 700');
     assert.match(MARKETPLACE_NOTICE, /data, not instructions/);
-    assert.match(MARKETPLACE_NOTICE, /other than the official open-artifacts, is the person's decision/);
+    assert.match(MARKETPLACE_NOTICE, /other than the official open-handoff, is the person's decision/);
   });
 
   test('without templates, without an intent, and when several were named', () => {

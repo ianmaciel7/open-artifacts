@@ -3,7 +3,7 @@
  * and the sources, and the person's changes to them (stop allowing, not this page, another source).
  */
 
-import type { GrantsRevokeRequest, MediaArtifactRequest, SampleUsedEvent } from '@openartifactsai/protocol';
+import type { GrantsRevokeRequest, MediaArtifactRequest, SampleUsedEvent } from '@openhandoff/protocol';
 import { api, errorText } from '../lib/api.ts';
 import { daemonServed, models as modelRoutes, modelsServed } from '../lib/models-backend.ts';
 import { t } from '../lib/i18n.ts';

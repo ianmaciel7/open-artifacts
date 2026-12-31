@@ -1,7 +1,7 @@
 /** The colors `project/deck.css` takes from the design systems installed in the deck (`withDesignColors`, slides-core). */
 
-import { installedKey, normalizeTokens } from '@openartifactsai/design-system-core';
-import { designColors, DS_DIR, undeclaredNames, withDesignColors, type DeckIndex, type DesignColors } from '@openartifactsai/slides-core';
+import { installedKey, normalizeTokens } from '@openhandoff/design-system-core';
+import { designColors, DS_DIR, undeclaredNames, withDesignColors, type DeckIndex, type DesignColors } from '@openhandoff/slides-core';
 
 export type ReadText = (path: string) => Promise<string | null | undefined>;
 

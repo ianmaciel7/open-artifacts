@@ -1,5 +1,5 @@
 // Making a local copy of a design canvas, a slide deck, a design system or a page shared on claude.ai, from its link,
-// on a real daemon (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port)
+// on a real daemon (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME and HOME on a free port)
 // with the built Design, Slides and Design System types and the Page type, against a fake claude.ai
 // (`lib/fake-claude-server.mjs`): nothing reaches the real one.
 //
@@ -21,7 +21,7 @@
 // without a type: its `_files.json` refuses (403) and `/_f/<ver>/` serves the document, claude.ai's runtime right after
 // its `<head>`; it shows an upload (`upl_Logo-1`, renamed) and asks `window.claude` for its database.
 //
-//  (a) `open-artifacts import <link with a #page-… fragment>`: a design artifact with the `project/` files and the two
+//  (a) `open-handoff import <link with a #page-… fragment>`: a design artifact with the `project/` files and the two
 //      uploads in `_blobs/`, the renamed one's references rewritten, nothing of Claude's editor (not even read), the
 //      missing upload named in `notes`; no token or cookie was sent; the daemon log has the audit line; its page answers.
 //  (b) `Artifact {action: "import"}` over `/mcp`, in a session of an app that shows pages (`createHarness` with `open`):
@@ -30,7 +30,7 @@
 //  (c) The copy opens in Chrome: the Shell frames the design editor, which draws both artboards with their titles from
 //      `canvas.json`, and the uploads load in them (skipped without a browser).
 //  (d) A slide deck on claude.ai (`project/deck.json`, no `canvas.json`), with the built Slides type (skipped without
-//      it): `open-artifacts import <link>` and `Artifact {action: "import"}` each make a slides artifact named from the
+//      it): `open-handoff import <link>` and `Artifact {action: "import"}` each make a slides artifact named from the
 //      deck's title, with every `project/` file (`deck.json` byte for byte) and the upload under its new id, its
 //      reference rewritten; nothing of Claude's editor is read, no token or cookie is sent, and the daemon log has the
 //      audit line.
@@ -45,7 +45,7 @@
 //      saying its text stays in Claude Docs, with a fix to export its tabs as Word or Markdown and import the files
 //      into a doc; of its files only `SKILL.md` is read, and nothing is written.
 //  (h) A design system on claude.ai (`project/design-system.json`), with the built Design System type (skipped without
-//      it): `open-artifacts import <link>` makes a design-system artifact named from its title, with its `project/`
+//      it): `open-handoff import <link>` makes a design-system artifact named from its title, with its `project/`
 //      files and both uploads (the renamed one's `"blob"` field and README reference rewritten), nothing of Claude's
 //      editor read, no token or cookie sent; the type's check finds no error.
 //  (i) The design system's copy opens in Chrome: the Shell frames the design-system editor, which shows the system's
@@ -58,7 +58,7 @@
 //      computer's runtime (its database, not declared, is null) and nothing of claude.ai's runtime is left (skipped
 //      without a browser).
 //  (l) A page Claude built with its script beside it (`index.html` loading `app.js`), whose listing can be read, with
-//      the Page type (skipped without it): `open-artifacts import <link>` makes a page artifact named from its
+//      the Page type (skipped without it): `open-handoff import <link>` makes a page artifact named from its
 //      `<title>`, whose `index.html` and `app.js` are byte for byte what the listing gives (its `index.html` was served
 //      with claude.ai's runtime in it, which the listing does not count); both were read, with no token or cookie.
 //  (m) That copy opens in Chrome: the Shell frames it, its script fills it in, and nothing of claude.ai's runtime is left
@@ -71,17 +71,17 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, useBrowserPool } from './lib/browser.mjs';
 useBrowserPool();
 import { CLAUDE_RUNTIME, startFakeClaudeServer } from './lib/fake-claude-server.mjs';
 import { png, until } from './lib/http.mjs';
 import { browserOff, fixtures, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const T = { timeout: 90000 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 const sha32 = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 32);
 
 // The uploads: a photo under an id of claude.ai's, a mark under one of ours, and one that is gone.
@@ -305,8 +305,8 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     ctx.root = root;
     ctx.home = path.join(root, 'oa-home');
     ctx.workspace = path.join(root, 'work');
-    // The person's Open Artifacts folder, where a copy goes when nothing names a folder: this suite's own.
-    ctx.homeWorkspace = path.join(root, 'open-artifacts');
+    // The person's Open Handoff folder, where a copy goes when nothing names a folder: this suite's own.
+    ctx.homeWorkspace = path.join(root, 'open-handoff');
     const userHome = path.join(root, 'user-home');
     const builtin = path.join(root, 'builtin');
     const user = path.join(root, 'user');
@@ -319,14 +319,14 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_HOME_WORKSPACE: ctx.homeWorkspace,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_HOME_WORKSPACE: ctx.homeWorkspace,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -382,9 +382,9 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         Authorization: `Bearer ${ctx.state.token}`,
-        'X-Open-Artifacts-Harness': 'claude-import-e2e',
-        'X-Open-Artifacts-Session': ctx.caller.session,
-        'X-Open-Artifacts-Workspace': encodeURIComponent(ctx.workspace),
+        'X-Open-Handoff-Harness': 'claude-import-e2e',
+        'X-Open-Handoff-Session': ctx.caller.session,
+        'X-Open-Handoff-Workspace': encodeURIComponent(ctx.workspace),
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'Artifact', arguments: args } }),
     });
@@ -396,7 +396,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
   /** The requests the fake has had for an artifact since `from`. */
   const asked = (artifact, from = 0) => ctx.claude.requests.slice(from).filter(r => r.artifact === artifact.id);
 
-  /** Where a copy's folder goes: the person's Open Artifacts folder, the session's folder in it, the working folder. */
+  /** Where a copy's folder goes: the person's Open Handoff folder, the session's folder in it, the working folder. */
   const places = () => footprint([ctx.homeWorkspace, ctx.workspace, ...(ctx.copy ? [path.dirname(ctx.copy.root)] : [])]);
 
   /** The daemon log so far. */
@@ -456,7 +456,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     assert.deepEqual(seen.filter(r => r.auth || r.cookie || r.method !== 'GET'), [], 'GETs only, with no token and no cookie');
   };
 
-  it('(a) open-artifacts import <claude.ai link> makes a design artifact of the canvas', T, async () => {
+  it('(a) open-handoff import <claude.ai link> makes a design artifact of the canvas', T, async () => {
     const from = ctx.claude.requests.length;
     const run = await cli(['import', ctx.canvas.link]);
     assert.equal(run.code, 0, run.stderr);
@@ -468,7 +468,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     assert.equal(made.notes?.length, 1, JSON.stringify(made.notes));
     assert.match(made.notes[0], /no longer on claude\.ai/);
     assert.match(made.notes[0], /\/_blob\/gone_1/);
-    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Artifacts folder`);
+    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Handoff folder`);
     assert.equal(path.basename(made.root), 'spring-menu-poster');
     assertCopy(made.root, made.id);
     ctx.cliCopy = made;
@@ -493,13 +493,13 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     const { isError, result } = await mcp({ action: 'import', source: ctx.canvas.link });
     assert.equal(isError, false, JSON.stringify(result));
     assert.equal(result.type, 'design');
-    assert.equal(result.type_url, 'open-artifacts://type/design');
+    assert.equal(result.type_url, 'open-handoff://type/design');
     assert.equal(result.title, 'Spring Menu Poster');
     assert.equal(result.open, 'now');
     assert.equal(result.copied_from, ctx.canvas.pageUrl);
     assert.match(result.note, /^A copy of .+, made on this computer/);
     assert.ok(result.notes?.some(note => /\/_blob\/gone_1/.test(note)), JSON.stringify(result.notes));
-    assert.ok(result.root.startsWith(ctx.homeWorkspace) && result.root !== ctx.cliCopy?.root, `${result.root} is a folder of its own in the person's Open Artifacts folder`);
+    assert.ok(result.root.startsWith(ctx.homeWorkspace) && result.root !== ctx.cliCopy?.root, `${result.root} is a folder of its own in the person's Open Handoff folder`);
     assertCopy(result.root, idOf(result.url));
     assert.ok(await until(() => ctx.opened.length > opened, 10000), 'the app was asked to show it');
     const shown = ctx.opened.at(-1);
@@ -576,7 +576,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     assert.equal(made.copied_from, ctx.deck.pageUrl, 'the page, without its fragment');
     assert.equal(made.files, 5, 'four project files and one upload');
     assert.equal(made.notes, undefined, 'nothing was left out');
-    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Artifacts folder`);
+    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Handoff folder`);
     assert.equal(path.basename(made.root), 'quarterly-review', 'named from deck.json\'s title');
     assertDeck(made.root, made.id);
     assertDeckRead(ctx.deck, from);
@@ -589,13 +589,13 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     const { isError, result } = await mcp({ action: 'import', source: ctx.deck.link });
     assert.equal(isError, false, JSON.stringify(result));
     assert.equal(result.type, 'slides');
-    assert.equal(result.type_url, 'open-artifacts://type/slides');
+    assert.equal(result.type_url, 'open-handoff://type/slides');
     assert.equal(result.title, 'Quarterly Review');
     assert.equal(result.open, 'now');
     assert.equal(result.copied_from, ctx.deck.pageUrl);
     assert.equal(result.files, 5);
     assert.ok(!(result.notes ?? []).some(note => /no longer on claude\.ai/.test(note)), JSON.stringify(result.notes));
-    assert.ok(result.root.startsWith(ctx.homeWorkspace) && result.root !== made.root, `${result.root} is a folder of its own in the person's Open Artifacts folder`);
+    assert.ok(result.root.startsWith(ctx.homeWorkspace) && result.root !== made.root, `${result.root} is a folder of its own in the person's Open Handoff folder`);
     assertDeck(result.root, idOf(result.url));
     assertDeckRead(ctx.deck, from);
     assert.ok(await until(() => ctx.opened.length > opened, 10000), 'the app was asked to show it');
@@ -613,10 +613,10 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     ctx.browser ??= await launch({ width: 1400, height: 900 });
     const page = await ctx.browser.load(ctx.deckCopy.view_url, { ready: "document.querySelector('iframe')", ignore: [/favicon/] });
     try {
-      const rail = '[data-open-artifacts-thumbs] [data-slide-index]';
-      const stage = slide => `document.querySelector('[data-open-artifacts-mode="edit"][data-open-artifacts-slide="${slide}"]')`;
+      const rail = '[data-open-handoff-thumbs] [data-slide-index]';
+      const stage = slide => `document.querySelector('[data-open-handoff-mode="edit"][data-open-handoff-slide="${slide}"]')`;
       // The rail has the deck's slides in its order; the stage opens on the first, the cover.
-      const order = `[...document.querySelectorAll('${rail}')].map(item => item.querySelector('[data-open-artifacts-slide]')?.getAttribute('data-open-artifacts-slide') ?? '?').join()`;
+      const order = `[...document.querySelectorAll('${rail}')].map(item => item.querySelector('[data-open-handoff-slide]')?.getAttribute('data-open-handoff-slide') ?? '?').join()`;
       assert.ok(
         await page.waitFor(`document.querySelectorAll('${rail}').length === 2 && ${order} === 'cover,numbers'`, 30000),
         `the rail does not show the deck's two slides: ${JSON.stringify(await page.evaluateAll(order).catch(() => []))}`,
@@ -737,7 +737,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     assert.equal(made.copied_from, ctx.system.pageUrl, 'the page, without its fragment');
     assert.equal(made.files, Object.keys(SYSTEM).length + 2, 'the project files and two uploads');
     assert.equal(made.notes, undefined, 'nothing was left out');
-    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Artifacts folder`);
+    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Handoff folder`);
     assert.equal(path.basename(made.root), 'acme-design-system', 'named from design-system.json\'s title');
     assertSystem(made.root, made.id);
 
@@ -795,7 +795,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     const { isError, result } = await mcp({ action: 'import', source: ctx.page.link });
     assert.equal(isError, false, JSON.stringify(result));
     assert.equal(result.type, 'page');
-    assert.equal(result.type_url, 'open-artifacts://type/page');
+    assert.equal(result.type_url, 'open-handoff://type/page');
     assert.equal(result.title, 'Team Q&A', 'its <title>, as text');
     assert.equal(result.copied_from, ctx.page.pageUrl);
     assert.equal(result.files, 2, 'its document and one upload');
@@ -839,7 +839,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
       // The database is not declared here: this computer's runtime answers null, not claude.ai's.
       assert.ok(await page.waitFor(`document.getElementById('db')?.textContent === 'no database'`, 30000), 'the page asked this computer\'s runtime');
       assert.deepEqual(
-        (await page.evaluateAll(`document.getElementById('heading') ? [typeof window.claude?.use, window.claude === window.openArtifacts, typeof window.__claudeRuntimeE2E].join() : undefined`)).filter(Boolean),
+        (await page.evaluateAll(`document.getElementById('heading') ? [typeof window.claude?.use, window.claude === window.openHandoff, typeof window.__claudeRuntimeE2E].join() : undefined`)).filter(Boolean),
         ['function,true,undefined'],
         'window.claude is the runtime, and nothing of claude.ai\'s is left',
       );
@@ -890,7 +890,7 @@ describe('making a local copy of a design canvas, a slide deck, a design system 
     try {
       assert.ok(await page.waitFor(`document.getElementById('team')?.textContent === 'Ada · Lin · Sam'`, 30000), 'app.js ran in the page');
       assert.deepEqual(
-        (await page.evaluateAll(`document.getElementById('team') ? [typeof window.__claudeRuntimeE2E, window.claude === window.openArtifacts].join() : undefined`)).filter(Boolean),
+        (await page.evaluateAll(`document.getElementById('team') ? [typeof window.__claudeRuntimeE2E, window.claude === window.openHandoff].join() : undefined`)).filter(Boolean),
         ['undefined,true'],
         'window.claude is this computer\'s runtime, and nothing of claude.ai\'s is left',
       );

@@ -1,10 +1,10 @@
-// A page saved from another host, made into a type, used, shared and copied back, on a real daemon (`open-artifacts
-// daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port) with the synthetic saved page
+// A page saved from another host, made into a type, used, shared and copied back, on a real daemon (`open-handoff
+// daemon run`, from source, a temporary OPEN_HANDOFF_HOME and HOME on a free port) with the synthetic saved page
 // e2e/fixtures/saved-page/visit-log (an inlined runtime between markers, a declaration without capabilities, notes for
 // the agent, metadata.json with its card: a pitch, a summary, the category "Enterprise", an icon and two preview
 // pictures), against the fake share service (`lib/fake-share-server.mjs`): nothing reaches the real one.
 //
-//  (a) `open-artifacts types from <folder> --id visit-log`: the card goes into the manifest's `gallery` (what
+//  (a) `open-handoff types from <folder> --id visit-log`: the card goes into the manifest's `gallery` (what
 //      Templates shows: the category as its professional, the two pictures copied into preview/), the type's title is
 //      its name, the runtime is out and the db and room it calls are declared for it; `types check --for-share`
 //      passes.
@@ -24,20 +24,20 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch } from './lib/browser.mjs';
 import { startFakeShareServer } from './lib/fake-share-server.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const SAVED = path.join(repoRoot, 'e2e', 'fixtures', 'saved-page', 'visit-log');
 const TEMPLATE = path.join(repoRoot, 'e2e', 'fixtures', 'saved-page', 'note-kit');
 // A 1×1 lossless WebP, written beside the saved page as its two preview pictures (no binary file in the fixture).
 const WEBP = Buffer.from('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==', 'base64');
 const T = { timeout: 90000 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 /** In the page's own frame. */
 const IN_PAGE = "location.hostname.endsWith('.frame.localhost')";
 
@@ -76,12 +76,12 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: ctx.userTypes,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: ctx.userTypes,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -150,7 +150,7 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
 
   /** A Library API call from the daemon's own origin, as its home page makes one (a read without a body). */
   const library = (route, body) =>
-    fetch(`${ctx.state.url}/api/open-artifacts.${route}`, {
+    fetch(`${ctx.state.url}/api/open-handoff.${route}`, {
       method: body ? 'POST' : 'GET',
       headers: { 'Content-Type': 'application/json', Origin: ctx.state.url },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -188,7 +188,7 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
   });
 
   it('(b) in Chrome, the page’s sendToClaudeSession reaches the agent’s session', { ...T, skip: noBrowser }, async () => {
-    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/visit-log', title: 'Team visits', open: 'never' });
+    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/visit-log', title: 'Team visits', open: 'never' });
     ctx.visits = { ...made, id: idOf(made.url) };
     ctx.browser = await launch({ width: 1200, height: 800 });
     const page = await ctx.browser.load(`${ctx.state.url}/a/${ctx.visits.id}`, { ready: `${IN_PAGE} && document.getElementById('status')?.textContent === 'ready'`, ignore: [/favicon/] });
@@ -212,7 +212,7 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
   it('(c) shared, it goes as a page; copied back it is visit-log again, and a page while visit-log is turned off', T, async () => {
     if (!ctx.visits) {
       // Without a browser, (b) made nothing: make the artifact here.
-      const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/visit-log', title: 'Team visits', open: 'never' });
+      const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/visit-log', title: 'Team visits', open: 'never' });
       ctx.visits = { ...made, id: idOf(made.url) };
     }
     // One visit the agent wrote, whatever the page added.
@@ -242,7 +242,7 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
       assert.equal(page.type, 'page', 'a turned-off type is not restored to');
       const marker = JSON.parse(fs.readFileSync(path.join(page.root, '.artifact.json'), 'utf8'));
       assert.equal(marker.flattenedFrom?.type, 'visit-log');
-      assert.ok(page.notes?.some(n => /which is turned off on this computer/.test(n) && n.includes('open-artifacts types enable visit-log')), JSON.stringify(page.notes));
+      assert.ok(page.notes?.some(n => /which is turned off on this computer/.test(n) && n.includes('open-handoff types enable visit-log')), JSON.stringify(page.notes));
     } finally {
       const on = await cli(['types', 'enable', 'visit-log']);
       assert.equal(on.code, 0, on.stderr);
@@ -250,7 +250,7 @@ describe('a saved page made into a type, used in Chrome, shared and copied back'
   });
 
   it('(d) a template’s starter does not open the page, the first write does; blank starts from the starter', T, async () => {
-    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/note-kit', title: 'Depot note' });
+    const made = await ctx.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/note-kit', title: 'Depot note' });
     assert.equal(made.open, 'after_first_write');
     assert.equal(JSON.parse(fs.readFileSync(path.join(made.root, '.artifact.json'), 'utf8')).type, 'page');
     const index = path.join(made.root, 'index.html');

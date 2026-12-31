@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
-import { elementBoundsWithTitle, type BoardElement, type Box, type ElementId, type ElementMeasures, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { elementBoundsWithTitle, type BoardElement, type Box, type ElementId, type ElementMeasures, type ImageElement } from '@openhandoff/whiteboard-core';
 import { drawnImagePen, drawnImagePenFor, type DrawnPen } from '../export/drawn-svg.ts';
 import { boardToScreen, type Rect } from '../lib/camera.ts';
 import { overlapsAnyBox, styledDrawingBoxes } from '../lib/line-edges.ts';

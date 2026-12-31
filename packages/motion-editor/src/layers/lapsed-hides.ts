@@ -5,8 +5,8 @@
  * is not told. Pure but for {@link tellLapsedHides}, which reads and writes that list.
  */
 
-import { INVISIBLE_RUN_PATTERN, TEXT_RETOUCH_PROPERTIES, type RetouchLayer, type RetouchProperty } from '@openartifactsai/motion-core';
-import type { LayerLook, LayerRow, LayersReport } from '@openartifactsai/motion-stage/protocol';
+import { INVISIBLE_RUN_PATTERN, TEXT_RETOUCH_PROPERTIES, type RetouchLayer, type RetouchProperty } from '@openhandoff/motion-core';
+import type { LayerLook, LayerRow, LayersReport } from '@openhandoff/motion-stage/protocol';
 import { appearanceChangesLapsed, changeLapsed, hiddenMayShow, textChangesLapsed } from './words.ts';
 
 /** The told list keeps this many hides at most, the newest. */

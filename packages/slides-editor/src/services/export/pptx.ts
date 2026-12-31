@@ -2,7 +2,7 @@
  * PowerPoint export.
  *
  * Each slide is rendered offscreen and read back element by element (every
- * drawn element carries `data-open-artifacts-path` and `data-open-artifacts-kind`), so positions,
+ * drawn element carries `data-open-handoff-path` and `data-open-handoff-kind`), so positions,
  * sizes and text formatting are what the browser laid out, after text
  * fitting. Most things become native, editable objects:
  *
@@ -18,7 +18,7 @@
  */
 
 import { uiText } from '../../i18n/locale.ts';
-import { clipPathPoints, isSafeHref, isSoundFile, nodeAt, parseClipPath, parsePathKey, parseTextTabs, SLIDE_HEIGHT, SLIDE_WIDTH, tableCellStyles, type ChartLook, type CellPicture, type ChartNode, type ConnectorNode, type EmbedNode, type HeadKind, type ImageNode, type LineLook, type ListNode, type NodePath, type ShapeNode, type SlideNode, type StyleMap, type TableCell as CellNode, type TableNode, type TextBoxNode, type TextNode } from '@openartifactsai/slides-core';
+import { clipPathPoints, isSafeHref, isSoundFile, nodeAt, parseClipPath, parsePathKey, parseTextTabs, SLIDE_HEIGHT, SLIDE_WIDTH, tableCellStyles, type ChartLook, type CellPicture, type ChartNode, type ConnectorNode, type EmbedNode, type HeadKind, type ImageNode, type LineLook, type ListNode, type NodePath, type ShapeNode, type SlideNode, type StyleMap, type TableCell as CellNode, type TableNode, type TextBoxNode, type TextNode } from '@openhandoff/slides-core';
 import { chartTextWidth } from '../../charts/text-width.ts';
 import { chartLookAt } from '../../lib/chart-look.ts';
 import { svgPicture } from '../../lib/svg-files.ts';
@@ -466,14 +466,14 @@ class SlideReader {
     const slide = this.entry.slide;
     // The last element drawn with its polygon clip: whatever it holds was drawn with it.
     let clipRoot: Element | undefined;
-    const drawn = Array.from(this.root.querySelectorAll('[data-open-artifacts-kind]'), (el) => ({
+    const drawn = Array.from(this.root.querySelectorAll('[data-open-handoff-kind]'), (el) => ({
       el,
-      path: parsePathKey(el.getAttribute('data-open-artifacts-path') ?? ''),
+      path: parsePathKey(el.getAttribute('data-open-handoff-path') ?? ''),
       beneath: Number(this.style(el).zIndex) < 0,
     }));
     for (const { el, path } of paintOrder(drawn)) {
       if (clipRoot?.contains(el)) continue;
-      const kind = el.getAttribute('data-open-artifacts-kind') as SlideNode['kind'];
+      const kind = el.getAttribute('data-open-handoff-kind') as SlideNode['kind'];
       const node = nodeAt(slide, path);
       if (el.getClientRects().length === 0 || this.style(el).visibility !== 'visible') continue;
       const alpha = this.opacity(el);
@@ -839,7 +839,7 @@ class SlideReader {
     const runs: TextRun[] = [];
     const letters = new LetterCase();
     // Lines under and through the words come from as far out as the element itself.
-    const outermost = block.closest('[data-open-artifacts-kind]') ?? block;
+    const outermost = block.closest('[data-open-handoff-kind]') ?? block;
     const visit = (parent: Node): void => {
       for (const child of Array.from(parent.childNodes)) {
         if (child.nodeType === Node.TEXT_NODE) {
@@ -895,9 +895,9 @@ class SlideReader {
           if (this.style(child).display === 'none') continue;
           // A nested list is its own paragraphs (listParagraphs), not part of its item's line.
           if (child instanceof HTMLUListElement || child instanceof HTMLOListElement) continue;
-          if (child.hasAttribute('data-open-artifacts-cell-picture')) continue;
+          if (child.hasAttribute('data-open-handoff-cell-picture')) continue;
           // The marker of a line, drawn among its words.
-          if (child.getAttribute('aria-hidden') === 'true' && parent instanceof Element && parent.hasAttribute('data-open-artifacts-line')) continue;
+          if (child.getAttribute('aria-hidden') === 'true' && parent instanceof Element && parent.hasAttribute('data-open-handoff-line')) continue;
           visit(child);
         }
       }
@@ -1000,7 +1000,7 @@ class SlideReader {
       if (own || nested.length === 0) {
         const { start: from, index: count, again } = places[index]!;
         const inside = css.listStylePosition === 'inside';
-        const image = inside ? undefined : lines[Number(item.dataset.openArtifactsItem)]?.image;
+        const image = inside ? undefined : lines[Number(item.dataset.openHandoffItem)]?.image;
         const media = image && pictures.get(image);
         const marker: Marker = media ? { bullet: { type: 'picture', media } } : listMarker(css.listStyleType, inside, from, reversed, count, again);
         const hangs = Boolean(marker.bullet || marker.hanging);
@@ -1049,7 +1049,7 @@ class SlideReader {
   /** The paragraphs of a block of text: one for each line where lines are drawn one by one. */
   private blockParagraphs(el: HTMLElement, alpha: number, block: TextNode, pictures: ReadonlyMap<string, string>): LaidText {
     const style = this.style(el);
-    const lines = Array.from(el.querySelectorAll<HTMLElement>('[data-open-artifacts-line]'));
+    const lines = Array.from(el.querySelectorAll<HTMLElement>('[data-open-handoff-line]'));
     if (!lines.length) return { paragraphs: [ownSpacing(this.paragraph(el, alpha, firstLine(style.textIndent, el.offsetWidth)))], elements: [el] };
     const markers = cellMarkers(drawnLines(block.runs, block), (image) => pictures.get(image));
     const paragraphs = lines.map((line, i) => {
@@ -1089,8 +1089,8 @@ class SlideReader {
     }
     const gap = px(this.style(el).rowGap);
     const words: LaidText = { paragraphs: [], elements: [] };
-    for (const child of Array.from(el.querySelectorAll<HTMLElement>(':scope > [data-open-artifacts-block]'))) {
-      const block = blocks[Number(child.dataset.openArtifactsBlock)];
+    for (const child of Array.from(el.querySelectorAll<HTMLElement>(':scope > [data-open-handoff-block]'))) {
+      const block = blocks[Number(child.dataset.openHandoffBlock)];
       if (!block) continue;
       const added = block.kind === 'list' ? this.listParagraphs(child, alpha, looks, pictures) : this.blockParagraphs(child, alpha, block, pictures);
       const last = words.paragraphs[words.paragraphs.length - 1];
@@ -1213,7 +1213,7 @@ class SlideReader {
         const vertical = style.verticalAlign;
         const colspan = cell.colSpan > 1 ? cell.colSpan : undefined;
         const rowspan = cell.rowSpan > 1 ? cell.rowSpan : undefined;
-        const [r = 0, c = 0] = (cell.dataset.openArtifactsCell ?? '').split(':').map(Number);
+        const [r = 0, c = 0] = (cell.dataset.openHandoffCell ?? '').split(':').map(Number);
         const { paragraphs, room } = await this.cellText(cell, alpha, node?.rows[r]?.cells[c], looks?.(r, c) ?? {});
         const inset = addEdges(this.roomBeside(cell, own, commonSide(paragraphs)), style.direction === 'rtl' ? { r: -room } : { l: -room });
         cells.push({
@@ -1245,7 +1245,7 @@ class SlideReader {
   private roomBeside(cell: HTMLElement, table: Frame, side: 'l' | 'ctr' | 'r' | undefined): Edges {
     const style = this.style(cell);
     const padding = { l: px(style.paddingLeft), t: px(style.paddingTop), r: px(style.paddingRight), b: px(style.paddingBottom) };
-    const words = cell.querySelector<HTMLElement>('[data-open-artifacts-cell-words]');
+    const words = cell.querySelector<HTMLElement>('[data-open-handoff-cell-words]');
     if (!words?.parentElement || table.box.rot) return padding;
     const outer = cell.getBoundingClientRect();
     const inner = words.getBoundingClientRect();
@@ -1255,11 +1255,11 @@ class SlideReader {
 
   /** The pictures and icons in the cells of a table, laid over it by as much as it moved: the cells of a file hold words alone. */
   private async cellPictures(table: HTMLTableElement, node: TableNode, own: Frame, [right, down]: Point): Promise<void> {
-    for (const cell of Array.from(table.querySelectorAll<HTMLElement>('[data-open-artifacts-cell]'))) {
-      const [r = 0, c = 0] = (cell.dataset.openArtifactsCell ?? '').split(':').map(Number);
+    for (const cell of Array.from(table.querySelectorAll<HTMLElement>('[data-open-handoff-cell]'))) {
+      const [r = 0, c = 0] = (cell.dataset.openHandoffCell ?? '').split(':').map(Number);
       const { before = [], after = [] } = node.rows[r]?.cells[c] ?? {};
       const pictures = [...before, ...after];
-      for (const [i, holder] of Array.from(cell.querySelectorAll<HTMLElement>('[data-open-artifacts-cell-picture]')).entries()) {
+      for (const [i, holder] of Array.from(cell.querySelectorAll<HTMLElement>('[data-open-handoff-cell-picture]')).entries()) {
         const picture = pictures[i];
         const el = holder.firstElementChild;
         if (!picture || !(el instanceof HTMLElement)) continue;

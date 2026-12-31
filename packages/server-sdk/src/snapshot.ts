@@ -3,10 +3,10 @@
  * driven with Node's own WebSocket (nothing to install). It loads a page at a
  * given size, waits for it to draw, and returns a PNG or an inline JPEG preview.
  *
- * Chrome is `$OPEN_ARTIFACTS_CHROME`, else the usual install places; `findChrome()`
+ * Chrome is `$OPEN_HANDOFF_CHROME`, else the usual install places; `findChrome()`
  * answers `null` when there is none, and the action says so.
  *
- * Shared by the type server's `snapshot` action (`@openartifactsai/type-server`
+ * Shared by the type server's `snapshot` action (`@openhandoff/type-server`
  * re-exports it) and frame-host's (frame/snapshot-action.ts). Node only: the
  * frame core and a hosted site never import it.
  */
@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdtempSync, openSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, win32 } from 'node:path';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { stopChild } from './child.ts';
 import { activePortEndpoint, closeBrowserAt, isMacBootstrapAbort, removeProfile, spawnChromeAsMacUser, waitForDevTools } from './chrome.ts';
 import { screenScript, watchInnerPage, type DevTools, type InnerLook, type InnerPage } from './snapshot-look.ts';
@@ -68,9 +68,9 @@ export const CANDIDATES: readonly string[] = [
   ...windowsCandidates(),
 ];
 
-/** The Chrome to run: `$OPEN_ARTIFACTS_CHROME` when set, else the first one found; `null` when there is none. */
+/** The Chrome to run: `$OPEN_HANDOFF_CHROME` when set, else the first one found; `null` when there is none. */
 export function findChrome(): string | null {
-  const given = process.env.OPEN_ARTIFACTS_CHROME;
+  const given = process.env.OPEN_HANDOFF_CHROME;
   if (given) return existsSync(given) ? given : null;
   return CANDIDATES.find((path) => existsSync(path)) ?? null;
 }
@@ -197,11 +197,11 @@ const PREVIEW_SCREENS = 20;
  */
 export async function snapshotPreview(request: SnapshotRequest, frameCapture = false): Promise<{ image: string; read: unknown; screens?: number }> {
   const chrome = findChrome();
-  if (!chrome) throw new OpenArtifactsError('no_browser', 'Preview needs Chrome, Chromium or Edge on this computer.', { status: 400 });
+  if (!chrome) throw new OpenHandoffError('no_browser', 'Preview needs Chrome, Chromium or Edge on this computer.', { status: 400 });
   const timeoutMs = Math.min(request.timeoutMs ?? 25_000, 25_000);
   const { data, read, screens } = await capturePage(chrome, { ...request, timeoutMs }, 'jpeg', frameCapture);
   const image = `data:image/jpeg;base64,${data}`;
-  if (image.length > 1024 * 1024) throw new OpenArtifactsError('too_large', 'Preview exceeds 1 MiB.', { status: 413 });
+  if (image.length > 1024 * 1024) throw new OpenHandoffError('too_large', 'Preview exceeds 1 MiB.', { status: 413 });
   return { image, read, ...(screens !== undefined ? { screens } : {}) };
 }
 
@@ -252,7 +252,7 @@ async function launchChromeBrowser(
   opts: { width?: number; height?: number; scale?: number; timeoutMs: number },
   viaAsUser = false,
 ): Promise<CdpBrowser> {
-  const profile = mkdtempSync(join(tmpdir(), 'open-artifacts-snapshot-'));
+  const profile = mkdtempSync(join(tmpdir(), 'open-handoff-snapshot-'));
   const stderr = join(profile, 'chrome-stderr.log');
   const fd = openSync(stderr, 'a');
   const chromeArgs = [
@@ -524,7 +524,7 @@ async function capturePage(
       await sleep(100);
       clip = areaIn(await page.evaluate(request.area), request);
     }
-    const envSettle = process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS !== undefined ? Number(process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS) : Number.NaN;
+    const envSettle = process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS !== undefined ? Number(process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS) : Number.NaN;
     const defaultSettle = Number.isFinite(envSettle) && envSettle >= 0 ? envSettle : 1500;
     await sleep(request.settleMs ?? defaultSettle);
     if (request.stillMs) {
@@ -541,7 +541,7 @@ async function capturePage(
     let screens: number | undefined;
     if (request.screen) {
       screens = (inner ? await inner.screen(request.screen, PREVIEW_SCREENS) : ((await page.evaluate(screenScript(request.screen, PREVIEW_SCREENS))) as number | undefined)) ?? 1;
-      if (request.screen > screens) throw new OpenArtifactsError('no_page', `No page ${request.screen}: there are ${screens}.`, { status: 400 });
+      if (request.screen > screens) throw new OpenHandoffError('no_page', `No page ${request.screen}: there are ${screens}.`, { status: 400 });
       // What the scroll brings on is drawn and settled.
       if (request.screen > 1) await sleep(500);
     } else if (inner) await inner.prepare();

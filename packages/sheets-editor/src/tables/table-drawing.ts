@@ -15,7 +15,7 @@ import { drawnOwnFiltersOfSheet, ownFiltersOfSheet, ownFilterNotDrawnYet } from 
 import { tablesToOutline } from './tables-in-view.ts';
 import { flattenLineBreaks } from '../grid/text-overflow.ts';
 import { textRoomPastPadding, cellPaddingBeside } from '../grid/cell-metrics.ts';
-import type { ColumnId, RowId, SheetId, TableOfASheet, VerticalAlignment } from '@openartifactsai/sheets-core';
+import type { ColumnId, RowId, SheetId, TableOfASheet, VerticalAlignment } from '@openhandoff/sheets-core';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { FontToMeasure, ReadsWithTextMeasurer, TextMeasurer } from '../state/controller.ts';
 import type { PageState } from '../state/initial-state.ts';

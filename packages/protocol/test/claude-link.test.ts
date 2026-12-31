@@ -61,9 +61,9 @@ describe('a claude.ai link', () => {
 
 describe('which kind of link an artifact is copied from', () => {
   test("a share's copy link or its page is a share's", () => {
-    assert.equal(importLinkKind(`https://openartifacts.net/a/${SHARE_ID}/copy`), 'share');
-    assert.equal(importLinkKind(`https://openartifacts.net/a/${SHARE_ID}`), 'share');
-    assert.equal(importLinkKind(`https://openartifacts.net/a/${SHARE_ID}/copy.json`), 'share');
+    assert.equal(importLinkKind(`https://artifacts.example.com/a/${SHARE_ID}/copy`), 'share');
+    assert.equal(importLinkKind(`https://artifacts.example.com/a/${SHARE_ID}`), 'share');
+    assert.equal(importLinkKind(`https://artifacts.example.com/a/${SHARE_ID}/copy.json`), 'share');
     assert.equal(importLinkKind(`http://127.0.0.1:8787/a/${SHARE_ID}/copy`), 'share', 'plain http on loopback');
   });
 
@@ -78,10 +78,10 @@ describe('which kind of link an artifact is copied from', () => {
   test('anything else is neither', () => {
     for (const bad of [
       `http://claude.ai/artifact/${PAGE_ID}`,
-      `http://openartifacts.net/a/${SHARE_ID}`,
+      `http://artifacts.example.com/a/${SHARE_ID}`,
       `https://example.com/artifact/${PAGE_ID}`,
-      `https://openartifacts.net/b/${SHARE_ID}`,
-      'https://openartifacts.net/a/short',
+      `https://artifacts.example.com/b/${SHARE_ID}`,
+      'https://artifacts.example.com/a/short',
       `https://${UUID}.frame.claudeusercontent.com.example.com/`,
       'file:///a/abcdefghij0123456789',
       '',

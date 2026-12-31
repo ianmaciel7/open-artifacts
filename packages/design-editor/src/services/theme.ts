@@ -8,8 +8,8 @@
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useMemo } from 'react';
-import { toast } from '@openartifactsai/ui';
-import { boardsOnPage } from '@openartifactsai/design-core';
+import { toast } from '@openhandoff/ui';
+import { boardsOnPage } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { boardsReached } from '../lib/selection.ts';

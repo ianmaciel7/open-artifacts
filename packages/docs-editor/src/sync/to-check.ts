@@ -1,5 +1,5 @@
 /** What the person should look over once a page's edits and others' were joined: nothing is lost, but it may not read right. Pure. */
-import { type Block, blockText, type DocState, type Inline, isAtom, isText, subtreeIds, walk } from '@openartifactsai/docs-core';
+import { type Block, blockText, type DocState, type Inline, isAtom, isText, subtreeIds, walk } from '@openhandoff/docs-core';
 
 /**
  * `rejected`: the page added to a suggestion someone rejected, and what it added is suggested on its own.

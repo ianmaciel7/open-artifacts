@@ -10,7 +10,7 @@ import { mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:
 import fsp from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeEach, mock, test } from 'node:test';
-import { compareVersions, readRuntimesFile } from '@openartifactsai/harness-kit';
+import { compareVersions, readRuntimesFile } from '@openhandoff/harness-kit';
 import { RuntimeManager, pruneShared } from '../src/runtime.ts';
 import { makeRuntime } from './runtime-fixtures.ts';
 
@@ -83,7 +83,7 @@ test('a folder that cannot be moved stays whole, and goes the next time; what wa
 
 test('the list of runtimes forgets a copy that was removed, and only that', async () => {
   shared('0.39.0', '0.40.0');
-  const host = makeRuntime(tempDir('open-artifacts-host-'), '0.38.0');
+  const host = makeRuntime(tempDir('open-handoff-host-'), '0.38.0');
   writeFileSync(
     join(TEST_HOME, 'runtimes.json'),
     JSON.stringify({ runtimes: [{ dir: join(SHARED, '0.39.0'), version: '0.39.0', harness: 'daemon' }, { dir: join(SHARED, '0.40.0'), version: '0.40.0', harness: 'daemon' }, { dir: host, version: '0.38.0', harness: 'app' }] }),

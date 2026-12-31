@@ -1,7 +1,7 @@
-import { identityTimeline, measureSoundLevels, playScore } from '@openartifactsai/motion-audio';
-import { filmSeconds } from '@openartifactsai/motion-core';
+import { identityTimeline, measureSoundLevels, playScore } from '@openhandoff/motion-audio';
+import { filmSeconds } from '@openhandoff/motion-core';
 import { mixFindings, scoreFindings, type ClipWindow } from './listen.ts';
-import type { ScoreData } from '@openartifactsai/motion-core';
+import type { ScoreData } from '@openhandoff/motion-core';
 import type { PlayedScore, StageMeta } from '../protocol.ts';
 import type { SceneLevels } from './types.ts';
 

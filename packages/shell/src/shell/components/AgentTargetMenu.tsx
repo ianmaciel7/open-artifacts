@@ -6,7 +6,7 @@
 
 import { ExternalLink, MessagesSquare, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Menu, MenuChoiceItem, MenuGroup, MenuItem, MenuLabel, MenuRadioGroup } from '@openartifactsai/ui';
+import { Menu, MenuChoiceItem, MenuGroup, MenuItem, MenuLabel, MenuRadioGroup } from '@openhandoff/ui';
 import { api } from '../../lib/api.ts';
 import { ago } from '../../lib/format.ts';
 import { t } from '../../lib/i18n.ts';

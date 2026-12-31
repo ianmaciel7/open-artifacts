@@ -56,7 +56,7 @@ export function pickTarget(groups: readonly StartTargetGroup[], chosen: string, 
   return offered.find((target) => target.id === remembered) ?? offered.find((target) => target.kind !== 'link' || !target.pluginMissing) ?? null;
 }
 
-const TARGET_KEY = 'open-artifacts.start-target';
+const TARGET_KEY = 'open-handoff.start-target';
 
 type Kept = Pick<Storage, 'getItem' | 'setItem'> | null | undefined;
 

@@ -1,5 +1,5 @@
-import type { Harness } from '@openartifactsai/harness-kit';
-import type { EmbeddedArtifact, EmbedSavedState } from '@openartifactsai/harness-kit/embed';
+import type { Harness } from '@openhandoff/harness-kit';
+import type { EmbeddedArtifact, EmbedSavedState } from '@openhandoff/harness-kit/embed';
 import type { BrowserWindow, Session, WebContentsView } from 'electron';
 import type { Channel } from './artifact-view.ts';
 import { errorInfo } from './errors.ts';
@@ -82,7 +82,7 @@ export type TabSnapshot = TabsSnapshot['tabs'][number];
  * Closing a tab the person asks for (the bar's close, ⌘W, the Shell's `close`) goes to `requestClose`, which the main
  * process gives: it waits for unsaved work to be saved and asks before letting it go. `close` itself closes at once.
  *
- * An artifact whose folder is gone (moved or renamed outside Open Artifacts: the daemon's `folderMissing`) gets a tab
+ * An artifact whose folder is gone (moved or renamed outside Open Handoff: the daemon's `folderMissing`) gets a tab
  * with no view (`status: 'missing'`, `missing`: the folder the library still names); the window's page draws what to
  * do about it. Its Shell is never loaded: the daemon would show it as an empty artifact to start again.
  *
@@ -293,7 +293,7 @@ export class Tabs {
     this.onChange?.(this.snapshot());
   }
 
-  /** Opens an artifact in a tab (or goes to its tab). `ref`: an id, `open-artifacts://artifact/<id>` or a Shell address. */
+  /** Opens an artifact in a tab (or goes to its tab). `ref`: an id, `open-handoff://artifact/<id>` or a Shell address. */
   async open(ref: string) {
     const id = artifactIdOf(ref);
     if (!id) throw new Error(`not an artifact: ${ref}`);
@@ -388,7 +388,7 @@ export class Tabs {
       harness: this.harness,
       ticket,
       url,
-      harnessName: 'open-artifacts-desktop',
+      harnessName: 'open-handoff-desktop',
       onReady: () => {
         tab.channel = 'open';
         if (tab.kept) return this.keep(tab);

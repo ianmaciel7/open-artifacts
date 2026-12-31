@@ -1,5 +1,5 @@
 import type { LineSpan } from '../model/line-ids.ts';
-import type { CellControl, NumberFormatKind, SheetId, ValueContents } from '@openartifactsai/sheets-core';
+import type { CellControl, NumberFormatKind, SheetId, ValueContents } from '@openhandoff/sheets-core';
 import type { CellId, SignsOfNumbers, WorkbookReads } from '../model/workbook.ts';
 import type { PageState } from '../state/initial-state.ts';
 import type { PageTransition } from '../state/transitions.ts';

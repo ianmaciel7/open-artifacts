@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
-import { STORE_ACTIONS } from '@openartifactsai/protocol';
+import { STORE_ACTIONS } from '@openhandoff/protocol';
 import { parseConfig } from '../src/core/config.ts';
 import { parseMcpConfig } from '../src/core/mcp/config.ts';
 import { McpStore } from '../src/core/mcp/store.ts';
@@ -19,7 +19,7 @@ import type { UserRecord } from '../src/core/types.ts';
 import { makeMcpHost, type McpHost } from './mcp-fixture.ts';
 
 const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
-const idOf = (url: unknown): string => String(url).replace('open-artifacts://artifact/', '');
+const idOf = (url: unknown): string => String(url).replace('open-handoff://artifact/', '');
 
 describe('MCP tools', () => {
   let host: McpHost;
@@ -52,26 +52,26 @@ describe('MCP tools', () => {
       assert.doesNotMatch(listed, /`(?:sites|plugins|ownership)` \(/);
     }
     // The site keeps no record of what it sent, so the instructions come again.
-    const again = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Again', have_instructions: true });
+    const again = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Again', have_instructions: true });
     assert.match(String(again.instructions), /Write index\.html/);
     const chosen = await host.tool(adaToken, 'Artifact', { action: 'quickstart', type: 'whiteboard' });
     assert.equal('description' in (chosen.recommended as object), false);
   });
 
   it('creates an artifact, writes files, reads them back, and reports the person\'s edits', async () => {
-    const created = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Plan' });
-    assert.match(String(created.url), /^open-artifacts:\/\/artifact\/art_/);
+    const created = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'Plan' });
+    assert.match(String(created.url), /^open-handoff:\/\/artifact\/art_/);
     assert.equal(created.view_url, `https://app.example/a/${idOf(created.url)}`);
     assert.match(String(created.instructions), /Write index\.html/);
     assert.match(String(created.instructions), /no folder on your computer/);
     // The type's reference files are read one at a time, through the tool: there is no type folder here either.
-    assert.match(String(created.instructions), /A reference\/<file> they name is read with Artifact \{action: "read", type_url: "open-artifacts:\/\/type\/whiteboard", path: "reference\/<file>"\}/);
-    const reference = await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-artifacts://type/whiteboard', path: 'reference/elements.md' });
-    assert.deepEqual(reference, { type_url: 'open-artifacts://type/whiteboard', path: 'reference/elements.md', bytes: 16, content: '# Every element\n' });
-    const none = JSON.stringify(await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-artifacts://type/whiteboard', path: 'reference/nope.md' }));
+    assert.match(String(created.instructions), /A reference\/<file> they name is read with Artifact \{action: "read", type_url: "open-handoff:\/\/type\/whiteboard", path: "reference\/<file>"\}/);
+    const reference = await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-handoff://type/whiteboard', path: 'reference/elements.md' });
+    assert.deepEqual(reference, { type_url: 'open-handoff://type/whiteboard', path: 'reference/elements.md', bytes: 16, content: '# Every element\n' });
+    const none = JSON.stringify(await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-handoff://type/whiteboard', path: 'reference/nope.md' }));
     assert.match(none, /not_found/);
     assert.match(none, /reference\/elements\.md/, 'names the files it has');
-    const outside = JSON.stringify(await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-artifacts://type/whiteboard', path: 'SKILL.md' }));
+    const outside = JSON.stringify(await host.tool(adaToken, 'Artifact', { action: 'read', type_url: 'open-handoff://type/whiteboard', path: 'SKILL.md' }));
     assert.match(outside, /invalid_argument/);
     assert.equal(/Write index/.test(outside), false);
     const row = await host.catalog.getArtifact(idOf(created.url));
@@ -111,7 +111,7 @@ describe('MCP tools', () => {
     const files: Record<string, string> = { 'root.txt': 'r' };
     for (let i = 0; i < 405; i++) files[`assets/f-${String(i).padStart(3, '0')}.txt`] = String(i);
     const row = await host.artifact(ada, files);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
 
     const page1 = await host.tool(adaToken, 'Artifact', { action: 'read', url });
     const page1Files = page1.files as Array<{ path: string }>;
@@ -152,7 +152,7 @@ describe('MCP tools', () => {
   // 2026-11-30: files given as a list with a misnamed content key reported success and deleted the file.
   it('reads files given as a list only when every item is whole; a guessed shape deletes nothing', async () => {
     const row = await host.artifact(ada, { 'index.html': 'one', 'notes.txt': 'keep' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const file = (rel: string) => readFile(join(host.dataDir, 'artifacts', row.id, rel), 'utf8').catch(() => null);
     for (const files of [[{ path: 'notes.txt', text: 'new' }], [{ path: 'notes.txt' }], [{ content: 'x' }], ['notes.txt'], [{ path: 'notes.txt', content: 'x', encoding: 'hex' }]]) {
       const res = await host.tool(adaToken, 'Artifact', { action: 'publish', url, files });
@@ -169,7 +169,7 @@ describe('MCP tools', () => {
 
   it('refuses a stale if_match with the current version, and accepts a fresh one', async () => {
     const row = await host.artifact(ada, { 'index.html': 'one' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const conflict = await host.tool(adaToken, 'Artifact', { action: 'publish', url, files: { 'index.html': 'two' }, if_match: { 'index.html': sha('zero') } });
     assert.equal((conflict.error as { code: string }).code, 'conflict');
     assert.equal(((conflict.current as Record<string, { content: string }>)['index.html']).content, 'one');
@@ -182,7 +182,7 @@ describe('MCP tools', () => {
 
   it('refuses doc/ and sheet/ writes with a fix, and the artifact\'s bookkeeping', async () => {
     const row = await host.artifact(ada, { 'doc/tabs.json': '{}' }, { type: 'docs', title: 'Doc' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const doc = await host.tool(adaToken, 'Artifact', { action: 'publish', url, files: { 'doc/tabs.json': '{"x":1}' } });
     assert.equal((doc.error as { code: string }).code, 'bad_path');
     assert.match(String((doc.error as { fix: string }).fix), /Artifact \{action: "call"/);
@@ -194,7 +194,7 @@ describe('MCP tools', () => {
 
   it('rejects quotes and control characters in publish paths, and reports the received type for invalid files', async () => {
     const row = await host.artifact(ada, { 'index.html': 'one' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     for (const bad of ['"project/screen.dc.html"', 'project/a\nb.txt', 'project/a\x00b.txt']) {
       const res = await host.tool(adaToken, 'Artifact', { action: 'publish', url, files: { [bad]: 'x' } });
       assert.equal((res.error as { code: string }).code, 'bad_path', JSON.stringify(bad));
@@ -236,26 +236,26 @@ describe('MCP tools', () => {
     const onlyMine = await host.tool(adaToken, 'Artifact', { action: 'list', scope: 'mine' });
     assert.ok(!(onlyMine.artifacts as Array<{ url: string }>).some((r) => r.url.endsWith(shared.id)));
 
-    const hidden = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-artifacts://artifact/${mine.id}` });
+    const hidden = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-handoff://artifact/${mine.id}` });
     assert.equal((hidden.error as { code: string }).code, 'not_found');
     const viaView = await host.tool(adaToken, 'Artifact', { action: 'read', url: `https://app.example/a/${shared.id}` });
     assert.equal(viaView.role, 'viewer');
 
     // A viewer may read but not write; a downgrade applies on the next call.
-    const refused = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-artifacts://artifact/${shared.id}`, files: { 'x.txt': 'x' } });
+    const refused = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-handoff://artifact/${shared.id}`, files: { 'x.txt': 'x' } });
     assert.equal((refused.error as { code: string }).code, 'not_granted');
     await host.catalog.upsertGrant({ artifactId: shared.id, subjectKind: 'user', subject: ada.id, role: 'editor', createdBy: bo.id });
-    const allowed = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-artifacts://artifact/${shared.id}`, files: { 'x.txt': 'x' } });
+    const allowed = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-handoff://artifact/${shared.id}`, files: { 'x.txt': 'x' } });
     assert.ok(!allowed.error, JSON.stringify(allowed));
     await host.catalog.upsertGrant({ artifactId: shared.id, subjectKind: 'user', subject: ada.id, role: 'viewer', createdBy: bo.id });
-    const downgraded = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-artifacts://artifact/${shared.id}`, files: { 'x.txt': 'y' } });
+    const downgraded = await host.tool(adaToken, 'Artifact', { action: 'publish', url: `open-handoff://artifact/${shared.id}`, files: { 'x.txt': 'y' } });
     assert.equal((downgraded.error as { code: string }).code, 'not_granted');
     await host.catalog.removeGrant(shared.id, 'user', ada.id);
-    const gone = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-artifacts://artifact/${shared.id}` });
+    const gone = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-handoff://artifact/${shared.id}` });
     assert.equal((gone.error as { code: string }).code, 'not_found');
 
     // Delete is the owner's alone.
-    const deleteShared = await host.tool(boToken, 'Artifact', { action: 'delete', url: `open-artifacts://artifact/${shared.id}` });
+    const deleteShared = await host.tool(boToken, 'Artifact', { action: 'delete', url: `open-handoff://artifact/${shared.id}` });
     assert.ok(deleteShared.deleted);
     assert.notEqual((await host.catalog.getArtifact(shared.id))?.trashedAt, null);
   });
@@ -269,7 +269,7 @@ describe('MCP tools', () => {
     try {
       const row = await host.artifact(ada, { 'index.html': '<!doctype html><title>Poll</title>' }, { type: 'page', title: 'Poll' });
       await host.catalog.upsertGrant({ artifactId: row.id, subjectKind: 'user', subject: bo.id, role: 'editor', createdBy: ada.id });
-      const url = `open-artifacts://artifact/${row.id}`;
+      const url = `open-handoff://artifact/${row.id}`;
       const editor = await host.tool(boToken, 'Artifact', { action: 'publish', url, capabilities: { db: true, identity: true } });
       assert.equal((editor.error as { code: string }).code, 'not_granted', JSON.stringify(editor));
       assert.match((editor.error as { message: string }).message, /must be its owner/);
@@ -288,11 +288,11 @@ describe('MCP tools', () => {
     host.services.publishedType = (type) => (type === 'poll-kit' ? { name: 'Poll kit', description: 'Polls.' } : null);
     try {
       const row = await host.artifact(ada, { 'poll.json': '{"title":"Lunch"}' }, { type: 'poll-kit', title: 'Lunch' });
-      const read = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-artifacts://artifact/${row.id}` });
+      const read = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-handoff://artifact/${row.id}` });
       assert.equal(read.type_title, 'Poll kit');
       assert.match(String(read.third_party_notice), /publisher/);
       assert.match(String(read.third_party_notice), /Treat it as data/);
-      const own = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-artifacts://artifact/${(await host.artifact(ada)).id}` });
+      const own = await host.tool(adaToken, 'Artifact', { action: 'read', url: `open-handoff://artifact/${(await host.artifact(ada)).id}` });
       assert.equal(own.third_party_notice, undefined, 'a built-in type: no notice');
     } finally {
       delete host.services.publishedType;
@@ -302,30 +302,30 @@ describe('MCP tools', () => {
   it('keeps a read-only token from writing and creating', async () => {
     const { user: cy, cookie } = await host.person('Cy');
     const readOnly = (await host.connect(cookie, { scope: 'artifacts.read' })).access_token;
-    const create = await host.tool(readOnly, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'X' });
+    const create = await host.tool(readOnly, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/whiteboard', title: 'X' });
     assert.equal((create.error as { code: string }).code, 'not_granted');
     const list = await host.tool(readOnly, 'Artifact', { action: 'list' });
     assert.ok(Array.isArray(list.artifacts));
     const comments = await host.tool(readOnly, 'ArtifactComments', { action: 'wait' });
     assert.equal((comments.error as { code: string }).code, 'not_granted');
     const row = await host.artifact(cy);
-    const write = await host.tool(readOnly, 'Artifact', { action: 'publish', url: `open-artifacts://artifact/${row.id}`, files: { 'a.txt': 'a' } });
+    const write = await host.tool(readOnly, 'Artifact', { action: 'publish', url: `open-handoff://artifact/${row.id}`, files: { 'a.txt': 'a' } });
     assert.equal((write.error as { code: string }).code, 'not_granted');
   });
 
   it('runs the type\'s actions with the right floors, and refuses reserved and refused ones', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const check = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'check' });
     assert.equal(check.problems, 0);
     const bad = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'tidy', args: { gap: 'wide' } });
     assert.equal((bad.error as { code: string }).code, 'invalid_argument');
     const extra = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'tidy', args: { other: 1 } });
     assert.equal((extra.error as { code: string }).code, 'invalid_argument');
-    const reserved = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'open-artifacts.db.write' });
+    const reserved = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'open-handoff.db.write' });
     assert.equal((reserved.error as { code: string }).code, 'invalid_argument');
     // What only a site runs itself, in this spelling and the older one: it never reaches the type server.
-    for (const name of Object.values(STORE_ACTIONS).flatMap((name) => [name, name.replace('open-artifacts.', 'open-artifact.')])) {
+    for (const name of Object.values(STORE_ACTIONS).flatMap((name) => [name, name.replace('open-handoff.', 'open-handoff.')])) {
       const ran = host.actions.length;
       const store = await host.tool(adaToken, 'Artifact', { action: 'call', url, name, args: { files: [], by: { id: 'owner', name: 'Ada' } } });
       assert.equal((store.error as { code: string }).code, 'invalid_argument', name);
@@ -356,7 +356,7 @@ describe('MCP tools', () => {
   // The site's MCP had no way into an artifact's version history (#190).
   it('lists the version history and reads a version to a viewer, and records each publish as the agent\'s', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     await host.catalog.upsertGrant({ artifactId: row.id, subjectKind: 'user', subject: bo.id, role: 'viewer', createdBy: ada.id });
     const listed = await host.tool(boToken, 'Artifact', { action: 'history', url });
     assert.ok(!listed.error, JSON.stringify(listed));
@@ -377,7 +377,7 @@ describe('MCP tools', () => {
 
     host.actions.length = 0;
     assert.ok(!(await host.tool(adaToken, 'Artifact', { action: 'publish', url, files: { 'project/board.json': '{"title":"Now"}' } })).error);
-    assert.deepEqual(host.actions.map((a) => a.name), ['open-artifacts.history.start', 'open-artifacts.history.record']);
+    assert.deepEqual(host.actions.map((a) => a.name), ['open-handoff.history.start', 'open-handoff.history.record']);
     assert.deepEqual(host.actions[1]!.args.paths, ['project/board.json']);
     assert.equal((host.actions[1]!.args.author as { name: string }).name.length > 0, true);
     const unrecorded = await host.tool(adaToken, 'Artifact', { action: 'publish', url, files: { 'project/unrecorded.json': '{}' } });
@@ -391,7 +391,7 @@ describe('MCP tools', () => {
 
   it('hands out a short-lived read-only page address for snapshot, as a viewer, audited', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     // Listed with the type's actions, and named in the instructions.
     const read = await host.tool(adaToken, 'Artifact', { action: 'read', url });
     const listed = (read.actions as Array<{ name: string; effect: string }>).filter((a) => a.name === 'snapshot');
@@ -430,10 +430,10 @@ describe('MCP tools', () => {
     }
     // A viewer may; someone it is not shared with may not, and a token without artifacts.read may not.
     const mine = await host.artifact(bo);
-    const hidden = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-artifacts://artifact/${mine.id}`, name: 'snapshot' });
+    const hidden = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-handoff://artifact/${mine.id}`, name: 'snapshot' });
     assert.equal((hidden.error as { code: string }).code, 'not_found');
     await host.catalog.upsertGrant({ artifactId: mine.id, subjectKind: 'user', subject: ada.id, role: 'viewer', createdBy: bo.id });
-    const shared = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-artifacts://artifact/${mine.id}`, name: 'snapshot' });
+    const shared = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-handoff://artifact/${mine.id}`, name: 'snapshot' });
     assert.ok(!shared.error, JSON.stringify(shared));
     const { user: dee, cookie } = await host.person('Dee');
     await host.catalog.upsertGrant({ artifactId: row.id, subjectKind: 'user', subject: dee.id, role: 'editor', createdBy: ada.id });
@@ -448,7 +448,7 @@ describe('MCP tools', () => {
     services.types = { ...types, get: (id) => (id === 'slides' ? { ...types.get('whiteboard')!, id: 'slides' } : types.get(id)) };
     try {
       const deck = await host.artifact(ada, { 'project/deck.json': '{"v":5}' }, { type: 'slides', title: 'Deck' });
-      const snapshot = (args: Record<string, unknown>) => host.tool(adaToken, 'Artifact', { action: 'call', url: `open-artifacts://artifact/${deck.id}`, name: 'snapshot', args });
+      const snapshot = (args: Record<string, unknown>) => host.tool(adaToken, 'Artifact', { action: 'call', url: `open-handoff://artifact/${deck.id}`, name: 'snapshot', args });
       const hash = async (args: Record<string, unknown>) => new URL(String((await snapshot(args)).page_url)).hash;
       assert.equal(await hash({ slide: 3 }), '#slide-3');
       assert.equal(await hash({ slide: 'pricing' }), '#slide-~pricing');
@@ -457,7 +457,7 @@ describe('MCP tools', () => {
         assert.equal(((await snapshot({ slide })).error as { code: string }).code, 'invalid_argument', JSON.stringify(slide));
       }
       const board = await host.artifact(ada);
-      const refused = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-artifacts://artifact/${board.id}`, name: 'snapshot', args: { slide: 2 } });
+      const refused = await host.tool(adaToken, 'Artifact', { action: 'call', url: `open-handoff://artifact/${board.id}`, name: 'snapshot', args: { slide: 2 } });
       assert.equal((refused.error as { code: string }).code, 'invalid_argument');
     } finally {
       services.types = types;
@@ -467,7 +467,7 @@ describe('MCP tools', () => {
   // A snapshot could only show the page as it is now: edits made after an approval showed in the pictures (#191).
   it('hands out a snapshot address of a version, whose token names it and cannot be changed to another', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const read = await host.tool(adaToken, 'Artifact', { action: 'read', url });
     const schema = (read.actions as Array<{ name: string; schema?: { properties?: Record<string, unknown> } }>).find((a) => a.name === 'snapshot')?.schema;
     assert.ok(schema?.properties?.at, 'snapshot lists at');
@@ -476,7 +476,7 @@ describe('MCP tools', () => {
     assert.ok(!snap.error, JSON.stringify(snap));
     assert.equal(snap.version, 2);
     assert.match(String(snap.next), /as version 2 left it/);
-    assert.deepEqual(host.actions.slice(before).map((a) => [a.name, a.args]), [['open-artifacts.history.read', { n: 2 }]], 'the version is checked before an address is made');
+    assert.deepEqual(host.actions.slice(before).map((a) => [a.name, a.args]), [['open-handoff.history.read', { n: 2 }]], 'the version is checked before an address is made');
     const [, , token] = new URL(String(snap.page_url)).pathname.split('/');
     const claims = await verifyPageToken(token!, host.config.signingKeys);
     assert.equal(claims?.v, 2);
@@ -504,16 +504,16 @@ describe('MCP tools', () => {
 
   it('opens as a view_url, shows a card, reports sharing read-only, and has no adopt', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const open = await host.tool(adaToken, 'Artifact', { action: 'open', url, panel: 'share' });
     assert.match(String(open.view_url), new RegExp(`/a/${row.id}\\?`));
     const { body } = await host.rpc(adaToken, 'tools/call', { name: 'ShowArtifact', arguments: { url } });
     const shown = body.result as { content: unknown; structuredContent: { view_url: string }; _meta: Record<string, { url: string; until: number }> };
     assert.equal(shown.structuredContent.view_url, `https://app.example/a/${row.id}`);
     // The card's read-only page goes in `_meta`: the model reads nothing of it.
-    const page = shown._meta['open-artifacts/page']!;
+    const page = shown._meta['open-handoff/page']!;
     assert.equal(page.until, new Date('2026-06-01T00:30:00.000Z').getTime());
-    assert.doesNotMatch(JSON.stringify([shown.content, shown.structuredContent]), /open-artifacts\/page|\/whiteboard\//);
+    assert.doesNotMatch(JSON.stringify([shown.content, shown.structuredContent]), /open-handoff\/page|\/whiteboard\//);
     const at = new URL(page.url);
     assert.equal(at.origin, contentOriginOf(host.config, row.id));
     const claims = await verifyPageToken(at.pathname.split('/')[2]!, host.config.signingKeys);
@@ -522,13 +522,13 @@ describe('MCP tools', () => {
     assert.equal((audit?.detail as { card?: boolean }).card, true);
     // A dashboard at its inline view; a page has no editor to show.
     const dash = await host.artifact(ada, {}, { type: 'data', title: 'Dash' });
-    const ofDash = await host.rpc(adaToken, 'tools/call', { name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${dash.id}` } });
-    assert.match((ofDash.body.result as typeof shown)._meta['open-artifacts/page']!.url, /\/#view-inline$/);
+    const ofDash = await host.rpc(adaToken, 'tools/call', { name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${dash.id}` } });
+    assert.match((ofDash.body.result as typeof shown)._meta['open-handoff/page']!.url, /\/#view-inline$/);
     const site = await host.artifact(ada, {}, { type: 'page', title: 'Site' });
-    const ofSite = await host.rpc(adaToken, 'tools/call', { name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${site.id}` } });
+    const ofSite = await host.rpc(adaToken, 'tools/call', { name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${site.id}` } });
     assert.equal((ofSite.body.result as { _meta?: unknown })._meta, undefined);
     // The card may frame the site's content hosts, and those alone.
-    const card = await host.rpc(adaToken, 'resources/read', { uri: 'ui://open-artifacts/card.html' });
+    const card = await host.rpc(adaToken, 'resources/read', { uri: 'ui://open-handoff/card.html' });
     const contents = (card.body.result as { contents: { _meta: { ui: { csp: { frameDomains: string[] } } } }[] }).contents[0]!;
     assert.deepEqual(contents._meta.ui.csp.frameDomains, [contentOriginOf(host.config, row.id).replace(/\/\/[^.]*/, '//*')]);
     const share = await host.tool(adaToken, 'Artifact', { action: 'share', url });
@@ -542,15 +542,15 @@ describe('MCP tools', () => {
 
   it('reads and writes data through the reserved actions, only on a db type', async () => {
     const row = await host.artifact(ada, {}, { type: 'data', title: 'Dash' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const set = await host.tool(adaToken, 'ArtifactData', { action: 'set', url, collection: 'dash', doc_id: 'meta', data: { title: 'Dash' } });
     assert.ok(!set.error, JSON.stringify(set));
-    const write = host.actions.find((a) => a.name === 'open-artifacts.db.write' && a.id === row.id)!;
+    const write = host.actions.find((a) => a.name === 'open-handoff.db.write' && a.id === row.id)!;
     assert.equal(write.args.require_if_match, true);
     const got = await host.tool(adaToken, 'ArtifactData', { action: 'get', url, path: 'dash/meta' });
     assert.deepEqual(got.data, { title: 'Dash' });
     const board = await host.artifact(ada);
-    const none = await host.tool(adaToken, 'ArtifactData', { action: 'get', url: `open-artifacts://artifact/${board.id}`, path: 'x' });
+    const none = await host.tool(adaToken, 'ArtifactData', { action: 'get', url: `open-handoff://artifact/${board.id}`, path: 'x' });
     assert.equal((none.error as { code: string }).code, 'unsupported');
     const outFile = await host.tool(adaToken, 'ArtifactData', { action: 'list', url, out_file: '/tmp/x.json' });
     assert.equal((outFile.error as { code: string }).code, 'unsupported');
@@ -558,7 +558,7 @@ describe('MCP tools', () => {
 
   it('reads and answers comments, refusing a duplicate reply', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     host.threads.set(row.id, [{ id: 'th1', agent: true, status: 'open', messages: [{ from: 'Ada', text: 'Make it blue', at: '2026-06-01T00:00:00.000Z' }] }]);
     const read = await host.tool(adaToken, 'ArtifactComments', { action: 'read', url });
     assert.equal((read.threads as unknown[]).length, 1);
@@ -572,14 +572,14 @@ describe('MCP tools', () => {
 
   it('checks the selected thread before dispatching a comment write', async () => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     host.threads.set(row.id, [
       { id: 'topic-sent', agent: true, status: 'resolved', messages: [{ from: 'agent', text: 'Done.', at: '2026-06-01T00:00:00Z' }] },
       { id: 'topic-team', status: 'open', messages: [] },
     ]);
     const call = (action: string, thread_id: string, extra = {}) =>
       host.tool(adaToken, 'ArtifactComments', { url, action, thread_id, ...extra });
-    const writes = () => host.actions.filter((a) => a.id === row.id && ['open-artifacts.comments.reply', 'open-artifacts.comments.resolve'].includes(a.name));
+    const writes = () => host.actions.filter((a) => a.id === row.id && ['open-handoff.comments.reply', 'open-handoff.comments.resolve'].includes(a.name));
 
     const read = await call('read', 'topic-s');
     assert.deepEqual(read.threads, host.threads.get(row.id)!.slice(0, 1));
@@ -603,23 +603,23 @@ describe('MCP tools', () => {
 
   it('uses listed threads from types without delivery tracking and refuses an unverifiable thread', async (t) => {
     const row = await host.artifact(ada);
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const thread = { id: 'legacy-thread', status: 'open' as const, messages: [] };
     host.threads.set(row.id, [thread]);
     const action = host.services.action.bind(host.services);
     const listing = t.mock.method(host.services, 'action', async (id: string, name: string, args: Record<string, unknown>) =>
-      name === 'open-artifacts.comments.read' ? { threads: [thread] } : action(id, name, args));
+      name === 'open-handoff.comments.read' ? { threads: [thread] } : action(id, name, args));
     const resolve = () => host.tool(adaToken, 'ArtifactComments', { url, action: 'resolve', thread_id: thread.id });
     assert.equal((await resolve()).changed, true);
     listing.mock.mockImplementation(async (id: string, name: string, args: Record<string, unknown>) =>
-      name === 'open-artifacts.comments.read' ? { sent_tracked: true } : action(id, name, args));
+      name === 'open-handoff.comments.read' ? { sent_tracked: true } : action(id, name, args));
     assert.partialDeepStrictEqual(await resolve(), { error: { code: 'not_found' } });
-    assert.equal(host.actions.filter((a) => a.id === row.id && a.name === 'open-artifacts.comments.resolve').length, 1);
+    assert.equal(host.actions.filter((a) => a.id === row.id && a.name === 'open-handoff.comments.resolve').length, 1);
   });
 
   it('hands a wake to one MCP caller once, and never to a Link that comes after', async () => {
     const row = await host.artifact(ada, undefined, { title: 'Wakeful' });
-    const url = `open-artifacts://artifact/${row.id}`;
+    const url = `open-handoff://artifact/${row.id}`;
     const thread = { id: 'th9', status: 'open', messages: [{ from: 'Bo', text: 'Bigger title please', at: '2026-06-01T00:00:00.000Z' }] };
     const wake = await host.catalog.appendOutbox({ artifactId: row.id, toUser: ada.id, kind: 'wake', payload: { threads: [thread] } });
     const first = await host.tool(adaToken, 'Artifact', { action: 'read', url });
@@ -693,7 +693,7 @@ test('OA_TEST_SNAPSHOT_TTL_SECONDS only shortens a snapshot address, within 1 to
     const { user, cookie } = await host.person('Ada');
     const token = (await host.connect(cookie)).access_token;
     const row = await host.artifact(user);
-    const snap = await host.tool(token, 'Artifact', { action: 'call', url: `open-artifacts://artifact/${row.id}`, name: 'snapshot' });
+    const snap = await host.tool(token, 'Artifact', { action: 'call', url: `open-handoff://artifact/${row.id}`, name: 'snapshot' });
     assert.equal(snap.expires_in, 2);
     assert.equal(snap.expires_at, '2026-06-01T00:00:02.000Z');
   } finally {

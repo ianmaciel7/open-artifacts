@@ -1,11 +1,11 @@
-// Importing a Motion film's source ZIP on a real daemon (`open-artifacts daemon run`, from source, a temporary
-// OPEN_ARTIFACTS_HOME and HOME on a free port) with the built Motion type.
+// Importing a Motion film's source ZIP on a real daemon (`open-handoff daemon run`, from source, a temporary
+// OPEN_HANDOFF_HOME and HOME on a free port) with the built Motion type.
 //
 // The ZIP is made here the way Motion on claude.ai exports one (its Export menu's source ZIP): one folder with a
 // `README.md`, `film/meta.json`, `film/script.js` and `modules/` (`scenes.json`, `base.css`, two scenes, the score), plus
 // a picture in `assets/` that the first scene shows.
 //
-//  (a) `open-artifacts import <film.zip>`: a motion artifact named from `film/meta.json`'s title, in the person's Open
+//  (a) `open-handoff import <film.zip>`: a motion artifact named from `film/meta.json`'s title, in the person's Open
 //      Artifacts folder under the zip's folder name, with the film's documents as the Motion type stores them
 //      (`db/film/meta.json`, `db/film/script.json`, `db/modules/<name>.json`, `db/assets/<name>.json`) and the picture
 //      as an upload under its sha256 (`_blobs/<id>.png`); the readme left out; the daemon log has the audit line; the
@@ -25,13 +25,13 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { zipBytes, zipEntries } from '@openartifactsai/server-sdk/zip';
+import { zipBytes, zipEntries } from '@openhandoff/server-sdk/zip';
 import { findChrome, launch } from './lib/browser.mjs';
 import { enableMotionTools } from './lib/motion.mjs';
 import { png, until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const T = { timeout: 120000 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sha32 = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 32);
@@ -137,8 +137,8 @@ describe('importing a Motion film’s source ZIP', { skip: skip() }, () => {
     ctx.root = root;
     ctx.home = path.join(root, 'oa-home');
     ctx.workspace = path.join(root, 'work');
-    // The person's Open Artifacts folder, where an import goes when nothing names a folder: this suite's own.
-    ctx.homeWorkspace = path.join(root, 'open-artifacts');
+    // The person's Open Handoff folder, where an import goes when nothing names a folder: this suite's own.
+    ctx.homeWorkspace = path.join(root, 'open-handoff');
     ctx.userHome = path.join(root, 'user-home');
     ctx.downloads = path.join(ctx.userHome, 'Downloads');
     const builtin = path.join(root, 'builtin');
@@ -150,14 +150,14 @@ describe('importing a Motion film’s source ZIP', { skip: skip() }, () => {
       ...process.env,
       HOME: ctx.userHome,
       USERPROFILE: ctx.userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_HOME_WORKSPACE: ctx.homeWorkspace,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_HOME_WORKSPACE: ctx.homeWorkspace,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -211,7 +211,7 @@ describe('importing a Motion film’s source ZIP', { skip: skip() }, () => {
   /** The Motion page's play button, once the film has loaded. */
   const PLAYER = `document.querySelector('[data-video-transport] button[aria-label="Play"], [data-video-transport] button[aria-label="Pause"]')`;
 
-  it('(a) open-artifacts import <film.zip> makes a motion artifact of the film', T, async () => {
+  it('(a) open-handoff import <film.zip> makes a motion artifact of the film', T, async () => {
     const result = await run(['import', ctx.zip]);
     assert.equal(result.code, 0, result.stderr);
     const made = JSON.parse(result.stdout);
@@ -219,7 +219,7 @@ describe('importing a Motion film’s source ZIP', { skip: skip() }, () => {
     assert.equal(made.title, 'Hello film');
     assert.equal(made.notes, undefined, 'nothing the film keeps was left out');
     assert.equal(made.files, 10, 'eight documents, one upload and the marker');
-    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Artifacts folder`);
+    assert.ok(made.root.startsWith(ctx.homeWorkspace), `${made.root} is in the person's Open Handoff folder`);
     assert.equal(path.basename(made.root), 'hello-film', 'named from the zip’s folder');
 
     const got = filmFiles(made.root);

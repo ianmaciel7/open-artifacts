@@ -52,7 +52,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shots = screenshots();
 const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
 /** The library page in the home page's Artifacts tab, its list read. */
-const LIBRARY = '[data-site-library] [data-testid=open-artifacts-page]';
+const LIBRARY = '[data-site-library] [data-testid=open-handoff-page]';
 const NEW = `${LIBRARY} .oa-tools [data-testid=new]`;
 const NAME_DIALOG = '[data-testid=folder-name-dialog]';
 const CONFIRM = '[data-testid=folder-move-confirm]';
@@ -80,13 +80,13 @@ describe('library folders on a site', { skip: skip() }, () => {
   };
   /** A Library API route as `email`: its JSON (a POST with `body`). */
   const api = async (email, route, body) => {
-    const answer = await as(email, `/api/open-artifacts.${route}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const answer = await as(email, `/api/open-handoff.${route}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
     const text = await answer.text();
     assert.ok(answer.ok, `${route} as ${email}: ${answer.status} ${text}`);
     return JSON.parse(text);
   };
   const signIn = async email => {
-    const me = await as(email, '/api/open-artifacts.auth.me');
+    const me = await as(email, '/api/open-handoff.auth.me');
     assert.equal(me.status, 200);
     const session = (me.headers.getSetCookie?.() ?? []).map(line => line.split(';')[0]).find(pair => pair.startsWith('oa_session='));
     if (session) ctx.sessions[email] = session;
@@ -131,7 +131,7 @@ describe('library folders on a site', { skip: skip() }, () => {
     // Ann's three artifacts, uploaded as the home page's Upload does, then named.
     const zip = await zipFolder(SAMPLE);
     for (const [key, title] of [['alpha', 'Alpha board'], ['beta', 'Beta board'], ['gamma', 'Gamma board']]) {
-      const made = await as(ANN, '/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: zip });
+      const made = await as(ANN, '/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: zip });
       assert.equal(made.status, 201, await made.clone().text());
       ids[key] = (await made.json()).id;
       await api(ANN, 'artifacts.update', { id: ids[key], title });
@@ -623,7 +623,7 @@ describe('library folders on a site', { skip: skip() }, () => {
     ctx.browsers[DESIGNER] = await launch({ width: 1280, height: 860 });
     await signIn(DESIGNER);
     const { folder } = await api(DESIGNER, 'folders.create', { name: 'Studio' });
-    const made = await as(DESIGNER, '/api/open-artifacts.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
+    const made = await as(DESIGNER, '/api/open-handoff.artifacts.import', { method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE) });
     assert.equal(made.status, 201);
     const board = await made.json();
     const picker = '[data-share-add-group]';
@@ -709,7 +709,7 @@ describe('library folders on a site', { skip: skip() }, () => {
   });
 
   it('the title menu confirms a shared move and opens only a folder the viewer can see', T, async () => {
-    const made = await as(ANN, '/api/open-artifacts.artifacts.import', {
+    const made = await as(ANN, '/api/open-handoff.artifacts.import', {
       method: 'POST', headers: { 'content-type': 'application/zip' }, body: await zipFolder(SAMPLE),
     });
     assert.equal(made.status, 201, await made.clone().text());
@@ -781,7 +781,7 @@ describe('library folders on a site', { skip: skip() }, () => {
     const cat = await homeOf(CAT, `/a/${id}`, `!!${q(trigger)}`);
     try {
       await clickOn(cat, trigger);
-      assert.ok(await cat.waitFor(`!!${q('[role=menu]')} && performance.getEntriesByType('resource').some(r => new URL(r.name).pathname === '/api/open-artifacts.folders')`, 10000));
+      assert.ok(await cat.waitFor(`!!${q('[role=menu]')} && performance.getEntriesByType('resource').some(r => new URL(r.name).pathname === '/api/open-handoff.folders')`, 10000));
       assert.equal(await cat.evaluate(`!!${q('[data-open-folder], [data-move-artifact]')}`), false);
       assert.doesNotMatch(await cat.evaluate(`${q('[role=menu]')}.innerText`), /Planning|Move to trash/);
       assert.deepEqual(cat.problems, []);

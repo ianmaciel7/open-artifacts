@@ -2,7 +2,7 @@
 
 import { ArrowUpRight } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { ArtifactTypeIcon } from './artifact-icons.tsx';
 import { ChromeButton } from './chrome.tsx';
 

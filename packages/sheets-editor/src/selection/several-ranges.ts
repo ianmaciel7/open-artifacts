@@ -1,4 +1,4 @@
-import type { Edit } from '@openartifactsai/sheets-core';
+import type { Edit } from '@openhandoff/sheets-core';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { LastDone, OneRangeAct, PageState } from '../state/initial-state.ts';
 import type { PageEvent } from '../state/event-reducer.ts';

@@ -18,7 +18,7 @@ import { OverflowTooltip } from '../kit/tooltip.tsx';
 import type { TooltipSide } from '../kit/tooltip.tsx';
 import { Icon, LeadingIcon } from '../kit/icon.tsx';
 import * as React from 'react';
-import type { Color, DropdownOption } from '@openartifactsai/sheets-core';
+import type { Color, DropdownOption } from '@openhandoff/sheets-core';
 import type { AddMenuItem, DropdownMenuItem, OptionMenuItem } from '../chips/dropdown-options.ts';
 import type { PopoverPopupProps } from '../kit/popover.tsx';
 import type { PopupCollisionPadding } from '../shell/bottom-insets.ts';

@@ -1,4 +1,4 @@
-import type { ImportFileResponse } from '@openartifactsai/runtime';
+import type { ImportFileResponse } from '@openhandoff/runtime';
 import { translateMessage } from '../i18n/messages.ts';
 import type { AgentStatusSource } from './activity.ts';
 

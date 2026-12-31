@@ -1,6 +1,6 @@
 /** The toolbar's Export button, with the dialog it opens. */
 
-import { useExportAllowed, ToolButton } from '@openartifactsai/editor-kit/react';
+import { useExportAllowed, ToolButton } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/labels.ts';
 import { useExport } from './store.ts';
 import { ringPercent, spokenProgress } from './session.ts';

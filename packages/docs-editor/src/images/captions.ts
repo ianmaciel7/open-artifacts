@@ -3,8 +3,8 @@
  * starts empty with the caret in it, goes when it is left empty, and Remove caption turns its lines back into
  * paragraphs. Pictures beside words, in headings or in cells have none.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';

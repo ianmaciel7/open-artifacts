@@ -94,7 +94,7 @@ describe('the Chrome harness asks frames, not workers', { skip }, () => {
 // and then arrived during the clearing and the chart showed "This chart can’t be shown", about one load in fifty on a
 // slowed computer.
 /** A worker that says, a second after it starts, which names of the harness are on its global object. */
-const NAMING = `setTimeout(() => postMessage(Object.getOwnPropertyNames(globalThis).filter(name => name.startsWith('__openArtifacts'))), 1000);`;
+const NAMING = `setTimeout(() => postMessage(Object.getOwnPropertyNames(globalThis).filter(name => name.startsWith('__openHandoff'))), 1000);`;
 const START = `const start = tell => { new Worker(URL.createObjectURL(new Blob([${JSON.stringify(NAMING)}]))).onmessage = event => tell(event.data); };`;
 const NAMING_FRAME = `<script>${START} start(names => parent.postMessage(names, '*'));</script>`;
 const WORKERS = `<!doctype html><title>workers</title><body>
@@ -133,7 +133,7 @@ describe('the Chrome harness leaves a worker’s global object alone', { skip },
     try {
       assert.ok(await page.waitFor('window.names?.ofPageWorker && window.names.ofFrameWorker', 20000), 'a worker never answered');
       assert.deepEqual(await page.evaluate('window.names'), { ofPageWorker: [], ofFrameWorker: [] });
-      assert.deepEqual(await page.evaluateAll('typeof globalThis.__openArtifactsE2ePageCrashed'), ['function', 'function']);
+      assert.deepEqual(await page.evaluateAll('typeof globalThis.__openHandoffE2ePageCrashed'), ['function', 'function']);
       assert.deepEqual(page.problems, []);
     } finally {
       await page.close();
@@ -265,7 +265,7 @@ describe('the Chrome harness speaks English whatever Chrome speaks by itself', {
   const ctx = {};
 
   before(async () => {
-    ctx.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-artifacts-e2e-lang-'));
+    ctx.dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-handoff-e2e-lang-'));
     ctx.chrome = path.join(ctx.dir, 'chrome');
     fs.writeFileSync(ctx.chrome, `#!/bin/sh\nexec "${findChrome()}" --lang=zh-CN --accept-lang=zh-CN "$@"\n`, { mode: 0o755 });
     ctx.server = http.createServer((req, res) => {

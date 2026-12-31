@@ -19,9 +19,9 @@ import {
   type NodePath,
   type Slide,
   type ZMove,
-} from '@openartifactsai/slides-core';
-import { cn, toast } from '@openartifactsai/ui';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { cn, toast } from '@openhandoff/ui';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { isContextMenuKey, menuPointOn } from '../../lib/context-click.ts';
 import { focusStage } from '../../lib/focus-landing.ts';
@@ -52,7 +52,7 @@ import { SELECTED_ROW } from './selected-row.ts';
 import { type Target } from './shared.tsx';
 
 /** Carries a row's key. */
-const ROW_KEY = 'data-open-artifacts-layer';
+const ROW_KEY = 'data-open-handoff-layer';
 
 interface LayerRowProps {
   item: LayerItem;

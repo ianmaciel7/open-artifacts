@@ -3,8 +3,8 @@
  *
  * Three places, in order of precedence:
  *
- *   1. the person's own file, `<open-artifacts home>/harnesses/<name>.json` without `source` or with `source: "user"`
- *      (`open-artifacts harness add`): it replaces the shipped profile;
+ *   1. the person's own file, `<open-handoff home>/harnesses/<name>.json` without `source` or with `source: "user"`
+ *      (`open-handoff harness add`): it replaces the shipped profile;
  *   2. what the harness's adapter reported in `hello` (`profile`), saved to the same path with `source: "adapter"`: it
  *      is laid over the shipped profile, and never overwrites a file of the person's;
  *   3. the profile shipped with the daemon (`harnesses/` beside `src/`).
@@ -21,7 +21,7 @@ import {
   isMediaKind,
   MEDIA_KINDS,
   MODEL_EFFORTS,
-  OpenArtifactsError,
+  OpenHandoffError,
   PROFILE_RULES_MAX,
   TOOL_SCHEMAS,
   type ActionKind,
@@ -42,17 +42,17 @@ import {
   type SessionInfoName,
   type SessionMay,
   type SessionWorkspaceName,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { codexThreadWorkspace } from './codex.ts';
 import { onceAPass } from './one-pass.ts';
 import { files, readJson, writeJson } from './paths.ts';
 
 /**
- * The profiles shipped with the daemon: `$OPEN_ARTIFACTS_HARNESS_PROFILES`, else
+ * The profiles shipped with the daemon: `$OPEN_HANDOFF_HARNESS_PROFILES`, else
  * `harnesses/` beside `src/`.
  */
 export function shippedProfilesDir(): string {
-  return process.env.OPEN_ARTIFACTS_HARNESS_PROFILES || resolve(dirname(fileURLToPath(import.meta.url)), '..', 'harnesses');
+  return process.env.OPEN_HANDOFF_HARNESS_PROFILES || resolve(dirname(fileURLToPath(import.meta.url)), '..', 'harnesses');
 }
 
 /** The profile of a harness nobody described: a plain MCP client. */
@@ -473,7 +473,7 @@ export const HARNESS_LINK_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** An address of an app's own scheme, with the message once in its query and nothing that is not plain address text. */
 const LINK_URL = /^([a-z][a-z0-9+.-]{0,63}):\/\/[A-Za-z0-9._~\/-]*\?(?:[A-Za-z0-9._~%=&-]*&)?[A-Za-z0-9._~-]+=\$\{text\}(?:&[A-Za-z0-9._~%=&-]*)?$/;
 /** Schemes the browser or the system opens itself, and this product's own: never an app's link to a new conversation. */
-const NOT_APP_SCHEMES = new Set(['http', 'https', 'ws', 'wss', 'ftp', 'file', 'data', 'blob', 'about', 'javascript', 'vbscript', 'view-source', 'mailto', 'tel', 'sms', 'ssh', 'smb', 'afp', 'nfs', 'vnc', 'ms-settings', 'search-ms', 'open-artifacts', 'open-artifact']);
+const NOT_APP_SCHEMES = new Set(['http', 'https', 'ws', 'wss', 'ftp', 'file', 'data', 'blob', 'about', 'javascript', 'vbscript', 'view-source', 'mailto', 'tel', 'sms', 'ssh', 'smb', 'afp', 'nfs', 'vnc', 'ms-settings', 'search-ms', 'open-handoff', 'open-handoff']);
 
 /** The scheme of a {@link HarnessLink}'s address, or `null` when it is not an app's link with the message in its query. */
 export function linkScheme(url: string): string | null {
@@ -753,9 +753,9 @@ export function saveAdapterProfile(name: string, raw: unknown): { saved: boolean
   return { saved: true, dropped };
 }
 
-// ---- the person's profiles (`open-artifacts harness …`) -------------------------------------------------------------
+// ---- the person's profiles (`open-handoff harness …`) -------------------------------------------------------------
 
-/** One profile as `open-artifacts harness list` shows it. */
+/** One profile as `open-handoff harness list` shows it. */
 export interface ProfileListing {
   name: string;
   title: string;
@@ -797,59 +797,59 @@ export function listProfiles(): ProfileListing[] {
 }
 
 /**
- * Adds the person's own profile (`open-artifacts harness add`): `raw` must be an object with a harness `name`. It is
+ * Adds the person's own profile (`open-handoff harness add`): `raw` must be an object with a harness `name`. It is
  * saved with `source: "user"` and replaces the shipped and the adapter-reported profile. Returns its file.
  */
 export function addUserProfile(raw: unknown): { name: string; file: string; replaced: HarnessProfileSource | null } {
-  if (!isObject(raw)) throw new OpenArtifactsError('invalid_argument', 'A profile is a JSON object.');
+  if (!isObject(raw)) throw new OpenHandoffError('invalid_argument', 'A profile is a JSON object.');
   const name = raw.name;
   if (typeof name !== 'string' || !HARNESS_NAME.test(name)) {
-    throw new OpenArtifactsError('invalid_argument', 'The profile needs a harness name ("name": letters, digits, ".", "_" or "-").');
+    throw new OpenHandoffError('invalid_argument', 'The profile needs a harness name ("name": letters, digits, ".", "_" or "-").');
   }
   if (raw.rules !== undefined && (typeof raw.rules !== 'string' || raw.rules.length > PROFILE_RULES_MAX)) {
-    throw new OpenArtifactsError('invalid_argument', `"rules" is text of at most ${PROFILE_RULES_MAX} characters.`);
+    throw new OpenHandoffError('invalid_argument', `"rules" is text of at most ${PROFILE_RULES_MAX} characters.`);
   }
   if (raw.nudge !== undefined && !validNudge(raw.nudge)) {
-    throw new OpenArtifactsError('invalid_argument', '"nudge" is { command, args }: a program (or a list to try) and its arguments, with ${session} and ${text}.');
+    throw new OpenHandoffError('invalid_argument', '"nudge" is { command, args }: a program (or a list to try) and its arguments, with ${session} and ${text}.');
   }
   if (raw.start !== undefined && !validStart(raw.start)) {
-    throw new OpenArtifactsError(
+    throw new OpenHandoffError(
       'invalid_argument',
       '"start" is { command, args }: a program (or a list to try) and its arguments, one of them ${text} by itself; ${model} (with "models": [{ id, label }]) and ${title} only in an optional group; "session" is the dotted path of the new session\'s id in the JSON printed.',
     );
   }
   if (raw.openSession !== undefined && !validOpenSession(raw.openSession)) {
-    throw new OpenArtifactsError(
+    throw new OpenHandoffError(
       'invalid_argument',
       '"openSession" is { url?, app?: { darwinBundleId? } }: a custom-scheme URL with ${session} once and/or a macOS bundle identifier.',
     );
   }
   if (raw.generate !== undefined && !validGenerate(raw.generate)) {
-    throw new OpenArtifactsError(
+    throw new OpenHandoffError(
       'invalid_argument',
       '"generate" is { command, args, input, output, isolation }: a program (or a list to try), its arguments with ${system} and ${prompt} (${model} and ${effort} only in an optional group), input stdin or arg, a known output, and isolation no-tools or read-only.',
     );
   }
   if (raw.cli !== undefined && !(shortString(raw.cli, CLI_MAX) && !/[\r\n`]/.test(raw.cli))) {
-    throw new OpenArtifactsError('invalid_argument', `"cli" is the command line the app's agent runs, on one line of at most ${CLI_MAX} characters; \${version} is the runtime's version.`);
+    throw new OpenHandoffError('invalid_argument', `"cli" is the command line the app's agent runs, on one line of at most ${CLI_MAX} characters; \${version} is the runtime's version.`);
   }
   if (raw.markers !== undefined && !stringList(raw.markers, ENV_NAME)) {
-    throw new OpenArtifactsError('invalid_argument', '"markers" is a list of environment variable names.');
+    throw new OpenHandoffError('invalid_argument', '"markers" is a list of environment variable names.');
   }
   if (raw.agentMedia !== undefined && !validAgentMedia(raw.agentMedia)) {
-    throw new OpenArtifactsError('invalid_argument', `"agentMedia" is a list of the media kinds the app's agent makes with tools of its own: some of ${MEDIA_KINDS.join(', ')}.`);
+    throw new OpenHandoffError('invalid_argument', `"agentMedia" is a list of the media kinds the app's agent makes with tools of its own: some of ${MEDIA_KINDS.join(', ')}.`);
   }
   if (raw.leanTools !== undefined && typeof raw.leanTools !== 'boolean') {
-    throw new OpenArtifactsError('invalid_argument', '"leanTools" is true for an app that sends its model every tool whole in each request.');
+    throw new OpenHandoffError('invalid_argument', '"leanTools" is true for an app that sends its model every tool whole in each request.');
   }
   if (raw.hookDialect !== undefined && !validHookDialect(raw.hookDialect)) {
-    throw new OpenArtifactsError('invalid_argument', '"hookDialect" is claude-code, cursor, copilot, antigravity, grok, or { events, answer }.');
+    throw new OpenHandoffError('invalid_argument', '"hookDialect" is claude-code, cursor, copilot, antigravity, grok, or { events, answer }.');
   }
   if (raw.sessionWorkspace !== undefined && !(typeof raw.sessionWorkspace === 'string' && Object.hasOwn(SESSION_WORKSPACES, raw.sessionWorkspace))) {
-    throw new OpenArtifactsError('invalid_argument', `"sessionWorkspace" is one of: ${Object.keys(SESSION_WORKSPACES).join(', ')}.`);
+    throw new OpenHandoffError('invalid_argument', `"sessionWorkspace" is one of: ${Object.keys(SESSION_WORKSPACES).join(', ')}.`);
   }
   if (raw.sessionInfo !== undefined && !(typeof raw.sessionInfo === 'string' && SESSION_INFOS.has(raw.sessionInfo))) {
-    throw new OpenArtifactsError('invalid_argument', `"sessionInfo" is one of: ${[...SESSION_INFOS].join(', ')}.`);
+    throw new OpenHandoffError('invalid_argument', `"sessionInfo" is one of: ${[...SESSION_INFOS].join(', ')}.`);
   }
   const file = homeProfileFile(name);
   const existing = readProfile(file);
@@ -859,18 +859,18 @@ export function addUserProfile(raw: unknown): { name: string; file: string; repl
 }
 
 /**
- * Removes a profile from `<home>/harnesses/` (`open-artifacts harness remove`); the shipped one, if any, is in effect
+ * Removes a profile from `<home>/harnesses/` (`open-handoff harness remove`); the shipped one, if any, is in effect
  * again. A shipped profile itself is never removed.
  */
 export function removeProfile(name: string): { file: string; source: HarnessProfileSource } {
-  if (!HARNESS_NAME.test(name)) throw new OpenArtifactsError('invalid_argument', `Not a harness name: ${name}`);
+  if (!HARNESS_NAME.test(name)) throw new OpenHandoffError('invalid_argument', `Not a harness name: ${name}`);
   const file = homeProfileFile(name);
   const existing = readProfile(file);
   if (!existing) {
     const shipped = readProfile(join(shippedProfilesDir(), `${name}.json`));
-    throw new OpenArtifactsError(
+    throw new OpenHandoffError(
       'not_found',
-      shipped ? `${name} has only the profile shipped with Open Artifacts, which is not removed.` : `No profile for ${name} in ${files.harnesses()}.`,
+      shipped ? `${name} has only the profile shipped with Open Handoff, which is not removed.` : `No profile for ${name} in ${files.harnesses()}.`,
     );
   }
   rmSync(file, { force: true });

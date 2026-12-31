@@ -2,12 +2,12 @@
  * What the marks touch, for the agent: a box, an ellipse or a drawn ring `covers` what it mostly contains; a line's or
  * an arrow's ends lie `from` and `to` what is under them or nearest within a short reach; a text label or a stamp is
  * `near` what is nearest. And what a freehand stroke `reads` as (a ring, a box, an arrow, a cross, a scribble), by the
- * same reading the drawn comments used before (`@openartifactsai/motion-core/ink`). Pure.
+ * same reading the drawn comments used before (`@openhandoff/motion-core/ink`). Pure.
  *
  * These are clues for finding the place; what to change is in the person's words.
  */
 
-import { inkMarks, type InkMark } from '@openartifactsai/motion-core/ink';
+import { inkMarks, type InkMark } from '@openhandoff/motion-core/ink';
 import { cornersBox } from './geometry.ts';
 import { roughMeasure, textBox, type MeasureText } from './model.ts';
 import { ANNOTATE_LIMITS, type AnnotationBox, type AnnotationMark, type AnnotationTarget, type FreehandMark } from './types.ts';

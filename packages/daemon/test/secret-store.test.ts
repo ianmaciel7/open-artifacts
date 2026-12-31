@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { isKeyReference, parseKeyReference } from '@openartifactsai/protocol';
+import { isKeyReference, parseKeyReference } from '@openhandoff/protocol';
 import { dataProtectionStore, keychainStore, programRunner, secretServiceStore, SecretStoreError, systemSecretStore, type RunProgram, type SecretStore } from '../src/secret-store.ts';
 
 const SECRET = 'sk-test-secret-key-7f3a9c21';
@@ -46,13 +46,13 @@ test('macOS: the secret goes in on standard input and is in no argument; a long 
     return { stdout: args[0] === 'find-generic-password' ? `${kept}\n` : '' };
   });
   const store = keychainStore(run, '/tmp/a "test".keychain');
-  assert.equal(await store.put(ID, SECRET, 'Open Artifacts: model source "x"'), `oskey:${ID}`);
+  assert.equal(await store.put(ID, SECRET, 'Open Handoff: model source "x"'), `oskey:${ID}`);
   assert.equal(await store.get(`oskey:${ID}`), SECRET);
   await store.remove(ID);
   assert.ok(runs.every(({ command }) => command === '/usr/bin/security'));
   for (const { args } of runs) for (const arg of args) assert.ok(!arg.includes(SECRET) && !arg.includes(kept), 'an argument is seen in ps');
   assert.equal(runs[0]!.input.split('\n').length, 2, 'one command');
-  assert.match(runs[0]!.input, /-l "Open Artifacts: model source \\"x\\""/);
+  assert.match(runs[0]!.input, /-l "Open Handoff: model source \\"x\\""/);
   assert.match(runs[0]!.input, /"\/tmp\/a \\"test\\"\.keychain"\n$/);
   assert.deepEqual([runs[1]!.args.at(-1), runs[2]!.args.at(-1)], Array(2).fill('/tmp/a "test".keychain'), 'the other keychain, each time');
   const count = runs.length;
@@ -76,12 +76,12 @@ test('Linux: secret-tool gets the secret on standard input; a session without a 
     return { stdout: args[0] === 'lookup' ? kept : '' };
   });
   const store = secretServiceStore('/usr/bin/secret-tool', run);
-  assert.equal(await store.put(ID, SECRET, 'Open Artifacts: x'), `oskey:${ID}`);
+  assert.equal(await store.put(ID, SECRET, 'Open Handoff: x'), `oskey:${ID}`);
   assert.equal(await store.get(`oskey:${ID}`), SECRET);
   await store.remove(ID);
   assert.deepEqual(runs.map((r) => r.args[0]), ['store', 'lookup', 'clear']);
   for (const { args } of runs) {
-    assert.deepEqual(args.slice(-4), ['service', 'open-artifacts', 'id', ID]);
+    assert.deepEqual(args.slice(-4), ['service', 'open-handoff', 'id', ID]);
     for (const arg of args) assert.ok(!arg.includes(SECRET) && !arg.includes(kept));
   }
   const failing = (code: number, stderr = '') => secretServiceStore('/usr/bin/secret-tool', program(() => ({ code, stderr })).run);
@@ -129,7 +129,7 @@ test('each system has its store, or a reason why not', () => {
 async function keepsKeys(store: SecretStore): Promise<void> {
   for (const [i, secret] of [SECRET, `with "quotes", spaces, \\ and 密钥\n`, 'a'.repeat(2000)].entries()) {
     const id = `${i}${ID.slice(1)}`;
-    const reference = await store.put(id, secret, `Open Artifacts: test ${i}`);
+    const reference = await store.put(id, secret, `Open Handoff: test ${i}`);
     assert.ok(isKeyReference(reference) && !reference.includes(secret));
     assert.equal(await store.get(reference), secret);
     await store.remove(id);
@@ -138,7 +138,7 @@ async function keepsKeys(store: SecretStore): Promise<void> {
 }
 
 describe('a real keychain, made for this test', { skip: process.platform !== 'darwin' && 'macOS only' }, () => {
-  const home = tempDir('open-artifacts-keychain-');
+  const home = tempDir('open-handoff-keychain-');
   const keychain = join(home, 'test.keychain-db');
   // A home of its own: `security` writes its settings there, never to the person's.
   const security = (...args: string[]) => execFileSync('/usr/bin/security', args, { env: { ...process.env, HOME: home }, timeout: 20_000, stdio: 'pipe' });
@@ -152,7 +152,7 @@ describe('a real keychain, made for this test', { skip: process.platform !== 'da
   });
 
   test('keeps a key, gives it back and forgets it', async () => {
-    const store = systemSecretStore('darwin', { OPEN_ARTIFACTS_KEYCHAIN: keychain });
+    const store = systemSecretStore('darwin', { OPEN_HANDOFF_KEYCHAIN: keychain });
     assert.ok(!('missing' in store));
     await keepsKeys(store);
   });

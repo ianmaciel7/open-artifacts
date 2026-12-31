@@ -5,8 +5,8 @@
  */
 import { Check } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { ScrubNumberField, cn, isComposingKey } from '@openartifactsai/ui';
-import { COMMITTED_FIELD_ATTRIBUTE } from '@openartifactsai/ui/number-entry';
+import { ScrubNumberField, cn, isComposingKey } from '@openhandoff/ui';
+import { COMMITTED_FIELD_ATTRIBUTE } from '@openhandoff/ui/number-entry';
 import { restoreTextSelection, saveTextSelection, type SavedTextSelection } from '../find/find-focus.ts';
 import { uiText } from '../i18n/locale.ts';
 import { dropHeldKey } from '../lib/held-key.ts';

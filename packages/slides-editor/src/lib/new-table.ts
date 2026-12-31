@@ -1,6 +1,6 @@
 /** The size and the place of a table added from the picker. */
 
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Rect } from '@openhandoff/slides-core';
 import { clearRect } from './free-spot.ts';
 
 const COLUMN = 300;

@@ -5,7 +5,7 @@
  * it does nothing.
  */
 
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { useBoard } from '../state/board.ts';
 import { useSelection } from '../state/selection.ts';
 import { isCopyLinkShortcut } from './keyboard.ts';

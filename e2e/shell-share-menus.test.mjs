@@ -86,7 +86,7 @@ describe('the Share panel: its menus with the mouse, and people on a site that s
   const ctx = {};
 
   const call = async (name, body, query) => {
-    const res = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
+    const res = await fetch(`${ctx.daemon.origin}/api/open-handoff.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -97,7 +97,7 @@ describe('the Share panel: its menus with the mouse, and people on a site that s
   };
   const make = async title => {
     const caller = { harness: 'e2e-share-menus', session: 's1', workspace: ctx.workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><title>${title}</title><p>${title}</p>` } }, caller);
     return ctx.daemon.store.require(made.url);
@@ -138,16 +138,16 @@ describe('the Share panel: its menus with the mouse, and people on a site that s
     ctx.host.share = true;
     ctx.host.pages = true;
     ctx.host.capabilities = { live: { access: ['restricted', 'link', 'public'], roles: ['viewer', 'commenter', 'editor'], people: ['email'] } };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE', 'OPEN_ARTIFACTS_OFFICIAL_SITE_URL']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE', 'OPEN_HANDOFF_OFFICIAL_SITE_URL']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
       // The built-in site is turned off below: nothing reaches the real one.
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: 'http://127.0.0.1:9',
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });

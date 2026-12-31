@@ -39,8 +39,8 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { templateNameIn } from '@openartifactsai/protocol';
-import { ConfirmDialog, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSubmenu, TextInput, cn, isComposingKey } from '@openartifactsai/ui';
+import { templateNameIn } from '@openhandoff/protocol';
+import { ConfirmDialog, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSubmenu, TextInput, cn, isComposingKey } from '@openhandoff/ui';
 import { hasPermissions, openDevicePanel } from '../device-shell.ts';
 import { ago, bytesText } from '../../lib/format.ts';
 import { goToSite } from '../../lib/portal.ts';

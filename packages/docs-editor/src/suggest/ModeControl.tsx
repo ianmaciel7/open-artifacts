@@ -1,7 +1,7 @@
 /** The mode menu in the page's top right card: Editing or Suggesting, and every open suggestion accepted or rejected at once. */
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import { SwitchInput } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import { SwitchInput } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Check, ChevronDown, Eye, Pencil, X } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
 import { useDocs } from '../app/store.ts';

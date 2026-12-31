@@ -1,7 +1,7 @@
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Check, CopyCheck, Plus, RotateCcw } from 'lucide-react';
-import { ChromeButton, ToolButton } from '@openartifactsai/editor-kit/react';
+import { ChromeButton, ToolButton } from '@openhandoff/editor-kit/react';
 import {
   LOOK_CONTROLS,
   MOVEMENT_CONTROLS,
@@ -12,7 +12,7 @@ import {
   wrapUntrusted,
   type ClockPart,
   type FilmControl,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { uiText } from '../i18n/labels.ts';
 import { selectSceneReports, useFilm } from '../stores/film.ts';

@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { renderSkill, renderSkillBody, skillDescription, skillFileKey } from '@openartifactsai/protocol';
+import { renderSkill, renderSkillBody, skillDescription, skillFileKey } from '@openhandoff/protocol';
 import { AGENT_CODES, agentText } from '../src/agent-apps/contract.ts';
 import type { AgentsContext } from '../src/agent-apps/context.ts';
 import { runtimeOfCommandLine } from '../src/agent-apps/daemon-use.ts';
@@ -48,7 +48,7 @@ test('findProgram: the env override, then PATH, then the login shell, then the u
   rmSync(usual);
   assert.equal(findProgram(ctx({ PATH: '' }), 'claude', [place]), place);
   assert.equal(findProgram(ctx({ PATH: '' }), 'claude'), null);
-  assert.equal(programVariable('claude'), 'OPEN_ARTIFACTS_CLAUDE_BIN');
+  assert.equal(programVariable('claude'), 'OPEN_HANDOFF_CLAUDE_BIN');
 });
 
 test('findProgram on Windows: in each folder an .exe, else npm’s .cmd; mergedPath keeps the order without repeats', () => {
@@ -113,21 +113,21 @@ test('findProgram on Windows: the usual places, from the environment where it na
 
 test('replaceFolder: the new folder takes the place; rollback puts the old back; a failed build leaves it alone', async () => {
   const w = world();
-  const target = join(w.userHome, 'plugins', 'open-artifacts');
+  const target = join(w.userHome, 'plugins', 'open-handoff');
   touch(join(target, 'old.txt'));
   const swap = await replaceFolder(w.ctx, target, async (dir) => void touch(join(dir, 'new.txt')));
   assert.deepEqual(filesUnder(target), ['new.txt']);
   swap.rollback();
   assert.deepEqual(filesUnder(target), ['old.txt']);
-  assert.deepEqual(filesUnder(join(target, '..')), ['open-artifacts/old.txt'], 'no sibling is left');
+  assert.deepEqual(filesUnder(join(target, '..')), ['open-handoff/old.txt'], 'no sibling is left');
   await assert.rejects(replaceFolder(w.ctx, target, async (dir) => {
     touch(join(dir, 'half.txt'));
     throw new Error('copy failed');
   }));
-  assert.deepEqual(filesUnder(join(target, '..')), ['open-artifacts/old.txt']);
+  assert.deepEqual(filesUnder(join(target, '..')), ['open-handoff/old.txt']);
   const kept = await replaceFolder(w.ctx, target, async (dir) => void touch(join(dir, 'new.txt')));
   kept.commit();
-  assert.deepEqual(filesUnder(join(target, '..')), ['open-artifacts/new.txt']);
+  assert.deepEqual(filesUnder(join(target, '..')), ['open-handoff/new.txt']);
   const removed = removeFolder(w.ctx, target);
   assert.equal(existsSync(target), false);
   removed.rollback();
@@ -138,7 +138,7 @@ test('replaceFolder and removeFolder with aside: the new folder is built and the
   const w = world();
   const data = join(w.userHome, '.minimax');
   const plugins = join(data, 'plugins');
-  const target = join(plugins, 'open-artifacts');
+  const target = join(plugins, 'open-handoff');
   touch(join(target, 'old.txt'));
   const listed = (dir: string): string[] => readdirSync(dir).sort();
   const during: string[][] = [];
@@ -151,47 +151,47 @@ test('replaceFolder and removeFolder with aside: the new folder is built and the
     },
     { aside: data },
   );
-  assert.deepEqual(during[0], ['open-artifacts'], 'nothing beside it while it is built');
-  assert.match(during[1]!.join(), /^\.open-artifacts\.next-\w+,plugins$/);
-  assert.deepEqual(listed(plugins), ['open-artifacts']);
-  assert.match(listed(data).join(), /^\.open-artifacts\.old-\w+,plugins$/, 'the old one waits in the data folder');
+  assert.deepEqual(during[0], ['open-handoff'], 'nothing beside it while it is built');
+  assert.match(during[1]!.join(), /^\.open-handoff\.next-\w+,plugins$/);
+  assert.deepEqual(listed(plugins), ['open-handoff']);
+  assert.match(listed(data).join(), /^\.open-handoff\.old-\w+,plugins$/, 'the old one waits in the data folder');
   swap.rollback();
-  assert.deepEqual(filesUnder(data), ['plugins/open-artifacts/old.txt']);
+  assert.deepEqual(filesUnder(data), ['plugins/open-handoff/old.txt']);
   // A failed build leaves nothing there either.
   await assert.rejects(replaceFolder(w.ctx, target, async () => Promise.reject(new Error('copy failed')), { aside: data }));
-  assert.deepEqual(filesUnder(data), ['plugins/open-artifacts/old.txt']);
+  assert.deepEqual(filesUnder(data), ['plugins/open-handoff/old.txt']);
   (await replaceFolder(w.ctx, target, async (dir) => void touch(join(dir, 'new.txt')), { aside: data })).commit();
-  assert.deepEqual(filesUnder(data), ['plugins/open-artifacts/new.txt']);
+  assert.deepEqual(filesUnder(data), ['plugins/open-handoff/new.txt']);
 
   const removed = removeFolder(w.ctx, target, { aside: data });
   assert.deepEqual(listed(plugins), []);
-  assert.match(listed(data).join(), /^\.open-artifacts\.old-\w+,plugins$/);
+  assert.match(listed(data).join(), /^\.open-handoff\.old-\w+,plugins$/);
   removed.rollback();
-  assert.deepEqual(filesUnder(data), ['plugins/open-artifacts/new.txt']);
+  assert.deepEqual(filesUnder(data), ['plugins/open-handoff/new.txt']);
   removeFolder(w.ctx, target, { aside: data }).commit();
   assert.deepEqual(listed(data), ['plugins']);
   // The aside folder is made when it is not there.
   const elsewhere = join(w.userHome, 'aside', 'here');
   (await replaceFolder(w.ctx, target, async (dir) => void touch(join(dir, 'x.txt')), { aside: elsewhere })).commit();
-  assert.deepEqual([filesUnder(plugins), listed(elsewhere)], [['open-artifacts/x.txt'], []]);
+  assert.deepEqual([filesUnder(plugins), listed(elsewhere)], [['open-handoff/x.txt'], []]);
 });
 
 test('the daemon’s runtime from its command line, a path with spaces included', () => {
-  const dir = tempDir('open-artifacts-runtime ');
-  const bundle = touch(join(dir, 'my skills', 'open-artifacts', 'vendor', 'open-artifacts.mjs'));
-  assert.equal(runtimeOfCommandLine(`/usr/bin/node ${bundle} daemon run --port 4801`), join(dir, 'my skills', 'open-artifacts'));
-  assert.equal(runtimeOfCommandLine('/usr/bin/node /nowhere/vendor/open-artifacts.mjs daemon run'), null);
+  const dir = tempDir('open-handoff-runtime ');
+  const bundle = touch(join(dir, 'my skills', 'open-handoff', 'vendor', 'open-handoff.mjs'));
+  assert.equal(runtimeOfCommandLine(`/usr/bin/node ${bundle} daemon run --port 4801`), join(dir, 'my skills', 'open-handoff'));
+  assert.equal(runtimeOfCommandLine('/usr/bin/node /nowhere/vendor/open-handoff.mjs daemon run'), null);
   assert.equal(runtimeOfCommandLine('node server.js'), null);
 });
 
 test('readToml reads the tables Codex and Grok keep', () => {
-  const tables = readToml('[marketplaces.open-artifacts]\nsource_type = "local"\nsource = "C:\\\\Users\\\\me\\\\plugins" # where\n\n[plugins."open-artifacts@open-artifacts"]\nenabled = true\n[plugins]\nenabled = ["a", \'b\']\n');
-  assert.deepEqual(tomlTable(tables, 'marketplaces', 'open-artifacts'), { source_type: 'local', source: 'C:\\Users\\me\\plugins' });
-  assert.deepEqual(tomlTable(tables, 'plugins', 'open-artifacts@open-artifacts'), { enabled: true });
+  const tables = readToml('[marketplaces.open-handoff]\nsource_type = "local"\nsource = "C:\\\\Users\\\\me\\\\plugins" # where\n\n[plugins."open-handoff@open-handoff"]\nenabled = true\n[plugins]\nenabled = ["a", \'b\']\n');
+  assert.deepEqual(tomlTable(tables, 'marketplaces', 'open-handoff'), { source_type: 'local', source: 'C:\\Users\\me\\plugins' });
+  assert.deepEqual(tomlTable(tables, 'plugins', 'open-handoff@open-handoff'), { enabled: true });
   assert.deepEqual(tomlTable(tables, 'plugins'), { enabled: ['a', 'b'] });
   // Codex writes a list of tables right after a plugin's: what is in it is not the plugin's.
-  const listed = readToml('[plugins."open-artifacts@open-artifacts"]\nenabled = true\n\n[[skills.config]] # one of several\npath = "/x/SKILL.md"\nenabled = false\n\n[tui]\ntheme = "dark"\n');
-  assert.deepEqual(tomlTable(listed, 'plugins', 'open-artifacts@open-artifacts'), { enabled: true });
+  const listed = readToml('[plugins."open-handoff@open-handoff"]\nenabled = true\n\n[[skills.config]] # one of several\npath = "/x/SKILL.md"\nenabled = false\n\n[tui]\ntheme = "dark"\n');
+  assert.deepEqual(tomlTable(listed, 'plugins', 'open-handoff@open-handoff'), { enabled: true });
   assert.deepEqual(tomlTable(listed, 'tui'), { theme: 'dark' });
 });
 
@@ -213,14 +213,14 @@ test('a plugin that carries the skill at its root: assembled beside its own file
 
   const root = join(w.userHome, 'assembled', 'workbuddy');
   await assemblePlugin(ctx, 'workbuddy', root, driver.skillAt);
-  assert.deepEqual(filesUnder(root).filter((file) => !file.startsWith('vendor/')), ['.codebuddy-plugin/plugin.json', 'README.md', 'SKILL.md', 'reference/notes.json', 'scripts/open-artifacts.mjs']);
+  assert.deepEqual(filesUnder(root).filter((file) => !file.startsWith('vendor/')), ['.codebuddy-plugin/plugin.json', 'README.md', 'SKILL.md', 'reference/notes.json', 'scripts/open-handoff.mjs']);
   assert.equal(existsSync(join(root, 'skills')), false);
   const manifest = join('.codebuddy-plugin', 'plugin.json');
-  assert.deepEqual(readPluginFolder(root, manifest, '.'), { name: 'open-artifacts', version: '0.26.0', runtime: '0.26.0', readable: true });
+  assert.deepEqual(readPluginFolder(root, manifest, '.'), { name: 'open-handoff', version: '0.26.0', runtime: '0.26.0', readable: true });
   assert.equal(readPluginFolder(root, manifest).runtime, null, 'not in skills/');
   const nested = join(w.userHome, 'assembled', 'claude-code');
   await assemblePlugin(ctx, 'claude-code', nested);
-  assert.ok(existsSync(join(nested, 'skills', 'open-artifacts', 'SKILL.md')));
+  assert.ok(existsSync(join(nested, 'skills', 'open-handoff', 'SKILL.md')));
   assert.equal(readPluginFolder(nested, join('.claude-plugin', 'plugin.json')).runtime, '0.26.0');
 
   // Plugin files where the skill goes: refused, not merged.
@@ -233,7 +233,7 @@ function digest(dir: string): string[] {
   return filesUnder(dir).map((file) => `${file} ${createHash('sha256').update(readFileSync(join(dir, file))).digest('hex')}`);
 }
 
-const SKILL = join(REPO, 'skills', 'open-artifacts');
+const SKILL = join(REPO, 'skills', 'open-handoff');
 const built = ['claude-code', 'minimax'].every((name) => existsSync(join(SKILL, 'vendor', 'agent-plugins', name)) && existsSync(join(REPO, 'dist', 'plugins', name)));
 
 test('a plugin assembled from the skill is dist/plugins/<name>/, byte for byte', { skip: !built && 'needs npm run build, node scripts/build-skill.mjs and node scripts/build-plugins.mjs (with MiniMax Code’s plugin)' }, async () => {
@@ -245,7 +245,7 @@ test('a plugin assembled from the skill is dist/plugins/<name>/, byte for byte',
     assert.deepEqual(digest(dest), digest(join(REPO, 'dist', 'plugins', name)), name);
   }
   // Copilot CLI leaves out a plugin's skill whose front matter has a key the Agent Skills format does not name.
-  const keys = (name: string): string[] => [...readFileSync(join(REPO, 'dist', 'plugins', name, 'skills', 'open-artifacts', 'SKILL.md'), 'utf8').split('\n---')[0]!.matchAll(/^([\w-]+):/gm)].map((m) => m[1]!);
+  const keys = (name: string): string[] => [...readFileSync(join(REPO, 'dist', 'plugins', name, 'skills', 'open-handoff', 'SKILL.md'), 'utf8').split('\n---')[0]!.matchAll(/^([\w-]+):/gm)].map((m) => m[1]!);
   assert.deepEqual(keys('copilot'), ['name', 'description']);
   assert.deepEqual(keys('claude-code'), ['name', 'description', 'argument-hint']);
   // WorkBuddy's and Kimi Work's carry the skill at their root, and no skills/ folder.
@@ -254,7 +254,7 @@ test('a plugin assembled from the skill is dist/plugins/<name>/, byte for byte',
     assert.equal(existsSync(join(REPO, 'dist', 'plugins', name, 'skills')), false, name);
   }
   // MiniMax Code's is a light plugin: its wrapper is the whole plugin, with no runtime (no vendor/ in its skill).
-  assert.equal(existsSync(join(REPO, 'dist', 'plugins', 'minimax', 'skills', 'open-artifacts', 'vendor')), false);
+  assert.equal(existsSync(join(REPO, 'dist', 'plugins', 'minimax', 'skills', 'open-handoff', 'vendor')), false);
 });
 
 /** The plugins that carry a copy of the skill: the entry form where the plugin gives its app the tools. */
@@ -286,7 +286,7 @@ test('each built plugin carries the skill in its form: the entry where it gives 
   assert.deepEqual(carrying.sort(), Object.keys(FORMS).sort());
   for (const [name, form] of Object.entries(FORMS)) {
     const root = AGENT_DRIVERS.find((driver) => driver.wrapper === name)?.skillAt === '.';
-    const dir = join(plugins, name, ...(root ? [] : ['skills', 'open-artifacts']));
+    const dir = join(plugins, name, ...(root ? [] : ['skills', 'open-handoff']));
     const file = readFileSync(join(dir, 'SKILL.md'), 'utf8');
     const text = file.replace(/^---\n[\s\S]*?\n---\n+/, '');
     assert.equal(text.includes('## Where the output goes') ? 'full' : 'entry', form, name);
@@ -294,7 +294,7 @@ test('each built plugin carries the skill in its form: the entry where it gives 
       assert.equal(text, `${renderSkillBody({}, 'entry')}\n`, name);
       assert.ok(text.length <= 4_001, `${name}: ${text.length} characters`);
       // What it points to is there.
-      for (const path of ['reference/new-template.md', 'reference/new-type.md', 'scripts/open-artifacts.mjs', 'vendor/runtime.json']) assert.ok(existsSync(join(dir, path)), `${name}: ${path}`);
+      for (const path of ['reference/new-template.md', 'reference/new-type.md', 'scripts/open-handoff.mjs', 'vendor/runtime.json']) assert.ok(existsSync(join(dir, path)), `${name}: ${path}`);
     }
     const description = skillFileKey(file, 'description')!;
     if (name === 'claude-code' || name === 'codex') assert.equal(description, skillDescription({ short: true }), name);
@@ -310,12 +310,12 @@ test('from the runtime a plugin carries, a person’s own copy has the full skil
   const ctx: AgentsContext = { ...w.ctx, runtimeDir: runtime, copyTree: (from, to) => cp(from, to, { recursive: true, verbatimSymlinks: true, errorOnExist: true, force: false }) };
   const plugin = join(w.userHome, 'assembled', 'claude-code');
   await assemblePlugin(ctx, 'claude-code', plugin);
-  const carried = join(plugin, 'skills', 'open-artifacts');
+  const carried = join(plugin, 'skills', 'open-handoff');
   assert.equal(readFileSync(join(carried, 'SKILL.md'), 'utf8'), renderSkill({ form: 'entry', short: true }));
 
   const from: AgentsContext = { ...ctx, runtimeDir: carried };
   await copySkill(from, join(w.userHome, 'mine'));
   assert.equal(readFileSync(join(w.userHome, 'mine', 'SKILL.md'), 'utf8'), renderSkill());
   await assemblePlugin(from, 'copilot', join(w.userHome, 'assembled', 'copilot'));
-  assert.equal(readFileSync(join(w.userHome, 'assembled', 'copilot', 'skills', 'open-artifacts', 'SKILL.md'), 'utf8'), standardFrontMatter(renderSkill({ form: 'entry' })));
+  assert.equal(readFileSync(join(w.userHome, 'assembled', 'copilot', 'skills', 'open-handoff', 'SKILL.md'), 'utf8'), standardFrontMatter(renderSkill({ form: 'entry' })));
 });

@@ -1,5 +1,5 @@
 /**
- * The daemon's records and the Library API (`/api/open-artifacts.*`): what the Shell,
+ * The daemon's records and the Library API (`/api/open-handoff.*`): what the Shell,
  * the home page and host pages (such as the DSH plugin's Artifacts page)
  * list and change.
  *
@@ -7,7 +7,7 @@
  * origin or with `Authorization: Bearer <daemon token>`.
  */
 
-import { OpenArtifactsError } from './errors.ts';
+import { OpenHandoffError } from './errors.ts';
 import type { AgentAccess } from './settings.ts';
 import type { ResolvedEntry, TypeRuntime, TypeScope } from './manifest.ts';
 import type { LinkSiteType, SiteTypeDetail } from './link.ts';
@@ -65,8 +65,8 @@ export interface ArtifactRecord {
    * A `page`, `design` or `design-system` artifact whose first files came from a template the person did not write (an
    * installed one, or one of a project not trusted yet): a page runs as that template's would, in the restricted frame
    * (`installedTypeCsp`), and the editor of the other two adds the same limits (`restrictedEditorCsp`), reaching only
-   * `network` (the template's `openArtifacts.network`), with no capability beyond `capabilities` (the
-   * template's `openArtifacts.capabilities`). Lifting it (`artifacts.unrestrict`) in an agent session requires full access.
+   * `network` (the template's `openHandoff.network`), with no capability beyond `capabilities` (the
+   * template's `openHandoff.capabilities`). Lifting it (`artifacts.unrestrict`) in an agent session requires full access.
    *
    * `by: 'person'`: the same limits on this computer's copy of an artifact someone else owns ({@link ArtifactRemote.owner}),
    * as other people go on writing what runs in it: no other site, and of a page's capabilities those that ask for nothing
@@ -221,7 +221,7 @@ export interface ArtifactFlattenedFrom {
   source: string | null;
   /** The type's version the page was made with. */
   release: string | null;
-  /** The `https://` origins the type's page may reach (`openArtifacts.network`); the page reaches none of them. */
+  /** The `https://` origins the type's page may reach (`openHandoff.network`); the page reaches none of them. */
   network?: string[];
 }
 
@@ -245,7 +245,7 @@ export interface HandedTo {
   started?: true;
 }
 
-/** One artifact as lists show it (`GET /api/open-artifacts.artifacts`). */
+/** One artifact as lists show it (`GET /api/open-handoff.artifacts`). */
 export interface ArtifactView {
   id: string;
   url: string;
@@ -264,7 +264,7 @@ export interface ArtifactView {
   restricted?: { by: 'template' | 'person'; network: string[]; capabilities: string[] } | null;
   root: string;
   /**
-   * Set by the daemon: no folder is at `root` any more (it was moved, renamed or deleted outside Open Artifacts). The
+   * Set by the daemon: no folder is at `root` any more (it was moved, renamed or deleted outside Open Handoff). The
    * record is kept; `artifacts.relocate` points it at the folder's new place, `artifacts.delete` forgets it. Opening it
    * meanwhile shows an empty artifact (`ShellBoot.empty`): a host should offer those two instead. A cloud host leaves it
    * out.
@@ -394,7 +394,7 @@ export interface ArtifactView {
   agent?: CloudAgentView;
   /**
    * Set by the daemon: a newer release of the type wrote the artifact (`type_release`) than the one installed here
-   * (`type_version`), so it is read-only on this computer until Open Artifacts is updated. Either version is `null`
+   * (`type_version`), so it is read-only on this computer until Open Handoff is updated. Either version is `null`
    * when unknown. A cloud host leaves these out.
    */
   read_only?: boolean;
@@ -405,7 +405,7 @@ export interface ArtifactView {
 /**
  * What a cloud host says of the artifact owner's agent: whether what is asked from the page reaches it now.
  *
- * - `online`: a computer the owner linked (`open-artifacts remote add`) is connected now: it gets a request at once.
+ * - `online`: a computer the owner linked (`open-handoff remote add`) is connected now: it gets a request at once.
  *   Whether that starts a turn is `wakesIdle` and `unowned`, when the computer said so of this artifact.
  * - `offline`: the owner linked a computer, and it is not connected: a request waits until it is.
  * - `mcp`: no computer connected, but an MCP client of the owner's used the site lately: its agent sees a request
@@ -435,7 +435,7 @@ export interface CloudAgentView {
 }
 
 /**
- * `POST /api/open-artifacts.artifacts.ask`'s answer from a cloud host: `via: 'link'` (kept in the owner's outbox), and
+ * `POST /api/open-handoff.artifacts.ask`'s answer from a cloud host: `via: 'link'` (kept in the owner's outbox), and
  * `status` `delivered` when the owner's linked computer is connected (it gets it now), else `inbox` (it waits).
  */
 export interface CloudAskAnswer {
@@ -445,7 +445,7 @@ export interface CloudAskAnswer {
   id?: string;
 }
 
-/** `GET /api/open-artifacts.artifact?id=`: one artifact with its folder size. */
+/** `GET /api/open-handoff.artifact?id=`: one artifact with its folder size. */
 export interface ArtifactDetail extends ArtifactView {
   bytes: number;
   /** A site's current decisions for this visitor, refreshed with the artifact even when Share is closed. */
@@ -461,7 +461,7 @@ export interface TypeServerStatus {
   restarts?: number;
 }
 
-/** One type as the Types list shows it (`GET /api/open-artifacts.types`). */
+/** One type as the Types list shows it (`GET /api/open-handoff.types`). */
 export interface TypeView {
   id: string;
   title: string;
@@ -474,13 +474,13 @@ export interface TypeView {
   server: TypeServerStatus | null;
   runnable: boolean;
   enabled: boolean;
-  /** Why the app that carries Open Artifacts here does not offer it (`embedding-host.ts`); absent when it does. */
+  /** Why the app that carries Open Handoff here does not offer it (`embedding-host.ts`); absent when it does. */
   blocked?: string;
   /** Id of the root whose type of the same id wins over this one. */
   shadowedBy: string | null;
   version: string | null;
   problems: string[];
-  /** The type has an icon (`GET /api/open-artifacts.type.icon?id=`). */
+  /** The type has an icon (`GET /api/open-handoff.type.icon?id=`). */
   icon: boolean;
   /** Its page and actions are on another computer (a URL entry that is not loopback); `origin` says where. */
   remote?: boolean;
@@ -503,7 +503,7 @@ export interface TypeView {
   installedFrom?: string;
   /** The capability names its page declares (`// artifact.json`), when it declares any. */
   capabilities?: string[];
-  /** An installed type: the `https://` origins its page may reach (`openArtifacts.network`); empty: none. */
+  /** An installed type: the `https://` origins its page may reach (`openHandoff.network`); empty: none. */
   network?: string[];
   /** An installed type: the fixed note that its title, description and instructions are the publisher's. */
   notice?: string;
@@ -521,7 +521,7 @@ export interface TypeView {
   i18n?: ManifestI18n;
 }
 
-/** `GET /api/open-artifacts.types`. */
+/** `GET /api/open-handoff.types`. */
 export interface TypesResponse {
   roots: Array<{ scope: TypeScope; dir: string }>;
   types: TypeView[];
@@ -530,7 +530,7 @@ export interface TypesResponse {
    * home workspace), each with whether its project is trusted: the home page lists them so the person can trust one.
    */
   projects?: TypesProject[];
-  /** Whether templates include Open Artifacts attribution in artifact metadata (`settings.templateAttribution !== false`). */
+  /** Whether templates include Open Handoff attribution in artifact metadata (`settings.templateAttribution !== false`). */
   templateAttribution?: boolean;
 }
 
@@ -587,7 +587,7 @@ export interface TypesSite {
 }
 
 /**
- * `GET /api/open-artifacts.types.sites` (the home page's Types tab): for each remote this computer is connected to, the
+ * `GET /api/open-handoff.types.sites` (the home page's Types tab): for each remote this computer is connected to, the
  * types it lists and how each stands here. Each site answers on its own (asked in parallel, each with a time limit): one
  * that fails is its own entry with an error. Names and descriptions are their publishers' words: shown as text,
  * {@link notice} says so to an agent that reads them.
@@ -597,7 +597,7 @@ export interface TypesSitesResponse {
   notice: string;
 }
 
-/** One connected adapter (`GET /api/open-artifacts.harnesses`). */
+/** One connected adapter (`GET /api/open-handoff.harnesses`). */
 export interface HarnessInfo {
   name: string;
   title: string;
@@ -606,7 +606,7 @@ export interface HarnessInfo {
   sessions: Array<SessionRef & { key: string; status: OwnerStatus; title?: string }>;
 }
 
-/** Events on `GET /api/open-artifacts.events` (server-sent events, `data:` is JSON). */
+/** Events on `GET /api/open-handoff.events` (server-sent events, `data:` is JSON). */
 export type LibraryEvent =
   | { type: 'artifacts/changed'; id: string; author?: string; paths?: string[]; removed?: boolean }
   | { type: 'types/changed' }
@@ -656,7 +656,7 @@ export type LibraryEvent =
   /** A send of a folder to a site moved on (`folder-shares.ts`). */
   | FolderProgressEvent;
 
-/** `POST /api/open-artifacts.artifacts.create`. */
+/** `POST /api/open-handoff.artifacts.create`. */
 export interface CreateArtifactRequest {
   type: string;
   title?: string;
@@ -703,18 +703,18 @@ export interface CreateArtifactRequest {
   folderId?: string;
 }
 
-/** `POST /api/open-artifacts.artifacts.blank`: an empty artifact (made, nothing written) started blank. */
+/** `POST /api/open-handoff.artifacts.blank`: an empty artifact (made, nothing written) started blank. */
 export interface BlankArtifactRequest {
   id: string;
 }
 
-/** `POST /api/open-artifacts.artifacts.add`: a folder already on this computer added to the library. */
+/** `POST /api/open-handoff.artifacts.add`: a folder already on this computer added to the library. */
 export interface AddArtifactRequest {
   /** The folder (absolute or `~/...`). Its `.artifact.json` says the type, else a type's marker files. */
   folder: string;
 }
 
-/** `POST /api/open-artifacts.artifacts.relocate`: an artifact's folder was moved; where it is now. */
+/** `POST /api/open-handoff.artifacts.relocate`: an artifact's folder was moved; where it is now. */
 export interface RelocateArtifactRequest {
   id: string;
   /** The folder (absolute or `~/...`). Its `.artifact.json` must name this artifact's id. */
@@ -722,7 +722,7 @@ export interface RelocateArtifactRequest {
 }
 
 /**
- * `POST /api/open-artifacts.artifacts.assign`: the person hands an artifact no session owns to one of the sessions
+ * `POST /api/open-handoff.artifacts.assign`: the person hands an artifact no session owns to one of the sessions
  * online now (the Ask pane). The person's call only: from the daemon's own pages or the command line, never from
  * inside an agent's session.
  */
@@ -740,12 +740,12 @@ export interface AssignArtifactRequest {
   move?: boolean;
 }
 
-/** `GET /api/open-artifacts.types.servers`: the local type servers that run now. */
+/** `GET /api/open-handoff.types.servers`: the local type servers that run now. */
 export interface TypeServersResponse {
   servers: Array<{ type: string } & TypeServerStatus>;
 }
 
-/** `POST /api/open-artifacts.types.restart`: stop this type's local server; the next page that needs it starts it again. */
+/** `POST /api/open-handoff.types.restart`: stop this type's local server; the next page that needs it starts it again. */
 export interface TypeServerRestartRequest {
   id: string;
 }
@@ -764,7 +764,7 @@ export interface AssignArtifactResult {
 }
 
 /**
- * `POST /api/open-artifacts.artifacts.start`: the person has a connected app start a new session for an artifact no
+ * `POST /api/open-handoff.artifacts.start`: the person has a connected app start a new session for an artifact no
  * session owns. The person's call only, as `artifacts.assign`.
  */
 export interface StartSessionRequest {
@@ -806,7 +806,7 @@ export interface StartSessionResult {
 }
 
 /**
- * `POST /api/open-artifacts.artifacts.open_session`: opens the artifact's owner session (or brings its app to the
+ * `POST /api/open-handoff.artifacts.open_session`: opens the artifact's owner session (or brings its app to the
  * front) on this computer. The person's call only, on this computer, never from inside an agent's session.
  *
  * On a cloud host it is the owner's call: the host asks their computer to, while it is connected and said that it can
@@ -914,7 +914,7 @@ export function inDateRange(iso: string, range: DateRange, now: number): boolean
   }
 }
 
-/** `POST /api/open-artifacts.artifacts.update`. */
+/** `POST /api/open-handoff.artifacts.update`. */
 export interface UpdateArtifactRequest {
   id: string;
   title?: string;
@@ -938,7 +938,7 @@ export interface ThumbnailViewRequest {
   hash?: string;
 }
 
-/** `POST /api/open-artifacts.artifacts.ask`: the person asks the owner agent from the Shell. */
+/** `POST /api/open-handoff.artifacts.ask`: the person asks the owner agent from the Shell. */
 export interface AskRequest {
   id: string;
   text: string;
@@ -966,18 +966,18 @@ export function utf8Bytes(text: string): number {
 /** The trimmed Ask text, or an `invalid_argument` / `too_large` error before anything is delivered. */
 export function askRequestText(value: unknown): string {
   const text = typeof value === 'string' ? value.trim() : '';
-  if (!text) throw new OpenArtifactsError('invalid_argument', 'Enter a message to send.');
-  if (utf8Bytes(text) > MAX_ASK_BYTES) throw new OpenArtifactsError('too_large', `Shorten the message to ${MAX_ASK_BYTES} bytes (UTF-8) or fewer.`);
+  if (!text) throw new OpenHandoffError('invalid_argument', 'Enter a message to send.');
+  if (utf8Bytes(text) > MAX_ASK_BYTES) throw new OpenHandoffError('too_large', `Shorten the message to ${MAX_ASK_BYTES} bytes (UTF-8) or fewer.`);
   return text;
 }
 
-export const OWNER_SIGN_OUT_PATH = '/_open-artifacts/sign-out';
+export const OWNER_SIGN_OUT_PATH = '/_open-handoff/sign-out';
 
 /** Settings → Access. Only the local CLI can change the listener or ask for a sign-in code. */
 export interface LibraryAccessStatus {
   agentAccess: AgentAccess;
   /**
-   * HTTPS access to this library (`open-artifacts access`): its address while on, whether this browser came through
+   * HTTPS access to this library (`open-handoff access`): its address while on, whether this browser came through
    * it, and, while off, why the saved listener could not start again. `devices`: the browsers signed in through it, only
    * for the person on this computer (not for one of those browsers, nor inside an agent's session).
    */
@@ -986,7 +986,7 @@ export interface LibraryAccessStatus {
 
 /** A browser signed in to the library over HTTPS. */
 export interface RemoteDevice {
-  /** Names it in `open-artifacts access logout <id>` and {@link LIBRARY_ROUTES.accessSignOut}. It opens nothing. */
+  /** Names it in `open-handoff access logout <id>` and {@link LIBRARY_ROUTES.accessSignOut}. It opens nothing. */
   id: string;
   /** What it says it is, as product names (`Safari`, `iPhone`). Safari on an iPad says it is a Mac. */
   browser?: string;
@@ -998,20 +998,20 @@ export interface RemoteDevice {
   lastUsedAt: string;
 }
 
-/** Library API route names (after `/api/open-artifacts.`). */
+/** Library API route names (after `/api/open-handoff.`). */
 export const LIBRARY_ROUTES = {
   artifacts: 'artifacts',
   artifact: 'artifact',
   types: 'types',
   harnesses: 'harnesses',
   /**
-   * The Open Artifacts Desktop app's settings this daemon acts on ({@link DesktopSettings}). `GET` reads them; `POST
+   * The Open Handoff Desktop app's settings this daemon acts on ({@link DesktopSettings}). `GET` reads them; `POST
    * { openInDesktop }` is the person's (the app's settings dialog): refused from another origin and inside an agent's
    * session, as `cloud.settings` is the person's.
    */
   desktopSettings: 'desktop.settings',
   /**
-   * `POST` {@link ConfigSetRequest}: sets or removes one plain setting (`open-artifacts config set | unset`), in the
+   * `POST` {@link ConfigSetRequest}: sets or removes one plain setting (`open-handoff config set | unset`), in the
    * person's settings file, a project's own, or the person's entry for a project. Refused from another origin.
    * Agents need full access and cannot set their own permissions.
    */
@@ -1020,14 +1020,14 @@ export const LIBRARY_ROUTES = {
   accessStatus: 'access.status',
   setAgentAccess: 'access.agent.set',
   /**
-   * `POST { device }`: signs one browser out of this library ({@link RemoteDevice}), as `open-artifacts access logout`
+   * `POST { device }`: signs one browser out of this library ({@link RemoteDevice}), as `open-handoff access logout`
    * does. The person's, on this computer: refused from another origin and inside an agent's session, and not served to
    * the browsers signed in over HTTPS (each signs itself out at {@link OWNER_SIGN_OUT_PATH}).
    */
   accessSignOut: 'access.signout',
   events: 'events',
   share: 'artifact.share',
-  /** `GET`/`HEAD ?id=`: the artifact's folder as a .zip (the type server's `/__open-artifacts/archive`). */
+  /** `GET`/`HEAD ?id=`: the artifact's folder as a .zip (the type server's `/__open-handoff/archive`). */
   archive: 'artifact.archive',
   thumbnail: 'artifacts.thumbnail',
   /**
@@ -1155,7 +1155,7 @@ export const LIBRARY_ROUTES = {
    */
   view: 'view',
   /**
-   * Making and managing types (`open-artifacts types …`). Every one but `types.sites` is a `POST` from this computer: from the CLI (token)
+   * Making and managing types (`open-handoff types …`). Every one but `types.sites` is a `POST` from this computer: from the CLI (token)
    * or the daemon's own Shell, never from a page or another origin. `types.enable` / `types.disable` / `types.trust`
    * are refused inside an agent's session as well: the person decides them. Names start `types.`, not `type.` (that
    * prefix is the Type API's).
@@ -1183,7 +1183,7 @@ export const LIBRARY_ROUTES = {
   /**
    * `{ id, workspace? }`: one of the person's own types (their types folder's or a project's; a template or a type
    * with a page) checked for sharing and zipped, answered as the zip itself (`application/zip`, named
-   * `<id>-<version>.zip` in `Content-Disposition`, its sha256 in `X-Open-Artifacts-Sha256`); `{ id, scope, project }` for a
+   * `<id>-<version>.zip` in `Content-Disposition`, its sha256 in `X-Open-Handoff-Sha256`); `{ id, scope, project }` for a
    * project's type (`project`: its folder); with `as: "json"`, as
    * {@link TypesPackJson} (the home page's Export, whose host passes JSON). A built-in or installed type is refused
    * (`unsupported`); one that does not pass `types check --for-share` answers `check_failed` (422) with the check in
@@ -1301,29 +1301,29 @@ export const LIBRARY_ROUTES = {
   statisticsClear: 'statistics.clear',
 } as const;
 
-/** `POST /api/open-artifacts.runtime.policy` body. */
+/** `POST /api/open-handoff.runtime.policy` body. */
 export interface RuntimePolicyRequest {
   policy: RuntimeUpdatePolicy | 'default';
 }
 
-/** `POST /api/open-artifacts.runtime.restart` answer: whether the daemon is switching to a pending newer runtime. */
+/** `POST /api/open-handoff.runtime.restart` answer: whether the daemon is switching to a pending newer runtime. */
 export interface RuntimeRestartResult {
   restarting: boolean;
   to: string | null;
 }
 
-/** `GET`/`POST /api/open-artifacts.desktop.settings`. */
+/** `GET`/`POST /api/open-handoff.desktop.settings`. */
 export interface DesktopSettings {
   /**
-   * When an agent opens an artifact and its app cannot show it, the page goes to the Open Artifacts Desktop app instead
+   * When an agent opens an artifact and its app cannot show it, the page goes to the Open Handoff Desktop app instead
    * of this computer's browser (the app's adapter when it is connected, else the app started with the artifact's
-   * `open-artifacts://` link; the browser when neither works). Off by default. Hosts that show pages themselves are
+   * `open-handoff://` link; the browser when neither works). Off by default. Hosts that show pages themselves are
    * not affected.
    */
   openInDesktop: boolean;
 }
 
-/** `GET /api/open-artifacts.embed`. */
+/** `GET /api/open-handoff.embed`. */
 export interface EmbedResponse {
   /** Every origin and pattern pages are served from (`EmbedOriginsResult.origins`). */
   origins: string[];
@@ -1334,7 +1334,7 @@ export interface EmbedResponse {
 
 /**
  * What the daemon injects into the Shell page (`/a/<id>`) as its boot
- * object. The Shell reads it from `window.__OPEN_ARTIFACTS_BOOT__`.
+ * object. The Shell reads it from `window.__OPEN_HANDOFF_BOOT__`.
  */
 export interface ShellBoot {
   /** The same Shell served by a type server for CLI and LAN visits, without the daemon library. */
@@ -1440,14 +1440,14 @@ export interface ShellComputer {
   /** False where it has no screen a browser could be on ({@link hasScreen}): whoever looks at a page is elsewhere. */
   screen: boolean;
   /**
-   * `$OPEN_ARTIFACTS_DOWNLOADS`, when it says where exports go whatever the Shell can tell: `browser` (each is the
+   * `$OPEN_HANDOFF_DOWNLOADS`, when it says where exports go whatever the Shell can tell: `browser` (each is the
    * browser's own download) or `folder` (this computer's Downloads folder).
    */
   downloads?: 'browser' | 'folder';
 }
 
 /** The variable that says where exports go ({@link ShellComputer.downloads}): `browser` or `folder`. */
-export const DOWNLOADS_ENV = 'OPEN_ARTIFACTS_DOWNLOADS';
+export const DOWNLOADS_ENV = 'OPEN_HANDOFF_DOWNLOADS';
 
 /**
  * Whether a computer has a screen a browser could be on: always on macOS and Windows; elsewhere only with a display
@@ -1458,12 +1458,12 @@ export function hasScreen(platform: string, env: Record<string, string | undefin
 }
 
 /**
- * Whether `$OPEN_ARTIFACTS_BROWSER` says that no page opens by itself (`none`, `off`, `0` or `false`). Every program of
+ * Whether `$OPEN_HANDOFF_BROWSER` says that no page opens by itself (`none`, `off`, `0` or `false`). Every program of
  * ours that opens a link in the computer's browser asks this first, a command that was told to open it (`--browser`) too:
  * tests, and people who want no window, count on it.
  */
 export function browserOff(env: Record<string, string | undefined>): boolean {
-  return /^(none|off|0|false)$/i.test((env.OPEN_ARTIFACTS_BROWSER ?? '').trim());
+  return /^(none|off|0|false)$/i.test((env.OPEN_HANDOFF_BROWSER ?? '').trim());
 }
 
 /** {@link ShellBoot.computer} of a process on `platform` with the environment `env`. */
@@ -1497,7 +1497,7 @@ export interface ShellCloud {
    */
   siteName?: string;
   /**
-   * The site also takes `open-artifacts.events` as a WebSocket (each message an event as JSON, `ping` answered `pong`;
+   * The site also takes `open-handoff.events` as a WebSocket (each message an event as JSON, `ping` answered `pong`;
    * see `link.ts`). Absent: only the stream.
    */
   eventSocket?: true;
@@ -1545,7 +1545,7 @@ export interface CloudSiteUi {
 }
 
 /**
- * What a cloud host inlines into the home page (`window.__OPEN_ARTIFACTS_HOME__`); the local daemon leaves it `null`.
+ * What a cloud host inlines into the home page (`window.__OPEN_HANDOFF_HOME__`); the local daemon leaves it `null`.
  * The cloud part is {@link ShellCloud} without an artifact's role or settings.
  */
 export interface HomeBoot {
@@ -1573,7 +1573,7 @@ export interface HomeBoot {
   folderPage?: { id: string };
 }
 
-/** `~/.agents/open-artifacts/daemon.json`: how clients find the running daemon. */
+/** `~/.agents/open-handoff/daemon.json`: how clients find the running daemon. */
 export interface DaemonState {
   /** Base URL, e.g. `http://127.0.0.1:4800`. */
   url: string;
@@ -1592,9 +1592,9 @@ export interface DaemonState {
   types?: string[];
 }
 
-/** `GET /__open-artifacts/health` on the daemon. */
+/** `GET /__open-handoff/health` on the daemon. */
 export interface DaemonHealth {
-  openArtifacts: 1;
+  openHandoff: 1;
   version: string;
   /**
    * The daemon's process id, the one in its `daemon.json`: another one says that the file was left by a daemon that is
@@ -1603,7 +1603,7 @@ export interface DaemonHealth {
   pid?: number;
   /**
    * How the daemon runs its Node.js type servers: child processes, or worker threads in its own process (a daemon that
-   * runs inside an Electron process, such as a utility process). `reason`: `env` (`OPEN_ARTIFACTS_NODE_CHILDREN`), `node`
+   * runs inside an Electron process, such as a utility process). `reason`: `env` (`OPEN_HANDOFF_NODE_CHILDREN`), `node`
    * (plain Node.js) or `electron` (how Electron runs the daemon). Since 0.14.1: an older daemon leaves it out.
    */
   nodeChildren?: { mode: 'process' | 'threads'; reason: 'env' | 'node' | 'electron'; detail: string };

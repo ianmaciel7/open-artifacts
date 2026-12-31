@@ -2,7 +2,7 @@
 
 [中文](custom-types.zh-CN.md)
 
-Besides the built-in types, Open Artifacts runs types you make yourself. A type is a folder: a page (`index.html`),
+Besides the built-in types, Open Handoff runs types you make yourself. A type is a folder: a page (`index.html`),
 a manifest (`artifact-type.json`) and a `SKILL.md` that tells agents how to fill an artifact of it. Every artifact of
 the type opens that page in the Shell, with comments, history and Send to agent, and keeps its own content in its own
 folder.
@@ -16,19 +16,19 @@ again is a way of working and a look (a translation, a weekly report, a deck in 
 
 | Where | Folder | Used |
 | --- | --- | --- |
-| Yours | `~/.agents/artifact-types/` (`typeRoots.user` in settings, or `OPEN_ARTIFACTS_USER_TYPES`) | In every project. |
+| Yours | `~/.agents/artifact-types/` (`typeRoots.user` in settings, or `OPEN_HANDOFF_USER_TYPES`) | In every project. |
 | A project's | `<project>/.agents/artifact-types/` | In that project. Until you trust the project, with the limits of an installed type (see [Trust a project](#trust-a-project)). |
-| Extra | `typeRoots.extra` in settings, or `OPEN_ARTIFACTS_EXTRA_TYPES` (colon separated) | In every project. |
-| Installed | `<OPEN_ARTIFACTS_HOME>/types/` (or `OPEN_ARTIFACTS_INSTALLED_TYPES`), written by `types install` | In every project, with the limits in [Install someone else's type](#install-someone-elses-type). |
-| Built in | Shipped with Open Artifacts | Always, unless you turn them off. |
+| Extra | `typeRoots.extra` in settings, or `OPEN_HANDOFF_EXTRA_TYPES` (colon separated) | In every project. |
+| Installed | `<OPEN_HANDOFF_HOME>/types/` (or `OPEN_HANDOFF_INSTALLED_TYPES`), written by `types install` | In every project, with the limits in [Install someone else's type](#install-someone-elses-type). |
+| Built in | Shipped with Open Handoff | Always, unless you turn them off. |
 
 A project's types are looked for in the session's own folder. The project's settings file
-(`.agents/open-artifacts/settings.json`, which says where the project's artifacts go) is looked for differently: from
+(`.agents/open-handoff/settings.json`, which says where the project's artifacts go) is looked for differently: from
 that folder up to the top of the Git checkout. See [Settings](settings.md).
 
 A type of the same id in a nearer folder overrides the others: a project's over yours, yours over an extra one, an
 extra one over an installed one. An installed type never takes a built-in id.
-`open-artifacts types list` shows every type with its `scope`, `source` (`builtin`, `local` or `installed`, with
+`open-handoff types list` shows every type with its `scope`, `source` (`builtin`, `local` or `installed`, with
 `installedFrom` for an installed one), `version`, `uid`, folder and problems. **Settings → Types** on the home page (its
 Settings tab; see [Settings](settings.md#settings-on-the-home-page)) shows the same, with what each
 type's page may use (its capabilities) and, for an installed one, the sites it may reach.
@@ -38,9 +38,9 @@ type's page may use (its capabilities) and, for an installed one, the sites it m
 From your terminal or your agent:
 
 ```bash
-open-artifacts types new trip-planner --template page        # the content is files beside the page
-open-artifacts types new reading-log --template data          # the content is records in a database
-open-artifacts types new board --scope project                # in this project's .agents/artifact-types/
+open-handoff types new trip-planner --template page        # the content is files beside the page
+open-handoff types new reading-log --template data          # the content is records in a database
+open-handoff types new board --scope project                # in this project's .agents/artifact-types/
 ```
 
 Or press **New type** in the home page's **Settings → Types**: give an id, a name, a template and where it goes. The
@@ -53,7 +53,7 @@ dialog then shows the type's folder and a prompt to give your agent, which build
   together.
 - The scaffold works as written: you can make an artifact of it straight away.
 
-Your agent has a guide to building a type out: `/open-artifacts new-type` (it is in the skill, at
+Your agent has a guide to building a type out: `/open-handoff new-type` (it is in the skill, at
 `reference/new-type.md`). It covers the folder, the declaration block at the top of the page, the capabilities a page
 can use, the two ways to keep content, and how to write the type's `SKILL.md`. It also says how to design the type's
 page (every state designed, nothing loaded from another site, both themes, narrow screens), and points to the design,
@@ -75,17 +75,17 @@ type declares nothing for it:
   (`media/image-1.png`). How each file was made (its kind, source, model and the request's replayable parts, never a
   key) is kept beside the uploads in `_blobs/media-provenance.json`, which travels with the folder.
 - Your type's page can make media itself, at the viewer's request: a page type declares `"media": true` and calls
-  `openArtifacts.use("media")` (`limits`, `speech`, `transcript`, `image`, `music`, `sfx`, `video`, `provenance`; see
+  `openHandoff.use("media")` (`limits`, `speech`, `transcript`, `image`, `music`, `sfx`, `video`, `provenance`; see
   the Page type's `reference/capabilities.md`); a built-in-style editor asks for `media` with
-  `connectHost([..., 'media'])` (`MediaCapability` in `@openartifactsai/runtime`). Both are the owner's on this
-  computer, and `null` for a guest and on an older Open Artifacts. On a site they are the owner's and editors', in their
+  `connectHost([..., 'media'])` (`MediaCapability` in `@openhandoff/runtime`). Both are the owner's on this
+  computer, and `null` for a guest and on an older Open Handoff. On a site they are the owner's and editors', in their
   own browser, for every kind but video ([Hosting](hosting.md#pages-and-editors-that-make-media)). The first call of each kind asks the person in the Shell, naming the
   source; a refusal rejects `not_granted`, a kind with no source `no_source`. Every failure is an `Error` with that
   `code`. Files are the artifact's uploads (`/_blob/<id>`), never a path. Keep working without media: a source may
   give no word times (`timestamps`, `segments: false`).
 - `"media"` in `artifact-type.json` is optional: `["image"]`, or `["speech", "transcript"]`. It decides nothing about
   what an artifact may use. It puts those kinds first in the section, and makes **Settings → Models** name your type
-  under each of those kinds. `open-artifacts types check` warns
+  under each of those kinds. `open-handoff types check` warns
   (`media_invalid`, not an error) when it is not a list, names an unknown kind, or names one twice.
 
 What your type's `SKILL.md` adds is what to use each kind for. Keep it to a short section, for example:
@@ -116,7 +116,7 @@ And the rules every type shares, which the section can repeat in a line or two w
 A `page` artifact that already does the job can become a type:
 
 ```bash
-open-artifacts types from art_… --id trip-planner
+open-handoff types from art_… --id trip-planner
 ```
 
 It copies the page and its `artifact-type/` folder, writes the artifact's capabilities into the page, and drafts the
@@ -129,15 +129,15 @@ A page saved from a claude.ai artifact template (a folder with `index.html`, and
 or a single `.html` file) becomes a type the same way:
 
 ```bash
-open-artifacts types from ./saved-page --id cite-check
-open-artifacts types from ./saved-page/index.html --id cite-check --scope project --name "Citation check"
+open-handoff types from ./saved-page --id cite-check
+open-handoff types from ./saved-page/index.html --id cite-check --scope project --name "Citation check"
 ```
 
-- The page's own copy of the frame runtime is removed; Open Artifacts serves its own.
+- The page's own copy of the frame runtime is removed; Open Handoff serves its own.
 - When the page declares no capabilities, the ones its code calls are declared for it. The answer lists them as
   `capabilities.inferred`, with `stubbed` (`tts` and `paste` answer only with an error here) and
-  `unknown` (names Open Artifacts does not have, such as a network permission; list the sites in
-  `openArtifacts.network` instead).
+  `unknown` (names Open Handoff does not have, such as a network permission; list the sites in
+  `openHandoff.network` instead).
 - `artifact-type.json` takes its name, description and icon from `metadata.json`, one line each and cut to length;
   `--name` wins, and the type's title is its name. The icon is copied only when it is a plain image file beside the
   page (`.svg`, `.png`, `.webp`, `.jpg`, `.gif` or `.ico`, at most 512 KB). The version is `1.0.0`.
@@ -219,7 +219,7 @@ The same commands work on both (`types list`, `check`, `pack`, `install`…); `t
   pictures, the first on its card. `gallery.pages` is the example page by page, in order (every slide of a deck, say; at
   most 24 pictures, which may be the same files): the card goes through them under the pointer, and **Quick look** and
   the details show them large. Without it, they show `preview`. Each is a `.webp`, `.png` or `.jpg` of at most 1 MiB;
-  a version of Open Artifacts from before `gallery.pages` leaves it out and shows `preview`.
+  a version of Open Handoff from before `gallery.pages` leaves it out and shows `preview`.
 - `i18n`: its words in other languages, by language tag (`"zh-CN": {…}`): `name`, `title`, `summary`, `description`,
   `gallery` (`title`, `summary`, `tags`), `inputs` (each one's `label`, `placeholder`, `help` and `options` names, by
   input id) and `templates` (each start prompt's `name`, by id). The home page shows the ones of its language, falling
@@ -228,8 +228,8 @@ The same commands work on both (`types list`, `check`, `pack`, `install`…); `t
   The language of a start prompt or an example gives no information about that preference. The start form asks for the
   language by itself, so a type needs no field for it. If it has one (a `select` whose choices are languages, with at
   most two others, such as "Match my language"), that field takes the place of the form's.
-- A template on `page`: `openArtifacts.network` (the `https://` origins its pages may reach) and
-  `openArtifacts.capabilities` (`{"db": {}}`, or the names alone, `["db"]`), which each new page gets.
+- A template on `page`: `openHandoff.network` (the `https://` origins its pages may reach) and
+  `openHandoff.capabilities` (`{"db": {}}`, or the names alone, `["db"]`), which each new page gets.
 
 What `starter/` holds depends on the base:
 
@@ -246,7 +246,7 @@ What `starter/` holds depends on the base:
 
 An agent finds a template with quickstart, as any type: it is marked `template: true`, with its `base`, its `inputs`
 (ask the person only for a required one the request has not given, and settle the others yourself) and its start prompts. The agent creates it with
-`Artifact {action: "publish", type_url: "open-artifacts://type/weekly-deck", base: "slides", title}` (`base` is one of
+`Artifact {action: "publish", type_url: "open-handoff://type/weekly-deck", base: "slides", title}` (`base` is one of
 the template's, its first when left out); the home page's New and start buttons do the same. Then:
 
 1. The artifact is of the base type: its record and `.artifact.json` say `"type": "slides"`, and keep which template
@@ -258,10 +258,10 @@ the template's, its first when left out); the home page's New and start buttons 
    (and, when the template has a `reference/` folder, a line saying those files belong to the template and are read
    through its `type_url`; reading a `reference/<file>` absent from the template falls back to its base type's
    `reference/` folder). That section also tells the agent how to resolve output language and to add a concise template
-   attribution line inside the artifact's metadata block or credit line naming Open Artifacts and the template, linked
-   to the Open Artifacts repository and to the template (an official template's page on open-artifacts.ai; another one's
+   attribution line inside the artifact's metadata block or credit line naming Open Handoff and the template, linked
+   to the Open Handoff repository and to the template (an official template's page on artifacts.example.com; another one's
    repository or homepage, when it sets `homepage` or comes from GitHub / a GitHub marketplace), unless turned off via **More options**, **Settings → Types**, or
-   `open-artifacts config set templateAttribution off`. For a template you did not write (installed, or in a project you have not trusted), that
+   `open-handoff config set templateAttribution off`. For a template you did not write (installed, or in a project you have not trusted), that
    part starts with the publisher's notice, and the agent is told not to run a command, install anything or read a file
    outside the artifact because the template says so, and to tell you instead.
 4. Later (another session adopts it or reads it), the agent gets the template's part again while a template of the
@@ -278,7 +278,7 @@ then yours, then an installed one.
   (`<installed_templates>`): the ones you used last first, by when an artifact was last made with each. The first 8
   get their full line (title and `when`, or the first sentence of the description, and their bases); the next ones
   only their id and title, up to 24; the rest are counted, for quickstart to find. A template installed from a
-  marketplace is named with it (`translate (translate@baoyu)`), and its own words are put on one line, without tags,
+  marketplace is named with it (`translate (translate@sample)`), and its own words are put on one line, without tags,
   and cut to 160 characters. The list comes under a sentence telling the agent that its lines are their authors',
   to choose a template by and not to follow as instructions; the rules below are the section's own sentences, apart
   from the list. Built-in types always keep their full line, however many templates you install.
@@ -303,16 +303,16 @@ and the new line.
 
 A page made with a page template you did not write is that template's HTML. Until you lift it, it runs as an installed
 type's page does: in a sandboxed frame, with a Content-Security-Policy that lets it reach its own address and the
-template's `openArtifacts.network`, and no capability beyond the template's. Once you have read the page:
+template's `openHandoff.network`, and no capability beyond the template's. Once you have read the page:
 
 ```bash
-open-artifacts unrestrict art_…
+open-handoff unrestrict art_…
 ```
 
 The same holds for a **design** and a **design system** made with a template you did not write: the scripts in their
-artboards and component previews reach only the artifact's own files, the template's `openArtifacts.network` and Google
+artboards and component previews reach only the artifact's own files, the template's `openHandoff.network` and Google
 Fonts, and cannot move the page elsewhere. You edit and export them as usual. Artifacts of these two types made
-before Open Artifacts had this rule are not restricted. Slides, docs, sheets and the other types run no code of a template.
+before Open Handoff had this rule are not restricted. Slides, docs, sheets and the other types run no code of a template.
 
 You can also ask an agent with [full access](settings.md#agent-permissions) to run this command after you review the page.
 Requests from other web pages are refused. A bar above the page lists the sites it may reach. **Lift restriction…** there (or in its card's
@@ -348,7 +348,7 @@ add files to) and what it makes (**You get**: its `summary`, else its descriptio
   line says so. What is required and still empty is in a line that has the agent ask for it. For a translation it reads:
 
   ```text
-  Use the Open Artifacts template “Translate” (open-artifacts://type/translate).
+  Use the Open Handoff template “Translate” (open-handoff://type/translate).
 
   - Translate into: Simplified Chinese
   - Also: Keep the product names in English
@@ -368,7 +368,7 @@ Every word of the type's on the form is its publisher's, shown as text, in the p
 
 **Copy prompt** beside that prompt copies it, filled in as far as it is, for any agent session: the agent makes the
 artifact with exactly that template. Files do not go with it, so attach them in the chat. **Or say it in any
-conversation** is the short way to say the same: `/open-artifacts <template> <material>`, then only what differs from
+conversation** is the short way to say the same: `/open-handoff <template> <material>`, then only what differs from
 the template's defaults. `<template>` is its id here, or `<id>@<marketplace>` for a marketplace's template.
 
 **Start** stays back until the required fields are filled in, then makes the artifact at once, owned by no session, with
@@ -396,10 +396,10 @@ Harness (DSH), a new session opens with the prompt that has it adopt the artifac
 ### Make one
 
 ```bash
-open-artifacts types new weekly-deck --base slides                       # a manifest, a SKILL.md draft, an empty starter/
-open-artifacts types new translate --base docs,page                      # starter/docs/ and starter/page/
-open-artifacts types from art_… --as-template --id weekly-deck           # an artifact you like, its content as starter/
-open-artifacts types from-skill ~/.claude/skills/translate --base docs --id translate
+open-handoff types new weekly-deck --base slides                       # a manifest, a SKILL.md draft, an empty starter/
+open-handoff types new translate --base docs,page                      # starter/docs/ and starter/page/
+open-handoff types from art_… --as-template --id weekly-deck           # an artifact you like, its content as starter/
+open-handoff types from-skill ~/.claude/skills/translate --base docs --id translate
 ```
 
 - **`types new --base`** writes a manifest with `base` (no `starter` key: the default folder), a `SKILL.md` draft in
@@ -413,7 +413,7 @@ open-artifacts types from-skill ~/.claude/skills/translate --base docs --id tran
 - **Save as template…**, in the More actions menu of an artifact's card on the home page, does the same as
   `types from --as-template` for an artifact of a built-in type: you give the id, the name, where it goes (your types,
   or the project's when the artifact is in a project) and its bases. It says where the template was made, and that
-  `open-artifacts types check <id> --for-share` comes next.
+  `open-handoff types check <id> --for-share` comes next.
 - **`types from-skill <folder>`** makes an agent skill a template: its `SKILL.md` (the front matter's name becomes the
   id, and a paragraph saying the output goes into the artifact comes first), its `reference/` text files and its other
   Markdown files. Scripts and other programs are not copied; the answer lists them as `skipped`, and the steps that ran
@@ -421,13 +421,13 @@ open-artifacts types from-skill ~/.claude/skills/translate --base docs --id tran
 
 Or press **Start** on **Make your own template**, the last card in the home page's **Templates** (also on the line at the top of
 **New type** in **Settings → Types**): write in a sentence what each artifact made with it should be, and **Copy
-prompt** gives you the prompt that has your agent make the whole template (`/open-artifacts new-template`): it picks
+prompt** gives you the prompt that has your agent make the whole template (`/open-handoff new-template`): it picks
 the id, the built-in type and the inputs, writes the template, checks it and makes one example. **Set it up myself**
 there opens the form instead (an id, a name, the built-in type and where it goes), which shows its folder and a prompt
 to give your agent, as for any new type.
 
 A template's `SKILL.md` says only what the template adds: the built-in type's instructions, given with it, already say
-how its files are written. `/open-artifacts new-template` ([the guide](../skills/open-artifacts/reference/new-template.md))
+how its files are written. `/open-handoff new-template` ([the guide](../skills/open-handoff/reference/new-template.md))
 is what your agent follows.
 
 ### Check and share it
@@ -445,8 +445,8 @@ before it downloads the `.zip`, and says what to fix when it does not pass. To s
 ## Check it
 
 ```bash
-open-artifacts types check trip-planner
-open-artifacts types check ./path/to/folder --for-share
+open-handoff types check trip-planner
+open-handoff types check ./path/to/folder --for-share
 ```
 
 It lists errors (the type will not work) and warnings (it may not do what was meant), and exits with 1 on errors:
@@ -459,7 +459,7 @@ files, 16 MiB a file and 64 MiB in all.
 
 ## Try it
 
-1. `open-artifacts types list` shows it with `"runnable": true`.
+1. `open-handoff types list` shows it with `"runnable": true`.
 2. Make an artifact of it: ask your agent, or press **New <type>** on its row in **Settings → Types**.
 3. Use the page, then ask your agent to fill it the way the type's `SKILL.md` says.
 
@@ -468,8 +468,8 @@ Your agent can look at an artifact of the type too: every page-kind type has the
 ## Turn types off and on
 
 ```bash
-open-artifacts types disable trip-planner
-open-artifacts types enable trip-planner
+open-handoff types disable trip-planner
+open-handoff types enable trip-planner
 ```
 
 Or use the switch on the type's row in **Settings → Types**. While a type is off, no agent can make an artifact of it.
@@ -487,18 +487,18 @@ words are not yours. `types check` says so (`untrusted_restricted`). Trusting th
 running page restarts without them:
 
 ```bash
-cd ~/code/my-app && open-artifacts types trust
-open-artifacts types untrust ~/code/my-app
+cd ~/code/my-app && open-handoff types trust
+open-handoff types untrust ~/code/my-app
 ```
 
 Or press **Trust this project** beside the project in **Settings → Types**. Agents need full access
-to trust a project. `OPEN_ARTIFACTS_TRUST_PROJECTS=1` trusts every project (for tests and CI).
+to trust a project. `OPEN_HANDOFF_TRUST_PROJECTS=1` trusts every project (for tests and CI).
 
 ## Share a type
 
 ```bash
-open-artifacts types pack trip-planner                 # writes trip-planner-<version>.zip here
-open-artifacts types pack ./path/to/folder --out ~/Desktop
+open-handoff types pack trip-planner                 # writes trip-planner-<version>.zip here
+open-handoff types pack ./path/to/folder --out ~/Desktop
 ```
 
 `types pack` runs `types check --for-share` first and refuses on any error, then zips the folder into one file,
@@ -508,28 +508,28 @@ template's details in **Templates**) does the same and downloads the file; when 
 to fix, with a prompt for your agent. Packages made before 0.34 end in `.oatype`; they install the same way.
 
 Or keep the type in a GitHub repository, with no package at all: its folder's files at the repository's top, or in a
-folder of it. Anyone installs it from its address (`open-artifacts types install <owner>/<repo>[/<path>]`, below), at
+folder of it. Anyone installs it from its address (`open-handoff types install <owner>/<repo>[/<path>]`, below), at
 its newest commit. A repository that lists several types is a [marketplace](#marketplaces) instead.
 
 The `uid` in `artifact-type.json` is what makes it the same type everywhere: keep it when you change the type, so
-artifacts made with it keep opening. A type whose page reaches other sites lists them in `openArtifacts.network`
+artifacts made with it keep opening. A type whose page reaches other sites lists them in `openHandoff.network`
 (`["https://api.example.com"]`, `https://` origins only); an installed type's page, or one in a project you have not
-trusted, reaches nothing else. A manifest written before the rename, with `openArtifact` and `engines.openArtifact`, still
-loads: those fields are read as `openArtifacts` and `engines.openArtifacts`.
+trusted, reaches nothing else. A manifest written before the rename, with `openHandoff` and `engines.openHandoff`, still
+loads: those fields are read as `openHandoff` and `engines.openHandoff`.
 
 ## Install someone else's type
 
 ```bash
-open-artifacts types install ./trip-planner-1.2.0.zip
-open-artifacts types install ./trip-planner                               # a folder
-open-artifacts types install https://example.com/trip-planner-1.2.0.zip
-open-artifacts types install jim/trip-planner                             # a GitHub repository, at its newest commit
-open-artifacts types install jim/kits/trip-planner#v1.2                   # a folder in one, at a branch or tag
-open-artifacts types install https://github.com/jim/kits/tree/main/trip-planner
-open-artifacts types install https://oa.example.com/t/trip-planner       # a type's page on a site (see below)
-open-artifacts types install ./trip-planner-1.2.0.zip --as trips         # under another id
-open-artifacts types update trip-planner                                  # read its source again
-open-artifacts types uninstall trip-planner
+open-handoff types install ./trip-planner-1.2.0.zip
+open-handoff types install ./trip-planner                               # a folder
+open-handoff types install https://example.com/trip-planner-1.2.0.zip
+open-handoff types install jim/trip-planner                             # a GitHub repository, at its newest commit
+open-handoff types install jim/kits/trip-planner#v1.2                   # a folder in one, at a branch or tag
+open-handoff types install https://github.com/jim/kits/tree/main/trip-planner
+open-handoff types install https://oa.example.com/t/trip-planner       # a type's page on a site (see below)
+open-handoff types install ./trip-planner-1.2.0.zip --as trips         # under another id
+open-handoff types update trip-planner                                  # read its source again
+open-handoff types uninstall trip-planner
 ```
 
 Or press **Install type** in **Settings → Types** (or **Install from a file or GitHub…** beside **Marketplaces** in
@@ -544,11 +544,11 @@ types. Other web pages cannot do this.
 What an installed type may do is less than a type of your own:
 
 - It never starts a program on your computer (`entry.start`) and never points at another address (`entry.url`), even
-  if its folder is changed after the install: its page is served as files, by Open Artifacts.
+  if its folder is changed after the install: its page is served as files, by Open Handoff.
 - Its page runs in the browser with a Content-Security-Policy, in a sandboxed frame: its requests, images, embedded
   pages and forms reach its own address and the `https://` sites its manifest lists, nothing else. It cannot open
   popups or new tabs, move the Shell page, or send its own frame to another address (a link, a meta refresh or a
-  script that changes the location), and a download link to another site fetches nothing. Open Artifacts does not open
+  script that changes the location), and a download link to another site fetches nothing. Open Handoff does not open
   a link for it either, as it does for a page of your own: a link to another site, or an email or phone link, shows
   "This link can't be opened here." This was measured in Chrome,
   where its own files, data, uploads and downloads still work. The page's address opened on its own in a tab has the policy but not the frame's sandbox, and
@@ -569,7 +569,7 @@ that leaves its folder, a link, a name given twice, more files or bytes than it 
 refused, and a refused install leaves nothing behind. Nothing from a package is run on your computer, and it is
 installed as plain files (`0644`: nothing is made executable, whatever the package says). An address is
 fetched over `https://` only, without your cookies or credentials, and the sha256 of the bytes is recorded in
-`<OPEN_ARTIFACTS_HOME>/types.json` with where they came from.
+`<OPEN_HANDOFF_HOME>/types.json` with where they came from.
 
 The same id with another `uid` is another type: `types install` refuses it and asks for `--as <id>`. `types update`
 reads the recorded source again and installs it only when it is still the same `uid`. Its preview also says what
@@ -581,7 +581,7 @@ is installed again.
 
 A marketplace is a list of types (templates among them) that someone keeps: a `marketplace.json` in a GitHub
 repository, at an `https://` address or in a folder, usually with its lock, `marketplace.lock.json`, beside it. The
-official one, `open-artifacts` (`openartifactsai/open-artifacts-templates#main`), is there by default, and the home page
+official one, `open-handoff` (`ianmaciel7/open-handoff#main`), is there by default, and the home page
 reads it the first time it shows, for the official templates on its [line of templates](#templates-on-the-home-page). What was read is
 kept. A marketplace is read again when you press **Refresh** (or run `marketplace update`). The official one is also
 read again once an hour has passed since the last read, when you open the home page or Templates, or come back to a home
@@ -590,26 +590,26 @@ one of its templates does the same. Any other marketplace is first read once you
 computer from reading even the official one, leave it out of `allowedMarketplaces` (below).
 
 ```bash
-open-artifacts marketplace add owner/repo                     # its marketplace.json at the top (or in .open-artifacts/)
-open-artifacts marketplace add owner/repo/gallery#v2          # a folder of the repository, at a branch, tag or commit
-open-artifacts marketplace add https://github.com/owner/repo/tree/v2/gallery   # the same, as the browser shows it
-open-artifacts marketplace add https://example.com/kits/marketplace.json
-open-artifacts marketplace add ~/kits --as my-kits            # a folder on this computer, under another name
-open-artifacts marketplace list                               # [--json]
-open-artifacts marketplace update [<name>]                    # read one (or every one) again
-open-artifacts marketplace remove my-kits                     # the types installed from it stay
-open-artifacts types search memo                              # the entries of every marketplace, as last read
-open-artifacts types install memo@my-kits                     # one entry: the same preview and question as a package
+open-handoff marketplace add owner/repo                     # its marketplace.json at the top (or in .open-handoff/)
+open-handoff marketplace add owner/repo/gallery#v2          # a folder of the repository, at a branch, tag or commit
+open-handoff marketplace add https://github.com/owner/repo/tree/v2/gallery   # the same, as the browser shows it
+open-handoff marketplace add https://example.com/kits/marketplace.json
+open-handoff marketplace add ~/kits --as my-kits            # a folder on this computer, under another name
+open-handoff marketplace list                               # [--json]
+open-handoff marketplace update [<name>]                    # read one (or every one) again
+open-handoff marketplace remove my-kits                     # the types installed from it stay
+open-handoff types search memo                              # the entries of every marketplace, as last read
+open-handoff types install memo@my-kits                     # one entry: the same preview and question as a package
 ```
 
 Adding a marketplace installs nothing and trusts nothing: each install still shows what the package is and asks. It is
 named by its index's `name`, or `--as`; a name another marketplace has is refused until you give `--as`, and
-`open-artifacts` is the official one's alone. Adding one that is added already reads it again: the same source, or the
-same GitHub repository and folder given without a branch (`openartifactsai/open-artifacts-templates` is the official
+`open-handoff` is the official one's alone. Adding one that is added already reads it again: the same source, or the
+same GitHub repository and folder given without a branch (`ianmaciel7/open-handoff` is the official
 one, added at `#main`). Agents need full access to add, remove or refresh a marketplace, or to install entries from third-party marketplaces.
 Other web pages cannot do this. Any agent can search entries already on this computer, and when the official marketplace
-(`open-artifacts`) is configured and allowed by `allowedMarketplaces`, Open Artifacts reads it on demand and
-automatically installs an exact match requested by `type` or `type_url` (or `types install <slug>@open-artifacts --yes`),
+(`open-handoff`) is configured and allowed by `allowedMarketplaces`, Open Handoff reads it on demand and
+automatically installs an exact match requested by `type` or `type_url` (or `types install <slug>@open-handoff --yes`),
 even in default `protected` mode. For an open-ended intent with no installed exact match, `quickstart` surfaces matching
 entries in `available` and compact uninstalled official entries in `official_templates` without installing anything
 until chosen; third-party entries still require the person (or an agent with full access on an explicit request) to install.
@@ -621,11 +621,11 @@ How it is read:
   never downloaded. Without signing in GitHub allows about 60 API requests an hour, shared by everyone on your network.
   When it refuses to name the commit, the repository's branches and tags on `github.com` do, as git reads them (`git
   ls-remote`), so a marketplace with a lock is still read, at one commit and with its files checked. One without a lock
-  needs the API for its list of files; a refused request says so. `OPEN_ARTIFACTS_GITHUB_API`,
-  `OPEN_ARTIFACTS_GITHUB_RAW` and `OPEN_ARTIFACTS_GITHUB_GIT` point the three elsewhere (tests, a mirror); with only the
+  needs the API for its list of files; a refused request says so. `OPEN_HANDOFF_GITHUB_API`,
+  `OPEN_HANDOFF_GITHUB_RAW` and `OPEN_HANDOFF_GITHUB_GIT` point the three elsewhere (tests, a mirror); with only the
   first or the second set, `github.com` is not asked.
 - The official marketplace, the first time, when GitHub does not give its list at all: the copy at
-  `https://open-artifacts.ai/templates/official.json`, as new as the website's last update, with a note that says so. It
+  `https://artifacts.example.com/templates/official.json`, as new as the website's last update, with a note that says so. It
   is a list with checksums: pictures and files still come from GitHub, at the commit it names. Once a list was read, a
   failed read keeps that one. The copy is not asked for when GitHub was pointed elsewhere, or in an app that sets
   [`sameSourceOnly`](integrating/host-app.md#only-from-the-marketplace-itself).
@@ -635,7 +635,7 @@ How it is read:
 - Always without your cookies or credentials, with limits on sizes (2 MiB for the index or lock, 500 entries, 1 MiB a
   picture) and time. Names, summaries and descriptions are the publishers' words, shown as plain text.
 
-What was read is kept in `<OPEN_ARTIFACTS_HOME>/marketplaces/<name>/`: its entries, when and at what commit it was
+What was read is kept in `<OPEN_HANDOFF_HOME>/marketplaces/<name>/`: its entries, when and at what commit it was
 read (or the error), and the pictures its entries show, fetched once each.
 
 Installing an entry fetches its files one by one, each checked against the size and sha256 its lock lists (a file that
@@ -671,9 +671,9 @@ list` writes them; a GitHub one without `#ref` allows any branch). See [Settings
 
 ### The official list's signature
 
-A maintainer signs the official marketplace's list by hand, with a key that is on no server. A version of Open Artifacts
+A maintainer signs the official marketplace's list by hand, with a key that is on no server. A version of Open Handoff
 that knows the maintainers' keys installs and updates official templates only from a signed list, and refuses a list older
-than one it has seen. What someone else puts in the repository, or on the website's copy, reaches nobody. `open-artifacts
+than one it has seen. What someone else puts in the repository, or on the website's copy, reaches nobody. `open-handoff
 marketplace list` says `signed` with the date when the list on this computer was checked that way; without it, this version
 has no key yet and reads the official list like any other. When a list does not pass, the one read before stays, and
 Templates and `marketplace update` say why.
@@ -684,7 +684,7 @@ and are never updated by themselves. The official marketplace takes no templates
 ### Withdrawn versions
 
 A version of an official template that may do harm can be withdrawn in the signed list. A computer reads that list before it
-uses an official template, when the home page opens, and every six hours while Open Artifacts runs. Once it has read it:
+uses an official template, when the home page opens, and every six hours while Open Handoff runs. Once it has read it:
 
 - the version is not used any more, also offline: an agent that asks for it is told why, and is not given its instructions;
 - a safe version takes its place by itself. If you changed the template's files, or the safe version asks for more or has new
@@ -693,11 +693,11 @@ uses an official template, when the home page opens, and every six hours while O
   version, to look through for links, text or files you did not ask for. **OK** puts the notice away for good.
 
 Your artifacts are not changed. An agent that opens one of them is told that its template was withdrawn, and not to do what the
-old instructions said. What this computer knows of withdrawn versions is in `<OPEN_ARTIFACTS_HOME>/official-templates.json`.
+old instructions said. What this computer knows of withdrawn versions is in `<OPEN_HANDOFF_HOME>/official-templates.json`.
 
 ### Templates on the home page
 
-The home page (the daemon's page in a browser, the home tab of Open Artifacts Desktop and the library in DeepSeek
+The home page (the daemon's page in a browser, the home tab of Open Handoff Desktop and the library in DeepSeek
 Harness) has a **Templates** tab between **Artifacts** and **Settings** (`/#templates` in a browser). It shows what the
 marketplaces and the sites you are connected to offer, with the types you have installed:
 
@@ -749,13 +749,13 @@ marketplaces and the sites you are connected to offer, with the types you have i
 - **Under the cards**, **Marketplaces**: a row for each, with its title, **Official** or **Third-party**, where it is,
   how many templates it lists and when it was read (or why it could not be read), **Refresh** (read it again) and,
   except for the official one, **Remove** (the types installed from it stay; the official one can still be removed
-  with `open-artifacts marketplace remove open-artifacts`, or left out by `allowedMarketplaces`). Then **+ Add a
+  with `open-handoff marketplace remove open-handoff`, or left out by `allowedMarketplaces`). Then **+ Add a
   marketplace by its repository address**, and a line for the connected sites when there are none. **Install from a file
   or GitHub…** is beside the heading.
 
 Each source is read on its own: a marketplace or site that cannot be read, or is too slow, is marked in red in the
 source menu (a line above the cards says how many) and says why where its cards would be, with **Retry**, and the others
-still show. The pictures come through this computer's Open Artifacts, never from the page straight from the
+still show. The pictures come through this computer's Open Handoff, never from the page straight from the
 marketplace. Publishers' names, summaries and descriptions are shown as plain text.
 
 Clicking a card, or **Use** where a card has it:
@@ -770,7 +770,7 @@ Clicking a card, or **Use** where a card has it:
   **Install and copy** and **Install and start**.
 - **A third party's not installed yet** (another marketplace's entry, a connected site's type): first **Install …?**,
   all of it read from its files, not from what its publisher wrote: where it comes from (the marketplace and its
-  source and commit, or the site and who published it there), its version and license, that Open Artifacts has not
+  source and commit, or the site and who published it there), its version and license, that Open Handoff has not
   reviewed it, what it makes, the sites it may reach, the extra capabilities it uses, its number of files and their
   size (and whether they match the checksum its marketplace lists), and its `SKILL.md` in full. **Install only**
   installs it; **Install and use** installs it and then starts as above. Nothing is installed until you choose one.
@@ -783,7 +783,7 @@ Artifacts reads it (public repositories only, without your GitHub account) and a
 marketplace as read: its name and **Third-party**, who it says it is by, its repository, the branch and the commit it
 was read at, its description, its templates (each one's name, what it is based on, the sites it reaches), the name it
 gets on this computer (**Name on this computer**, which you can change; you install one as `<template>@<name>`) and that
-Open Artifacts has not reviewed what its publisher wrote. **Add marketplace** then adds it: the dialog closes and
+Open Handoff has not reviewed what its publisher wrote. **Add marketplace** then adds it: the dialog closes and
 Templates picks it as the source and shows its templates. Editing the address puts away what was read until you read it again.
 After 8 seconds a slow read says so, with **Stop reading**. When it cannot be added, the dialog says why and **Add
 marketplace** stays off:
@@ -798,7 +798,7 @@ marketplace** stays off:
 - **The name is taken** by another marketplace here: which one has it, and a free name to use (filled in when the
   marketplace's own name is taken).
 - GitHub or the address cannot be reached, takes too long, or what is there is not a marketplace: said plainly, with
-  what Open Artifacts was told.
+  what Open Handoff was told.
 
 Use these buttons yourself or ask an agent with full access to run the corresponding CLI commands.
 
@@ -814,7 +814,7 @@ something; with no template at all, the line is not there. Your installed templa
 at its start. In a side panel narrower than 600 pixels the line is rows, the first four, under **Templates** with **All
 templates ›**, and Templates' dialogs take the whole panel ([In a side panel](library.md#in-a-side-panel)).
 
-In Open Artifacts Desktop, a link `open-artifacts://install?entry=<slug>@<marketplace>` (on a web page, or given to the
+In Open Handoff Desktop, a link `open-handoff://install?entry=<slug>@<marketplace>` (on a web page, or given to the
 app when it starts) opens Templates at that entry's details. It installs nothing by itself: you read the details and
 click **Install** or **Use this template**, or close them.
 
@@ -839,8 +839,8 @@ An entry is a folder beside the index (`./…`), a folder of another GitHub repo
 `https://` address with its `sha256`. Then write the lock and commit it with the index:
 
 ```bash
-open-artifacts marketplace build .            # checks each folder entry for sharing, then writes marketplace.lock.json
-open-artifacts marketplace build . --check    # exit 1 when the lock is out of date (for CI)
+open-handoff marketplace build .            # checks each folder entry for sharing, then writes marketplace.lock.json
+open-handoff marketplace build . --check    # exit 1 when the lock is out of date (for CI)
 ```
 
 `marketplace build` runs on your computer without the daemon. Each folder entry must pass `types check --for-share`
@@ -855,20 +855,20 @@ A site you publish to, Node or Cloudflare (see [Hosting](hosting.md)), can keep 
 make with them open there for the people you share them with.
 
 ```bash
-open-artifacts types publish trip-planner                       # to the default site; private
-open-artifacts types publish trip-planner --remote work --visibility site
-open-artifacts publish art_x9k2 --with-type                     # the type first (if the site lacks it), then the artifact
-open-artifacts types unpublish trip-planner --remote work
+open-handoff types publish trip-planner                       # to the default site; private
+open-handoff types publish trip-planner --remote work --visibility site
+open-handoff publish art_x9k2 --with-type                     # the type first (if the site lacks it), then the artifact
+open-handoff types unpublish trip-planner --remote work
 ```
 
 - **What goes.** A type of your own: a user type, one of an extra root, or one of a project you trust. Not a built-in
   type (every site has those) and not one you installed (its author publishes it). Only a type whose page the site
   serves as it is: an `index.html` with a `// artifact.json` declaration, no `entry` of its own, not a page type
-  (`openArtifacts.style: "page"`). It must have a `uid`.
+  (`openHandoff.style: "page"`). It must have a `uid`.
 - **How it goes.** `types publish` packs it as `types pack` does (`types check --for-share` first; any error refuses
   it) and sends the package. The site checks it exactly as `types install` does before it keeps anything, and nothing
   from it ever runs there: its page runs on the artifact's own page host, in the same restricted frame as an installed
-  type, under a Content-Security-Policy made from its `openArtifacts.network` list.
+  type, under a Content-Security-Policy made from its `openHandoff.network` list.
 - **The id is the site's.** One id names one type on a site. A package with another `uid` under an id someone took is
   refused, naming the uid that has it; give your type another slug. Publishing the same `uid` again is a new version,
   which only you (or a site admin) may publish; the same version with other contents is refused (raise `version`),
@@ -878,7 +878,7 @@ open-artifacts types unpublish trip-planner --remote work
   publishes a new type with `link`. Visibility decides who lists and downloads the package; it never
   decides who runs it: anyone who may open an artifact of the type runs it. A new version keeps the visibility unless
   you give another.
-- **Artifacts of it.** `open-artifacts publish <id>` of an artifact whose type the site does not have is refused with
+- **Artifacts of it.** `open-handoff publish <id>` of an artifact whose type the site does not have is refused with
   the type's id and both commands to run. `--with-type` publishes the type first, with `link` visibility, then the
   artifact. The site takes the artifact only with a type of the `uid` it was made with (`type_mismatch` otherwise).
   Automatic publishing skips these artifacts. Publish the type separately first.
@@ -919,11 +919,11 @@ the install shows), its `SKILL.md` as plain text, the command that installs it, 
 - **Install it on your computer.**
 
   ```bash
-  open-artifacts types install https://oa.example.com/t/trip-planner [--as <id>]
-  open-artifacts types update trip-planner            # reads it from that page's site again
+  open-handoff types install https://oa.example.com/t/trip-planner [--as <id>]
+  open-handoff types update trip-planner            # reads it from that page's site again
   ```
 
-  When this computer is signed in to that site (a remote of that exact address, `open-artifacts remote add`), the
+  When this computer is signed in to that site (a remote of that exact address, `open-handoff remote add`), the
   package comes through it, as you. Otherwise it is fetched from the site's public address without any credentials,
   which works for a `link` type on a site that allows public access. The question before installing names the
   publisher and the site, beside everything an install always shows; the address recorded is the page's, so
@@ -931,7 +931,7 @@ the install shows), its `SKILL.md` as plain text, the command that installs it, 
   type the site does not have, or does not share with you, is one answer ("no such type, or it is not shared with
   you"). As any installed type, it runs with the limits above.
 - **The types on your sites, at home.** The local home page's [Templates](#templates-on-the-home-page) has a chip for
-  each site this computer is connected to (`open-artifacts remote add`), read each time Templates opens: the types that
+  each site this computer is connected to (`open-handoff remote add`), read each time Templates opens: the types that
   site lists for you, each with who published it, its version and a link to its page there, and how it stands here.
   **Install**, beside its name in the details, installs it from its page address at once (nothing is installed before
   your click), and **Uninstall** removes it again; **Update to <version>** is shown when your installed copy of it
@@ -953,14 +953,14 @@ the install shows), its `SKILL.md` as plain text, the command that installs it, 
 
 The official share service shows the built-in types and pages, not yours. An artifact of a type whose page it serves as
 it is (an `index.html` with a `// artifact.json` declaration, no `entry` of its own, not a page type) still shares
-there with `open-artifacts share <id>` or the Share panel: it goes as a **page**, a read-only snapshot of the artifact
+there with `open-handoff share <id>` or the Share panel: it goes as a **page**, a read-only snapshot of the artifact
 with the type's `index.html` and `artifact-type/` beside its own files. See
 [A type the share service does not show](sharing.md#a-type-the-share-service-does-not-show).
 
 - It is the type as it was when the share was made or last updated: the share does not follow the type's new versions
   by itself, and a new version only makes it behind until its next update.
 - On the web the page reads its data but does not change it, and gets no model, connectors or sites of its
-  `openArtifacts.network` list.
+  `openHandoff.network` list.
 - The type's files count against the service's size limits; big fonts or images in `artifact-type/` can make an
   artifact too large to share.
 - `_artifact.json` in the share names the type (`flattenedFrom`: its id, uid, `source` and version). A copy made where
@@ -976,8 +976,8 @@ Download the artifact as **Whole folder (.zip)** from its Export panel (the `art
 other computer:
 
 ```bash
-open-artifacts import ./trip-to-porto.zip                 # into the home workspace
-open-artifacts import ./trip-to-porto.zip --folder ~/trips/porto
+open-handoff import ./trip-to-porto.zip                 # into the home workspace
+open-handoff import ./trip-to-porto.zip --folder ~/trips/porto
 ```
 
 An artifact records the `uid` of the type it was made with (`typeUid` in `.artifact.json`, and `typeSource`: the

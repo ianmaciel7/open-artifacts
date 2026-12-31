@@ -1,5 +1,5 @@
-// Library folders on the daemon's home page, in Chrome, with no agent: a real daemon (`open-artifacts daemon run`, from
-// source, a temporary OPEN_ARTIFACTS_HOME and HOME on a free port), three pages made as an agent app makes them, and
+// Library folders on the daemon's home page, in Chrome, with no agent: a real daemon (`open-handoff daemon run`, from
+// source, a temporary OPEN_HANDOFF_HOME and HOME on a free port), three pages made as an agent app makes them, and
 // the person's mouse and keyboard. What the page did is read back from the daemon's own records.
 //
 //  (a) New folder, the New menu's (+) first item: a dialog whose input has the keyboard; Enter makes the folder, a
@@ -39,18 +39,18 @@ import fs from 'node:fs';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { findChrome, launch, screenshots } from './lib/browser.mjs';
 import { HOME_READY, NEW } from './lib/home.mjs';
 import { byText, clickOn as clickItem } from './lib/host-page.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const T = { timeout: 90000 };
 const IGNORE = [/favicon\.ico/];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const idOf = url => url.slice('open-artifacts://artifact/'.length);
+const idOf = url => url.slice('open-handoff://artifact/'.length);
 const shots = screenshots();
 const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
 /** The heading's New button (+). */
@@ -97,14 +97,14 @@ describe('library folders on the home page', { skip: skip() }, () => {
       ...process.env,
       HOME: userHome,
       USERPROFILE: userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(root, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(root, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(root, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(root, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const key of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN']) delete ctx.env[key];
+    for (const key of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN']) delete ctx.env[key];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -123,7 +123,7 @@ describe('library folders on the home page', { skip: skip() }, () => {
     const caller = { session: 'maker-1', workspace: ctx.workspace };
     await ctx.host.attach({ ...caller, title: 'Maker chat', status: 'idle' });
     for (const [key, title] of [['alpha', 'Alpha notes'], ['beta', 'Beta plan'], ['gamma', 'Gamma deck']]) {
-      const made = await ctx.host.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+      const made = await ctx.host.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
       assert.equal(made.error, undefined, JSON.stringify(made.error));
       const html = `<!doctype html><title>${title}</title><h1>${title}</h1><p>What it says.</p>\n`;
       const wrote = await ctx.host.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': html } }, caller);
@@ -151,7 +151,7 @@ describe('library folders on the home page', { skip: skip() }, () => {
       await blank.close();
     }
     for (const id of Object.values(ids)) {
-      const response = await fetch(`${ctx.state.url}/api/open-artifacts.artifacts.thumbnail?id=${encodeURIComponent(id)}&drawn=1`, {
+      const response = await fetch(`${ctx.state.url}/api/open-handoff.artifacts.thumbnail?id=${encodeURIComponent(id)}&drawn=1`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${ctx.state.token}`, 'Content-Type': 'image/jpeg' },
         body: jpeg,
@@ -173,7 +173,7 @@ describe('library folders on the home page', { skip: skip() }, () => {
   });
 
   const api = async (route, body) => {
-    const response = await fetch(`${ctx.state.url}/api/open-artifacts.${route}`, {
+    const response = await fetch(`${ctx.state.url}/api/open-handoff.${route}`, {
       method: body ? 'POST' : 'GET',
       headers: { Authorization: `Bearer ${ctx.state.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -610,7 +610,7 @@ describe('library folders on the home page', { skip: skip() }, () => {
     const caller = { session: 'maker-1', workspace: ctx.workspace };
     const made = [];
     for (const n of ['one', 'two', 'three']) {
-      const answer = await ctx.host.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: `${prefix} ${n}`, open: 'never' }, caller);
+      const answer = await ctx.host.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: `${prefix} ${n}`, open: 'never' }, caller);
       assert.equal(answer.error, undefined, JSON.stringify(answer.error));
       made.push(idOf(answer.url));
     }

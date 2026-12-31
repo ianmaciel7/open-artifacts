@@ -1,6 +1,6 @@
 // Making and sharing a template on the home page, in Chrome, against a daemon from source in its own temporary home, with
 // a stand-in for GitHub. Templates' "Make your own template" opens Make a template (Copy prompt off until a sentence is
-// written; the prompt holds the sentence, `/open-artifacts new-template` and the guide's address; "Set it up myself" opens
+// written; the prompt holds the sentence, `/open-handoff new-template` and the guide's address; "Set it up myself" opens
 // the New type form on a built-in type, whose head line comes back). Settings → Types: Export on the person's own template
 // downloads `<id>-<version>.zip` holding its folder, none on a built-in type; one that fails the share check shows what it
 // lacks and the prompt that fixes it. Its details in Templates export it too. "Install from a file or GitHub…" installs a
@@ -21,7 +21,7 @@ import { fakeGitHub } from './lib/fake-github.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 90000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -43,18 +43,18 @@ async function computer(root, github) {
   fs.writeFileSync(path.join(c.home, 'settings.json'), JSON.stringify({ homeWorkspace: c.workspace }));
   c.port = await freePort();
   const env = { ...process.env };
-  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', ...agents]) delete env[name];
+  for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS', 'OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', ...agents]) delete env[name];
   Object.assign(env, {
-    OPEN_ARTIFACTS_HOME: c.home,
-    OPEN_ARTIFACTS_USER_TYPES: c.types,
-    OPEN_ARTIFACTS_INSTALLED_TYPES: c.installed,
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-    OPEN_ARTIFACTS_PORT: String(c.port),
-    OPEN_ARTIFACTS_IDLE_MS: '0',
-    OPEN_ARTIFACTS_BROWSER: 'none',
-    OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
-    OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-    OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
+    OPEN_HANDOFF_HOME: c.home,
+    OPEN_HANDOFF_USER_TYPES: c.types,
+    OPEN_HANDOFF_INSTALLED_TYPES: c.installed,
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+    OPEN_HANDOFF_PORT: String(c.port),
+    OPEN_HANDOFF_IDLE_MS: '0',
+    OPEN_HANDOFF_BROWSER: 'none',
+    OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+    OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+    OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
   });
   c.env = env;
   return c;
@@ -68,7 +68,7 @@ async function startDaemon(c) {
   for (;;) {
     try {
       c.state = JSON.parse(fs.readFileSync(path.join(c.home, 'daemon.json'), 'utf8'));
-      const r = await fetch(`${c.state.url}/api/open-artifacts.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
+      const r = await fetch(`${c.state.url}/api/open-handoff.types`, { headers: { Authorization: `Bearer ${c.state.token}` } });
       if (r.ok) return;
     } catch {}
     if (c.child.exitCode !== null || Date.now() > end) throw new Error(`the daemon of ${c.root} did not start: ${stderr}`);
@@ -91,7 +91,7 @@ function writeTemplate(dir, id, { name, extra = {} }) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.writeFileSync(path.join(dir, file), text);
   };
-  write('artifact-type.json', `${JSON.stringify({ slug: id, uid: randomUUID(), name, title: name, description: 'A weekly note.', version: '0.1.0', skill: 'SKILL.md', base: 'docs', intents: ['weekly note'], when: 'The person asks for a weekly note.', engines: { openArtifacts: '>=1' }, license: 'MIT', author: { name: 'Test' } }, null, 2)}\n`);
+  write('artifact-type.json', `${JSON.stringify({ slug: id, uid: randomUUID(), name, title: name, description: 'A weekly note.', version: '0.1.0', skill: 'SKILL.md', base: 'docs', intents: ['weekly note'], when: 'The person asks for a weekly note.', engines: { openHandoff: '>=1' }, license: 'MIT', author: { name: 'Test' } }, null, 2)}\n`);
   write('SKILL.md', `---\nname: ${id}\ndescription: A weekly note.\n---\n\n# ${name}\n\n## Flow\n\n1. Ask for the week.\n`);
   write('starter/doc.md', '# This week\n\n- \n');
   for (const [file, text] of Object.entries(extra)) write(file, text);
@@ -101,7 +101,7 @@ describe('templates on the home page', { skip: browserOff || !findChrome() ? 'no
   const ctx = {};
   const shots = screenshots();
   // The not-ready export answers 422: expected, and said on the page.
-  const IGNORE = [/favicon\.ico/, /HTTP 422: .*open-artifacts\.types\.pack/];
+  const IGNORE = [/favicon\.ico/, /HTTP 422: .*open-handoff\.types\.pack/];
   const text = (page, selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? null`);
   /** A real click in the middle of the element `selector`, once it is there and has stopped moving. */
   const clickOn = async (page, selector) => {
@@ -136,8 +136,8 @@ describe('templates on the home page', { skip: browserOff || !findChrome() ? 'no
     // The official marketplace (in the settings by default), with nothing in it.
     const official = path.join(ctx.c.root, 'repos', 'official');
     fs.mkdirSync(official, { recursive: true });
-    fs.writeFileSync(path.join(official, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-artifacts', title: 'Open Artifacts', entries: [] }));
-    ctx.gh.push('openartifactsai/open-artifacts-templates', official);
+    fs.writeFileSync(path.join(official, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-handoff', title: 'Open Handoff', entries: [] }));
+    ctx.gh.push('ianmaciel7/open-handoff', official);
     await startDaemon(ctx.c);
     ctx.downloads = path.join(ctx.c.root, 'downloads');
     fs.mkdirSync(ctx.downloads, { recursive: true });
@@ -162,10 +162,10 @@ describe('templates on the home page', { skip: browserOff || !findChrome() ? 'no
       await page.type('Turn a podcast transcript into a two-part digest.');
       assert.ok(await page.waitFor("document.querySelector('[data-testid=make-template-copy]').disabled === false", 5000));
       const prompt = await text(page, '[data-testid=make-template-prompt]');
-      assert.ok(prompt.startsWith('Make me an Open Artifacts template: Turn a podcast transcript into a two-part digest.'), prompt);
-      assert.match(prompt, /\/open-artifacts new-template/);
+      assert.ok(prompt.startsWith('Make me an Open Handoff template: Turn a podcast transcript into a two-part digest.'), prompt);
+      assert.match(prompt, /\/open-handoff new-template/);
       assert.match(prompt, /reference\/new-template\.md/);
-      assert.match(prompt, /https:\/\/open-artifacts\.ai\/llms\/skills\/open-artifacts\/reference\/new-template\.md/);
+      assert.match(prompt, /https:\/\/open-handoff\.ai\/llms\/skills\/open-handoff\/reference\/new-template\.md/);
       assert.match(prompt, /types check <id> --for-share/);
       if (shots) await shots(page, 'make-template');
 
@@ -203,7 +203,7 @@ describe('templates on the home page', { skip: browserOff || !findChrome() ? 'no
       await clickOn(page, `${row('script-note')} [data-testid=type-export]`);
       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=type-export-not-ready]')", 10000), 'no dialog');
       assert.match(await text(page, '[data-testid=type-export-problems]'), /scripts/);
-      assert.match(await text(page, '[data-testid=type-export-fix-prompt]'), /open-artifacts types check script-note --for-share/);
+      assert.match(await text(page, '[data-testid=type-export-fix-prompt]'), /open-handoff types check script-note --for-share/);
       if (shots) await shots(page, 'export-not-ready');
       assert.equal(await nextDownload(ctx.downloads, seen, 2000), null, 'something was downloaded');
     } finally {

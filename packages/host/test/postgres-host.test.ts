@@ -63,7 +63,7 @@ describe('the host on Postgres', { skip: !server && 'OA_TEST_DATABASE_URL names 
   it('several processes may open an empty database at once: one of them migrates it', async () => {
     const empty = await realDatabase(server!);
     const database = parseDatabaseEnv({ OA_DATABASE_URL: empty });
-    const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-pg-'));
+    const dir = await mkdtemp(join(tmpdir(), 'open-handoff-pg-'));
     try {
       const opened = await Promise.all([1, 2, 3].map(() => openCatalog(dir, { signingKeys: ['k'.repeat(40)] }, database)));
       const user = await opened[0]!.catalog.createUser({ name: 'Ada' });
@@ -211,7 +211,7 @@ describe('the host on Postgres', { skip: !server && 'OA_TEST_DATABASE_URL names 
     };
 
     before(async () => {
-      dir = await mkdtemp(join(tmpdir(), 'open-artifacts-pg-hosts-'));
+      dir = await mkdtemp(join(tmpdir(), 'open-handoff-pg-hosts-'));
       await mkdir(join(dir, 'assets', 'editors'), { recursive: true });
       for (const page of [['shell', SHELL_BOOT_PLACEHOLDER], ['home', HOME_BOOT_PLACEHOLDER]] as const) {
         await mkdir(join(dir, 'ui', page[0]), { recursive: true });
@@ -232,7 +232,7 @@ describe('the host on Postgres', { skip: !server && 'OA_TEST_DATABASE_URL names 
       await until('the new one stands by', async () => (await health(port))?.body.standby === true);
       assert.equal((await health(port))!.status, 200);
       assert.equal((await health(old.port))!.body.standby, undefined);
-      const early = fetch(`http://127.0.0.1:${port}/api/open-artifacts.site`, { headers: { host: 'localhost:4900' } });
+      const early = fetch(`http://127.0.0.1:${port}/api/open-handoff.site`, { headers: { host: 'localhost:4900' } });
       await old.stop();
       const next = await starting;
       hosts.push(next);

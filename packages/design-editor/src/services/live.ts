@@ -8,11 +8,11 @@
  * snapshot and resume without losing state. Both paths invalidate pictures
  * on edits to the source, imported components, size or overrides.
  *
- * ?open_artifacts_live=all runs every frame, without snapshots.
+ * ?open_handoff_live=all runs every frame, without snapshots.
  */
 import { create } from 'zustand';
-import { intersects, type Rect } from '@openartifactsai/design-core';
-import { fontEmbedStats } from '@openartifactsai/export-kit';
+import { intersects, type Rect } from '@openhandoff/design-core';
+import { fontEmbedStats } from '@openhandoff/export-kit';
 import { ArtboardBootScheduler } from '../lib/boot-scheduler.ts';
 import {
   chooseMountedPreviews,
@@ -65,10 +65,10 @@ const SNAPSHOT_FONT_BYTES = 8 * 1024 * 1024;
 /** Frames kept, hidden, after their artboards stopped being live. */
 const MAX_RESTING = 16;
 
-/** `?open_artifacts_live=all`: every artboard live, no snapshots. */
+/** `?open_handoff_live=all`: every artboard live, no snapshots. */
 export const liveAll = (() => {
   try {
-    return new URLSearchParams(location.search).get('open_artifacts_live') === 'all';
+    return new URLSearchParams(location.search).get('open_handoff_live') === 'all';
   } catch {
     return false;
   }
@@ -624,7 +624,7 @@ export function startLive(motion?: MotionSource, snapshotReady?: (path: string) 
   recompute();
   schedule(SETTLE_MS);
   // For benchmarks and debugging (e2e/bench/canvas.mjs).
-  (globalThis as { __openArtifactsLive?: unknown }).__openArtifactsLive = () => ({
+  (globalThis as { __openHandoffLive?: unknown }).__openHandoffLive = () => ({
     live: [...useLive.getState().live],
     resting: [...useLive.getState().resting],
     warming: [...warming.keys()],

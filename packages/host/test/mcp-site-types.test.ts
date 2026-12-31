@@ -64,7 +64,7 @@ describe('MCP and the types published to the site', () => {
     assert.equal(poll.source, 'site');
     assert.equal(poll.published_by, 'Ada');
     assert.equal(poll.version, '1.2.0');
-    assert.equal(poll.type_url, 'open-artifacts://type/poll-kit');
+    assert.equal(poll.type_url, 'open-handoff://type/poll-kit');
     assert.match(String(poll.third_party_notice), /publisher/);
     const whiteboard = (bos.types as Array<Record<string, unknown>>).find((t) => t.id === 'whiteboard')!;
     assert.equal(whiteboard.third_party_notice, undefined, 'an installed type: no notice');
@@ -79,11 +79,11 @@ describe('MCP and the types published to the site', () => {
     assert.match(String(listing.next), /^No type was picked for you: the request names none exactly\. That does not mean none fits\./);
     assert.ok(!String(listing.next).includes('Do not make an artifact'));
     // The one chosen from it, by type; or named by the intent, whole.
-    for (const args of [{ type: 'poll-kit', intent: 'a poll people answer' }, { intent: 'poll-kit' }, { type: 'open-artifacts://type/poll-kit' }]) {
+    for (const args of [{ type: 'poll-kit', intent: 'a poll people answer' }, { intent: 'poll-kit' }, { type: 'open-handoff://type/poll-kit' }]) {
       const quick = await host.tool(boToken, 'Artifact', { action: 'quickstart', ...args });
       assert.equal((quick.recommended as Record<string, unknown>).id, 'poll-kit', JSON.stringify(args));
       assert.match(String((quick.recommended as Record<string, unknown>).third_party_notice), /publisher/);
-      assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-artifacts://type/poll-kit', title: '<name>' });
+      assert.deepEqual(quick.create, { action: 'publish', type_url: 'open-handoff://type/poll-kit', title: '<name>' });
       assert.equal(quick.catalog, undefined);
     }
     assert.equal(((await host.tool(boToken, 'Artifact', { action: 'quickstart', type: 'secret-kit' })).error as { code: string }).code, 'type_missing', 'private: unknown to another member');
@@ -107,7 +107,7 @@ describe('MCP and the types published to the site', () => {
   });
 
   it('makes an artifact of one: its uid in the folder, its SKILL.md as instructions after the notice', async () => {
-    const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/poll-kit', title: 'Lunch poll' });
+    const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/poll-kit', title: 'Lunch poll' });
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     assert.equal(made.source, 'site');
     assert.equal(made.published_by, 'Ada');
@@ -117,22 +117,22 @@ describe('MCP and the types published to the site', () => {
     const skill = instructions.indexOf('Write poll.json.');
     assert.ok(notice > 0 && skill > notice, 'the notice comes before the publisher\'s text');
     assert.ok(!instructions.includes('name: poll-kit'), 'without its front matter');
-    assert.deepEqual(scaffolded.at(-1), { id: String(made.url).replace('open-artifacts://artifact/', ''), type: 'poll-kit', typeUid: 'uid-poll', title: 'Lunch poll' });
-    const id = String(made.url).replace('open-artifacts://artifact/', '');
+    assert.deepEqual(scaffolded.at(-1), { id: String(made.url).replace('open-handoff://artifact/', ''), type: 'poll-kit', typeUid: 'uid-poll', title: 'Lunch poll' });
+    const id = String(made.url).replace('open-handoff://artifact/', '');
     assert.equal((await host.catalog.getArtifact(id))!.type, 'poll-kit');
     const audit = (await host.catalog.listAudit({ artifactId: id })).find((e) => e.action === 'artifact.create')!;
     assert.deepEqual(audit.detail, { type: 'poll-kit', via: 'mcp', typeUid: 'uid-poll', version: '1.2.0' });
     assert.match(await readFile(join(host.dataDir, 'artifacts', id, '.artifact.json'), 'utf8'), /poll-kit/);
-    const read = await host.tool(boToken, 'Artifact', { action: 'read', type_url: 'open-artifacts://type/poll-kit' });
+    const read = await host.tool(boToken, 'Artifact', { action: 'read', type_url: 'open-handoff://type/poll-kit' });
     assert.match(String(read.instructions), /Write poll\.json\./);
     assert.match(String(read.third_party_notice), /publisher/);
   });
 
   // Its address had never opened: these run on the frame engine, as a page does, whatever their id (#219).
   it('has a snapshot address of one, under the path the frame engine serves', async () => {
-    const type = await host.tool(boToken, 'Artifact', { action: 'read', type_url: 'open-artifacts://type/poll-kit' });
+    const type = await host.tool(boToken, 'Artifact', { action: 'read', type_url: 'open-handoff://type/poll-kit' });
     assert.deepEqual((type.actions as Array<{ name: string }>).map((a) => a.name), ['snapshot']);
-    const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/poll-kit', title: 'Dinner poll' });
+    const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/poll-kit', title: 'Dinner poll' });
     const look = await host.tool(boToken, 'Artifact', { action: 'call', url: made.url, name: 'snapshot' });
     assert.equal(look.error, undefined, JSON.stringify(look.error));
     assert.match(new URL(String(look.page_url)).pathname, /^\/page\/v1\./);
@@ -145,20 +145,20 @@ describe('MCP and the types published to the site', () => {
   });
 
   it('makes one of a link type by its id; a private one not its publisher\'s is unknown', async () => {
-    const link = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/link-kit', title: 'L' });
+    const link = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/link-kit', title: 'L' });
     assert.equal(link.error, undefined, JSON.stringify(link.error));
-    const secret = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/secret-kit', title: 'S' });
-    const unknown = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/nope-kit', title: 'S' });
+    const secret = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/secret-kit', title: 'S' });
+    const unknown = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/nope-kit', title: 'S' });
     assert.equal((secret.error as { code: string }).code, 'type_missing');
     assert.deepEqual(secret.error, { ...(unknown.error as object), message: (unknown.error as { message: string }).message.replace('nope-kit', 'secret-kit') });
   });
 
   it('a delisted type takes no new artifacts: not_granted to its publisher, unknown to others; not listed', async () => {
     await new SiteTypes(host.catalog.driver).delist('uid-poll');
-    const own = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/poll-kit', title: 'Again' });
+    const own = await host.tool(adaToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/poll-kit', title: 'Again' });
     assert.equal((own.error as { code: string }).code, 'not_granted');
     assert.match((own.error as { message: string }).message, /unpublished/);
-    const other = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/poll-kit', title: 'Again' });
+    const other = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/poll-kit', title: 'Again' });
     assert.equal((other.error as { code: string }).code, 'type_missing');
     assert.ok(!typeIds(await host.tool(adaToken, 'Artifact', { action: 'list', scope: 'types' })).includes('poll-kit'));
   });
@@ -166,9 +166,9 @@ describe('MCP and the types published to the site', () => {
   it('has no way to publish, change or unpublish a type', async () => {
     const before = await new SiteTypes(host.catalog.driver).byId('link-kit');
     for (const args of [
-      { action: 'delete', url: 'open-artifacts://type/link-kit' },
-      { action: 'publish', url: 'open-artifacts://type/link-kit', files: { 'index.html': 'x' } },
-      { action: 'update', type_url: 'open-artifacts://type/link-kit', visibility: 'site' },
+      { action: 'delete', url: 'open-handoff://type/link-kit' },
+      { action: 'publish', url: 'open-handoff://type/link-kit', files: { 'index.html': 'x' } },
+      { action: 'update', type_url: 'open-handoff://type/link-kit', visibility: 'site' },
     ]) {
       const result = await host.tool(adaToken, 'Artifact', args);
       assert.ok(result.error, JSON.stringify(args));
@@ -183,7 +183,7 @@ describe('MCP and the types published to the site', () => {
     delete host.services.siteTypes;
     try {
       assert.ok(!typeIds(await host.tool(boToken, 'Artifact', { action: 'list', scope: 'types' })).includes('link-kit'));
-      const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-artifacts://type/link-kit', title: 'L' });
+      const made = await host.tool(boToken, 'Artifact', { action: 'publish', type_url: 'open-handoff://type/link-kit', title: 'L' });
       assert.equal((made.error as { code: string }).code, 'type_missing');
     } finally {
       host.services.siteTypes = kept!;

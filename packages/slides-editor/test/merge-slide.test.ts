@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { configureDeck, isDirty, saveBatch, useDeck } from '../src/state/deck.ts';
-import { parseDeckIndex, setCellRuns, type TableNode } from '@openartifactsai/slides-core';
+import { parseDeckIndex, setCellRuns, type TableNode } from '@openhandoff/slides-core';
 
 const raw = '<section id="a"><!-- Keep --><table class="matrix"><tr><td>One</td><td>Two</td></tr></table></section>';
 const doc = () => useDeck.getState();

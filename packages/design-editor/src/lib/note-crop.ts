@@ -7,7 +7,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { cleanCrop, MAX_CROP_ZOOM, UNCROPPED, type NoteCrop } from '@openartifactsai/design-core';
+import { cleanCrop, MAX_CROP_ZOOM, UNCROPPED, type NoteCrop } from '@openhandoff/design-core';
 
 /** A number as CSS percent, at most 4 places. */
 function percent(value: number): string {

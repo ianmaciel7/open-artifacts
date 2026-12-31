@@ -1,7 +1,7 @@
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { type SyncStatus, cutWords } from '../sync/tab-sync.ts';
 import { KEPT_TRAY_WORDS } from './kept-words.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /**
  * `outdated`: the page's server no longer has the page open, and a reload saves what waits; `outdated_unkept`: the
@@ -27,8 +27,8 @@ export const BANNER_WORDS: Record<SaveBannerKind, string> = {
   unsaved: uiText('Some edits aren’t saved. They’re only on this page, so keep it open.'),
   stopped:
     uiText('Saving has stopped. Your recent edits are only on this page, and reloading may lose or change some of them. Copy what you need, then reload.'),
-  outdated: uiText('This page is out of date, so it can’t save: Open Artifacts restarted or closed this doc. Reload to keep editing. Edits that weren’t saved are kept in this browser and saved after the reload.'),
-  outdated_unkept: uiText('This page is out of date, so it can’t save: Open Artifacts restarted or closed this doc. Your recent edits are only on this page. Copy what you need, then reload.'),
+  outdated: uiText('This page is out of date, so it can’t save: Open Handoff restarted or closed this doc. Reload to keep editing. Edits that weren’t saved are kept in this browser and saved after the reload.'),
+  outdated_unkept: uiText('This page is out of date, so it can’t save: Open Handoff restarted or closed this doc. Your recent edits are only on this page. Copy what you need, then reload.'),
 };
 
 export const RELOAD_WORDS = { title: uiText('Reload this page?'), description: uiText('What it shows now may not come back. Copy what you need first.') };

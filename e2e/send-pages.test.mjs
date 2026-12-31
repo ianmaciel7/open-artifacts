@@ -169,11 +169,11 @@ describe('sending a doc from the pages', { skip: skip() }, () => {
     ctx.cover = path.join(root, 'cover.png');
     fs.writeFileSync(ctx.cover, png([40, 110, 90], { width: 900, height: 383 }));
     ctx.services = await startFakeSendServices();
-    ctx.daemon = await startDocsDaemon({ root: path.join(root, 'daemon'), work, env: { ...ctx.services.env, OPEN_ARTIFACTS_OFFICIAL_SITE_URL: 'http://127.0.0.1:9' } });
+    ctx.daemon = await startDocsDaemon({ root: path.join(root, 'daemon'), work, env: { ...ctx.services.env, OPEN_HANDOFF_OFFICIAL_SITE_URL: 'http://127.0.0.1:9' } });
     ctx.origin = new URL(JSON.parse(fs.readFileSync(path.join(ctx.daemon.home, 'daemon.json'), 'utf8')).url).origin;
     ctx.pictures = await ctx.daemon.adopt(path.join(work, 'pictures'));
     ctx.words = await ctx.daemon.adopt(path.join(work, 'words'));
-    const deck = await ctx.daemon.command(['artifact', J({ action: 'publish', type_url: 'open-artifacts://type/slides', title: 'A deck', open: 'never' })]);
+    const deck = await ctx.daemon.command(['artifact', J({ action: 'publish', type_url: 'open-handoff://type/slides', title: 'A deck', open: 'never' })]);
     ctx.deck = /art_[0-9a-z]+/.exec(deck)?.[0];
     assert.ok(ctx.deck, deck);
     ctx.browser = await launch({ width: 1280, height: 1000 });
@@ -216,7 +216,7 @@ describe('sending a doc from the pages', { skip: skip() }, () => {
     await fill('feishu', { 'App ID': feishu.appId, 'App Secret': feishu.appSecret });
     await clickOn('[data-send-save]');
     assert.ok(await has(`${target('feishu')} [data-send-callback]`), await textOf('[data-testid=send-targets]'));
-    assert.match(await textOf(`${target('feishu')} [data-send-callback]`), /http:\/\/localhost:\d+\/api\/open-artifacts\.send\.callback/);
+    assert.match(await textOf(`${target('feishu')} [data-send-callback]`), /http:\/\/localhost:\d+\/api\/open-handoff\.send\.callback/);
     await signIn('google', google);
     assert.ok((await textOf(target('google'))).includes(google.state.email));
     await signIn('feishu', feishu);
@@ -314,7 +314,7 @@ describe('sending a doc from the pages', { skip: skip() }, () => {
   it('lets an agent send to Google Docs once the person turns that on, and no longer once it is off', T, async () => {
     const { google } = ctx.services;
     const asAgent = async (args, refused = false) => {
-      const said = await ctx.daemon.command(['artifact', J({ action: 'call', url: `open-artifacts://artifact/${ctx.words}`, name: 'send', args })], undefined, { refused });
+      const said = await ctx.daemon.command(['artifact', J({ action: 'call', url: `open-handoff://artifact/${ctx.words}`, name: 'send', args })], undefined, { refused });
       seen.push(said);
       return refused ? said : JSON.parse(said);
     };

@@ -20,7 +20,7 @@ describe('toolLoading', () => {
     assert.deepEqual(said, [
       'the setting loading: "lazy" is not one of always, on-demand',
       'the setting loading: true is not one of always, on-demand',
-      'OPEN_ARTIFACTS_LOADING: "never" is not one of always, on-demand',
+      'OPEN_HANDOFF_LOADING: "never" is not one of always, on-demand',
     ]);
   });
 });

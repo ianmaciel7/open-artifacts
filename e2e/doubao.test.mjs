@@ -1,12 +1,12 @@
 // The Doubao Work (豆包工作) plugin, as a person uploads it and Doubao runs it: the light skill the skill build writes
-// (`skills/open-artifacts/vendor/agent-plugins/doubao/`, the same files as `dist/plugins/doubao/`), zipped the way
+// (`skills/open-handoff/vendor/agent-plugins/doubao/`, the same files as `dist/plugins/doubao/`), zipped the way
 // `scripts/build-plugins.mjs` zips it, then installed where Doubao copies a skill (a folder whose path has a space) and
-// run as Doubao runs a command: `node "<skill>/scripts/open-artifacts.mjs" …` in a task folder, with Doubao's
-// variables. The runtime it downloads is this build's `@openartifactsai/cli` (the built skill, `npm pack`ed) on a fake
+// run as Doubao runs a command: `node "<skill>/scripts/open-handoff.mjs" …` in a task folder, with Doubao's
+// variables. The runtime it downloads is this build's `@openhandoff/cli` (the built skill, `npm pack`ed) on a fake
 // npm registry on 127.0.0.1; no test reaches the network.
 //
 //  (a) The ZIP Doubao takes: within its limits (size, entries, file size), `plugin.json` with the `com.doubao` texts
-//      and a 512×512 icon, `skills/open-artifacts/` with SKILL.md (front matter Doubao takes, the quoted command line),
+//      and a 512×512 icon, `skills/open-handoff/` with SKILL.md (front matter Doubao takes, the quoted command line),
 //      `reference/new-template.md`, `reference/new-type.md` and the launcher; no checker problem. The ZIP `build-plugins.mjs` wrote is checked too
 //      when it is there.
 //  (b) `runtime-path` with nothing installed: no runtime, and where the first call would download it from; nothing is
@@ -37,13 +37,13 @@ import { writeNoteType } from './lib/sample-pages.mjs';
 import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 300000 };
-const SKILL = path.join(repoRoot, 'skills', 'open-artifacts');
+const SKILL = path.join(repoRoot, 'skills', 'open-handoff');
 const BUILT = path.join(SKILL, 'vendor', 'agent-plugins', 'doubao');
-const LAUNCHER = path.join('skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs');
+const LAUNCHER = path.join('skills', 'open-handoff', 'scripts', 'open-handoff.mjs');
 
 /** Why this suite cannot run here, or false. */
 function skipReason() {
-  const needed = ['vendor/open-artifacts.mjs', 'vendor/runtime.json', 'vendor/shell', `vendor/agent-plugins/doubao/${LAUNCHER.split(path.sep).join('/')}`];
+  const needed = ['vendor/open-handoff.mjs', 'vendor/runtime.json', 'vendor/shell', `vendor/agent-plugins/doubao/${LAUNCHER.split(path.sep).join('/')}`];
   const missing = needed.filter(f => !fs.existsSync(path.join(SKILL, f)));
   return missing.length ? `the skill folder is not built (npm run build, node scripts/build-skill.mjs): no ${missing.join(', ')}` : false;
 }
@@ -69,10 +69,10 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
     ctx.userHome = path.join(root, 'user home');
     ctx.home = path.join(root, 'oa-home');
     // Where Doubao copies a personal plugin's skill, and a task folder.
-    ctx.skill = path.join(ctx.userHome, 'Library', 'Application Support', 'DoubaoWork', 'Default', '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-artifacts');
+    ctx.skill = path.join(ctx.userHome, 'Library', 'Application Support', 'DoubaoWork', 'Default', '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-handoff');
     ctx.task = path.join(ctx.userHome, 'DoubaoWork', 'chats', '2026-12-08', 'e2e-task');
     fs.mkdirSync(ctx.task, { recursive: true });
-    ctx.launcher = path.join(ctx.skill, 'scripts', 'open-artifacts.mjs');
+    ctx.launcher = path.join(ctx.skill, 'scripts', 'open-handoff.mjs');
     // A static user type, so making an artifact needs no type server.
     const types = path.join(root, 'types');
     writeNoteType(types, 'recipe');
@@ -82,20 +82,20 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
     ctx.runtime = packRuntime(tmpDir('doubao-npm'));
     ctx.registry = await startRegistry(ctx.runtime);
     const env = { ...process.env };
-    for (const name of Object.keys(env)) if (/^OPEN_ARTIFACTS?_/.test(name) || /^npm_/i.test(name) || name.startsWith('NODE_')) delete env[name];
+    for (const name of Object.keys(env)) if (/^OPEN_HANDOFF?_/.test(name) || /^npm_/i.test(name) || name.startsWith('NODE_')) delete env[name];
     ctx.env = {
       ...env,
       HOME: ctx.userHome,
       USERPROFILE: ctx.userHome,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(root, 'OpenArtifacts'),
-      OPEN_ARTIFACTS_REGISTRY: ctx.registry.url,
-      OPEN_ARTIFACTS_MACHINE_POLICY: path.join(root, 'no-policy.json'),
-      OPEN_ARTIFACTS_USER_TYPES: types,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_PORT: String(await freePort()),
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_HOME_WORKSPACE: path.join(root, 'OpenHandoff'),
+      OPEN_HANDOFF_REGISTRY: ctx.registry.url,
+      OPEN_HANDOFF_MACHINE_POLICY: path.join(root, 'no-policy.json'),
+      OPEN_HANDOFF_USER_TYPES: types,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_PORT: String(await freePort()),
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
       // What Doubao Work sets in a local task's commands.
       DOUBAO_OFFICE_AGENT_NAME: 'doubao_moa',
       DOUBAO_SANDBOX_TYPE: 'Local',
@@ -122,24 +122,24 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
     assert.ok(zip.length <= DOUBAO_LIMITS.zipBytes && entries.length <= DOUBAO_LIMITS.entries);
     assert.ok(entries.every(e => e.size <= DOUBAO_LIMITS.fileBytes));
     const names = entries.map(e => e.name);
-    for (const name of ['plugin.json', 'com.doubao/assets/plugin-icon.png', 'skills/open-artifacts/SKILL.md', 'skills/open-artifacts/reference/new-template.md', 'skills/open-artifacts/reference/new-type.md', 'skills/open-artifacts/scripts/open-artifacts.mjs']) assert.ok(names.includes(name), `${name} in ${names.join(', ')}`);
+    for (const name of ['plugin.json', 'com.doubao/assets/plugin-icon.png', 'skills/open-handoff/SKILL.md', 'skills/open-handoff/reference/new-template.md', 'skills/open-handoff/reference/new-type.md', 'skills/open-handoff/scripts/open-handoff.mjs']) assert.ok(names.includes(name), `${name} in ${names.join(', ')}`);
     assert.ok(!names.some(n => /(^|\/)(src|test|hooks|node_modules)\//.test(n) || n.endsWith('.ts') || /^README(\.zh-CN)?\.md$/.test(n)), names.join(', '));
     const read = name => unpackEntrySync(zip, entries.find(e => e.name === name), DOUBAO_LIMITS.fileBytes);
     assert.equal(JSON.parse(read('plugin.json').toString('utf8')).version, version);
-    const skill = read('skills/open-artifacts/SKILL.md').toString('utf8');
+    const skill = read('skills/open-handoff/SKILL.md').toString('utf8');
     const front = readFrontmatter(skill);
-    assert.equal(front.values.get('name'), 'open-artifacts');
-    assert.equal(front.values.get('metadata').get('generated-by'), `open-artifacts ${version}`);
-    assert.ok(skill.includes(`node "<skill>/scripts/open-artifacts.mjs" artifact '{"action":"list","scope":"types"}'`));
-    const launcher = read('skills/open-artifacts/scripts/open-artifacts.mjs');
+    assert.equal(front.values.get('name'), 'open-handoff');
+    assert.equal(front.values.get('metadata').get('generated-by'), `open-handoff ${version}`);
+    assert.ok(skill.includes(`node "<skill>/scripts/open-handoff.mjs" artifact '{"action":"list","scope":"types"}'`));
+    const launcher = read('skills/open-handoff/scripts/open-handoff.mjs');
     assert.ok(launcher.length < 200_000, `the launcher is ${launcher.length} bytes`);
     assert.ok(!/from ['"](?!node:)[^'"]+['"]/.test(launcher.toString('utf8')), 'the launcher imports Node built-ins only');
     // The ZIP the plugins build wrote, when there is one, passes too.
     const dist = path.join(repoRoot, 'dist', 'plugins', DOUBAO_ZIP_NAME);
     if (fs.existsSync(dist)) assert.deepEqual(doubaoZipProblems(fs.readFileSync(dist)), [], dist);
     // Installed as Doubao installs a personal plugin: its skill folder copied to the app's skills.
-    for (const entry of entries.filter(e => e.name.startsWith('skills/open-artifacts/'))) {
-      const file = path.join(ctx.skill, ...entry.name.slice('skills/open-artifacts/'.length).split('/'));
+    for (const entry of entries.filter(e => e.name.startsWith('skills/open-handoff/'))) {
+      const file = path.join(ctx.skill, ...entry.name.slice('skills/open-handoff/'.length).split('/'));
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, unpackEntrySync(zip, entry, DOUBAO_LIMITS.fileBytes));
     }
@@ -157,10 +157,10 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
   });
 
   it('(c) downloads turned off for the computer: refused, with how to install by hand', T, async () => {
-    const r = await launch(['artifact', '{"action":"list","scope":"types"}'], { extra: { OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off' } });
+    const r = await launch(['artifact', '{"action":"list","scope":"types"}'], { extra: { OPEN_HANDOFF_RUNTIME_UPDATE: 'off' } });
     assert.equal(r.code, 1);
-    assert.ok(r.stderr.includes(`npm install -g @openartifactsai/cli@${version}`), r.stderr);
-    assert.match(r.stderr, /Open Artifacts Desktop/);
+    assert.ok(r.stderr.includes(`npm install -g @openhandoff/cli@${version}`), r.stderr);
+    assert.match(r.stderr, /Open Handoff Desktop/);
     assert.deepEqual(ctx.registry.requests, []);
     assert.ok(!fs.existsSync(path.join(ctx.home, 'runtime', version)));
   });
@@ -168,9 +168,9 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
   it('(d) the first call downloads this version, verifies it and runs it as harness doubao', T, async () => {
     const r = await launch(['artifact', '{"action":"list","scope":"types"}']);
     assert.equal(r.code, 0, `${r.stdout}\n${r.stderr}`);
-    assert.match(r.stderr, new RegExp(`正在下载 Open Artifacts 运行时 ${version.replace(/\./g, '\\.')}`));
+    assert.match(r.stderr, new RegExp(`正在下载 Open Handoff 运行时 ${version.replace(/\./g, '\\.')}`));
     assert.match(r.stderr, /已装好（sha512 已核对）/);
-    assert.deepEqual(ctx.registry.requests, ['/@openartifactsai%2fcli', '/tarballs/cli.tgz']);
+    assert.deepEqual(ctx.registry.requests, ['/@openhandoff%2fcli', '/tarballs/cli.tgz']);
     const installed = path.join(ctx.home, 'runtime', version);
     const record = JSON.parse(fs.readFileSync(path.join(installed, '.install.json'), 'utf8'));
     assert.equal(record.integrity, ctx.runtime.integrity);
@@ -185,7 +185,7 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
   });
 
   it('(e) an artifact made in a Doubao task goes in the task folder and belongs to the task', T, async () => {
-    const made = await artifact({ action: 'publish', type_url: 'open-artifacts://type/note', title: 'Doubao note', open: 'never' });
+    const made = await artifact({ action: 'publish', type_url: 'open-handoff://type/note', title: 'Doubao note', open: 'never' });
     assert.ok(made.root.startsWith(path.join(ctx.task, 'artifacts') + path.sep), `in the task folder: ${made.root}`);
     const listed = await artifact({ action: 'list' });
     const mine = listed.artifacts.find(a => a.url === made.url);
@@ -207,7 +207,7 @@ describe('Doubao Work plugin: the ZIP, the launcher and the runtime it downloads
   });
 
   it('(g) run from the skill folder, the skill folder is not a workspace', T, async () => {
-    const made = await artifact({ action: 'publish', type_url: 'open-artifacts://type/note', title: 'From the skill folder', open: 'never' }, { cwd: ctx.skill });
+    const made = await artifact({ action: 'publish', type_url: 'open-handoff://type/note', title: 'From the skill folder', open: 'never' }, { cwd: ctx.skill });
     assert.ok(!made.root.startsWith(ctx.skill + path.sep), `not in the skill folder: ${made.root}`);
   });
 });

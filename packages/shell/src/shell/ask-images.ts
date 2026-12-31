@@ -4,7 +4,7 @@
  * these rules only spare a pointless upload and say why a file stayed out.
  */
 
-import { ASK_ATTACHMENT_BYTES, ASK_ATTACHMENT_MAX, isAskAttachmentType } from '@openartifactsai/protocol';
+import { ASK_ATTACHMENT_BYTES, ASK_ATTACHMENT_MAX, isAskAttachmentType } from '@openhandoff/protocol';
 import type { MessageKey } from '../lib/i18n.ts';
 
 /** What the box says of the files it did not take. */

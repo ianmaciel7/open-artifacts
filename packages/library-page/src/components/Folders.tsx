@@ -10,9 +10,9 @@
  * the pointer is over it. A drop where it cannot go says why; where it is already, nothing. Touch and the keyboard
  * have Move to.
  */
-import { FOLDER_DESCRIPTION_MAX, FOLDER_FOLLOWS, folderName, type FolderFollow, type FolderLimits } from '@openartifactsai/protocol';
+import { FOLDER_DESCRIPTION_MAX, FOLDER_FOLLOWS, folderName, type FolderFollow, type FolderLimits } from '@openhandoff/protocol';
 import { type CSSProperties, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { FolderMovePreview } from '@openartifactsai/protocol';
+import type { FolderMovePreview } from '@openhandoff/protocol';
 import { accessWords, folderActs, previewWords, type FolderAccess } from '../access.ts';
 import { usePageEnv } from '../env.tsx';
 import { folderCells, folderIndex, folderLabel, moveOptions, NAME_PROBLEMS, placeOf, refusalOf, refusalWords, type Cell, type MoveOption, type MoveSubject } from '../folders.ts';

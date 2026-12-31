@@ -10,7 +10,7 @@
  */
 
 import { TABLE_RADIUS } from '../export/look.ts';
-import { CLAIM_FADE_MS, elementBounds, elementLayoutBox, shownTurn, unionBounds, type BoardElement, type Box, type ElementMeasures } from '@openartifactsai/whiteboard-core';
+import { CLAIM_FADE_MS, elementBounds, elementLayoutBox, shownTurn, unionBounds, type BoardElement, type Box, type ElementMeasures } from '@openhandoff/whiteboard-core';
 import { useTurn } from '../services/agent-turn.ts';
 import { useAsk } from '../state/ask.ts';
 import { useBoard } from '../state/board.ts';

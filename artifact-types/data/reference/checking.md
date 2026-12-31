@@ -11,7 +11,7 @@ dashboard drops or ignores what it can't use.
 
 The page first really runs in the dashboard the person has open, and only three documents in their own corner of
 the store, `data/users/owner`, tell you how it went: `check`, `runs` and, while your turn runs, `page`, which holds
-what it shows as HTML ("The page as it shows" in `reference/features.md`). Read them with `open-artifacts read-db
+what it shows as HTML ("The page as it shows" in `reference/features.md`). Read them with `open-handoff read-db
 <root> data/users/owner`, or ArtifactData `list` of collection `data/users/owner`. They tell of the owner's page
 alone: what other readers' pages did can't be read, so its absence says nothing of them. A fault you haven't read
 about is one they will find. So look before you hand over, and again as often as it helps, until you judge the
@@ -19,7 +19,7 @@ page good or a fix changes nothing.
 
 ## `check`
 
-Separate the file check from the browser's report. Run `open-artifacts check <root> --json` and look for
+Separate the file check from the browser's report. Run `open-handoff check <root> --json` and look for
 `pageCheck` beside `findings`. A first visit while no agent turn is active keeps a report only on failure.
 A clean first visit can clear a previous failure. A null status by itself cannot establish that anyone saw
 the latest version. After a change, keep the tab visible for about ten seconds and check again. A `stale`

@@ -13,16 +13,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { createHarness, readDaemon, type Harness } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon, type Harness } from '@openhandoff/harness-kit';
 import { alive } from '../src/lifeline.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 const KIT = new URL('../../harness-kit/src/index.ts', import.meta.url).href;
 
 function setup(): { home: string; env: NodeJS.ProcessEnv } {
-  const home = tempDir('open-artifacts-end-with-app-');
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(home, 'user'), OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_PORT: '0' };
-  delete env.OPEN_ARTIFACTS_DAEMON_BIN;
+  const home = tempDir('open-handoff-end-with-app-');
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(home, 'user'), OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_PORT: '0' };
+  delete env.OPEN_HANDOFF_DAEMON_BIN;
   return { home, env };
 }
 
@@ -94,7 +94,7 @@ test('without endWithApp the daemon outlives the app', { timeout: 90_000 }, asyn
   let app: ChildProcess | undefined;
   try {
     // A value the app itself inherited (it runs under a daemon of another app) is not handed on.
-    const started = await startApp(home, { ...env, OPEN_ARTIFACTS_APP_PID: '999999999' }, false);
+    const started = await startApp(home, { ...env, OPEN_HANDOFF_APP_PID: '999999999' }, false);
     app = started.app;
     await kill(app);
     await new Promise((done) => setTimeout(done, 2500));

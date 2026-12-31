@@ -15,7 +15,7 @@
  *   nothing on the slide counts for nothing.
  */
 
-import { findById, nodeText, type BuildPieces, type BuildSpec, type NodeTiming, type Slide, type SlideNode, type TimingEffect } from '@openartifactsai/slides-core';
+import { findById, nodeText, type BuildPieces, type BuildSpec, type NodeTiming, type Slide, type SlideNode, type TimingEffect } from '@openhandoff/slides-core';
 import { endOpacity, parseAnimations, startingEntrance, type Animation, type Keyframes } from './motion.ts';
 
 /** What starts a build. Without an order it takes the next number in the document. */

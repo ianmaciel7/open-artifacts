@@ -1,6 +1,6 @@
 /** The question under pasted words that may be Markdown: format them, or leave them. */
-import { cn } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { cn } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { type ReactNode, useRef } from 'react';
 import type { EditorView } from 'prosemirror-view';
 import { useDocs } from '../app/store.ts';

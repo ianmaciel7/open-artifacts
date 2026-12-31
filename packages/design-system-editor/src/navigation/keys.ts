@@ -1,7 +1,7 @@
 /** Keyboard shortcuts of the page. */
 
-import { isApplePlatform, isTextField } from '@openartifactsai/editor-kit';
-import { COMMITTED_FIELD_ATTRIBUTE, isComposingKey, shortcutLetter } from '@openartifactsai/ui';
+import { isApplePlatform, isTextField } from '@openhandoff/editor-kit';
+import { COMMITTED_FIELD_ATTRIBUTE, isComposingKey, shortcutLetter } from '@openhandoff/ui';
 import { stepHistory } from '../history/announce.ts';
 import { useView } from '../app/view.ts';
 import { explainReadOnly } from '../sync/transfer.ts';

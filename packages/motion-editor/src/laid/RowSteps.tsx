@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { useTimelineSeams } from '../timeline/lanes.ts';
 import { LAID_ROWS_LANE, canRowMove, moveRow } from './rows.ts';
 import { useLaidRecord, useLaidUi } from './state.ts';

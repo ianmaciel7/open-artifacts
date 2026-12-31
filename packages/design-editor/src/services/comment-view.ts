@@ -1,4 +1,4 @@
-import type { BoardEntry, Canvas, Rect } from '@openartifactsai/design-core';
+import type { BoardEntry, Canvas, Rect } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView, type Camera } from '../state/view.ts';
 import { previewScale } from '../lib/touch.ts';

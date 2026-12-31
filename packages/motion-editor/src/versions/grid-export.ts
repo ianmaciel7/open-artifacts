@@ -1,7 +1,7 @@
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/labels.ts';
-import { sameFilmView, type FilmView } from '@openartifactsai/motion-core';
+import { sameFilmView, type FilmView } from '@openhandoff/motion-core';
 import { openExport } from '../export/run.ts';
 import { useFilm } from '../stores/film.ts';
 import { arrived, SAME_FILM_MS } from './grid.ts';

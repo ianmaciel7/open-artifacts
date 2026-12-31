@@ -26,8 +26,8 @@ describe('docs in Chrome: small things', { skip: chromeSkip() || (!built && 'doc
 
   before(async () => {
     const { dir } = install(typePath('docs'), 'docs');
-    docs = cli(dir, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmpDir('docs-polish-state'), 'state'), HOME: tmpDir('docs-polish-home'), OPEN_ARTIFACTS_USER: 'E2E' });
-    browser = await launch({ width: 1280, height: 900, initialStorage: { 'open-artifacts.docs.wide-tip-done': '1' } });
+    docs = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('docs-polish-state'), 'state'), HOME: tmpDir('docs-polish-home'), OPEN_HANDOFF_USER: 'E2E' });
+    browser = await launch({ width: 1280, height: 900, initialStorage: { 'open-handoff.docs.wide-tip-done': '1' } });
   });
 
   after(async () => {
@@ -38,7 +38,7 @@ describe('docs in Chrome: small things', { skip: chromeSkip() || (!built && 'doc
 
   /** What a case asks of an open doc. */
   function handle(page, root, tab) {
-    const inDoc = expression => page.evaluate(`((document, window, getSelection) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow, () => frame.contentWindow.getSelection()])(document.querySelector('iframe[name="open-artifacts-shell"]')))`);
+    const inDoc = expression => page.evaluate(`((document, window, getSelection) => (${expression}))(...(frame => [frame.contentDocument, frame.contentWindow, () => frame.contentWindow.getSelection()])(document.querySelector('iframe[name="open-handoff-shell"]')))`);
     const doc = {
       page,
       root,
@@ -609,7 +609,7 @@ describe('docs in Chrome: small things', { skip: chromeSkip() || (!built && 'doc
     await doc.saves(/First line\. More/);
     await pause(4000);
     assert.equal(await doc.inDoc(`!!document.querySelector('[data-testid="table-tip"]')`), false, 'the tip came up');
-    assert.equal(await doc.inDoc(`window.localStorage.getItem('open-artifacts.docs.table-tip-done')`), null);
+    assert.equal(await doc.inDoc(`window.localStorage.getItem('open-handoff.docs.table-tip-done')`), null);
     assert.deepEqual(doc.page.problems, []);
   });
 
@@ -617,12 +617,12 @@ describe('docs in Chrome: small things', { skip: chromeSkip() || (!built && 'doc
     const work = tmpDir('docs-polish-self');
     const root = path.join(work, 'doc');
     const born = await docs.json(['create', root, JSON.stringify({ name: 'Self', doc: { markdown: 'First words.' } })]);
-    const daemon = await startDocsDaemon({ root: path.join(work, 'daemon'), work, env: { OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}` } });
+    const daemon = await startDocsDaemon({ root: path.join(work, 'daemon'), work, env: { OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}` } });
     try {
       const id = await daemon.adopt(root);
       const { origin } = new URL(JSON.parse(fs.readFileSync(path.join(daemon.home, 'daemon.json'), 'utf8')).url);
       const address = `${origin}/a/${id}`;
-      await docs.json(['update', root, JSON.stringify({ tab: born.lids.f, ops: [{ op: 'insert', target: { kind: 'root' }, source: { markdown: `[this doc](open-artifacts://artifact/${id}), [its tab](${address}#${born.lids.f}), [its page](${address}) and [another](${origin}/a/art_0000000000)` } }] })]);
+      await docs.json(['update', root, JSON.stringify({ tab: born.lids.f, ops: [{ op: 'insert', target: { kind: 'root' }, source: { markdown: `[this doc](open-handoff://artifact/${id}), [its tab](${address}#${born.lids.f}), [its page](${address}) and [another](${origin}/a/art_0000000000)` } }] })]);
       const page = await browser.load(address, { ready: `document.querySelector('.doc-text a')`, ignore: [/\/favicon\.ico$/, /art_0000000000/] });
       const opened = async () => (await page.evaluateAll('window.opened')).find(Array.isArray);
       await page.evaluateAll(`if (document.querySelector('.doc-text')) { window.opened = []; window.open = href => { window.opened.push(href); return null; }; }`);

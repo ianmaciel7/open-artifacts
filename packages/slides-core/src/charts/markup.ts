@@ -1,6 +1,6 @@
 /** `<x-chart>` as markup: its attributes, the `<table>` of its data, and what is wrong with them. */
 
-import { attributeValue, elementChildren, escapeAttribute, escapeText, walkElements, type HtmlElement, type HtmlNode } from '@openartifactsai/dc/html';
+import { attributeValue, elementChildren, escapeAttribute, escapeText, walkElements, type HtmlElement, type HtmlNode } from '@openhandoff/dc/html';
 import { LIMITS } from '../limits.ts';
 import { cutText, oneLine } from '../text.ts';
 import { readAmountColumns } from './amounts.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { parseDeckIndex } from '@openartifactsai/slides-core';
+import { parseDeckIndex } from '@openhandoff/slides-core';
 import { onHistoryMove } from '../src/lib/history-moves.ts';
 import { useDeck } from '../src/state/deck.ts';
 

@@ -1,6 +1,6 @@
 // The Shell's Ask pane on an artifact whose owner session runs on hooks alone (no adapter): a real daemon
-// (`open-artifacts daemon run`, from source, a temporary OPEN_ARTIFACTS_HOME on a free port) with the built Page type,
-// in the Shell, in Chrome. The session's hooks run through the command line (`open-artifacts hook`), as its app runs
+// (`open-handoff daemon run`, from source, a temporary OPEN_HANDOFF_HOME on a free port) with the built Page type,
+// in the Shell, in Chrome. The session's hooks run through the command line (`open-handoff hook`), as its app runs
 // them.
 //
 // 2026-12-07: a message sent from the Ask pane showed twice, and the agent's reply under each, also after a reload.
@@ -28,12 +28,12 @@ import { findChrome, launch } from './lib/browser.mjs';
 import { until } from './lib/http.mjs';
 import { browserOff, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HARNESS = 'claude-code';
 const SESSION = 'ask-reply-1';
-const WORDS = 'Rename the brand to Open Artifacts';
-const REPLY = 'Renamed the brand to **Open Artifacts** in the title and the footer.';
+const WORDS = 'Rename the brand to Open Handoff';
+const REPLY = 'Renamed the brand to **Open Handoff** in the title and the footer.';
 
 function skip() {
   if (browserOff || !findChrome()) return 'no browser (E2E_BROWSER=0 or no Chrome)';
@@ -163,7 +163,7 @@ const EDITORS = [
 describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip() }, () => {
   const ctx = {};
 
-  /** Runs `open-artifacts hook <event>` as the session's app does, with `input` on stdin; its output, parsed. */
+  /** Runs `open-handoff hook <event>` as the session's app does, with `input` on stdin; its output, parsed. */
   const hook = (event, input) => {
     const run = spawnSync(process.execPath, [CLI, 'hook', event, '--harness', HARNESS], { env: ctx.env, cwd: ctx.workspace, input: JSON.stringify({ session_id: SESSION, cwd: ctx.workspace, hook_event_name: event, ...input }), encoding: 'utf8', timeout: 30000 });
     assert.equal(run.status, 0, `hook ${event}: ${run.stderr}`);
@@ -173,7 +173,7 @@ describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip(
   /** An Artifact tool call as the session (`tools.call`, as the command line makes it). */
   const call = async args => {
     const daemon = JSON.parse(fs.readFileSync(path.join(ctx.home, 'daemon.json'), 'utf8'));
-    const res = await fetch(`${daemon.url}/api/open-artifacts.tools.call`, {
+    const res = await fetch(`${daemon.url}/api/open-handoff.tools.call`, {
       method: 'POST',
       headers: { authorization: `Bearer ${daemon.token}`, 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Artifact', arguments: args, caller: { harness: HARNESS, session: SESSION, workspace: ctx.workspace } }),
@@ -193,13 +193,13 @@ describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip(
     for (const type of ['page', ...EDITORS.map(e => e.type).filter(type => !skipFor(type))]) fs.cpSync(typePath(type), path.join(builtin, type), { recursive: true });
     ctx.env = {
       ...process.env,
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: user,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: user,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
     };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_DAEMON_BIN', 'OPEN_ARTIFACTS_WAKE_MERGE_MS']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_DAEMON_BIN', 'OPEN_HANDOFF_WAKE_MERGE_MS']) delete ctx.env[name];
     const port = await freePort();
     assert.notEqual(port, 4800);
     ctx.daemonOut = '';
@@ -225,7 +225,7 @@ describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip(
   });
 
   it('(a) shows a sent message once, (b) the reply once under it, (c) and the same after a reload', { timeout: 120000 }, async () => {
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Brand page', open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Brand page', open: 'never' });
     const page = await ctx.browser.load(made.view_url, { ready: `Boolean(${ASK_BUTTON})` });
     try {
       await openPane(page);
@@ -267,7 +267,7 @@ describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip(
       now = await pane(page);
       assert.equal(now.sent.length, 1, `the message shows ${now.sent.length} times: ${JSON.stringify(now.sent)}`);
       assert.equal(now.replies.length, 1, `the reply shows ${now.replies.length} times`);
-      assert.ok(now.replies[0].includes('Renamed the brand to Open Artifacts'), `the reply reads ${JSON.stringify(now.replies[0])}`);
+      assert.ok(now.replies[0].includes('Renamed the brand to Open Handoff'), `the reply reads ${JSON.stringify(now.replies[0])}`);
       assert.ok(now.sent[0].includes('handled'), `the message says ${JSON.stringify(now.sent[0])}`);
 
       // (c) A reload reads the tab's kept messages and the daemon's requests again.
@@ -290,7 +290,7 @@ describe("the Shell's Ask pane with a session that runs on hooks", { skip: skip(
     it(`(d) shows a request typed in the ${type} editor, and its reply`, { skip: skipFor(type), timeout: 120000 }, async () => {
       const words = `Say it in fewer words (${type})`;
       const answer = `Cut the ${type} text by half.`;
-      const made = await call({ action: 'publish', type_url: `open-artifacts://type/${type}`, title: `Asked ${type}`, open: 'never' });
+      const made = await call({ action: 'publish', type_url: `open-handoff://type/${type}`, title: `Asked ${type}`, open: 'never' });
       const opened = await call({ action: 'open', url: made.url });
       await call({ action: 'publish', url: made.url, files: await files(made.root) });
       // The turn that made it is over, and nothing waits.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, readSourceSlide, serializeSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, readSourceSlide, serializeSlide, type Slide } from '@openhandoff/slides-core';
 import {
   animationAt,
   canMoveAnimation,

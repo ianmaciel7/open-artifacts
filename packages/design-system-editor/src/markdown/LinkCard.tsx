@@ -3,7 +3,7 @@
  * address rules and the editor's clipboard.
  */
 
-import { LinkCard as Card } from '@openartifactsai/ui';
+import { LinkCard as Card } from '@openhandoff/ui';
 import { normalizeTypedLink } from './link-card.ts';
 import { copyText } from '../files/downloads.ts';
 

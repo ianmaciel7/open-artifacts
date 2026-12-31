@@ -19,7 +19,7 @@
   }
   const w = window as Window & {
     /** Set by client/page.ts while it waits for this script. */
-    __openArtifactsReview?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
+    __openHandoffReview?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
   };
 
   const MAX_EVENTS = 50;
@@ -294,7 +294,7 @@
 
   // ---- what the page tells the agent ---------------------------------------------------------------------------------
 
-  w.__openArtifactsReview?.(({ send, errors: early }) => {
+  w.__openHandoffReview?.(({ send, errors: early }) => {
     const errors: string[] = early.map((e) => clip(e, 200)).slice(-MAX_ERRORS);
     const events: { at: number; kind: string; what: string }[] = [];
     const noteError = (error: unknown): void => {

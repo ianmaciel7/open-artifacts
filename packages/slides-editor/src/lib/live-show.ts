@@ -1,7 +1,7 @@
 /** The live artifacts of a show: which slides keep theirs open, and which of them the show walks step by step. */
 
-import type { Slide } from '@openartifactsai/slides-core';
-import { WALKED_PARAM } from '@openartifactsai/editor-kit/show-steps';
+import type { Slide } from '@openhandoff/slides-core';
+import { WALKED_PARAM } from '@openhandoff/editor-kit/show-steps';
 import { bareAddress, cardAt, previewAllowed, wholeSlideArtifact } from './cards.ts';
 
 /** Whether an object of the slide shows an artifact live. */

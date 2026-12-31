@@ -5,7 +5,7 @@ import { INLINE_VIEW_FRAGMENT } from '../src/shell.ts';
 import { toolCallContent } from '../src/mcp.ts';
 import { bootCard, plain } from './card-host.ts';
 
-const ARTIFACT = { url: 'open-artifacts://artifact/art_1', title: 'Notes', view_url: 'https://site.example/a/art_1', type: 'docs' };
+const ARTIFACT = { url: 'open-handoff://artifact/art_1', title: 'Notes', view_url: 'https://site.example/a/art_1', type: 'docs' };
 const result = { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { structuredContent: ARTIFACT } };
 const card = (agent = 'Codex') => bootCard(artifactCardHtml(agent));
 
@@ -16,7 +16,7 @@ describe('the artifact card', () => {
 
     view.emit({}, 'https://evil.example', result);
     view.emit(null, 'https://evil.example', result);
-    assert.equal(view.get('title').textContent, 'Open Artifacts');
+    assert.equal(view.get('title').textContent, 'Open Handoff');
     view.click('send');
     assert.equal(view.posted.length, 1, 'nothing sent for an artifact another window named');
 
@@ -25,7 +25,7 @@ describe('the artifact card', () => {
     assert.equal(view.get('title').textContent, 'Notes');
     view.click('send');
     const sent = view.sent('ui/message').at(-1)!;
-    assert.match(JSON.stringify(sent), /open-artifacts:\/\/artifact\/art_1/);
+    assert.match(JSON.stringify(sent), /open-handoff:\/\/artifact\/art_1/);
     assert.match(sent.params.content[0].text, /^\[Artifact comments sent to Codex\]/);
   });
 

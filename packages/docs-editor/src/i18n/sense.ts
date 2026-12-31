@@ -1,4 +1,4 @@
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /**
  * A word whose English means two things here, or has to agree with what it stands beside (a priority is feminine in

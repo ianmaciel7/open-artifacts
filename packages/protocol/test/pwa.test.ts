@@ -186,8 +186,8 @@ describe('webAppManifest', () => {
   it('builds a standalone manifest with built-in 192, 512 and maskable PNG icons by default', () => {
     const manifest = webAppManifest();
     assert.equal(manifest.id, '/');
-    assert.equal(manifest.name, 'Open Artifacts');
-    assert.equal(manifest.short_name, 'Open Artifacts');
+    assert.equal(manifest.name, 'Open Handoff');
+    assert.equal(manifest.short_name, 'Open Handoff');
     assert.equal(manifest.start_url, '/');
     assert.equal(manifest.scope, '/');
     assert.equal(manifest.display, 'standalone');
@@ -232,7 +232,7 @@ describe('serviceWorkerScript', () => {
       return basicResponse(`body-${calls}`, { headers: { 'cache-control': 'public, max-age=31536000, immutable' } });
     });
 
-    const asset = 'https://artifacts.example.com/_open-artifacts/shell/assets/index-D0pklYLq.js';
+    const asset = 'https://artifacts.example.com/_open-handoff/shell/assets/index-D0pklYLq.js';
     const first = await sw.dispatchFetch(asset);
     assert.equal(first.intercepted, true);
     assert.equal(await first.response!.text(), 'body-1');
@@ -243,12 +243,12 @@ describe('serviceWorkerScript', () => {
     assert.equal(await second.response!.text(), 'body-1');
     assert.equal(calls, 1, 'served from cache without hitting the network again');
 
-    const icon = await sw.dispatchFetch('https://artifacts.example.com/_open-artifacts/shell/pwa/icon-192.png');
+    const icon = await sw.dispatchFetch('https://artifacts.example.com/_open-handoff/shell/pwa/icon-192.png');
     assert.equal(icon.intercepted, true);
     assert.equal(calls, 2);
     assert.equal(sw.stores.get(`${PWA_STATIC_CACHE_PREFIX}0.36.0`)?.size, 2);
 
-    const noStore = await sw.dispatchFetch('https://artifacts.example.com/_open-artifacts/home/assets/nostore-12345678.js');
+    const noStore = await sw.dispatchFetch('https://artifacts.example.com/_open-handoff/home/assets/nostore-12345678.js');
     assert.equal(noStore.intercepted, true);
     assert.equal(await noStore.response!.text(), 'secret');
     assert.equal(sw.stores.get(`${PWA_STATIC_CACHE_PREFIX}0.36.0`)?.size, 2, 'no-store responses are never cached');
@@ -261,21 +261,21 @@ describe('serviceWorkerScript', () => {
       return basicResponse('ok');
     });
     const bypassed: Array<[string, Parameters<typeof sw.dispatchFetch>[1]?]> = [
-      ['https://artifacts.example.com/api/open-artifacts.artifacts.list'],
+      ['https://artifacts.example.com/api/open-handoff.artifacts.list'],
       ['https://artifacts.example.com/auth/sign-in', { mode: 'navigate', destination: 'document' }],
       ['https://artifacts.example.com/auth/sign-out', { method: 'POST' }],
       ['https://artifacts.example.com/s/invite-token', { mode: 'navigate', destination: 'document' }],
       ['https://artifacts.example.com/mcp'],
       ['https://artifacts.example.com/mcp/events'],
-      ['https://artifacts.example.com/.well-known/open-artifacts'],
+      ['https://artifacts.example.com/.well-known/open-handoff'],
       ['https://artifacts.example.com/plugins/acme/hook'],
-      ['https://artifacts.example.com/__open-artifacts/health'],
+      ['https://artifacts.example.com/__open-handoff/health'],
       ['https://artifacts.example.com/sw.js'],
       ['https://artifacts.example.com/manifest.webmanifest'],
-      ['https://artifacts.example.com/_open-artifacts/shell/assets/index-12345678.js', { method: 'POST' }],
-      ['https://artifacts.example.com/_open-artifacts/shell/assets/index-12345678.js', { headers: { accept: 'text/event-stream' } }],
-      ['https://artifacts.example.com/_open-artifacts/shell/assets/index-12345678.js', { headers: { range: 'bytes=0-10' } }],
-      ['https://art-1.content.example.com/_open-artifacts/editors/design/assets/index-12345678.js'],
+      ['https://artifacts.example.com/_open-handoff/shell/assets/index-12345678.js', { method: 'POST' }],
+      ['https://artifacts.example.com/_open-handoff/shell/assets/index-12345678.js', { headers: { accept: 'text/event-stream' } }],
+      ['https://artifacts.example.com/_open-handoff/shell/assets/index-12345678.js', { headers: { range: 'bytes=0-10' } }],
+      ['https://art-1.content.example.com/_open-handoff/editors/design/assets/index-12345678.js'],
       ['https://artifacts.example.com/a/art_1', { mode: 'navigate', destination: 'iframe' }],
     ];
     for (const [url, opts] of bypassed) {
@@ -314,7 +314,7 @@ describe('serviceWorkerScript', () => {
   it('takes an asset from the network when the cache cannot be opened, read or written', async () => {
     for (const broken of ['open', 'match', 'put'] as const) {
       const sw = runSw('0.36.0', async () => basicResponse('from the network'), broken);
-      const asset = await sw.dispatchFetch('https://artifacts.example.com/_open-artifacts/shell/assets/index-D0pklYLq.js');
+      const asset = await sw.dispatchFetch('https://artifacts.example.com/_open-handoff/shell/assets/index-D0pklYLq.js');
       assert.equal(asset.intercepted, true, broken);
       assert.equal(await asset.response!.text(), 'from the network', broken);
     }
@@ -324,14 +324,14 @@ describe('serviceWorkerScript', () => {
     assert.deepEqual(runOffline({ online: false }).says(), ['You’re offline', 'Try again', 'en']);
     assert.deepEqual(runOffline({ online: true }).says(), ['Can’t reach this site', 'Try again', 'en']);
     // This computer's own runtime: the network has no part in it.
-    for (const online of [true, false]) assert.deepEqual(runOffline({ local: true, online }).says(), ['Open Artifacts isn’t running', 'Try again', 'en']);
+    for (const online of [true, false]) assert.deepEqual(runOffline({ local: true, online }).says(), ['Open Handoff isn’t running', 'Try again', 'en']);
     assert.deepEqual(runOffline({ online: false, language: 'zh-Hans-CN' }).says(), ['当前没有网络', '重试', 'zh-CN']);
-    assert.deepEqual(runOffline({ local: true, language: 'zh' }).says(), ['Open Artifacts 没有在运行', '重试', 'zh-CN']);
+    assert.deepEqual(runOffline({ local: true, language: 'zh' }).says(), ['Open Handoff 没有在运行', '重试', 'zh-CN']);
     assert.deepEqual(runOffline({ online: false, language: 'pt-PT' }).says(), ['Você está offline', 'Tentar de novo', 'pt-BR']);
     assert.deepEqual(runOffline({ online: false, language: 'en-US', chosen: 'ko' }).says(), ['오프라인 상태입니다', '다시 시도', 'ko']);
     assert.deepEqual(runOffline({ online: false, language: 'fr', chosen: 'nope' }).says(), ['You’re offline', 'Try again', 'en']);
     // Without its script too.
-    assert.match(runOffline({ local: true }).html, /<h1 id="t">Open Artifacts isn’t running<\/h1>/);
+    assert.match(runOffline({ local: true }).html, /<h1 id="t">Open Handoff isn’t running<\/h1>/);
     assert.match(runOffline({}).html, /<h1 id="t">Can’t reach this site<\/h1>/);
     // The network goes and comes while the page is there.
     const page = runOffline({ online: true, answers: ['fails'] });

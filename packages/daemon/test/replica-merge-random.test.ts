@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { stripUsageBlock } from '../../design-system-core/src/generate.ts';
-import type { ConflictAnswer } from '@openartifactsai/protocol';
+import type { ConflictAnswer } from '@openhandoff/protocol';
 import type { FileTree, MergeConflict } from '../src/replica/types.ts';
 import { KINDS, design, slides, whiteboard, type Kind } from './replica-merge-edits.ts';
 import { Chance, converges, edit, json, merge, named, sameTree, text, type Json, type Sides, type Tree } from './replica-merge-kit.ts';

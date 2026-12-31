@@ -1,5 +1,5 @@
 /** What can't be done while the server is out of reach: its reason, and the note a press on it gets. */
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { isCutOff, useCutOff } from './connection.ts';
 import { NEEDS_CONNECTION } from './words.ts';
 

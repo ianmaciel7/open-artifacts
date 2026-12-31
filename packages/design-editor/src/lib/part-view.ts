@@ -6,7 +6,7 @@
  * artboard leaves the canvas as it is. Pure, so it runs under `node --test`.
  */
 
-import { DESIGN_PART_FRAGMENT, DESIGN_PLACE_FRAGMENT } from '@openartifactsai/protocol';
+import { DESIGN_PART_FRAGMENT, DESIGN_PLACE_FRAGMENT } from '@openhandoff/protocol';
 import { artboardFragment, namesMissingArtboard, placeFromHash, type PlaceIndex } from './place-link.ts';
 
 /** The address parameter the Shell adds for the part view. */

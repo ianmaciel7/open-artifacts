@@ -1,6 +1,6 @@
 import { inWebKit } from './browser.ts';
 import { clipHidden } from './clip-hidden.ts';
-import type { FilmSeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds } from '@openhandoff/motion-core';
 import { clipClock, clipSecondAt } from './clips.ts';
 
 /** What `kit.seek(video, s)` asked a clip to show in this render, instead of film time less its start. */

@@ -1,6 +1,6 @@
 /** The room a list's markers take beside its words, from how wide the browser draws them. */
 
-import { isBulletMarker, numberMarker } from '@openartifactsai/slides-core';
+import { isBulletMarker, numberMarker } from '@openhandoff/slides-core';
 
 /** Measures markers in the font a list draws them in. */
 export interface MarkerRuler {

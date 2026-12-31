@@ -227,7 +227,7 @@ describe('edits an embed sends', () => {
 });
 
 describe('a page connected to the board from its link card', () => {
-  const href = 'open-artifacts://artifact/art_abcdef1234';
+  const href = 'open-handoff://artifact/art_abcdef1234';
   it('reads and changes the board only while its link is connected, and keeps that through a save', () => {
     const content = parseBoardContent({
       v: 1,

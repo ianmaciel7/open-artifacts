@@ -9,9 +9,9 @@ import { uiText } from '../i18n/locale.ts';
 import { Fragment, type ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { AppWindow, ArrowDownToLine, Check, ChevronDown, ChevronLeft, ChevronRight, History, Maximize, Minus, Play, Plus, Rewind, SlidersHorizontal, SquareArrowOutUpRight } from 'lucide-react';
-import { CARET_REACH, cn, menuChordParts, swallowFollowUpClicks } from '@openartifactsai/ui';
+import { CARET_REACH, cn, menuChordParts, swallowFollowUpClicks } from '@openhandoff/ui';
 import { zoomStep, zoomToSelection } from '../keyboard.ts';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { useSingleKeys } from '../state/single-keys.ts';
 import { useUi } from '../state/ui.ts';
 import { playableSlides } from '../services/present.ts';
@@ -27,7 +27,7 @@ import { redo, stepSlide, undo } from '../services/commands.ts';
 import { slideHistory } from '../services/history.ts';
 import { retryNow } from '../services/sync.ts';
 import { useCardSaveTrouble } from '../services/card-surface.ts';
-import { useExportAllowed, Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuCheckboxItem, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, SHIFT, Tip, TipButton, useShellDraw } from '@openartifactsai/editor-kit/react';
+import { useExportAllowed, Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuCheckboxItem, ChromeMenuItem, ChromeMenuLabel, ChromeMenuSeparator, MOD, SHIFT, Tip, TipButton, useShellDraw } from '@openhandoff/editor-kit/react';
 import { session } from '../services/session.ts';
 import { exportFormats, hasSlidesToExport, menuLabel, requestExport, useExportUi } from '../services/shell.ts';
 
@@ -331,7 +331,7 @@ export function EndCard({ onStage }: EndCardProps): ReactNode {
   const small = useView((s) => s.smallCard);
   const sync = shellSaved && !trouble ? null : <SyncDot words={small} />;
   return (
-    <Card ref={toolKeys} role="toolbar" aria-label={uiText('Presentation controls')} data-open-artifacts-end-row="" className="h-9 px-1">
+    <Card ref={toolKeys} role="toolbar" aria-label={uiText('Presentation controls')} data-open-handoff-end-row="" className="h-9 px-1">
       {small ? sync : null}
       {!session().shell && historyAvailable ? <Tip label={uiText('Version history')}>
         <ChromeButton square aria-label={uiText('Version history')} onClick={() => slideHistory.toggle(true)}><History {...ICON} /></ChromeButton>
@@ -351,7 +351,7 @@ export function EndCard({ onStage }: EndCardProps): ReactNode {
       {onStage ? (
         <>
           <ChromeDivider />
-          <div role="group" aria-label={uiText('Slides and zoom')} data-open-artifacts-pager="" className="flex items-center">
+          <div role="group" aria-label={uiText('Slides and zoom')} data-open-handoff-pager="" className="flex items-center">
             {tightTyping ? null : <SlidePager />}
             <ZoomMenu />
           </div>

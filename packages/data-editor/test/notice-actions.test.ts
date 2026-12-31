@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Dataset } from '@openartifactsai/data-core';
+import type { Dataset } from '@openhandoff/data-core';
 import { answersNotice, askAboutFailures, getNoticeAction } from '../src/data/notice-actions.ts';
 import type { SourcesFailureNotice } from '../src/data/status.ts';
 

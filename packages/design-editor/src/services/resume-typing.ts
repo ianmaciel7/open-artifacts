@@ -1,6 +1,6 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { attributeValue, elementPath, isTextEditable, resolveElement } from '@openartifactsai/dc';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { isTextField } from '@openhandoff/editor-kit';
+import { attributeValue, elementPath, isTextEditable, resolveElement } from '@openhandoff/dc';
 import { useView, type ElementSelection, type Selection } from '../state/view.ts';
 import { useDocument, type HistoryEntry } from '../state/document.ts';
 import { isTouchDevice } from '../lib/replace-gate.ts';

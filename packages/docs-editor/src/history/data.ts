@@ -1,8 +1,8 @@
 /** Reading a tab's versions, previewing one, restoring it and copying it to a new tab. */
-import { committed, type DiskDoc, docFromDisk, proposalIds } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { committed, type DiskDoc, docFromDisk, proposalIds } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { docClient } from '../app/doc-client.ts';
 import { session } from '../app/session.ts';
 import { showTab } from '../app/start.ts';

@@ -5,7 +5,7 @@
  * cover.
  */
 
-import { isSoundFile, type ImageNode } from '@openartifactsai/slides-core';
+import { isSoundFile, type ImageNode } from '@openhandoff/slides-core';
 import { fetchRetrying } from './retrying-fetch.ts';
 import { noteStill, type ExportJob } from './job.ts';
 import { writePptx, type PictureElement, type PptxDeck, type PptxMedia } from './ooxml.ts';

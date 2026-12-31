@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { after, describe, it } from 'node:test';
-import { type EditsToTakeBack, type Engine, engineOf, isObject, type Json, type JsonObject, type SheetFrame, type SheetReadRefusal, type SnapshotFrame } from '@openartifactsai/sheets-core';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
-import { EARLIER_STOCK_CHART_PROGRAMS, STOCK_CHART_PROGRAMS } from '@openartifactsai/sheets-core/stock-charts';
+import { type EditsToTakeBack, type Engine, engineOf, isObject, type Json, type JsonObject, type SheetFrame, type SheetReadRefusal, type SnapshotFrame } from '@openhandoff/sheets-core';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
+import { EARLIER_STOCK_CHART_PROGRAMS, STOCK_CHART_PROGRAMS } from '@openhandoff/sheets-core/stock-charts';
 import { runSheetsCommand } from '../src/sheets/cli.ts';
 import { EDITS_FILE, readEdits, SHEET_DIR, SheetStore, type Viewer, WRITE_LOCK_FILE } from '../src/sheets/store.ts';
 import { takeWriteLock } from '../src/write-lock.ts';
@@ -119,7 +119,7 @@ describe('SheetStore', () => {
     assert.deepEqual(page, { kind: 'loadPage', from: 0, revision: 0, v: (frames[0] as { newestFormatVersion: number }).newestFormatVersion, ops: [], next: null });
   });
 
-  // openartifactsai/open-artifacts#182: a clock timer for each open page kept the object of a Sheet on a Cloudflare site in memory.
+  // ianmaciel7/open-handoff#182: a clock timer for each open page kept the object of a Sheet on a Cloudflare site in memory.
   it('says nothing to an idle page after the snapshot and the clock, and runs no timer for it where writes are watched', (t) => {
     const root = folder();
     const store = new SheetStore({ root, watch: 'events', log: () => {} });

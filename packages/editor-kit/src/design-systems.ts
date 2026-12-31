@@ -7,8 +7,8 @@
  * late is dropped. Pure (no DOM).
  */
 
-import { installedKey, normalizeTokens, type NormalizedTokens } from '@openartifactsai/design-system-core';
-import type { ArtifactCapability } from '@openartifactsai/runtime';
+import { installedKey, normalizeTokens, type NormalizedTokens } from '@openhandoff/design-system-core';
+import type { ArtifactCapability } from '@openhandoff/runtime';
 
 /** Where installed systems live, as an artifact path. */
 export const DS_DIR = 'project/ds/';

@@ -1,5 +1,5 @@
 /** The open tab's headings, as its editor or Viewing shows them, and going to one. */
-import { CONTENTS_DEPTH } from '@openartifactsai/docs-core';
+import { CONTENTS_DEPTH } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

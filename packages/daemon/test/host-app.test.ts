@@ -5,21 +5,21 @@ import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeF
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { createHarness, declareHost, type Harness, type HostOptions } from '@openartifactsai/harness-kit';
-import type { InstallAnswer, InstallRequest, WakeDeliverParams } from '@openartifactsai/protocol';
+import { createHarness, declareHost, type Harness, type HostOptions } from '@openhandoff/harness-kit';
+import type { InstallAnswer, InstallRequest, WakeDeliverParams } from '@openhandoff/protocol';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
 
 /**
- * An app that carries Open Artifacts, over a real daemon: what it declares reaches every way in (list, create, import,
+ * An app that carries Open Handoff, over a real daemon: what it declares reaches every way in (list, create, import,
  * open, install), its marketplaces are there and never official, `preinstall` installs once, an agent's need for a
  * template is put to the person by the app and the session is told, and `Harness.templates` does all of it without a
  * page of ours.
  */
 
-const workspace = tempDir('open-artifacts-host-ws-');
-const shop = tempDir('open-artifacts-host-shop-');
-const auto = tempDir('open-artifacts-host-auto-');
+const workspace = tempDir('open-handoff-host-ws-');
+const shop = tempDir('open-handoff-host-shop-');
+const auto = tempDir('open-handoff-host-auto-');
 const agent = { session: 'chat-1', workspace };
 
 function write(root: string, all: Record<string, string>): void {
@@ -96,11 +96,11 @@ describe('what an app may declare', () => {
 
   test('only in a home of its own, and only what reads', () => {
     refused(undefined, 'my-app', {}, /home of the app's own/);
-    refused(join(homedir(), '.agents', 'open-artifacts'), 'my-app', {}, /agent apps share/);
+    refused(join(homedir(), '.agents', 'open-handoff'), 'my-app', {}, /agent apps share/);
     refused(TEST_HOME, 'other-app', {}, /belongs to my-app/);
     refused(tempDir(), 'my-app', { types: { builtin: ['docs'] } }, /types\.builtin is not a known field/);
     refused(tempDir(), 'my-app', { limits: 1 }, /limits is not a known field/);
-    refused(tempDir(), 'my-app', { marketplaces: { default: [{ name: 'open-artifacts', source: 'someone/else' }] } }, /official marketplace's name/);
+    refused(tempDir(), 'my-app', { marketplaces: { default: [{ name: 'open-handoff', source: 'someone/else' }] } }, /official marketplace's name/);
   });
 
   test('a daemon that runs with an earlier word is not used', async () => {
@@ -206,7 +206,7 @@ describe('the app\'s marketplaces and types', () => {
     const page = (await app.templates.installed()).find((t) => t.id === 'page')!;
     assert.equal(page.enabled, false);
     assert.match(page.blocked!, /My App does not offer page artifacts/);
-    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'No' }, agent);
+    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'No' }, agent);
     assert.match(made.error!.message, /My App does not offer page artifacts/);
     const listed = await app.call('Artifact', { action: 'list', scope: 'types' }, agent);
     assert.ok(!JSON.stringify(listed).includes('home page'), JSON.stringify(listed));
@@ -234,10 +234,10 @@ describe('the app\'s marketplaces and types', () => {
     assert.deepEqual((await app.templates.form('both')).view.bases, ['docs']);
     const type = await app.call('Artifact', { action: 'quickstart', type: 'both' }, agent);
     assert.ok(!JSON.stringify(type).includes('Make a page.'), JSON.stringify(type));
-    const no = await app.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/both', base: 'page', title: 'No' }, agent);
+    const no = await app.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/both', base: 'page', title: 'No' }, agent);
     assert.match(no.error!.message, /both makes docs artifacts, not page/);
     // Left out, it is the first one offered, not the first the manifest names; and its starter is still found.
-    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/both', title: 'Yes' }, agent);
+    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/both', title: 'Yes' }, agent);
     assert.equal(made.error, undefined, JSON.stringify(made));
     const { artifacts } = (await app.call('Artifact', { action: 'list' }, agent)) as unknown as { artifacts: Array<{ title: string; type: string }> };
     assert.equal(artifacts.find((a) => a.title === 'Yes')!.type, 'docs');
@@ -289,14 +289,14 @@ describe('the app\'s marketplaces and types', () => {
 
 describe('an agent that needs a template', () => {
   test('installs by itself from a marketplace the app lets it, and from no other', async () => {
-    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/pitch@my-kits', title: 'Pitch' }, agent);
+    const made = await app.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/pitch@my-kits', title: 'Pitch' }, agent);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     assert.equal(asked.length, 0);
     assert.ok(existsSync(join(files.installedTypes(), 'pitch')));
   });
 
   test('else the app asks the person; on yes it is installed and the session is told', async () => {
-    const wanted = { action: 'publish', type_url: 'open-artifacts://type/report@my-shop', title: 'Report' };
+    const wanted = { action: 'publish', type_url: 'open-handoff://type/report@my-shop', title: 'Report' };
     // The project has a type of that uid and one of the next test's id. The app does not use them: they are not here.
     const own = join(workspace, '.agents', 'artifact-types');
     cpSync(join(shop, 'types', 'report'), join(own, 'mine'), { recursive: true });
@@ -323,7 +323,7 @@ describe('an agent that needs a template', () => {
     asked.length = 0;
     wakes.length = 0;
     answerWith = () => 'decline';
-    const wanted = { action: 'publish', type_url: 'open-artifacts://type/later@my-shop', title: 'Later' };
+    const wanted = { action: 'publish', type_url: 'open-handoff://type/later@my-shop', title: 'Later' };
     await app.call('Artifact', wanted, agent);
     const wake = await until(() => wakes[0]);
     assert.match(wake.text, /said no/);
@@ -336,7 +336,7 @@ describe('an agent that needs a template', () => {
     asked.length = 0;
     wakes.length = 0;
     answerWith = () => undefined;
-    await app.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/later@my-shop', title: 'Later' }, { session: 'chat-2', workspace });
+    await app.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/later@my-shop', title: 'Later' }, { session: 'chat-2', workspace });
     await until(() => asked.length === 1);
     await app.templates.install('later@my-shop');
     assert.deepEqual(await app.templates.requests(), []);
@@ -352,7 +352,7 @@ describe('a start form in the app\'s own page', () => {
     const made = await app.templates.create({ template: 'brief', title: 'Tides', state: { values: { topic: 'Tides' }, files: { notes: [{ name: 'a.txt', size: 3, bytes: Buffer.from('sea') }] }, note: 'Short.' } });
     assert.match(made.request, /Topic: Tides/);
     assert.match(made.request, /Short\./);
-    assert.match(made.prompt, /open-artifacts:\/\/artifact\//);
+    assert.match(made.prompt, /open-handoff:\/\/artifact\//);
     const url = await app.viewUrl(made.url);
     assert.ok(url?.startsWith(daemon.origin), String(url));
     const adopted = await app.call('Artifact', { action: 'adopt', url: made.url }, agent);

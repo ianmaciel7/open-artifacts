@@ -7,10 +7,10 @@ import {
   type DocTheme,
   resolveDocTheme,
   sanitizeDocTheme,
-} from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+} from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { displayOf, getDocs, setDocs, useDisplay, useDocs } from '../app/store.ts';
@@ -22,8 +22,8 @@ import { ensureWebFontLoaded } from '../page/web-fonts.ts';
 export type InspectorMode = 'closed' | 'theme' | 'format';
 
 export const MAX_CUSTOM_THEMES = 20;
-const CUSTOM_THEMES_KEY = 'open-artifacts.docs.custom-themes';
-const DEFAULT_THEME_KEY = 'open-artifacts.docs.default-theme';
+const CUSTOM_THEMES_KEY = 'open-handoff.docs.custom-themes';
+const DEFAULT_THEME_KEY = 'open-handoff.docs.default-theme';
 const DEFAULT_SINCE_KEY = DEFAULT_THEME_KEY + '.since';
 
 export interface SavedCustomTheme extends DocTheme {

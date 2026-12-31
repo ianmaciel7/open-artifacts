@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { linkCardSize, normalizeElement, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { linkCardSize, normalizeElement, type LinkElement } from '@openhandoff/whiteboard-core';
 import { cardSource, linkFaceFor } from '../src/services/linked-artifacts.ts';
 
 const origin = 'http://localhost:9000';
 const host = { origin, artifactId: 'art_9876543210' };
 const info = { title: 'Report', type: 'data' };
 const link: LinkElement = {
-  type: 'link', id: 'link1', x: 3, y: 4, href: 'open-artifacts://artifact/art_1234567890',
+  type: 'link', id: 'link1', x: 3, y: 4, href: 'open-handoff://artifact/art_1234567890',
   preview: { editable: true, w: 570, h: 390 },
 };
 
@@ -30,7 +30,7 @@ it('requests a page height only on a local card the viewer may resize', () => {
   const page = { title: 'Chart', type: 'page' };
   const asked = (origin: string, mayEdit: boolean, fit: boolean) => {
     const view = cardSource(link, page, { origin }, mayEdit, false, fit)!;
-    return new URL(view.url).searchParams.get('open_artifacts_card_fit');
+    return new URL(view.url).searchParams.get('open_handoff_card_fit');
   };
   assert.equal(asked(origin, true, true), '1');
   assert.equal(asked(origin, true, false), null);
@@ -50,26 +50,26 @@ it('only displays a frame for a different known artifact on the same host', () =
   assert.equal(url.origin, origin);
   assert.equal(url.pathname, '/a/art_1234567890');
   assert.equal(url.hash, '#view-inline');
-  assert.equal(url.searchParams.get('open_artifacts_card'), 'read');
+  assert.equal(url.searchParams.get('open_handoff_card'), 'read');
   const edit = cardSource(link, info, host, true, false)!;
   assert.equal(edit.editing, true);
-  assert.equal(new URL(edit.url).searchParams.get('open_artifacts_card'), 'edit');
+  assert.equal(new URL(edit.url).searchParams.get('open_handoff_card'), 'edit');
   const part = cardSource({ ...link, href: link.href + '#results' }, info, host, true, false)!;
   assert.equal(part.editing, false, 'one part of a dashboard only shows');
   assert.equal(new URL(part.url).hash, '#results');
   assert.equal(part.page, `${origin}/a/art_1234567890#results`);
-  assert.equal(new URL(part.url).searchParams.get('open_artifacts_card'), 'read');
+  assert.equal(new URL(part.url).searchParams.get('open_handoff_card'), 'read');
   const page = cardSource(link, { title: 'Poll', type: 'page' }, host, false, false)!;
   assert.equal(new URL(page.url).pathname, '/a/art_1234567890', 'a plain page shows in place too');
   assert.equal(new URL(page.url).searchParams.get('toolbar'), '0');
   assert.equal(page.editing, false);
-  assert.equal(new URL(page.url).searchParams.get('open_artifacts_card'), 'edit', 'a page keeps what people enter in it');
+  assert.equal(new URL(page.url).searchParams.get('open_handoff_card'), 'edit', 'a page keeps what people enter in it');
 });
 
 it('shows another board in a card, one level deep', () => {
   const board = { title: 'Plans', type: 'whiteboard' };
   const read = cardSource({ ...link, preview: { editable: false, w: 570, h: 390 } }, board, host, true, false)!;
-  assert.equal(new URL(read.url).searchParams.get('open_artifacts_card'), 'read');
+  assert.equal(new URL(read.url).searchParams.get('open_handoff_card'), 'read');
   assert.equal(read.editing, false);
   assert.equal(cardSource(link, board, host, true, false)!.editing, true);
   assert.equal(cardSource({ ...link, href: link.href + '#page-notes' }, board, host, true, false)!.editing, true, 'one page of a board');

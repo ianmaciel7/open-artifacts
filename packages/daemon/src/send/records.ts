@@ -7,7 +7,7 @@
 
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ARTIFACT_ID, type SendRecord } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, type SendRecord } from '@openhandoff/protocol';
 import { files, readJson, writeJson } from '../paths.ts';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

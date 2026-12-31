@@ -1,6 +1,6 @@
 /** A small picture of each kind of diagram: its cells and lines as the kind lays out a few steps. */
 
-import { bendHandle, layOutDiagram, type DiagramKind, type StepTree } from '@openartifactsai/slides-core';
+import { bendHandle, layOutDiagram, type DiagramKind, type StepTree } from '@openhandoff/slides-core';
 
 /** Drawn this many times larger than it shows, where the gaps between steps stay whole. */
 const SCALE = 10;

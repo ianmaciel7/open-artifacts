@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { withoutScenes } from '../src/lib/without-scenes.ts';
 
 const place = (left: number) => `position:absolute;left:${left}px;top:0;width:300px;height:200px`;

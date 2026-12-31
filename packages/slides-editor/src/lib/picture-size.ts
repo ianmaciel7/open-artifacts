@@ -1,4 +1,4 @@
-import { LIMITS } from '@openartifactsai/slides-core';
+import { LIMITS } from '@openhandoff/slides-core';
 
 /** Panoramas, diagrams and scrolling screenshots can trade short-side pixels for more detail. */
 export function pictureEdge(w: number, h: number): number {

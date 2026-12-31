@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { PAGE_NAME } from '@openartifactsai/protocol';
+import { PAGE_NAME } from '@openhandoff/protocol';
 import { TypeServers } from '../src/servers.ts';
 import { readTypeFolder } from '../src/types.ts';
 import { tempDir } from './helpers.ts';
@@ -25,7 +25,7 @@ async function names(home: string): Promise<{ page: string; other: string; view:
     console.log(JSON.stringify({ page, other: lastingName('page', ['1.0.1', 'docs', 'art_1']), view: lastingName('view', ['1.0.0', 'docs', 'art_1']),
       own: isLastingName(page, 'page', ['1.0.0', 'docs', 'art_1']),
       wrong: [isLastingName(page, 'view', ['1.0.0', 'docs', 'art_1']), isLastingName(page.slice(1), 'page', ['1.0.0', 'docs', 'art_1']), isLastingName('', 'page', [])] }));`;
-  const { stdout } = await run(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACT_HOME: home } });
+  const { stdout } = await run(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, OPEN_HANDOFF_HOME: home } });
   return JSON.parse(stdout) as Awaited<ReturnType<typeof names>>;
 }
 
@@ -56,17 +56,17 @@ const SERVER = `import { createServer } from 'node:http';
 const server = createServer(async (req, res) => {
   let text = '';
   for await (const part of req) text += part;
-  if (req.url !== '/__open-artifacts/open') return void res.writeHead(404).end();
+  if (req.url !== '/__open-handoff/open') return void res.writeHead(404).end();
   res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: '/' + JSON.parse(text).page + '/' }));
 });
-server.listen(Number(process.env.OPEN_ARTIFACTS_PORT) || 0, '127.0.0.1', () => {
-  console.log(JSON.stringify({ openArtifacts: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/' }));
+server.listen(Number(process.env.OPEN_HANDOFF_PORT) || 0, '127.0.0.1', () => {
+  console.log(JSON.stringify({ openHandoff: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/' }));
 });
 process.once('SIGTERM', () => { server.close(); process.exit(0); });
 `;
 
 test('a page is asked for under the same name after the daemon started again, and under another by another version', async () => {
-  const dir = join(tempDir('open-artifacts-types-'), 'named');
+  const dir = join(tempDir('open-handoff-types-'), 'named');
   mkdirSync(dir);
   writeFileSync(join(dir, 'server.mjs'), SERVER);
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: 'Named', description: 'A test type.', entry: { start: { command: 'node', args: ['server.mjs'] }, open: true } }));

@@ -2,7 +2,7 @@
  * The styling the toolbar's menus and the keys share: each one said aloud when it is done, and refused, with the reason
  * said, while the doc is in Suggesting (these changes can't be suggested yet).
  */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import type { Command, EditorState } from 'prosemirror-state';
 import { suggestingNow } from '../suggest/mode.ts';
 import {
@@ -23,7 +23,7 @@ import {
   toggleShift,
   toggleSpace,
 } from './text-styles.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 /** Why each kind of change waits for Editing. */
 export const WHILE_SUGGESTING = {

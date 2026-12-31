@@ -1,18 +1,18 @@
 /**
- * The `/open-artifacts` skill. A person types `/open-artifacts slides a deck about our Q3 results` (or a type picked in
- * the Open Artifacts page's New menu puts it in a new session's input): DSH loads a user-invocable skill whose name is a `/name` word of
+ * The `/open-handoff` skill. A person types `/open-handoff slides a deck about our Q3 results` (or a type picked in
+ * the Open Handoff page's New menu puts it in a new session's input): DSH loads a user-invocable skill whose name is a `/name` word of
  * what the person sends. Its text is the daemon's rendering for DSH (`skill.get`, which ends with the types installed
  * now), else the kit's own (`renderSkill` falls back to it while the daemon is away or older).
  *
- * The candidate's `path` still names a real file: the build writes `skills/open-artifacts/SKILL.md` from the protocol's
+ * The candidate's `path` still names a real file: the build writes `skills/open-handoff/SKILL.md` from the protocol's
  * template ({@link SKILL_RENDER}, no installed types), a build output git ignores. The registry reads the skill through
  * `get`, which renders it fresh each time; the file is there for whatever reads the `path` itself.
  */
 import { join, sep } from 'node:path';
 import type { DshSkillCandidate, DshSkillProvider } from './dsh.ts';
 
-/** The skill's name: the `/open-artifacts` word. */
-export const SKILL_NAME = 'open-artifacts';
+/** The skill's name: the `/open-handoff` word. */
+export const SKILL_NAME = 'open-handoff';
 
 /** How the skill is rendered for DSH: the entry form, as the plugin registers the tools (with the config's `agentName` added at run time; the build's file says `Agent`). */
 export const SKILL_RENDER = { command: SKILL_NAME, form: 'entry', tools: 'native', opens: 'host' } as const;
@@ -44,7 +44,7 @@ export interface SkillProviderOptions {
  * The skill provider DSH's skill registry takes. The candidate's `path` is the SKILL.md the build wrote; the registry
  * reads the skill through `get`, which renders it each time, so the types it lists are the ones installed now.
  */
-export function skillProvider({ packageRoot, render, description, provider = 'dsh-open-artifacts' }: SkillProviderOptions): DshSkillProvider {
+export function skillProvider({ packageRoot, render, description, provider = 'dsh-open-handoff' }: SkillProviderOptions): DshSkillProvider {
   const directory = join(packageRoot, 'skills', SKILL_NAME);
   let listed = description;
   const candidate = (): DshSkillCandidate => ({

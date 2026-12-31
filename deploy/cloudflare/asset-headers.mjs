@@ -1,7 +1,7 @@
 /**
  * Builds `dist/assets/_headers` for Cloudflare Workers Static Assets:
  *
- * - every file under `/_open-artifacts/*` carries `nosniff` and `Origin-Agent-Cluster: ?1`;
+ * - every file under `/_open-handoff/*` carries `nosniff` and `Origin-Agent-Cluster: ?1`;
  * - hashed Shell, home, frame client and built-in editor bundles are cached for a year (`immutable`);
  * - any non-hashed file inside an editor's `assets/` folder (such as `sheets/assets/chart-frame.txt`) detaches the
  *   wildcard `Cache-Control` rule and stays `no-cache` so updates take effect immediately.
@@ -25,14 +25,14 @@ function unhashedUnder(dir, prefix = '') {
 /** Generates the `_headers` file text for `editorsDir` (`dist/server/editors`). */
 export function cloudflareAssetHeaders(editorsDir) {
   const lines = [
-    '/_open-artifacts/*',
+    '/_open-handoff/*',
     '  X-Content-Type-Options: nosniff',
     '  Origin-Agent-Cluster: ?1',
-    '/_open-artifacts/shell/assets/*',
+    '/_open-handoff/shell/assets/*',
     '  Cache-Control: public, max-age=31536000, immutable',
-    '/_open-artifacts/home/assets/*',
+    '/_open-handoff/home/assets/*',
     '  Cache-Control: public, max-age=31536000, immutable',
-    '/_open-artifacts/frame/*',
+    '/_open-handoff/frame/*',
     '  Cache-Control: public, max-age=31536000, immutable',
   ];
   if (existsSync(editorsDir)) {
@@ -43,9 +43,9 @@ export function cloudflareAssetHeaders(editorsDir) {
     for (const editor of editors) {
       const assetsDir = join(editorsDir, editor, 'assets');
       if (!existsSync(assetsDir)) continue;
-      lines.push(`/_open-artifacts/editors/${editor}/assets/*`, '  Cache-Control: public, max-age=31536000, immutable');
+      lines.push(`/_open-handoff/editors/${editor}/assets/*`, '  Cache-Control: public, max-age=31536000, immutable');
       for (const rel of unhashedUnder(assetsDir)) {
-        lines.push(`/_open-artifacts/editors/${editor}/assets/${rel}`, '  ! Cache-Control', '  Cache-Control: no-cache');
+        lines.push(`/_open-handoff/editors/${editor}/assets/${rel}`, '  ! Cache-Control', '  Cache-Control: no-cache');
       }
     }
   }

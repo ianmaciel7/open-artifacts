@@ -6,7 +6,7 @@ import type {
   RuleInIds,
   RulesRead,
   SheetId,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../../model/workbook.ts';
 import { isOverByteLimit, taggedJson } from '../../agent/prompt-text.ts';
 export { ESCAPED_IN_DATA_PATTERN, escapeAsUnicode, taggedJson } from '../../agent/prompt-text.ts';

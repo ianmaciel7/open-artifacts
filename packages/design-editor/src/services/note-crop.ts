@@ -9,9 +9,9 @@
 import { uiText } from '../i18n/locale.ts';
 import { cropShortcuts, useSingleKeys } from './single-keys.ts';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { isUncropped, UNCROPPED, type CanvasNote, type NoteCrop } from '@openartifactsai/design-core';
+import { toast } from '@openhandoff/ui';
+import { isTextField } from '@openhandoff/editor-kit';
+import { isUncropped, UNCROPPED, type CanvasNote, type NoteCrop } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { announce } from './announce.ts';

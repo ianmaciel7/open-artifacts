@@ -1,12 +1,12 @@
-import { shapeBounds } from '@openartifactsai/motion-core';
+import { shapeBounds } from '@openhandoff/motion-core';
 /**
  * The things of a group as they are now, and where each goes under a view: layers through their place, titles by
  * their middle and size, laid things by their box.
  */
 
-import { keepTitleInFrame, laidSpan, MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, MIN_LAID_BOX_SIDE, type HandTitle, type LaidBox, type LaidItem } from '@openartifactsai/motion-core';
-import { findLayer, flattenLayers } from '@openartifactsai/motion-stage/layers';
-import type { LayerRow, TitleBox } from '@openartifactsai/motion-stage/protocol';
+import { keepTitleInFrame, laidSpan, MAX_HAND_TITLE_SIZE, MIN_HAND_TITLE_SIZE, MIN_LAID_BOX_SIDE, type HandTitle, type LaidBox, type LaidItem } from '@openhandoff/motion-core';
+import { findLayer, flattenLayers } from '@openhandoff/motion-stage/layers';
+import type { LayerRow, TitleBox } from '@openhandoff/motion-stage/protocol';
 import { laidEndNow, laidParts, shownLaid } from '../laid/state.ts';
 import { editsHold } from '../layers/copies.ts';
 import { isLocked, placeReader } from '../layers/place-edit.ts';

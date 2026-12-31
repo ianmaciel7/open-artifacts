@@ -2,8 +2,8 @@
  * Orca: its plugins are listed in `~/Library/Application Support/orca/plugins/plugins.lock.json`
  * (`{ "version": 1, "plugins": { "<publisher>.<id>": { "version", "source": { "kind", "url", "ref" }, … } } }`); each
  * is a folder `plugins/<key>/<content hash>/` with an `orca-plugin.json`, the hash named by `plugins/<key>/current`.
- * Ours is the key ending in `.open-artifacts` (before 0.23, `.open-artifact`), installed from the repository
- * `openartifactsai/open-artifacts-orca` (each release is tagged `v<version>`).
+ * Ours is the key ending in `.open-handoff` (before 0.23, `.open-handoff`), installed from the repository
+ * `ianmaciel7/open-handoff` (each release is tagged `v<version>`).
  *
  * The command line inside the app (`Orca.app/Contents/Resources/bin/orca`) does it, and only while Orca runs (else
  * `runtime_unavailable`): it only asks the running app, which fetches, checks and approves the plugin itself. So an
@@ -11,7 +11,7 @@
  * it says Orca is not running, `orca open --json` opens it in the background (`open -g`: the app in front stays in
  * front) and waits for it, at most 15 s. That step's failure is tolerated: the next one then finds Orca still closed,
  * `app_not_running`, and the person opens it. An install or an update runs `orca plugin install
- * openartifactsai/open-artifacts-orca@v<version carried here> --json` (pinned, so Orca installs exactly this release over
+ * ianmaciel7/open-handoff@v<version carried here> --json` (pinned, so Orca installs exactly this release over
  * an older one); an uninstall `orca plugin uninstall <key> --json`. A plugin that runs code needs the person's approval,
  * bound to that plugin, version, files and access: the first install exits 3 with `approval_required` and the
  * fingerprint, before anything is written, which is `needs_approval`; the person runs it again with `--approve
@@ -28,13 +28,13 @@ import type { AgentsContext, ExecResult } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection, type FoundPlugin, type StepIo } from '../driver.ts';
 import type { AgentPluginSource } from '../contract.ts';
 import { AgentsError } from '../errors.ts';
-import { LEGACY_NAME, PLUGIN_NAME, present, readJsonFile, readText, record, text } from '../files.ts';
+import { PLUGIN_NAME, present, readJsonFile, readText, record, text } from '../files.ts';
 import { childEnv } from '../programs.ts';
 import { engineStep, runStep } from './shared.ts';
 
 const TITLE = 'Orca';
 /** The repository the plugin is installed from. */
-const SOURCE = 'openartifactsai/open-artifacts-orca';
+const SOURCE = 'ianmaciel7/open-handoff';
 const SOURCE_URL = `https://github.com/${SOURCE}`;
 
 const configDir = (ctx: AgentsContext): string | null => (ctx.platform === 'darwin' ? join(ctx.userHome, 'Library', 'Application Support', 'orca') : null);
@@ -93,7 +93,6 @@ function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   const [current] = lockedAs(ctx, PLUGIN_NAME);
   detection.current = found(ctx, current);
-  detection.legacy = found(ctx, lockedAs(ctx, LEGACY_NAME)[0]);
   // From another repository, at any version: an install of ours replaces it.
   if (current?.kind === 'git' && !ours(current.url)) detection.conflict = { path: current.url ?? current.key, source: 'git' };
   return detection;
@@ -130,7 +129,7 @@ const checked =
     if (code === 'approval_required' || code === 'approval_stale') {
       const data = record(error?.data);
       const fingerprint = text(data?.approvalFingerprint);
-      if (fingerprint) return new AgentsError('needs_approval', { title: TITLE, access: accessOf(data), fingerprint }, `open-artifacts agents ${io.action} orca --approve ${fingerprint}`);
+      if (fingerprint) return new AgentsError('needs_approval', { title: TITLE, access: accessOf(data), fingerprint }, `open-handoff agents ${io.action} orca --approve ${fingerprint}`);
     }
     return null;
   };
@@ -181,12 +180,6 @@ async function install(io: StepIo, label: 'step-plugin-install' | 'step-plugin-u
   if (io.replace) for (const other of others) await io.run('step-plugin-uninstall', ['plugin', 'uninstall', other.key, '--json'], { check: checked(io) });
 }
 
-async function removeLegacy(io: StepIo): Promise<void> {
-  const [legacy] = lockedAs(io.ctx, LEGACY_NAME);
-  if (!legacy) return;
-  await openOrca(io);
-  await io.run('step-legacy-uninstall', ['plugin', 'uninstall', legacy.key, '--json'], { tolerate: true, check: checked(io) });
-}
 
 export const orca: AgentDriver = {
   id: 'orca',
@@ -210,27 +203,16 @@ export const orca: AgentDriver = {
         await io.run('step-plugin-uninstall', ['plugin', 'uninstall', key, '--json'], { tolerate: true, check: checked(io) });
       }
     },
-    removeLegacy,
     // Installing again puts it back without an uninstall, which would need a new approval.
     repair: (io) => install(io, 'step-plugin-install'),
-    async migrate(io) {
-      // The new one first: its approval may stop the action, and the old one then stays.
-      await install(io, 'step-plugin-install');
-      await removeLegacy(io).catch(() => undefined);
-    },
   },
   guide: (ctx, status) => {
     const { state } = status.plugin;
     const steps: ReturnType<AgentDriver['guide']> = [...engineStep(orca.id, status)];
     const [current] = lockedAs(ctx, PLUGIN_NAME);
-    const [legacy] = lockedAs(ctx, LEGACY_NAME);
-    const install = state === 'absent' || state === 'legacy' || state === 'broken';
+    const install = state === 'absent' || state === 'broken';
     steps.push(install ? { code: 'guide-orca-add-plugin', args: { source: SOURCE } } : { code: 'guide-orca-update-plugin', args: { plugin: current?.key ?? PLUGIN_NAME } });
     steps.push({ code: 'guide-orca-running' }, runStep(['orca', 'plugin', 'install', pinned(ctx)], ctx.platform), { code: 'guide-orca-approve' });
-    if (legacy) {
-      const remove = runStep(['orca', 'plugin', 'uninstall', legacy.key], ctx.platform);
-      steps.push({ code: 'guide-orca-remove-legacy', args: { plugin: legacy.key, command: remove.command ?? '' }, ...(remove.command ? { command: remove.command } : {}) });
-    }
     return steps;
   },
 };

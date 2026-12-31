@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import type { ReactElement } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Button, Dialog, Menu, MenuRadioGroup, MenuRadioItem, Section, toast } from '@openartifactsai/ui';
-import type { DashboardUpdateSetting } from '@openartifactsai/data-core';
+import { Button, Dialog, Menu, MenuRadioGroup, MenuRadioItem, Section, toast } from '@openhandoff/ui';
+import type { DashboardUpdateSetting } from '@openhandoff/data-core';
 import { useSharedAccess } from '../data/shared-access.ts';
 import { joinSentences } from '../data/util.ts';
 import { useDocument } from '../state/document.ts';

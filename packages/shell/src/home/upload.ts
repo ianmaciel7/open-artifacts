@@ -2,7 +2,7 @@
  * Uploading an artifact's zip to a cloud host from its home page: the other half of the local Shell's Export page
  * "Whole folder (.zip)". Pure: no DOM, no store, so it runs under `node --test`.
  *
- * The page sends the file as it is to `POST /api/open-artifacts.artifacts.import` (`application/zip`, same-origin) and
+ * The page sends the file as it is to `POST /api/open-handoff.artifacts.import` (`application/zip`, same-origin) and
  * opens the artifact the host answers with (201, an `ArtifactView`). The host's refusals are said in plain words: 401
  * signed out, 413 too large (with the host's own limit when its message names one: the page never assumes a number),
  * 415 not a zip, 400 not an artifact or a type the site does not have, 409 a clash. A zip larger than the limit the
@@ -11,7 +11,7 @@
  */
 
 import type { MessageKey } from '../lib/i18n.ts';
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 
 /** A message key and what fills it. */
 export interface Said {

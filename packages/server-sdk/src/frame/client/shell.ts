@@ -23,7 +23,7 @@
 
 
 
-import type { CardTakes, ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, DeviceCapability, DevicePermissionState, DeviceStates, PageToShell, ShellToPage, TranslateStatus } from '@openartifactsai/protocol';
+import type { CardTakes, ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, DeviceCapability, DevicePermissionState, DeviceStates, PageToShell, ShellToPage, TranslateStatus } from '@openhandoff/protocol';
 import type { CapErrorBody, FrameEmbedEvent, FrameEmbedOverlay, FrameEmbedRect, FrameEvent, FrameInit, FrameSession } from '../wire.ts';
 import type { FrameCommentsUi, PageThread } from './comments-ui/main.tsx';
 import type { McpShellHost, McpShellModule } from './mcp-shell.ts';
@@ -36,25 +36,11 @@ type Any = any;
 
 (() => {
   'use strict';
-  // ---- Names from before the rename (the protocol's legacy-wire.ts; this script imports types only, as it also runs
-  // from source with its types stripped, so they are spelled here). A Shell or a page runtime from before the rename
-  // puts its envelope's kind under `openArtifact` and names the Shell by `open_artifact_shell`.
-  const LEGACY_SHELL_PARAM = 'open_artifact_shell';
-  const LEGACY_ENVELOPE_KEY = 'openArtifact';
-  /** An envelope from an older peer (only `openArtifact`) with `openArtifacts` set; anything else as it is. */
-  const adoptLegacyEnvelope = <T,>(data: T): T => {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return data;
-    const record = data as Record<string, unknown>;
-    if (record.openArtifacts !== undefined || typeof record[LEGACY_ENVELOPE_KEY] !== 'string') return data;
-    return { ...record, openArtifacts: record[LEGACY_ENVELOPE_KEY] } as T;
-  };
-  /** An envelope to send with its kind under both keys. */
-  const withLegacyEnvelope = <T extends { openArtifacts: string }>(message: T): T => ({ ...message, [LEGACY_ENVELOPE_KEY]: message.openArtifacts });
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
   const params = new URLSearchParams(location.search);
   const LOCAL_ORIGIN = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{1,5}$/;
-  const askedOuter = params.get('open_artifacts_shell') || params.get(LEGACY_SHELL_PARAM) || '';
+  const askedOuter = params.get('open_handoff_shell') || '';
   // A loopback Shell is taken at once; any other only when the session names it (a site's app origin), so a page
   // that frames this one under a made-up parameter speaks to no one. Its messages until then wait in `outerEarly`.
   let outerOrigin: string | null = LOCAL_ORIGIN.test(askedOuter) ? askedOuter : null;
@@ -63,24 +49,24 @@ type Any = any;
   const outerEarly: unknown[] = [];
   /** A Shell of this computer frames this one: the Shell an embed's frame loads another artifact from. */
   const loopbackOuter = (): boolean => !!outer && !!outerOrigin && LOCAL_ORIGIN.test(outerOrigin);
-  const embedAsked = params.get('open_artifacts_embed') === '1';
+  const embedAsked = params.get('open_handoff_embed') === '1';
   /**
-   * Another page artifact shows this one inside one of its elements (`open_artifacts_embed=1`, passed on by the Shell
+   * Another page artifact shows this one inside one of its elements (`open_handoff_embed=1`, passed on by the Shell
    * around this one): the page hears the input it is given, and its height and messages go up to the page that embeds
    * it. A Shell of this computer is known at once; a site's Shell only once the session names its origin, so this is
    * set again then (before the page loads, and before the Shell's early messages are read).
    */
   let embedded = embedAsked && loopbackOuter();
   /**
-   * The Shell shows the artifact view-only (`open_artifacts_card=read`: a card, or an embed that may not edit): every
+   * The Shell shows the artifact view-only (`open_handoff_card=read`: a card, or an embed that may not edit): every
    * request to frame-host says so (`card=read`), and the viewer gets no more than viewing there.
    */
-  const cardRead = params.get('open_artifacts_card') === 'read';
+  const cardRead = params.get('open_handoff_card') === 'read';
   /** The artifact is shown inside another one: in an embed, or in a card of a board, a canvas or a deck. */
-  const within = embedAsked || params.has('open_artifacts_card') || params.has('open_artifacts_card_fit');
+  const within = embedAsked || params.has('open_handoff_card') || params.has('open_handoff_card_fit');
   /** The page to open, by its path in the artifact's folder; '': the first one. A page that is not there opens the first. */
   const openPath = pageAt(params.get('path'));
-  const cardHeight = (): boolean => !cardRead && !embedAsked && !session?.snapshot && loopbackOuter() && params.get('open_artifacts_card_fit') === '1';
+  const cardHeight = (): boolean => !cardRead && !embedAsked && !session?.snapshot && loopbackOuter() && params.get('open_handoff_card_fit') === '1';
   const client = randomId(16);
   const api = (name: string): string => {
     const url = new URL(`api/frame/${name}`, location.href);
@@ -152,7 +138,7 @@ type Any = any;
    * keeps its scroll position per tab.
    */
   const pageTab = ((): string => {
-    const key = 'open-artifacts:tab';
+    const key = 'open-handoff:tab';
     try {
       const have = sessionStorage.getItem(key);
       if (have && /^[0-9a-z]{1,32}$/.test(have)) return have;
@@ -217,7 +203,7 @@ type Any = any;
     refusals = answer.status === 401 || answer.status === 403 ? refusals + 1 : 0;
     const now = answer.ok ? ((await answer.json().catch(() => null)) as FrameSession | null) : null;
     if (!now?.ended && refusals < REFUSED_FOR_GOOD) return false;
-    toOuter({ openArtifacts: 'page_ended' });
+    toOuter({ openHandoff: 'page_ended' });
     return true;
   }
 
@@ -226,7 +212,7 @@ type Any = any;
     u.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     let ws: WebSocket;
     try {
-      ws = new WebSocket(u.href, 'baoyu-sse');
+      ws = new WebSocket(u.href, 'open-handoff-sse');
     } catch {
       setTimeout(openStream, backoff);
       return;
@@ -517,7 +503,7 @@ type Any = any;
       };
       const timer = setTimeout(done, waitMs, null);
       deviceAsks.set(id, done);
-      toOuter({ openArtifacts: 'devices', id, op, names, ...extra });
+      toOuter({ openHandoff: 'devices', id, op, names, ...extra });
     });
   }
 
@@ -528,7 +514,7 @@ type Any = any;
     if (!names.length) {
       deviceStates = {};
       // None now: the Shell forgets what it was told of an earlier version.
-      if (!embedded) toOuter({ openArtifacts: 'devices', id: `d${++deviceSeq}`, op: 'states', names });
+      if (!embedded) toOuter({ openHandoff: 'devices', id: `d${++deviceSeq}`, op: 'states', names });
       return;
     }
     const states = await askDevices('states', names, {}, DEVICES_ANSWER_MS);
@@ -609,7 +595,7 @@ type Any = any;
     if (session?.sandbox) f.setAttribute('sandbox', session.sandbox);
     // The person's own view of the artifact: not a snapshot, an embed, a card, or a Shell framed by another app. There
     // the page remembers where they were from one visit to the next.
-    const own = !session?.snapshot && !embedAsked && !params.has('open_artifacts_card') && window.parent === window.top;
+    const own = !session?.snapshot && !embedAsked && !params.has('open_handoff_card') && window.parent === window.top;
     f.name = JSON.stringify({ tab: pageTab, ...(own ? { keep: true } : {}), ...(within ? { within: true } : {}), ...(openPath ? { path: openPath } : {}) });
     f.src = pageUrl(v);
     f.addEventListener('load', () => {
@@ -630,7 +616,7 @@ type Any = any;
       // Once a page asked, every document the frame loads after it hears what is known of the agent, without asking.
       if (activity.known) toPage({ __frame_agent_activity: true, working: activity.working });
       // What the Shell knew of the last document's translation is gone with it.
-      toOuter({ openArtifacts: 'translate_status', status: { state: 'idle', lang: null, usable: false }, fresh: true });
+      toOuter({ openHandoff: 'translate_status', status: { state: 'idle', lang: null, usable: false }, fresh: true });
     });
     return f;
   }
@@ -784,12 +770,12 @@ type Any = any;
   }
 
   /**
-   * What the shell shows is final (`data-open-artifacts-shell` on <html>, which a snapshot's camera waits for): the page,
+   * What the shell shows is final (`data-open-handoff-shell` on <html>, which a snapshot's camera waits for): the page,
    * revealed after its own load (an empty page artifact's empty state too), or the problem card. null: not yet.
    */
   function shows(state: 'revealed' | 'problem' | null): void {
-    if (state) document.documentElement.dataset.openArtifactsShell = state;
-    else delete document.documentElement.dataset.openArtifactsShell;
+    if (state) document.documentElement.dataset.openHandoffShell = state;
+    else delete document.documentElement.dataset.openHandoffShell;
   }
 
   function reveal(): void {
@@ -871,8 +857,8 @@ type Any = any;
       void fromPage(m, (ev as MessageEvent & { userActivation?: { isActive: boolean } | null }).userActivation?.isActive === true);
       return;
     }
-    if (outer && ev.source === outer && ev.origin === outerOrigin) fromOuter(adoptLegacyEnvelope(m) as ShellToPage);
-    else if (outerPending && !session && ev.source === window.parent && ev.origin === askedOuter && outerEarly.length < 50) outerEarly.push(adoptLegacyEnvelope(m));
+    if (outer && ev.source === outer && ev.origin === outerOrigin) fromOuter(m as ShellToPage);
+    else if (outerPending && !session && ev.source === window.parent && ev.origin === askedOuter && outerEarly.length < 50) outerEarly.push(m);
   });
 
   async function fromPage(m: Any, gesture: boolean): Promise<void> {
@@ -960,13 +946,13 @@ type Any = any;
     if (m.__frame_print_ready === true) return printer.answered(m);
     if (isObj(m.__frame_markdown)) return saveMarkdown(m.__frame_markdown);
     if (isObj(m.__fr)) return reviewHeard(m.__fr);
-    if (isObj(m.__ft_status)) return toOuter({ openArtifacts: 'translate_status', status: m.__ft_status as TranslateStatus });
+    if (isObj(m.__ft_status)) return toOuter({ openHandoff: 'translate_status', status: m.__ft_status as TranslateStatus });
     if (isObj(m.__ft_xl)) {
       const { id, texts } = m.__ft_xl;
-      if (typeof id === 'number' && Array.isArray(texts)) toOuter({ openArtifacts: 'translate_text', id, texts });
+      if (typeof id === 'number' && Array.isArray(texts)) toOuter({ openHandoff: 'translate_text', id, texts });
       return;
     }
-    if (m.__open_artifacts_export_done === true) return exportEnded(m.request, 'done');
+    if (m.__open_handoff_export_done === true) return exportEnded(m.request, 'done');
     if (m.__frame_title_from_content === true && typeof m.title === 'string') {
       const out = await post('title', { title: m.title, ifUnnamed: m.ifUnnamed !== false }).catch(() => null);
       if (out && out.applied) document.title = out.title;
@@ -980,18 +966,18 @@ type Any = any;
       return;
     }
     if (m.__frame_comments_request === true) return commentsRequest(m);
-    if (m.__open_artifacts_comments_placed === true) {
+    if (m.__open_handoff_comments_placed === true) {
       if (session?.comments?.available && (m.registration === undefined || m.registration === comments.registration?.id)) onPlaced(m.map);
       return;
     }
     if (m.__frame_escape === true) return onEscape();
     if (m.__frame_bare_keys_want === true) return toPage({ __frame_bare_keys: !views?.open() && !comments.listOpen });
     if (m.__frame_anchor === true || m.type === 'current_anchor') return onAnchor(m.fragment);
-    if (m.__open_artifacts_console === true) {
+    if (m.__open_handoff_console === true) {
       (m.level === 'warn' ? console.warn : console.error)('[page]', String(m.text || ''));
       return;
     }
-    if (m.__open_artifacts_comments_sent === true) {
+    if (m.__open_handoff_comments_sent === true) {
       const done = sendTickets.get(m.ticket);
       // The page has listeners and is working on it: wait for its answer (up to two minutes).
       if (m.pending === true) return done?.(m);
@@ -999,7 +985,7 @@ type Any = any;
       done?.(m);
       return;
     }
-    if (m.__open_artifacts_comments_moved === true) return void onMoved(m);
+    if (m.__open_handoff_comments_moved === true) return void onMoved(m);
     if (m.__frame_nav === true && typeof m.url === 'string') return openFromPage(m);
     if (m.__frame_blocked === true) return tellBlocked(m.kind);
     if (m.__frame_host_key === true) return hostKey(m.id);
@@ -1009,13 +995,13 @@ type Any = any;
       return;
     }
     if (m.__frame_embed_size === true) return embedSize(m.height, m.fills === true);
-    if (typeof m.__frame_embed_part === 'boolean') return void (within && toOuter({ openArtifacts: 'embed_part', found: m.__frame_embed_part }));
+    if (typeof m.__frame_embed_part === 'boolean') return void (within && toOuter({ openHandoff: 'embed_part', found: m.__frame_embed_part }));
     if (m.__frame_page_height !== undefined) return pageHeight(m.__frame_page_height);
     if (m.__frame_embed_emit === true) return embedEmit(m.data);
     if (m.__frame_embed_escape === true) return passEscape();
     if (m.__frame_card_hello === true) return tellCardTakes();
-    if (m.__frame_card_key !== undefined) return void (frameHasKeys() && toOuter({ openArtifacts: 'card_key', key: m.__frame_card_key }));
-    if (m.__frame_card_gesture !== undefined) return toOuter({ openArtifacts: 'card_gesture', gesture: m.__frame_card_gesture });
+    if (m.__frame_card_key !== undefined) return void (frameHasKeys() && toOuter({ openHandoff: 'card_key', key: m.__frame_card_key }));
+    if (m.__frame_card_gesture !== undefined) return toOuter({ openHandoff: 'card_gesture', gesture: m.__frame_card_gesture });
     if (m.__frame_selected !== undefined) return offerComment(m.__frame_selected);
     if (m.__frame_embed_show === true) return showOverlay(m);
     if (m.__frame_embed_place === true) return placeOverlay(m);
@@ -1030,7 +1016,7 @@ type Any = any;
 
   // ---- embed: shown inside another page artifact, or showing another artifact -----------------------------------------
 
-  const askedEmbedder = params.get('open_artifacts_host') ?? '';
+  const askedEmbedder = params.get('open_handoff_host') ?? '';
   /** The id of the page artifact that embeds this one, for `embed.host()`; '' when its Shell does not say. */
   const embedder = ARTIFACT_ID.test(askedEmbedder) ? askedEmbedder : '';
 
@@ -1063,20 +1049,20 @@ type Any = any;
   function embedSize(height: unknown, fills: boolean): void {
     if (!embedded && !cardHeight()) return;
     if (height !== null && (typeof height !== 'number' || !Number.isFinite(height) || height < 0 || height > MAX_EMBED_HEIGHT)) return;
-    toOuter({ openArtifacts: 'embed_size', height, ...(height === null && fills ? { fills: true } : {}) });
+    toOuter({ openHandoff: 'embed_size', height, ...(height === null && fills ? { fills: true } : {}) });
   }
 
   /** A message of the page for the page that embeds it, up to the Shell. */
   function embedEmit(data: unknown): void {
     const json = embedded ? jsonOf(data, MAX_EMBED_EMIT_BYTES) : null;
-    if (json) toOuter({ openArtifacts: 'embed_emit', data: json.value });
+    if (json) toOuter({ openHandoff: 'embed_emit', data: json.value });
   }
 
   /** An Escape the page made nothing of, up to the Shell: a board that shows it as a live card takes the keyboard back. */
   function passEscape(): void {
     // The first one closes what the comments have open here.
     if (comments.on || comments.listOpen || views?.open()) return;
-    if (frameHasKeys()) toOuter({ openArtifacts: 'embed_escape' });
+    if (frameHasKeys()) toOuter({ openHandoff: 'embed_escape' });
   }
   const frameHasKeys = (): boolean => frame !== null && document.activeElement === frame && document.hasFocus();
 
@@ -1111,7 +1097,7 @@ type Any = any;
   async function resolveEmbed(a: Any): Promise<{ id: string; type: string; title: string; url: string; open: string } | FrameEmbedOverlay> {
     if (session?.snapshot) throw { code: 'snapshot', message: 'A snapshot shows no embedded artifacts.' };
     if (embedded) throw { code: 'nested', message: 'An embedded page cannot embed another artifact.' };
-    if (!outer) throw { code: 'unsupported', message: 'Embedded artifacts show only inside an Open Artifacts Shell.' };
+    if (!outer) throw { code: 'unsupported', message: 'Embedded artifacts show only inside an Open Handoff Shell.' };
     // A site's Shell (the session names its origin, even one on a loopback address) draws the embed over the page.
     if (!loopbackOuter() || session?.outerOrigins?.includes(outerOrigin!)) return overlayEmbed(a);
     const found = await cap('embed', 'resolve', { link: a.link });
@@ -1121,8 +1107,8 @@ type Any = any;
     }
     const open = artifactAt(found.id, part, found.path);
     const url = new URL(open);
-    url.search = `toolbar=0&ask=0&open_artifacts_embed=1${a.editable === false ? '&open_artifacts_card=read' : ''}`;
-    if (session) url.searchParams.set('open_artifacts_host', session.id);
+    url.search = `toolbar=0&ask=0&open_handoff_embed=1${a.editable === false ? '&open_handoff_card=read' : ''}`;
+    if (session) url.searchParams.set('open_handoff_host', session.id);
     if (found.path) url.searchParams.set('path', found.path);
     return { id: found.id, type: String(found.type ?? ''), title: String(found.title ?? ''), url: url.href, open: open.href };
   }
@@ -1219,7 +1205,7 @@ type Any = any;
 
   function sendFrame(key: string, o: Overlay): void {
     if (!o.shown) return;
-    toOuter({ openArtifacts: 'embed_frame', key, id: o.id, type: o.type, title: o.title, part: o.part, ...(o.path ? { path: o.path } : {}), editable: o.editable, scheme: o.shown.scheme, input: o.shown.input });
+    toOuter({ openHandoff: 'embed_frame', key, id: o.id, type: o.type, title: o.title, part: o.part, ...(o.path ? { path: o.path } : {}), editable: o.editable, scheme: o.shown.scheme, input: o.shown.input });
   }
 
   /**
@@ -1268,7 +1254,7 @@ type Any = any;
       const bottom = Math.min(place.clip.y + place.clip.height + box.y, box.y + box.height);
       if (right > left && bottom > top) clip = { x: at(left), y: at(top), width: right - left, height: bottom - top };
     }
-    toOuter({ openArtifacts: 'embed_place', key, rect, clip, inert: place.inert });
+    toOuter({ openHandoff: 'embed_place', key, rect, clip, inert: place.inert });
   }
 
   /**
@@ -1308,7 +1294,7 @@ type Any = any;
   /** `__frame_embed_drop`: the page took the embed away. */
   function dropOverlay(key: unknown): void {
     if (typeof key !== 'string' || !overlays.delete(key)) return;
-    toOuter({ openArtifacts: 'embed_drop', key });
+    toOuter({ openHandoff: 'embed_drop', key });
   }
 
   /** The page frame shows another document: the Shell drops every embed of the one before it at once. */
@@ -1319,7 +1305,7 @@ type Any = any;
     overlayBox = '';
     boxWatch?.disconnect();
     boxWatched = null;
-    toOuter({ openArtifacts: 'embed_drop', key: null });
+    toOuter({ openHandoff: 'embed_drop', key: null });
   }
 
   /** The Shell's `embed_event` about a key this page holds, to the page with its fields checked. */
@@ -1548,8 +1534,8 @@ type Any = any;
       link.className = 'sample-ask';
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'Allow in Open Artifacts';
-      link.title = 'This page asks to use a model. Open Artifacts asks you first.';
+      link.textContent = 'Allow in Open Handoff';
+      link.title = 'This page asks to use a model. Open Handoff asks you first.';
       // A question asked without a call (permissions.request or manage) is done once the person followed the link.
       link.addEventListener('click', () => {
         for (const key of [...asking.keys()]) if (!samples.has(key)) asking.delete(key);
@@ -1601,7 +1587,7 @@ type Any = any;
         resolve(state);
       };
       permissionAsks.set(id, done);
-      toOuter({ openArtifacts: 'sample_permission', id, op });
+      toOuter({ openHandoff: 'sample_permission', id, op });
     });
   }
 
@@ -1779,7 +1765,7 @@ type Any = any;
     shellAnswers.set(key, (ev) => {
       if (onEvent(ev)) shellAnswers.delete(key);
     });
-    toOuter({ openArtifacts: 'sample_call', id: key, method, args, images: sampleImagesDeclared() });
+    toOuter({ openHandoff: 'sample_call', id: key, method, args, images: sampleImagesDeclared() });
     return key;
   }
 
@@ -1789,7 +1775,7 @@ type Any = any;
       let key = '';
       const timer = setTimeout(() => {
         shellAnswers.delete(key);
-        resolve({ error: sampleError('upstream_error', 'Open Artifacts did not answer.') });
+        resolve({ error: sampleError('upstream_error', 'Open Handoff did not answer.') });
       }, 60_000);
       key = toShell(method, args, (ev) => {
         clearTimeout(timer);
@@ -1801,11 +1787,11 @@ type Any = any;
   }
 
   async function answerSampleViaShell(m: Any, id: string, args: unknown[], reply: (body: { result?: unknown; error?: CapErrorBody }) => void): Promise<void> {
-    // No Open Artifacts page around this one (the page was opened on its own): nothing holds the viewer's key.
+    // No Open Handoff page around this one (the page was opened on its own): nothing holds the viewer's key.
     if (!outer) {
       if (m.method === 'state' || m.method === 'request') return reply({ result: 'prompt' });
       if (m.method === 'manage' || m.method === 'imagesRefused' || m.method === 'toolResults' || m.method === 'cancelCall') return reply({ result: null });
-      return reply({ error: sampleError('capability_disabled', 'sample needs this page opened in Open Artifacts on this site, where your own API key answers it.') });
+      return reply({ error: sampleError('capability_disabled', 'sample needs this page opened in Open Handoff on this site, where your own API key answers it.') });
     }
     switch (m.method) {
       case 'sample':
@@ -1859,7 +1845,7 @@ type Any = any;
         samples.delete(id);
         shellAnswers.delete(key);
         // Cancelled here, or the page went away: the Shell stops the request to the endpoint.
-        if (!body || body.error?.code === 'cancelled') toOuter({ openArtifacts: 'sample_call', id: `${key}.x`, method: 'cancel', args: [key] });
+        if (!body || body.error?.code === 'cancelled') toOuter({ openHandoff: 'sample_call', id: `${key}.x`, method: 'cancel', args: [key] });
         if (body) toPage({ __frame_cap_r: true, id, ...body });
       },
     };
@@ -2028,7 +2014,7 @@ type Any = any;
     if (mediaShell) return Promise.resolve(mediaShell);
     if (mediaShellLoading) return mediaShellLoading;
     mediaShellLoading = new Promise((resolve) => {
-      const slot = '__openArtifactsMediaShell';
+      const slot = '__openHandoffMediaShell';
       let over = false;
       const done = (): void => {
         if (over) return;
@@ -2091,7 +2077,7 @@ type Any = any;
     if (mcpShell) return Promise.resolve(mcpShell);
     if (mcpShellLoading) return mcpShellLoading;
     mcpShellLoading = new Promise((resolve) => {
-      const slot = '__openArtifactsMcpShell';
+      const slot = '__openHandoffMcpShell';
       let over = false;
       const done = (): void => {
         if (over) return;
@@ -2367,10 +2353,10 @@ type Any = any;
   async function runExportFormat(c: Extract<ChromeCommand, { cmd: 'export_format' }>): Promise<void> {
     const request = typeof c.request === 'string' ? c.request : '';
     if (!REQUEST.test(request)) return;
-    if (!(await refreshPermissions(true))) return toOuter({ openArtifacts: 'chrome_export', request, state: 'failed' });
+    if (!(await refreshPermissions(true))) return toOuter({ openHandoff: 'chrome_export', request, state: 'failed' });
     const variant = typeof c.variant === 'string' ? c.variant : undefined;
     const state = typeof c.format === 'string' ? startExport(c.format, variant, request, true) : 'unsupported';
-    toOuter({ openArtifacts: 'chrome_export', request, state });
+    toOuter({ openHandoff: 'chrome_export', request, state });
   }
 
   /** The page declined an export, or its file was saved, or its print is over. */
@@ -2378,7 +2364,7 @@ type Any = any;
     const pending = chrome.pendingExport;
     if (!pending || pending.request !== request) return;
     chrome.pendingExport = null;
-    if (pending.outer) toOuter({ openArtifacts: 'chrome_export', request: pending.request, state });
+    if (pending.outer) toOuter({ openHandoff: 'chrome_export', request: pending.request, state });
   }
 
   // ---- printing the page (shell/print.ts) -----------------------------------------------------------------------------
@@ -2396,7 +2382,7 @@ type Any = any;
       const pending = chrome.pendingExport;
       if (!pending?.outer || pending.request !== request) return;
       pending.outer = false;
-      toOuter({ openArtifacts: 'chrome_export', request, state: 'done' });
+      toOuter({ openHandoff: 'chrome_export', request, state: 'done' });
     },
     ended: (request, how) => {
       if (how === 'blocked') dialogsOpen = false;
@@ -2423,7 +2409,7 @@ type Any = any;
     const height = printedHeight(said, frame?.clientHeight ?? 0);
     if (height === 0) return;
     document.documentElement.style.setProperty('--page-height', `${height}px`);
-    toOuter({ openArtifacts: 'page_height', height });
+    toOuter({ openHandoff: 'page_height', height });
   }
 
   const PRINT_TROUBLE = {
@@ -2512,7 +2498,7 @@ type Any = any;
     };
   }
   // The camera's: a snapshot visit asks it once the page is drawn (frame/snapshot-action.ts).
-  Object.defineProperty(window, '__openArtifactsLook', { value: () => (session?.snapshot ? lookAtPage() : Promise.resolve(null)) });
+  Object.defineProperty(window, '__openHandoffLook', { value: () => (session?.snapshot ? lookAtPage() : Promise.resolve(null)) });
 
   /** `action {id}` from the outer Shell: runs a declared, enabled page action. */
   function runAction(id: unknown): void {
@@ -2552,7 +2538,7 @@ type Any = any;
     };
   }
 
-  // ---- the Open Artifacts Shell (outer) ------------------------------------------------------------------------------
+  // ---- the Open Handoff Shell (outer) ------------------------------------------------------------------------------
 
   /**
    * Whether the owner's agent is at work: read once a page asks (`__frame_agent_activity_ask`), then every ten seconds
@@ -2564,8 +2550,8 @@ type Any = any;
   function toOuter(msg: PageToShell): void {
     if (!outer || !outerOrigin) return;
     try {
-      // Both envelope keys: a Shell from before the rename reads `openArtifact`.
-      outer.postMessage(withLegacyEnvelope(msg), outerOrigin);
+      // Both envelope keys: a Shell from before the rename reads `openHandoff`.
+      outer.postMessage(msg, outerOrigin);
     } catch {
       // the Shell went away
     }
@@ -2591,13 +2577,13 @@ type Any = any;
       report.exports = false;
       report.formats = [];
     }
-    toOuter({ openArtifacts: 'chrome_report', protocol: CHROME_PROTOCOL, report });
+    toOuter({ openHandoff: 'chrome_report', protocol: CHROME_PROTOCOL, report });
     tellHostKeys();
   }
 
   function fromOuter(m: ShellToPage): void {
-    if (m.openArtifacts === 'agent_target_r' || m.openArtifacts === 'agent_target_ev') return views?.fromShell(m);
-    if (m.openArtifacts === 'chrome_hello') {
+    if (m.openHandoff === 'agent_target_r' || m.openHandoff === 'agent_target_ev') return views?.fromShell(m);
+    if (m.openHandoff === 'chrome_hello') {
       const wasShown = hostShown();
       outerHello = m;
       if (hostShown() !== wasShown) tellVisible();
@@ -2615,28 +2601,28 @@ type Any = any;
       return sendReport();
     }
     // This host watches the artifact's files itself (a change reloads the page here).
-    if (m.openArtifacts === 'files_changed') return toOuter({ openArtifacts: 'files_changed_ok' });
-    if (m.openArtifacts === 'sample_permission_r') {
+    if (m.openHandoff === 'files_changed') return toOuter({ openHandoff: 'files_changed_ok' });
+    if (m.openHandoff === 'sample_permission_r') {
       const state = m.state === 'granted' || m.state === 'prompt' || m.state === 'denied' ? m.state : null;
       return permissionAsks.get(String(m.id))?.(state);
     }
-    if (m.openArtifacts === 'devices_r') return deviceAsks.get(String(m.id))?.(m.states);
-    if (m.openArtifacts === 'devices_changed') return takeDeviceStates(m.states);
-    if (m.openArtifacts === 'sample_ev') return shellAnswers.get(String(m.id))?.(m.ev);
-    if (m.openArtifacts === 'media_ev') return mediaShell?.event(String(m.id), m.ev);
-    if (m.openArtifacts === 'translate') return toPage({ __ft_cmd: { action: m.action, target: m.target, engineHost: m.engineHost === true } });
-    if (m.openArtifacts === 'translate_text_r') return toPage({ __ft_xlr: { id: m.id, texts: m.texts, error: m.error } });
-    if (m.openArtifacts === 'embed_input') return takeEmbedInput(m.input);
-    if (m.openArtifacts === 'card_takes') {
+    if (m.openHandoff === 'devices_r') return deviceAsks.get(String(m.id))?.(m.states);
+    if (m.openHandoff === 'devices_changed') return takeDeviceStates(m.states);
+    if (m.openHandoff === 'sample_ev') return shellAnswers.get(String(m.id))?.(m.ev);
+    if (m.openHandoff === 'media_ev') return mediaShell?.event(String(m.id), m.ev);
+    if (m.openHandoff === 'translate') return toPage({ __ft_cmd: { action: m.action, target: m.target, engineHost: m.engineHost === true } });
+    if (m.openHandoff === 'translate_text_r') return toPage({ __ft_xlr: { id: m.id, texts: m.texts, error: m.error } });
+    if (m.openHandoff === 'embed_input') return takeEmbedInput(m.input);
+    if (m.openHandoff === 'card_takes') {
       cardTakes = m.takes;
       return tellCardTakes();
     }
-    if (m.openArtifacts === 'embed_event') return overlayEvent(m);
-    if (m.openArtifacts !== 'chrome_cmd') return;
+    if (m.openHandoff === 'embed_event') return overlayEvent(m);
+    if (m.openHandoff !== 'chrome_cmd') return;
     const c = m as ChromeCommand;
     if (c.cmd === 'comments_mode') setMode(c.on ?? !comments.on);
     else if (c.cmd === 'comments_list') setList(c.open ?? !comments.listOpen);
-    else if (c.cmd === 'exports') toOuter({ openArtifacts: 'chrome_exports', id: c.id, items: exportItems().map((x) => x.item) });
+    else if (c.cmd === 'exports') toOuter({ openHandoff: 'chrome_exports', id: c.id, items: exportItems().map((x) => x.item) });
     else if (c.cmd === 'export') void runExport(c.label);
     else if (c.cmd === 'export_format') void runExportFormat(c);
     else if (c.cmd === 'print') printByKey();
@@ -2692,7 +2678,7 @@ type Any = any;
       const current = location.hash.slice(1);
       if (frag === current || (!frag && current && !validFragment(current))) return;
       history.replaceState(history.state, '', `${location.pathname}${location.search}${frag ? `#${frag}` : ''}`);
-      toOuter({ openArtifacts: 'page_anchor', hash: frag ? `#${frag}` : '' });
+      toOuter({ openHandoff: 'page_anchor', hash: frag ? `#${frag}` : '' });
     }, 250);
   }
 
@@ -2789,10 +2775,10 @@ type Any = any;
   /** The comment views (comments.js), mounted once the bundle is there. */
   let views: FrameCommentsUi | null | undefined;
   /** The last hello of the Shell around this page: its comment views choose with it who gets a comment. */
-  let outerHello: Extract<ShellToPage, { openArtifacts: 'chrome_hello' }> | null = null;
+  let outerHello: Extract<ShellToPage, { openHandoff: 'chrome_hello' }> | null = null;
   function ui(): FrameCommentsUi | null {
     if (views !== undefined) return views;
-    const bundle = window.__openArtifactsFrameComments;
+    const bundle = window.__openHandoffFrameComments;
     if (!bundle) return null;
     views = bundle.mount(
       $('comments-ui'),
@@ -2808,7 +2794,7 @@ type Any = any;
         listChanged: (open) => setList(open),
         modeChanged: (on) => setMode(on),
         composingChanged: (open) => {
-          toPage({ __open_artifacts_comments: true, op: 'composing', state: open });
+          toPage({ __open_handoff_comments: true, op: 'composing', state: open });
           coverChanged();
         },
         draftsChanged: pushDrafts,
@@ -2851,7 +2837,7 @@ type Any = any;
 
   function reportMode(): void {
     const color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    toPage({ __open_artifacts_comments: true, op: 'mode', on: comments.on, color });
+    toPage({ __open_handoff_comments: true, op: 'mode', on: comments.on, color });
   }
 
   function setMode(on: boolean): void {
@@ -2941,7 +2927,7 @@ type Any = any;
   function pushThreads(): void {
     const active = views?.active() ?? null;
     const threads = comments.threads.map((t) => ({ id: t.id, anchor: t.anchor, resolved: t.resolved, active: t.id === active }));
-    toPage({ __open_artifacts_comments: true, op: 'threads', registration: comments.registration?.id, threads });
+    toPage({ __open_handoff_comments: true, op: 'threads', registration: comments.registration?.id, threads });
   }
 
   function visibleDrafts() {
@@ -2951,12 +2937,12 @@ type Any = any;
   function pushDrafts(): void {
     const registration = comments.registration;
     if (!registration?.drafts) return;
-    toPage({ __open_artifacts_comments: true, op: 'drafts', registration: registration.id, drafts: visibleDrafts() });
+    toPage({ __open_handoff_comments: true, op: 'drafts', registration: registration.id, drafts: visibleDrafts() });
   }
 
   function reportPosted(receiver: AnchorRegistration | null, id: unknown): void {
     if (!receiver?.posted || receiver !== comments.registration || !session?.comments.available || typeof id !== 'string') return;
-    toPage({ __open_artifacts_comments: true, op: 'posted', registration: receiver.id, ids: [id] });
+    toPage({ __open_handoff_comments: true, op: 'posted', registration: receiver.id, ids: [id] });
   }
 
   /** Ask for all the pins at a shared anchor or viewport point together, with the chosen pin first. */
@@ -2977,7 +2963,7 @@ type Any = any;
     }
     pushThreads();
     toPage({
-      __open_artifacts_comments: true, op: 'reveal', id, registration: comments.registration?.id,
+      __open_handoff_comments: true, op: 'reveal', id, registration: comments.registration?.id,
       ...(ids.length > 1 ? { group: true, ids, whole: true } : {}),
     });
   }
@@ -3065,7 +3051,7 @@ type Any = any;
   /** Comment mode, with a new comment on those words. */
   function commentOnSelection(): void {
     setMode(true);
-    toPage({ __open_artifacts_comments: true, op: 'words' });
+    toPage({ __open_handoff_comments: true, op: 'words' });
   }
 
   /** Closes the card or composer (the views tell the page which thread is open). */
@@ -3088,7 +3074,7 @@ type Any = any;
     const n = ++moveSeq;
     moves.set(n, id);
     setTimeout(() => moves.delete(n), 5000);
-    toPage({ __open_artifacts_comments: true, op: 'move', n, id, x: at.x, y: at.y });
+    toPage({ __open_handoff_comments: true, op: 'move', n, id, x: at.x, y: at.y });
   }
   async function onMoved(m: Any): Promise<void> {
     const id = moves.get(m.n);
@@ -3149,7 +3135,7 @@ type Any = any;
         resolve(m);
       });
     });
-    toPage({ __open_artifacts_comments: true, op: 'send', ticket, payload: a });
+    toPage({ __open_handoff_comments: true, op: 'send', ticket, payload: a });
     const r = await asked;
     const reply = boundedCommentText(r?.reply, 500);
     if (r?.handled === true) return { status: 'handled', ...(reply && { reply }) };
@@ -3213,7 +3199,7 @@ type Any = any;
   }
   const hideProblem = (): void => {
     $('problem').hidden = true;
-    if (document.documentElement.dataset.openArtifactsShell === 'problem') shows(null);
+    if (document.documentElement.dataset.openHandoffShell === 'problem') shows(null);
     coverChanged();
   };
   let toastTimer: ReturnType<typeof setTimeout> | null = null;

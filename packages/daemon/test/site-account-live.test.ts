@@ -4,7 +4,7 @@
  * site's `liveUrl` while that account is signed in: after a refresh, for the Link sign-in and for matching a known
  * site; never an address on another origin, never after signing out, never for another account. A discovery
  * document's own live address wins. The Link endpoint never receives the snapshot token. A site that names it only to a
- * client asking for `account-live` (`X-Open-Artifacts-Features`) names it to this one, and gives an older one no `live`.
+ * client asking for `account-live` (`X-Open-Handoff-Features`) names it to this one, and gives an older one no `live`.
  */
 
 import { tempDir } from './helpers.ts';
@@ -22,7 +22,7 @@ import {
   type SiteSignInStart,
   type SiteView,
   type SitesView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { files } from '../src/paths.ts';
@@ -48,7 +48,7 @@ const LIVE_CAPS = { access: ['restricted', 'link'], roles: ['viewer', 'commenter
 const capabilities = (api?: string): unknown => ({ snapshot: { access: ['link'], roles: ['viewer'] }, live: { ...LIVE_CAPS, ...(api ? { protocol: 1, api } : {}) } });
 
 const discovery = (origin: string): unknown => ({
-  open_artifacts: 1,
+  open_handoff: 1,
   site: { name: 'Team' },
   snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'] },
 });
@@ -83,12 +83,12 @@ before(async () => {
   // A site whose own discovery document names its live artifacts (on its own origin).
   own = await startFakeShareServer({
     discovery: (origin: string) => ({ ...(discovery(origin) as object), live: { protocol: 1, api: `${origin}/link`, ...LIVE_CAPS } }),
-    capabilities: capabilities(`${host.url}/api/open-artifacts.link.`),
+    capabilities: capabilities(`${host.url}/api/open-handoff.link.`),
   });
   // A site that says where the account's live artifacts are only to a client that asks for it (`account-live`).
   gatedHost = await new FakeHost().start();
-  gated = await startFakeShareServer({ discovery, capabilities: capabilities(`${gatedHost.url}/api/open-artifacts.link.`), accountLiveFeature: true });
-  const shellDir = tempDir('open-artifacts-shell-');
+  gated = await startFakeShareServer({ discovery, capabilities: capabilities(`${gatedHost.url}/api/open-handoff.link.`), accountLiveFeature: true });
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: `${shellDir}/no-home`, browse: () => true });
   state = (await readDaemon())!;
 });
@@ -115,7 +115,7 @@ test('an address on another origin in the account\'s capabilities is ignored; th
 });
 
 test('the account\'s own Link endpoint: picked up by a refresh, matched as the site, and where the Link sign-in goes', async () => {
-  share.setCapabilities(capabilities(`${host.url}/api/open-artifacts.link.`));
+  share.setCapabilities(capabilities(`${host.url}/api/open-handoff.link.`));
   // Without a refresh, what was read is kept (a day).
   assert.equal((await site('team')).liveUrl, undefined);
   const team = await site('team', true);
@@ -234,6 +234,6 @@ test('a site that names the account\'s Link endpoint only to a client asking for
   assert.equal(older.capabilities?.live, undefined);
   // Another client's list: tokens it does not know are ignored, the one it knows counts.
   const listed = await me({ [CLIENT_FEATURES_HEADER]: `something-else, ${ACCOUNT_LIVE_FEATURE}` });
-  assert.equal(listed.capabilities?.live?.api, `${gatedHost.url}/api/open-artifacts.link.`);
+  assert.equal(listed.capabilities?.live?.api, `${gatedHost.url}/api/open-handoff.link.`);
   assert.equal((await me({ [CLIENT_FEATURES_HEADER]: 'something-else' })).capabilities?.live, undefined);
 });

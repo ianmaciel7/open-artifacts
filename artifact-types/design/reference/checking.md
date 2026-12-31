@@ -1,6 +1,6 @@
 # Reviewing a new canvas from its files
 
-Use this fallback at step 7 after a clean `open-artifacts check` if the session has no visual review procedure
+Use this fallback at step 7 after a clean `open-handoff check` if the session has no visual review procedure
 or lacks the tools it needs. Work from the files. In your report, make clear that you reviewed the source.
 
 1. Take each artboard's source from the top and lay it out in your head the way a browser would.

@@ -2,8 +2,8 @@
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
-import { ASSETS_COLLECTION, LOCAL_VIDEO_REF_PATTERN, parseFilmAsset, type FilmAsset } from '@openartifactsai/motion-core';
+import { toast } from '@openhandoff/ui';
+import { ASSETS_COLLECTION, LOCAL_VIDEO_REF_PATTERN, parseFilmAsset, type FilmAsset } from '@openhandoff/motion-core';
 import { goTo } from '../engine/actions.ts';
 import { filmEngine } from '../engine/engine-context.ts';
 import { filmSource } from '../host/live-film.ts';

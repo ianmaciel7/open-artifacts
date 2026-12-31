@@ -13,8 +13,8 @@
  */
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { movedIn } from '@openartifactsai/docs-core';
-import type { ConflictKind, StoreConflict } from '@openartifactsai/protocol';
+import { movedIn } from '@openhandoff/docs-core';
+import type { ConflictKind, StoreConflict } from '@openhandoff/protocol';
 import {
   a1,
   type CellControl,
@@ -32,7 +32,7 @@ import {
   type SheetId,
   type SheetSettings,
   usFormulaText,
-} from '@openartifactsai/sheets-core';
+} from '@openhandoff/sheets-core';
 import {
   Axis,
   BY_FIELD,

@@ -4,9 +4,9 @@
  * and why it failed with Try again. One box for every site and either way of sharing.
  */
 
-import type { SiteSignInStart } from '@openartifactsai/protocol';
+import type { SiteSignInStart } from '@openhandoff/protocol';
 import { ExternalLink, Globe, LoaderCircle } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { t } from '../../../lib/i18n.ts';
 import { hostLabel } from '../../../lib/publish.ts';
 import type { SiteSignIn } from '../../store.ts';

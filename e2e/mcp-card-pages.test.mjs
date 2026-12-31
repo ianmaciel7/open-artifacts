@@ -10,7 +10,7 @@
 // app too, which drops this computer's addresses. The pictures hold the artifact and not the editor's bars, and a doc's
 // chart is drawn in them.
 //
-// Claude Code in the Claude desktop app gets this card too, through its plugin's own bridge (`open-artifacts mcp`): the
+// Claude Code in the Claude desktop app gets this card too, through its plugin's own bridge (`open-handoff mcp`): the
 // app keeps this computer's pages out of the conversation. Its card gets a tool's `content` alone here, as it does from
 // Claude Code when the person has a PostToolUse hook.
 //
@@ -87,7 +87,7 @@ addEventListener('message', async (e) => {
  */
 async function claudeCode(capabilities) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/SESSION|_THREAD_ID$|CONVERSATION_ID$|^CLAUDE/.test(key)));
-  const child = spawn(process.execPath, [path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts'), 'mcp', '--harness', 'claude-code'], { cwd: path.dirname(process.env.OPEN_ARTIFACTS_HOME), env, stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn(process.execPath, [path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts'), 'mcp', '--harness', 'claude-code'], { cwd: path.dirname(process.env.OPEN_HANDOFF_HOME), env, stdio: ['pipe', 'pipe', 'inherit'] });
   const waiting = new Map();
   let last = 0;
   child.once('exit', code => { for (const { reject } of waiting.values()) reject(new Error(`the bridge ended (${code})`)); });
@@ -123,12 +123,12 @@ describe('the preview card turns through every type', { skip: skip() }, () => {
 
   before(async () => {
     const tmp = tmpDir('mcp-card-pages');
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_RELEASE_NOTES: 'off',
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_RELEASE_NOTES: 'off',
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: url => ctx.browse?.(url) ?? false });
@@ -141,15 +141,15 @@ describe('the preview card turns through every type', { skip: skip() }, () => {
         fs.writeFileSync(path.join(root, 'index.html'), `<!doctype html><meta charset="utf-8"><title>Bands</title><style>body{margin:0}</style>${bands.join('')}`);
       }
       ctx.roots[type] = root;
-      ctx.urls[type] = `open-artifacts://artifact/${ctx.daemon.store.create({ root, type, title: `Pages of ${type}` }).id}`;
+      ctx.urls[type] = `open-handoff://artifact/${ctx.daemon.store.create({ root, type, title: `Pages of ${type}` }).id}`;
     }
-    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}`, 'X-Open-Artifacts-UI': '1', 'X-Open-Artifacts-Harness': 'codex', 'X-Open-Artifacts-Preview': '1' };
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ctx.daemon.token}`, 'X-Open-Handoff-UI': '1', 'X-Open-Handoff-Harness': 'codex', 'X-Open-Handoff-Preview': '1' };
     ctx.rpc = async (method, params) => {
       const body = await (await fetch(`${ctx.daemon.origin}/mcp`, { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
       assert.equal(body.error, undefined, `${method}: ${body.error?.message}`);
       return body.result;
     };
-    ctx.card = (await ctx.rpc('resources/read', { uri: 'ui://open-artifacts/preview.html' })).contents[0];
+    ctx.card = (await ctx.rpc('resources/read', { uri: 'ui://open-handoff/preview.html' })).contents[0];
     ctx.shown = await ctx.rpc('tools/call', { name: 'ShowArtifact', arguments: { url: ctx.urls.whiteboard } });
     ctx.server = http.createServer(async (req, res) => {
       // A conversation of Claude Code's, whose card and tool calls go through its bridge.

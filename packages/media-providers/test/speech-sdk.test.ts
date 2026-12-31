@@ -1,5 +1,5 @@
 /**
- * The Speech SDK provider against a FAKE `@speech-sdk/core` in a temporary folder (OPEN_ARTIFACTS_MEDIA_SPEECH_SDK):
+ * The Speech SDK provider against a FAKE `@speech-sdk/core` in a temporary folder (OPEN_HANDOFF_MEDIA_SPEECH_SDK):
  * the real SDK is never installed, and no vendor is reached.
  */
 import assert from 'node:assert/strict';
@@ -64,7 +64,7 @@ test('speech-sdk: each line through generateSpeech, the key and the address give
     { provider: 'speech-sdk', baseUrl: 'https://proxy.example.com/cartesia', speech: { model: 'cartesia/sonic-2', voice: 'voice-9' } },
     { options: { speed: 'fast' } },
   );
-  const ran = await run(request, { OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir });
+  const ran = await run(request, { OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir });
   assert.equal(ran.code, 0, ran.stderr);
   const result = resultOf(ran);
   assert.equal(result.model, 'cartesia/sonic-2');
@@ -95,7 +95,7 @@ test('speech-sdk: each line through generateSpeech, the key and the address give
 test('speech-sdk: timestamps "require" on a vendor without word times is unsupported before the SDK is called', async () => {
   const sdk = fakeSdk();
   const ran = await run(commandRequest('speech', { lines: [{ text: 'Hi' }], timestamps: 'require' }, { provider: 'speech-sdk', speech: { model: 'openai/gpt-4o-mini-tts', voice: 'alloy' } }), {
-    OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir,
+    OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir,
   });
   assert.equal(ran.code, 1);
   assert.equal(errorOf(ran).code, 'unsupported');
@@ -105,7 +105,7 @@ test('speech-sdk: timestamps "require" on a vendor without word times is unsuppo
 test('speech-sdk: "prefer" on a model without word times records without them, and stops asking after the first line', async () => {
   const sdk = fakeSdk();
   const ran = await run(commandRequest('speech', { lines: [{ text: 'A b' }, { text: 'C d' }], timestamps: 'prefer', format: 'mp3' }, { provider: 'speech-sdk', speech: { model: 'minimax', voice: 'v' } }), {
-    OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir,
+    OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir,
   });
   assert.equal(ran.code, 0, ran.stderr);
   const result = resultOf(ran);
@@ -126,7 +126,7 @@ test('speech-sdk: "prefer" on a model without word times records without them, a
 test('speech-sdk: a refused key is session_expired in fixed words, the key out of every message', async () => {
   const sdk = fakeSdk();
   const ran = await run(commandRequest('speech', { lines: [{ text: 'REFUSE me' }, { text: 'next' }] }, { provider: 'speech-sdk', speech: { model: 'cartesia/sonic-2', voice: 'v' } }), {
-    OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir,
+    OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir,
   });
   assert.equal(ran.code, 1);
   assert.equal(errorOf(ran).code, 'session_expired');
@@ -135,7 +135,7 @@ test('speech-sdk: a refused key is session_expired in fixed words, the key out o
   assert.ok(!holdsKey(ran.stdout + ran.stderr));
   // A vendor's failure on one line leaves the others.
   const broke = await run(commandRequest('speech', { lines: [{ text: 'fine' }, { text: 'BREAK' }] }, { provider: 'speech-sdk', speech: { model: 'cartesia/sonic-2', voice: 'v' } }), {
-    OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir,
+    OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir,
   });
   assert.equal(broke.code, 0, broke.stderr);
   assert.deepEqual(resultOf(broke).failed, [{ n: 2, code: 'upstream_error', message: 'Speech SDK (cartesia): Service down' }]);
@@ -143,21 +143,21 @@ test('speech-sdk: a refused key is session_expired in fixed words, the key out o
 
 test('speech-sdk: no model, an unknown vendor or no voice is invalid_request; a folder without the SDK is an error, never an install', async () => {
   const sdk = fakeSdk();
-  const env = { OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir };
+  const env = { OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir };
   const line = { lines: [{ text: 'Hi' }] };
   assert.equal(errorOf(await run(commandRequest('speech', line, { provider: 'speech-sdk' }), env)).code, 'invalid_request');
   assert.equal(errorOf(await run(commandRequest('speech', line, { provider: 'speech-sdk', speech: { model: 'nobody/x', voice: 'v' } }), env)).code, 'invalid_request');
   assert.equal(errorOf(await run(commandRequest('speech', line, { provider: 'speech-sdk', speech: { model: 'cartesia/sonic-2' } }), env)).code, 'invalid_request');
   assert.equal(sdk.calls().length, 0);
   const empty = tempDir('no-sdk');
-  const missing = await run(commandRequest('speech', line, { provider: 'speech-sdk', speech: { model: 'cartesia/sonic-2', voice: 'v' } }), { OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: empty });
+  const missing = await run(commandRequest('speech', line, { provider: 'speech-sdk', speech: { model: 'cartesia/sonic-2', voice: 'v' } }), { OPEN_HANDOFF_MEDIA_SPEECH_SDK: empty });
   assert.equal(errorOf(missing).code, 'upstream_error');
   assert.match(errorOf(missing).message, /not installed in/);
 });
 
 test('speech-sdk: describe reads the installed SDK\'s models (no install, no vendor)', async () => {
   const sdk = fakeSdk();
-  const ran = await runBin('describe', JSON.stringify({ v: 1, config: { provider: 'speech-sdk', speech: { model: 'minimax', voice: 'v' } } }), { OPEN_ARTIFACTS_MEDIA_SPEECH_SDK: sdk.dir });
+  const ran = await runBin('describe', JSON.stringify({ v: 1, config: { provider: 'speech-sdk', speech: { model: 'minimax', voice: 'v' } } }), { OPEN_HANDOFF_MEDIA_SPEECH_SDK: sdk.dir });
   assert.equal(ran.code, 0, ran.stderr);
   const description = ran.lines[0] as Record<string, any>;
   assert.equal(description.label, 'Speech SDK (minimax)');

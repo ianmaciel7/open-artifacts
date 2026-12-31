@@ -1,6 +1,6 @@
 /** Audio and timing helpers the providers share: a WAV around raw PCM, words from character times, segments from words. */
 
-import type { MediaWord, TranscriptSegment } from '@openartifactsai/protocol';
+import type { MediaWord, TranscriptSegment } from '@openhandoff/protocol';
 
 /** Seconds rounded to a thousandth. */
 export const ms = (seconds: number): number => Math.round(seconds * 1000) / 1000;

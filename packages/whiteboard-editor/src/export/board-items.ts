@@ -87,7 +87,7 @@ import {
   type TextElement,
   type TextLine,
   type TextProfile,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { paperTextColor, tableCellShape, tableHeadColors, textAlignOf, textInkColor } from './look.ts';
 
 /** Board files are drawn in the light scheme. */

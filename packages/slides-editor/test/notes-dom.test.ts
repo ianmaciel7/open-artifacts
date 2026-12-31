@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { serializeNoteLines } from '@openartifactsai/slides-core';
+import { serializeNoteLines } from '@openhandoff/slides-core';
 import { notesMarkup, readNotes } from '../src/lib/notes-dom.ts';
 import { textNode, treeOf, type TreeNode } from './notes-tree.ts';
 

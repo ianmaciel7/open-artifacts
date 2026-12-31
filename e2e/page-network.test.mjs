@@ -48,7 +48,7 @@ const PAGE = heading => `<!doctype html><html lang="en"><head><meta charset="utf
 body{margin:0;padding:48px;font:16px/1.5 system-ui,sans-serif;background:#faf7f2;color:#222}main{max-width:640px;margin:auto}
 button{margin:0 8px 8px 0;padding:10px 18px;font:inherit;border:1px solid #c9bfae;border-radius:10px;background:#fff}li{padding:6px 0}</style></head>
 <body><main><h1 id="title">${heading}</h1><p id="who"></p><div><button>Noodles</button><button>Tacos</button><button>Curry</button></div><ul id="votes"></ul></main>
-<script>window.__poll={};(async()=>{const oa=window.openArtifacts,db=await oa.use('db'),user=await oa.use('user');
+<script>window.__poll={};(async()=>{const oa=window.openHandoff,db=await oa.use('db'),user=await oa.use('user');
 const me=await user.me();window.__poll.name=me.name;document.getElementById('who').textContent=me.name?'You are '+me.name+'.':'';
 db.collection('votes').onSnapshot(s=>{document.getElementById('votes').replaceChildren(...s.docs.map(d=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=d.data().dish;li.append((d.data().name||'The owner')+': ',b);return li}))});
 document.querySelectorAll('button').forEach(b=>{b.onclick=()=>db.collection('votes').add({dish:b.textContent,name:me.name}).then(()=>{window.__poll.vote='saved'},e=>{window.__poll.vote=e.code})});
@@ -69,7 +69,7 @@ describe('a page shared on the local network', { skip: skip() }, () => {
     assert.deepEqual(last, expected, what);
   };
   const share = async (body, query) => {
-    const res = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifact.share${query ? `?id=${ctx.id}` : ''}`, {
+    const res = await fetch(`${ctx.daemon.origin}/api/open-handoff.artifact.share${query ? `?id=${ctx.id}` : ''}`, {
       method: body ? 'POST' : 'GET',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, 'content-type': 'application/json' },
       ...(body ? { body: J({ id: ctx.id, ...body }) } : {}),
@@ -92,11 +92,11 @@ describe('a page shared on the local network', { skip: skip() }, () => {
     const tmp = tmpDir('page-network');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
@@ -106,13 +106,13 @@ describe('a page shared on the local network', { skip: skip() }, () => {
       assert.equal(out.error, undefined, J(out.error));
       return out;
     };
-    const made = await ctx.tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Lunch poll', capabilities: { db: {}, user: { scopes: ['profile'] }, comments: {}, sample: {}, media: {} }, open: 'never' });
+    const made = await ctx.tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Lunch poll', capabilities: { db: {}, user: { scopes: ['profile'] }, comments: {}, sample: {}, media: {} }, open: 'never' });
     ctx.url = made.url;
     ctx.id = ctx.daemon.store.require(made.url).id;
     await ctx.tool({ action: 'publish', url: made.url, files: { 'index.html': PAGE('Where shall we eat?') } });
     const browser = await launch({ width: 1280, height: 860, pooled: false });
     ctx.browsers.push(browser);
-    ctx.owner = await browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && window.__poll.ready`, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+    ctx.owner = await browser.load(`${ctx.daemon.origin}/a/${ctx.id}`, { ready: `(${IN_PAGE}) && window.__poll.ready`, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
   });
 
   after(async () => {
@@ -158,7 +158,7 @@ describe('a page shared on the local network', { skip: skip() }, () => {
     ctx.daemon.models.grants.allow('all', { artifactId: ctx.id, typeId: 'page' }, 'key', false);
     for (const page of Object.values(ctx.guests)) {
       assert.deepEqual(
-        await page.evaluateAll(`(${IN_PAGE}) ? (async () => { const oa = window.openArtifacts, s = await oa.use('sample'); return [await s('hi').then(() => 'answered', e => e.code), (await oa.use('media')) === null, (await oa.use('embed')) === null]; })() : undefined`).then(all => all.find(Array.isArray)),
+        await page.evaluateAll(`(${IN_PAGE}) ? (async () => { const oa = window.openHandoff, s = await oa.use('sample'); return [await s('hi').then(() => 'answered', e => e.code), (await oa.use('media')) === null, (await oa.use('embed')) === null]; })() : undefined`).then(all => all.find(Array.isArray)),
         ['tools_unavailable', true, true],
       );
     }
@@ -187,7 +187,7 @@ describe('a page shared on the local network', { skip: skip() }, () => {
     const allowed = () => ctx.daemon.models.grants.lookup(ctx.id, 'page', false).state;
     ctx.daemon.models.grants.allow('artifact', { artifactId: ctx.id, typeId: 'page' }, 'key', false);
     assert.equal(allowed(), 'granted');
-    const publish = page => page.evaluateAll(`(${IN_PAGE}) ? window.openArtifacts.use('artifact').then(a => a.publish(${J(PAGE('Friday: noodles it is'))})).then(() => 'published', e => e.code) : undefined`).then(all => all.find(v => typeof v === 'string'));
+    const publish = page => page.evaluateAll(`(${IN_PAGE}) ? window.openHandoff.use('artifact').then(a => a.publish(${J(PAGE('Friday: noodles it is'))})).then(() => 'published', e => e.code) : undefined`).then(all => all.find(v => typeof v === 'string'));
     assert.equal(await publish(ctx.guests.viewer), 'not_writer');
     assert.equal(allowed(), 'granted', 'a refused change takes nothing back');
     await publish(ctx.guests.editor);

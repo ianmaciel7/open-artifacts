@@ -10,7 +10,7 @@ const scratch = mkdtempSync(join(tmpdir(), 'doc-review-'));
 const root = join(scratch, 'report');
 const run = (verb, ...words) => execFileSync(process.execPath, [cli, verb, root, ...words], {
   encoding: 'utf8',
-  env: { ...process.env, OPEN_ARTIFACTS_TYPE_SERVER_HOME: join(scratch, 'home'), OPEN_ARTIFACTS_USER: 'Editor' },
+  env: { ...process.env, OPEN_HANDOFF_TYPE_SERVER_HOME: join(scratch, 'home'), OPEN_HANDOFF_USER: 'Editor' },
 });
 
 const chart = {

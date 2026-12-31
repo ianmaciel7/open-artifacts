@@ -2,8 +2,8 @@
  * The doc's tabs as a tree, and where a tab goes when it is made, copied, moved or deleted: each answer is the patch of
  * the doc's tab entries (`['tabs', id]`) the page sends.
  */
-import type { DocFile } from '@openartifactsai/runtime/doc-api';
-import { uiFormat } from '@openartifactsai/ui/language';
+import type { DocFile } from '@openhandoff/runtime/doc-api';
+import { uiFormat } from '@openhandoff/ui/language';
 import { keyAfterAll, keyAmong } from './order-key.ts';
 
 export interface TabNode {

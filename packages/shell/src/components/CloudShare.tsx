@@ -9,10 +9,10 @@
  */
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import type { CloudMember, GeneralAccess, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView, SitePeopleKind } from '@openartifactsai/protocol';
+import type { CloudMember, GeneralAccess, ShareCloudView, ShareGuest, ShareRequest, ShareRole, ShareView, SitePeopleKind } from '@openhandoff/protocol';
 import { Building2, Check, ChevronDown, Globe, Link, Lock, MoreHorizontal, Trash2, Users } from 'lucide-react';
 import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react';
-import { Button, IconButton, TextInput, cn, watchPopupBack, type ButtonProps } from '@openartifactsai/ui';
+import { Button, IconButton, TextInput, cn, watchPopupBack, type ButtonProps } from '@openhandoff/ui';
 import { Avatar } from './Account.tsx';
 import { ALL_PEOPLE_KINDS, accessRequest, addMembersRequest, fieldKinds, memberOff, memberRoleRequest, parseMembers, peopleFieldWords } from '../lib/cloud.ts';
 import { ago, avatarColor, initials } from '../lib/format.ts';

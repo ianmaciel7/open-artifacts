@@ -13,10 +13,10 @@ const BROWSER = { mediaDevices: { getUserMedia: () => undefined, getDisplayMedia
 function keeper(states: Record<string, string>, decide: (names: string[]) => void = () => undefined) {
   const asked: Any[] = [];
   const onOuter: InnerShellOptions['onOuter'] = (message, answer) => {
-    if (message.openArtifacts !== 'devices') return;
+    if (message.openHandoff !== 'devices') return;
     asked.push(message);
     if (message.op === 'request') decide(message.names);
-    answer({ openArtifacts: 'devices_r', id: message.id, states: { ...states } });
+    answer({ openHandoff: 'devices_r', id: message.id, states: { ...states } });
   };
   return { asked, onOuter };
 }
@@ -90,7 +90,7 @@ describe('the inner shell and devices', () => {
     const outer = keeper({ camera: 'granted', microphone: 'prompt', screenshare: 'granted' });
     const shell = await open({ onOuter: outer.onOuter });
     const first = shell.frames()[0];
-    shell.outer({ openArtifacts: 'devices_changed', states: { camera: 'denied', microphone: 'prompt', screenshare: 'granted' } });
+    shell.outer({ openHandoff: 'devices_changed', states: { camera: 'denied', microphone: 'prompt', screenshare: 'granted' } });
     await tick();
     assert.equal(shell.frames().length, 2);
     assert.equal(first.removed, true);
@@ -121,9 +121,9 @@ describe('the inner shell and devices', () => {
     let opens = true;
     const shell = await open({
       onOuter: (message, answer) => {
-        if (message.openArtifacts !== 'devices') return;
+        if (message.openHandoff !== 'devices') return;
         const states = { camera: 'prompt', microphone: 'prompt', screenshare: 'granted' };
-        answer({ openArtifacts: 'devices_r', id: message.id, states: message.op === 'manage' && !opens ? null : states });
+        answer({ openHandoff: 'devices_r', id: message.id, states: message.op === 'manage' && !opens ? null : states });
       },
     });
     shell.page({ __frame_cap: true, cap: 'permissions', method: 'manage', id: 'm1', args: [{}] });
@@ -137,7 +137,7 @@ describe('the inner shell and devices', () => {
 
   it('a view-only card has no device', async () => {
     const outer = keeper({ camera: 'granted' });
-    const shell = await open({ onOuter: outer.onOuter, query: { open_artifacts_card: 'read' } });
+    const shell = await open({ onOuter: outer.onOuter, query: { open_handoff_card: 'read' } });
     assert.doesNotMatch(allowOf(shell), /camera/);
     assert.equal(outer.asked.filter((m) => m.names.length).length, 0);
   });

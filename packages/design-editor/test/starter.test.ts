@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 import { isUntouchedStarter, PLAIN_PAINT, STARTER_SIZES, starterContent, starterSource, systemPaint } from '../src/lib/starter.ts';
 import type { LookStyle } from '../src/lib/theme/look.ts';
 

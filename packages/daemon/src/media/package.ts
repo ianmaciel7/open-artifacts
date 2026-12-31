@@ -1,12 +1,12 @@
 /**
- * The provider package (`@openartifactsai/media-providers`): the command that talks to the vendors a person picks by
+ * The provider package (`@openhandoff/media-providers`): the command that talks to the vendors a person picks by
  * name (`provider` sources). No vendor code is in the daemon: it runs this package's command as it runs any command
  * source. Where it is, first found wins:
  *
- * 1. `$OPEN_ARTIFACTS_MEDIA_PROVIDERS`: its folder, or its entry file (another copy, for a test or a developer);
+ * 1. `$OPEN_HANDOFF_MEDIA_PROVIDERS`: its folder, or its entry file (another copy, for a test or a developer);
  * 2. beside the runtime: `<runtime>/media-providers/`, the copy the Desktop app's runtime carries;
  * 3. this checkout: `dist/media-providers/`, else the package's sources (development);
- * 4. the cache: `$XDG_CACHE_HOME/open-artifacts/media/<version>/` (`~/.cache/...`), where a command-line install
+ * 4. the cache: `$XDG_CACHE_HOME/open-handoff/media/<version>/` (`~/.cache/...`), where a command-line install
  *    downloads it from the npm registry on first use ({@link installProviders}).
  */
 
@@ -14,13 +14,13 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OpenArtifactsError, type MediaPackageState } from '@openartifactsai/protocol';
+import { OpenHandoffError, type MediaPackageState } from '@openhandoff/protocol';
 import { fetchPackument, get, npmRegistryUrl, readBody, readTarball, verifyIntegrity, writeEntries } from '../runtime-download.ts';
 
 /** The package's name on the registry. */
-export const MEDIA_PROVIDERS_PACKAGE = '@openartifactsai/media-providers';
+export const MEDIA_PROVIDERS_PACKAGE = '@openhandoff/media-providers';
 /** The variable that points at it. */
-export const MEDIA_PROVIDERS_VARIABLE = 'OPEN_ARTIFACTS_MEDIA_PROVIDERS';
+export const MEDIA_PROVIDERS_VARIABLE = 'OPEN_HANDOFF_MEDIA_PROVIDERS';
 /** The built entry's file name. */
 const ENTRY = 'media.mjs';
 const MAX_TARBALL = 32 << 20;
@@ -39,7 +39,7 @@ function ownVersion(): string {
   for (const candidate of [join(here, 'runtime.json'), join(here, '..', 'runtime.json'), join(here, '..', '..', 'package.json'), join(here, '..', '..', '..', 'package.json')]) {
     try {
       const json = JSON.parse(readFileSync(candidate, 'utf8')) as { version?: unknown; name?: unknown };
-      if (typeof json.version === 'string' && (candidate.endsWith('runtime.json') || json.name === '@openartifactsai/daemon')) return json.version;
+      if (typeof json.version === 'string' && (candidate.endsWith('runtime.json') || json.name === '@openhandoff/daemon')) return json.version;
     } catch {
       // next
     }
@@ -56,7 +56,7 @@ export function providersVersion(): string {
 /** The cache folder of the downloaded package. */
 export function providersCache(env: NodeJS.ProcessEnv = process.env): string {
   const base = env.XDG_CACHE_HOME && env.XDG_CACHE_HOME.trim() ? env.XDG_CACHE_HOME : join(env.HOME || homedir(), '.cache');
-  return join(base, 'open-artifacts', 'media');
+  return join(base, 'open-handoff', 'media');
 }
 
 /** A folder or file holding the package: its entry and version, or null. */
@@ -124,12 +124,12 @@ export function installProviders(env: NodeJS.ProcessEnv = process.env): Promise<
   if (found) return Promise.resolve(found);
   installing ??= (async () => {
     const wanted = providersVersion();
-    const registry = npmRegistryUrl(env, env.OPEN_ARTIFACTS_REGISTRY);
+    const registry = npmRegistryUrl(env, env.OPEN_HANDOFF_REGISTRY);
     const packument = await fetchPackument(registry, MEDIA_PROVIDERS_PACKAGE);
     const manifest = packument.versions?.[wanted];
     if (!manifest?.dist?.tarball) {
-      throw new OpenArtifactsError('not_found', `${MEDIA_PROVIDERS_PACKAGE}@${wanted} is not on ${new URL(registry).origin}.`, {
-        fix: `Use a source that runs your own program (open-artifacts media add <name> --command …), or point ${MEDIA_PROVIDERS_VARIABLE} at a copy of the package.`,
+      throw new OpenHandoffError('not_found', `${MEDIA_PROVIDERS_PACKAGE}@${wanted} is not on ${new URL(registry).origin}.`, {
+        fix: `Use a source that runs your own program (open-handoff media add <name> --command …), or point ${MEDIA_PROVIDERS_VARIABLE} at a copy of the package.`,
       });
     }
     const response = await get(manifest.dist.tarball, 'application/octet-stream', 60_000);
@@ -147,7 +147,7 @@ export function installProviders(env: NodeJS.ProcessEnv = process.env): Promise<
       rmSync(staging, { recursive: true, force: true });
     }
     const now = entryIn(dest);
-    if (!now) throw new OpenArtifactsError('bad_archive', `${MEDIA_PROVIDERS_PACKAGE}@${wanted} has no ${ENTRY}.`);
+    if (!now) throw new OpenHandoffError('bad_archive', `${MEDIA_PROVIDERS_PACKAGE}@${wanted} has no ${ENTRY}.`);
     return { ...now, from: 'cache' as const };
   })().finally(() => {
     installing = null;

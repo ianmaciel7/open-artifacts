@@ -2,7 +2,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Dialog, isFontAvailable } from '@openartifactsai/ui';
+import { Dialog, isFontAvailable } from '@openhandoff/ui';
 import { deckOrder, slideText, useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
 import { REVEAL_FOCUS_EVENT } from '../lib/reveal.ts';

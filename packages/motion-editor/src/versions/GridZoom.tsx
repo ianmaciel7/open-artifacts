@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { ChevronDown, Minus, Plus } from 'lucide-react';
-import { announce, setWheelZooms, watchTrackpadZoom } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromePopover, ToolButton, useWheelZooms } from '@openartifactsai/editor-kit/react';
+import { announce, setWheelZooms, watchTrackpadZoom } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromePopover, ToolButton, useWheelZooms } from '@openhandoff/editor-kit/react';
 import { clampZoom, gridBoardWidth, GRID_CONTROLS, GRID_GAP, GRID_NAME_HEIGHT, GRID_RAIL_HEIGHT, wheelPan, type GridBoard } from './grid.ts';
 import { gridAction, zoomLimits, readZoom, SCALES, type GridAction } from './zoom.ts';
 import * as words from './words.ts';

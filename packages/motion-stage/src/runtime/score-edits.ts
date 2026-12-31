@@ -17,7 +17,7 @@ import {
   type ScoreEvent,
   type SoundCue,
   type SoundEdit,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import type { PlayedScore, PlayedScoreEvent } from '../protocol.ts';
 import { hash } from './fx/numbers.ts';
 import { playedScore, type NaturalPart, type SceneClock } from './recut.ts';

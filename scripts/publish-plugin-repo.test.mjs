@@ -46,10 +46,10 @@ function plugin(plugins, app, version, { manifestVersion = version } = {}) {
   };
   const skill = (file) => posix.join(skillPathOf(app), file);
   for (const file of needed) write(file, '{}\n');
-  write(manifest, manifest.endsWith('.json') ? JSON.stringify({ name: 'open-artifacts', version: manifestVersion }) : `name: open-artifacts\nversion: ${manifestVersion}\n`);
+  write(manifest, manifest.endsWith('.json') ? JSON.stringify({ name: 'open-handoff', version: manifestVersion }) : `name: open-handoff\nversion: ${manifestVersion}\n`);
   write('README.md', 'See [Settings](../../docs/settings.md) and [the plugins README](../README.md#install-and-upgrade).\n');
-  write(skill('SKILL.md'), '---\nname: open-artifacts\ndescription: test\n---\n');
-  write(skill('scripts/open-artifacts.mjs'), '// shim\n');
+  write(skill('SKILL.md'), '---\nname: open-handoff\ndescription: test\n---\n');
+  write(skill('scripts/open-handoff.mjs'), '// shim\n');
   write(skill('vendor/runtime.json'), JSON.stringify({ version }));
   write(skill('vendor/node_modules/x/index.js'), '// left out\n');
   return join(root, plugins);
@@ -60,7 +60,7 @@ test('every table entry names its own repository and environment prefix', () => 
   assert.equal(new Set(entries.map(({ repo }) => repo)).size, entries.length);
   assert.equal(new Set(entries.map(({ env }) => env)).size, entries.length);
   for (const { repo, marketplace } of entries) {
-    assert.match(repo, /^openartifactsai\/open-artifacts-[a-z-]+$/);
+    assert.match(repo, /^ianmaciel7\/open-handoff-[a-z-]+$/);
     if (marketplace) assert.doesNotThrow(() => rootMarketplace(JSON.parse(readFileSync(join(MARKETPLACES, marketplace), 'utf8'))));
   }
 });
@@ -71,13 +71,13 @@ test('Copilot publishes the Agent Plugins 1.0 manifest, stdio server and client 
   const entry = PLUGIN_REPOS.copilot;
   const manifest = read(entry.manifest);
   assert.equal(manifest.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-  assert.equal(manifest.name, 'open-artifacts');
+  assert.equal(manifest.name, 'open-handoff');
   for (const legacy of ['category', 'skills', 'mcpServers', 'hooks']) assert.ok(!(legacy in manifest), legacy);
   assert.deepEqual(entry.files, ['mcp.json', 'com.github.copilot/hooks/hooks.json']);
   const config = read('mcp.json');
   assert.equal(config.$schema, 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
   assert.deepEqual(config.mcpServers[manifest.name], {
-    type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs', 'mcp', '--harness', 'copilot'],
+    type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs', 'mcp', '--harness', 'copilot'],
   });
   const { hooks } = read('com.github.copilot/hooks/hooks.json');
   for (const event of ['sessionStart', 'userPromptTransformed', 'agentStop']) {
@@ -98,7 +98,7 @@ test('rootMarketplace points the one plugin at the folder the catalog is in', ()
 test('rewriteReadmeLinks turns links into the source repository into GitHub links', () => {
   assert.equal(
     rewriteReadmeLinks('[a](../../docs/settings.md) [b](../README.md#x) [c](#install) [d](https://example.com)'),
-    '[a](https://github.com/openartifactsai/open-artifacts/blob/main/docs/settings.md) [b](https://github.com/openartifactsai/open-artifacts/blob/main/plugins/README.md#x) [c](#install) [d](https://example.com)',
+    '[a](https://github.com/ianmaciel7/open-handoff/blob/main/docs/settings.md) [b](https://github.com/ianmaciel7/open-handoff/blob/main/plugins/README.md#x) [c](#install) [d](https://example.com)',
   );
 });
 
@@ -114,11 +114,11 @@ test('a plugin goes to the root of its repository and is tagged; a second run ch
     'README.md',
     'hooks.json',
     'plugin.json',
-    'skills/open-artifacts/SKILL.md',
-    'skills/open-artifacts/scripts/open-artifacts.mjs',
-    'skills/open-artifacts/vendor/runtime.json',
+    'skills/open-handoff/SKILL.md',
+    'skills/open-handoff/scripts/open-handoff.mjs',
+    'skills/open-handoff/vendor/runtime.json',
   ]);
-  assert.match(git(['show', 'v1.2.3:README.md'], bare), /\]\(https:\/\/github\.com\/openartifactsai\/open-artifacts\/blob\/main\/docs\/settings\.md\)/);
+  assert.match(git(['show', 'v1.2.3:README.md'], bare), /\]\(https:\/\/github\.com\/ianmaciel7\/open-handoff\/blob\/main\/docs\/settings\.md\)/);
 
   const again = publish('devin', '--from', from, '--remote', remote);
   assert.equal(again.status, 0, again.stderr);
@@ -143,15 +143,15 @@ test('an app that installs from a marketplace gets a catalog whose plugin is the
     const run = publish(app, '--from', plugin('market', app, '2.0.0'), '--remote', remote);
     assert.equal(run.status, 0, run.stderr);
     const catalog = JSON.parse(git(['show', `v2.0.0:${PLUGIN_REPOS[app].marketplace}`], bare));
-    assert.equal(catalog.name, 'open-artifacts');
-    assert.deepEqual(catalog.plugins.map((entry) => [entry.name, entry.source]), [['open-artifacts', source]]);
+    assert.equal(catalog.name, 'open-handoff');
+    assert.deepEqual(catalog.plugins.map((entry) => [entry.name, entry.source]), [['open-handoff', source]]);
     assert.ok(files(bare, 'v2.0.0').includes(PLUGIN_REPOS[app].manifest));
   }
 });
 
 test('WorkBuddy\'s plugin carries the skill at its root: checked there, published there, no skills/ folder', () => {
   assert.equal(skillPathOf('workbuddy'), '.');
-  assert.equal(skillPathOf('devin'), 'skills/open-artifacts');
+  assert.equal(skillPathOf('devin'), 'skills/open-handoff');
   const { bare, remote } = bareRepo('workbuddy-root.git');
   const run = publish('workbuddy', '--from', plugin('root', 'workbuddy', '2.1.0'), '--remote', remote);
   assert.equal(run.status, 0, run.stderr);
@@ -162,25 +162,25 @@ test('WorkBuddy\'s plugin carries the skill at its root: checked there, publishe
     'README.md',
     'SKILL.md',
     'hooks/hooks.json',
-    'scripts/open-artifacts.mjs',
+    'scripts/open-handoff.mjs',
     'vendor/runtime.json',
   ]);
 
   // Built the other way (the skill in skills/), it is refused: its runtime is not where WorkBuddy's plugin has it.
   const dir = join(root, 'nested', 'workbuddy');
   for (const [file, text] of [
-    ['.codebuddy-plugin/plugin.json', JSON.stringify({ name: 'open-artifacts', version: '2.1.0' })],
+    ['.codebuddy-plugin/plugin.json', JSON.stringify({ name: 'open-handoff', version: '2.1.0' })],
     ['.mcp.json', '{}'],
     ['hooks/hooks.json', '{}'],
-    ['skills/open-artifacts/scripts/open-artifacts.mjs', '// shim\n'],
-    ['skills/open-artifacts/vendor/runtime.json', JSON.stringify({ version: '2.1.0' })],
+    ['skills/open-handoff/scripts/open-handoff.mjs', '// shim\n'],
+    ['skills/open-handoff/vendor/runtime.json', JSON.stringify({ version: '2.1.0' })],
   ]) {
     mkdirSync(dirname(join(dir, file)), { recursive: true });
     writeFileSync(join(dir, file), text);
   }
   const nested = publish('workbuddy', '--from', join(root, 'nested'), '--remote', bareRepo('workbuddy-nested.git').remote);
   assert.notEqual(nested.status, 0);
-  assert.match(nested.stderr, /missing plugin file: .*workbuddy[\\/]scripts[\\/]open-artifacts\.mjs/);
+  assert.match(nested.stderr, /missing plugin file: .*workbuddy[\\/]scripts[\\/]open-handoff\.mjs/);
 });
 
 test("a release whose version is not the build's is refused before anything is pushed", () => {
@@ -220,7 +220,7 @@ test('--all publishes every plugin to its own repository, goes on after one fail
 test('--skip-unauthenticated leaves a repository it has no key or token for', () => {
   const run = publish('--all', '--from', join(root, 'all'), '--skip-unauthenticated');
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout.match(/skipping the sync to openartifactsai\/open-artifacts-/g)?.length, Object.keys(PLUGIN_REPOS).length);
+  assert.equal(run.stdout.match(/skipping the sync to ianmaciel7\/open-handoff-/g)?.length, Object.keys(PLUGIN_REPOS).length);
 });
 
 test('an unknown app, or neither an app nor --all, is refused', () => {

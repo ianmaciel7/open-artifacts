@@ -1,6 +1,6 @@
 /** Why a scene or a shared module failed to load, read off what it threw: a kind, a moment and a line, never its words. */
 
-import type { SceneFault, SceneFaultKind, SceneFaultWhen } from '@openartifactsai/motion-core';
+import type { SceneFault, SceneFaultKind, SceneFaultWhen } from '@openhandoff/motion-core';
 
 /** A scene's or a shared module's frame in a stack, by the label the module runner gives its script. */
 const MODULE_FRAME = /module (?:scene-([a-z][a-z0-9-]*)|shared(?:-(\d+)-[^:\s()]*)?)\.js:(\d+)/;

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { BoardElement } from '@openartifactsai/whiteboard-core';
+import type { BoardElement } from '@openhandoff/whiteboard-core';
 import { COPY_LINK_LABELS, linkPlaceOf } from '../src/lib/link-place.ts';
 import { isCopyLinkShortcut, type KeyPress } from '../src/services/keyboard.ts';
 

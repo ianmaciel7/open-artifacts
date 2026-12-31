@@ -10,7 +10,7 @@
  */
 
 import { useMemo } from 'react';
-import { pageOf, type Canvas } from '@openartifactsai/design-core';
+import { pageOf, type Canvas } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { MIN_ZOOM, NO_SELECTION, useView, type Camera, type Selection } from '../state/view.ts';
 import { playedAway, prototypeScreens, screenCamera, screenOnPage, screenView, shownOnCanvas, startScreen, type ScreenGroup } from '../lib/prototype-screens.ts';

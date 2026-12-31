@@ -1,5 +1,5 @@
 import { carryTids } from '../lib/outline.ts';
-import { elementPath, resolveElement, type InsertPosition } from '@openartifactsai/dc';
+import { elementPath, resolveElement, type InsertPosition } from '@openhandoff/dc';
 import { climbInsert, insertMoves, MARK, type ParsedMarks } from '../lib/insert-climb.ts';
 import type { Address } from '../lib/ops.ts';
 import { useDocument } from '../state/document.ts';

@@ -2,7 +2,7 @@
  * The words the open tab could not save, at the top of the page: each with what happened, the whole text, Copy and
  * Delete text (which asks first). Past {@link KEPT_SHOWN}, the rest fold under a line that says how many more there are.
  */
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { useDocs } from '../app/store.ts';
 import { KEPT_SHOWN, KEPT_TRAY_WORDS, type KeptWords, deleteKeptWords, useKeptWords } from './kept-words.ts';

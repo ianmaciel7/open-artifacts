@@ -1,5 +1,5 @@
 import type { CellId } from '../model/workbook.ts';
-import type { Edit } from '@openartifactsai/sheets-core';
+import type { Edit } from '@openhandoff/sheets-core';
 
 export interface TypedEntry {
   text: string;

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { useReviewPrefs } from '../review/prefs.ts';
 import { selectDuration, selectFps, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
-import { frameTimecode, speedText } from '@openartifactsai/motion-core';
+import { frameTimecode, speedText } from '@openhandoff/motion-core';
 import { useCurrentSpeed } from './speed.ts';
 import { formatPlaybackTime } from './time-format.ts';
 

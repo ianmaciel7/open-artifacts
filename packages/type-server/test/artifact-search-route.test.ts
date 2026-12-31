@@ -16,7 +16,7 @@ describe('the artifact search route', () => {
   let server: TypeServer;
   let readOnly = false;
   const asked: unknown[] = [];
-  const menu = { id: 'art_deck000001', href: 'open-artifacts://artifact/art_deck000001', title: 'Spring menu deck', type: 'slides' };
+  const menu = { id: 'art_deck000001', href: 'open-handoff://artifact/art_deck000001', title: 'Spring menu deck', type: 'slides' };
 
   const daemon = {
     artifact: async () => ({ read_only: readOnly }),
@@ -34,14 +34,14 @@ describe('the artifact search route', () => {
   const offered = async (page: string): Promise<unknown> => ((await (await fetch(new URL('_api/session', page))).json()) as { stores: Record<string, unknown> }).stores.artifactSearch;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-artifact-search-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-artifact-search-'));
     assets = join(dir, 'assets');
     for (const type of ['design', 'slides']) {
       await mkdir(join(assets, 'editors', type), { recursive: true });
       await writeFile(join(assets, 'editors', type, 'index.html'), `<!doctype html><title>${type}</title>`);
     }
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     server = createTypeServer({ assetsDir: assets, secret: 'test-secret', idleMs: 0, downloadsDir: join(dir, 'downloads'), daemon });
     await server.listen();

@@ -1,4 +1,4 @@
-import type { PageUpdates, UpdateState, UpdateWord } from '@openartifactsai/library-page';
+import type { PageUpdates, UpdateState, UpdateWord } from '@openhandoff/library-page';
 import type { RuntimeResults, ServiceResults } from '../../src/contracts.ts';
 import { hasAppUpdate, newestStaged, type AppUpdateView } from '../../src/app-update.ts';
 import type { RuntimeView } from '../../src/runtime.ts';
@@ -129,11 +129,11 @@ export function appUpdateState(view: AppUpdateView | null): UpdateState {
   const mode = view.autoCheck ? (view.autoDownload ? 'auto' : 'prompt') : 'bundled';
   return {
     ...NO_STATE,
-    updates: offered ? [{ name: 'Open Artifacts', version: view.current, latest: view.release!.version }] : [],
+    updates: offered ? [{ name: 'Open Handoff', version: view.current, latest: view.release!.version }] : [],
     phase: view.phase === 'downloading' ? 'running' : downloadError ? 'failed' : ready ? 'done' : 'idle',
     to: view.release?.version ?? '',
     restart: ready,
-    failure: downloadError && view.error ? { plugin: 'Open Artifacts', message: view.error, left: 'kept' } : null,
+    failure: downloadError && view.error ? { plugin: 'Open Handoff', message: view.error, left: 'kept' } : null,
     checking: view.phase === 'checking',
     checkedAt: view.checkedAt,
     checkError,
@@ -181,7 +181,7 @@ const NO_STATE: UpdateState = Object.freeze({ updates: [], phase: 'idle', to: ''
 /** Where the offer stands, for the shared page's update panel and version dialog. */
 export function updateState(rt: RuntimeView | null): UpdateState {
   if (!rt || !rt.policy) return NO_STATE;
-  const offer = rt.available && rt.running ? [{ name: 'Open Artifacts runtime', version: rt.running, latest: rt.available }] : [];
+  const offer = rt.available && rt.running ? [{ name: 'Open Handoff runtime', version: rt.running, latest: rt.available }] : [];
   const rawMode = rt.policy.update;
   const policyMode: 'auto' | 'prompt' | 'bundled' | 'off' =
     rawMode === 'auto' || rawMode === 'prompt' || rawMode === 'bundled' || rawMode === 'off' ? rawMode : 'prompt';

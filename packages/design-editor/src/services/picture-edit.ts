@@ -11,10 +11,10 @@
 
 import { settle } from './sync.ts';
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementPath, resolveElement, styleMap, walkElements, type HtmlElement } from '@openartifactsai/dc';
-import { fenceUntrusted } from '@openartifactsai/runtime';
-import { sendFailure } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { attributeValue, elementPath, resolveElement, styleMap, walkElements, type HtmlElement } from '@openhandoff/dc';
+import { fenceUntrusted } from '@openhandoff/runtime';
+import { sendFailure } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
@@ -25,7 +25,7 @@ import { announce } from './announce.ts';
 import { currentViewContext, deliveryNotice, templateOf } from './agent.ts';
 import { isElementLocked } from '../lib/locks.ts';
 import { showsItsSrc } from '../lib/picture-slot.ts';
-import { isLockedObject } from '@openartifactsai/design-core';
+import { isLockedObject } from '@openhandoff/design-core';
 import { patchNote } from './video-note.ts';
 import {
   BRUSH_DEFAULT,

@@ -5,8 +5,8 @@
  * (boards are mostly flat colors, which pack into small palettes).
  */
 
-import { optimizePng } from '@openartifactsai/wasm-export';
-import type { BoardElement, ColorScheme, ElementMeasures, PageId } from '@openartifactsai/whiteboard-core';
+import { optimizePng } from '@openhandoff/wasm-export';
+import type { BoardElement, ColorScheme, ElementMeasures, PageId } from '@openhandoff/whiteboard-core';
 import { missingPictures } from '../lib/embed-shots.ts';
 import { EXPORT_MAX_PX, exportFrameFor } from './frame.ts';
 import { loadPictureAssets, RASTER_IMAGE_LOAD_TIMEOUT_MS, type ImageLoadTally } from './images.ts';

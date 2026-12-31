@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { uiText } from '../i18n/locale.ts';
 import { useView } from '../state/view.ts';
 import { frameOf } from './frames.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useVideo } from '../state/video.ts';
 import { announce } from './announce.ts';

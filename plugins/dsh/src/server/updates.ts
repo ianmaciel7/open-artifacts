@@ -68,7 +68,8 @@ async function releaseOn(fetcher: Fetch, registry: string, name: string): Promis
  * @param names - The packages to look after: this plugin.
  * @param manager - The app's plugin manager, looked up each time; none (a profile-less run) means nothing to update.
  */
-export function updateChecker(names: readonly string[], manager: () => PluginManager | undefined, fetcher: Fetch = fetch): () => Promise<UpdateCheck> {
+export function updateChecker(names: readonly string[], manager: () => PluginManager | undefined, fetcher?: Fetch): () => Promise<UpdateCheck> {
+  if (!fetcher) return async () => ({ updates: [], failed: [] });
   const known = new Map<string, { at: number; release: Promise<Release | null> }>();
 
   const releaseOf = (name: string, asked: () => Promise<string[]>): Promise<Release | null> => {

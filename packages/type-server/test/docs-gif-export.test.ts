@@ -17,7 +17,7 @@ const still = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBR
 const moving = Buffer.concat([still.subarray(0, -1), still.subarray(19)]);
 
 test('only the PDF stops a GIF, and counts each place it stood', { skip: findChrome() ? false : 'no Chrome on this computer' }, async t => {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-gif-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-gif-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const [a, b] = [putDocBlob(root, moving), putDocBlob(root, still)];
   assert.equal(birth(docDirOf(root), { name: 'Moves', doc: { markdown: `![Spin](${a})\n\n![Dot](${b})\n\n- ![Spin](${a})` } }, person).status, 200);

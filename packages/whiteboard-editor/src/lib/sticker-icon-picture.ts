@@ -19,7 +19,7 @@
  * can look at the pointer (`services/sticker-gaze.ts`).
  */
 
-import { iconStickerOf, readPathRuns, stickerDrawingOf, type BoardElement, type StickerHue } from '@openartifactsai/whiteboard-core';
+import { iconStickerOf, readPathRuns, stickerDrawingOf, type BoardElement, type StickerHue } from '@openhandoff/whiteboard-core';
 import { hashString } from './avatar.ts';
 import { stickerIconComponent } from './sticker-icons.ts';
 import type { Eye } from './sticker-eyes.ts';

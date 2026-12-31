@@ -7,7 +7,7 @@
  * Pure: unit-tested. `services/drop.ts` gives the view.
  */
 
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import type { Point } from './camera.ts';
 
 /** Space between files dropped together, in board units. */

@@ -109,7 +109,7 @@ test('a site that redirects the handshake does not take the token elsewhere', as
     socket.end(`HTTP/1.1 307 Temporary Redirect\r\nLocation: ${target}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n`);
   });
   await new Promise<void>((done) => mover.listen(0, '127.0.0.1', done));
-  const url = new URL(`http://127.0.0.1:${(mover.address() as AddressInfo).port}/api/open-artifacts.link.events`);
+  const url = new URL(`http://127.0.0.1:${(mover.address() as AddressInfo).port}/api/open-handoff.link.events`);
   assert.equal(await openLinkSocket(url, 'secret', { signal: new AbortController().signal, WebSocket: WebSocket as unknown as HeaderWebSocket }), null);
   await new Promise((done) => setTimeout(done, 50));
   assert.deepEqual(seen, []);

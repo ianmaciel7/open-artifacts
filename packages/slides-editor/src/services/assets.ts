@@ -9,23 +9,23 @@ import { hasEmptyPictureBox } from '../lib/replace-selection.ts';
 import { workSlots } from '../lib/work-slots.ts';
 import { useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';
-import { LIMITS, forNewPicture, isSoundFile, keepPictureBox, newImage, parseVideoUrl, round2, setImageSource, setVideo, setVideoLink, SLIDE_HEIGHT, SLIDE_WIDTH, type ImageNode, type NodePath, type Rect, type ShownPicture, type Slide, type VideoSpec } from '@openartifactsai/slides-core';
-import { drawScaled } from '@openartifactsai/export-kit';
-import { errorToast, toast } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+import { LIMITS, forNewPicture, isSoundFile, keepPictureBox, newImage, parseVideoUrl, round2, setImageSource, setVideo, setVideoLink, SLIDE_HEIGHT, SLIDE_WIDTH, type ImageNode, type NodePath, type Rect, type ShownPicture, type Slide, type VideoSpec } from '@openhandoff/slides-core';
+import { drawScaled } from '@openhandoff/export-kit';
+import { errorToast, toast } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { canChange, changeCurrent, changeSlide, centeredRect, currentSlide, editableEntry, insertPinned } from './commands.ts';
 import { shownPicture } from './stage-measure.ts';
 import { emptyBoxSelected, replaceLater, type ReplacedLater } from './paste-replace.ts';
 import { maybeSession, resolveSrc, session } from './session.ts';
 import { deliver, keepUndelivered, withheldNotice } from './export/delivery.ts';
 import { exportFileName } from './export/files.ts';
-import { assertMayExport } from '@openartifactsai/editor-kit';
+import { assertMayExport } from '@openhandoff/editor-kit';
 import { dataUrlBlob, downloadBase, downloadFailedWords, mediaExtension, type MediaDownload } from '../lib/media-download.ts';
-import { countElements, nodeAt, updateNodeAt, videoThumbnailUrl } from '@openartifactsai/slides-core';
+import { countElements, nodeAt, updateNodeAt, videoThumbnailUrl } from '@openhandoff/slides-core';
 import { leaveSlideList } from './clipboard-region.ts';
 import { freeRect } from './free-place.ts';
-import { isArtifactError } from '@openartifactsai/runtime';
-import { canShrinkVideos, EncoderMissing, queueShrink, shrinkCancelled, ShrinkCancelled, ShrinkFailed, shrinkFailureMessage, setVideoLimit, setShrinkWaiting, useVideoShrink, type ShrinkTicket } from '@openartifactsai/editor-kit/video-shrink';
+import { isArtifactError } from '@openhandoff/runtime';
+import { canShrinkVideos, EncoderMissing, queueShrink, shrinkCancelled, ShrinkCancelled, ShrinkFailed, shrinkFailureMessage, setVideoLimit, setShrinkWaiting, useVideoShrink, type ShrinkTicket } from '@openhandoff/editor-kit/video-shrink';
 import {
   clipRefusalWords,
   COMPRESSED_COPY,

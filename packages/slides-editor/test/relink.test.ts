@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compileSlide, walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, walkNodes, type Slide } from '@openhandoff/slides-core';
 import { linkToCopies } from '../src/lib/relink.ts';
 
 function slide(id: string, html: string): Slide {

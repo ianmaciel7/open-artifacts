@@ -1,6 +1,6 @@
 /**
  * A doc as a page made for printing, and that page as a PDF, printed by Chromium: tagged, with an outline. The Chromium
- * is the user's own Chrome (`$OPEN_ARTIFACTS_CHROME`, else the usual places, chrome.ts). With none, the page can open its
+ * is the user's own Chrome (`$OPEN_HANDOFF_CHROME`, else the usual places, chrome.ts). With none, the page can open its
  * browser's print dialog on this same HTML instead, and the CLI says what to do.
  *
  * The page is built from text and the doc's own pictures, inside it: everything is escaped, nothing loads from anywhere
@@ -61,7 +61,7 @@ import {
   toDrawHtml,
   walk,
   webFontBySlug,
-} from '@openartifactsai/docs-core';
+} from '@openhandoff/docs-core';
 import { findChrome, launchChrome, oneAtATime, within } from './chrome.ts';
 import { drawnPage, type ToPicture } from './draw.ts';
 
@@ -428,14 +428,14 @@ const headerStyle = `font: 7pt ${KIND_FACES.sans.replaceAll('"', "'")}; color: #
 export async function renderPdf(source: ExportSource): Promise<{ bytes: Buffer; notes: ExportNote[]; pages?: number }> {
   const chrome = findChrome();
   if (!chrome) {
-    const given = process.env.OPEN_ARTIFACTS_CHROME;
-    const fix = given ? `OPEN_ARTIFACTS_CHROME is ${given}, which is no file.` : 'Install Google Chrome (or Chromium, Edge, Brave), or set OPEN_ARTIFACTS_CHROME to its program.';
+    const given = process.env.OPEN_HANDOFF_CHROME;
+    const fix = given ? `OPEN_HANDOFF_CHROME is ${given}, which is no file.` : 'Install Google Chrome (or Chromium, Edge, Brave), or set OPEN_HANDOFF_CHROME to its program.';
     throw new ExportRefusal('no_chrome', `A PDF is printed by Chrome, and there is none here. ${fix} Or export as html and print that from any browser.`, 503);
   }
   const notes = new ExportNotes();
   const undrawn = printHtml(source, notes);
   noteStoppedGifs(source, notes);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-artifacts-docs-print-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'open-handoff-docs-print-'));
   const file = path.join(dir, 'doc.html');
   const paper = PAPER_INCHES[source.paper];
   try {

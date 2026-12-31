@@ -22,8 +22,8 @@ describe('a language an app names', () => {
   });
 
   it('comes with an app’s hello, in its usual spelling, and is left out when it is none', () => {
-    const hello = (language: unknown) => hostToShellOf({ openArtifacts: 'host_hello', caps: {}, language });
-    assert.deepEqual(hello('zh_Hans'), { openArtifacts: 'host_hello', caps: {}, language: 'zh-Hans' });
-    for (const no of [undefined, null, 7, '<b>']) assert.deepEqual(hello(no), { openArtifacts: 'host_hello', caps: {} });
+    const hello = (language: unknown) => hostToShellOf({ openHandoff: 'host_hello', caps: {}, language });
+    assert.deepEqual(hello('zh_Hans'), { openHandoff: 'host_hello', caps: {}, language: 'zh-Hans' });
+    for (const no of [undefined, null, 7, '<b>']) assert.deepEqual(hello(no), { openHandoff: 'host_hello', caps: {} });
   });
 });

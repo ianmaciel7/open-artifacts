@@ -2,11 +2,11 @@
  * Comments written while the server can't be reached, and what was done to others' then: kept (outbox.ts), shown with a
  * note, and sent once it answers, on the doc as it is by then.
  */
-import type { AppliedTarget } from '@openartifactsai/editor-kit';
-import { useAgentTargets, announce, applyAgentTarget, dropAgentTarget } from '@openartifactsai/editor-kit';
-import type { CommentReplyOptions, CommentThread } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { AppliedTarget } from '@openhandoff/editor-kit';
+import { useAgentTargets, announce, applyAgentTarget, dropAgentTarget } from '@openhandoff/editor-kit';
+import type { CommentReplyOptions, CommentThread } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { maybeDocClient } from '../app/doc-client.ts';
 import { maybeSession } from '../app/session.ts';
 import { getDocs, setDocs, useDocs } from '../app/store.ts';

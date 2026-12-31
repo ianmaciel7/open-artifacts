@@ -4,7 +4,7 @@ import { hideScene } from '../recut/actions.ts';
 import { pause } from '../engine/actions.ts';
 import { HIDE_SCENE } from '../recut/words.ts';
 import { EyeOff, Ellipsis, MessageSquarePlus, Trash2 } from 'lucide-react';
-import { ConfirmDialog, Menu, MenuItem, MenuSeparator } from '@openartifactsai/ui';
+import { ConfirmDialog, Menu, MenuItem, MenuSeparator } from '@openhandoff/ui';
 import { askDeleteScene } from '../agent/requests.ts';
 import { commentOnStretch, filmComments } from '../comments/comments.ts';
 import { useFilm } from '../stores/film.ts';

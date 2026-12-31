@@ -1,6 +1,6 @@
-import { sharedCopy, CODE_SETTINGS, RETOUCHED_MODULE, exportedRetouchedText, parseRetouchedRecord } from '@openartifactsai/motion-core';
-import type { Film, FilmAsset, FilmModule } from '@openartifactsai/motion-core';
-import { packZip } from '@openartifactsai/wasm-export';
+import { sharedCopy, CODE_SETTINGS, RETOUCHED_MODULE, exportedRetouchedText, parseRetouchedRecord } from '@openhandoff/motion-core';
+import type { Film, FilmAsset, FilmModule } from '@openhandoff/motion-core';
+import { packZip } from '@openhandoff/wasm-export';
 import { BYTES_PER_MEBIBYTE, SourceExportError, exportAbortError, isAborted, wholeMegabytes } from '../errors.ts';
 import { exportFilename } from '../filename.ts';
 import type { FilmFacts } from '../frame-source.ts';

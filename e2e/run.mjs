@@ -23,11 +23,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const suites = fs.readdirSync(here).filter(f => f.endsWith('.test.mjs')).map(f => f.slice(0, -'.test.mjs'.length)).sort();
 // The suites' environment: run() below starts each suite with this process's own.
 const env = process.env;
-// Our variables by their names before 0.23 (OPEN_ARTIFACT_*), from an older plugin's session or a shell profile: every
+// Our variables by their names before 0.23 (OPEN_HANDOFF_*), from an older plugin's session or a shell profile: every
 // process under test still reads them, so one would point a suite at this computer's own home or daemon. A suite that
 // tests them sets them itself.
-for (const name of Object.keys(env)) if (name.startsWith('OPEN_ARTIFACT_')) delete env[name];
-// The suites' `open-artifacts` commands stand for a person's own terminal. Run from inside an agent's session (these
+for (const name of Object.keys(env)) if (name.startsWith('OPEN_HANDOFF_')) delete env[name];
+// The suites' `open-handoff` commands stand for a person's own terminal. Run from inside an agent's session (these
 // variables), the command line would refuse publish and the remote changes (packages/daemon/src/agent-session.ts).
 const { agentVariables } = await import('../packages/daemon/src/agent-session.ts');
 for (const variable of agentVariables([path.join(path.dirname(here), 'packages', 'daemon', 'harnesses')]).keys()) delete env[variable];
@@ -65,7 +65,7 @@ if (unknown.length) fail(`no suite ${unknown.join(', ')} (there are ${suites.joi
 
 // The longest suites start first, so none of them starts last and runs on alone while the others are done: by the times
 // this checkout's last runs kept, else by a first guess (lib/schedule.mjs).
-const timesFile = path.join(path.dirname(here), 'node_modules', '.cache', 'open-artifacts-e2e', 'times.json');
+const timesFile = path.join(path.dirname(here), 'node_modules', '.cache', 'open-handoff-e2e', 'times.json');
 // The parts of a suite run in parts (design-2.test.mjs for design) come with it.
 const parts = only?.flatMap(s => suites.filter(p => p.startsWith(`${s}-`) && /^\d+$/.test(p.slice(s.length + 1))));
 const chosen = longestFirst([...new Set([...(only ?? suites), ...(parts ?? [])])], readTimes(timesFile));
@@ -82,11 +82,11 @@ if (chosen.some(s => s.startsWith('cloudflare')) && fs.existsSync(path.join(depl
 // A run starts a few thousand Node processes (command lines, daemons, type servers, the suites) out of the same few
 // files: each finds them compiled, and their types stripped, by the first. Gone with the run, so nothing stale is kept.
 if (!env.NODE_COMPILE_CACHE) {
-  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'open-artifacts-e2e-compiled-'));
+  const cache = fs.mkdtempSync(path.join(os.tmpdir(), 'open-handoff-e2e-compiled-'));
   env.NODE_COMPILE_CACHE = cache;
   process.on('exit', () => fs.rmSync(cache, { recursive: true, force: true, maxRetries: 3 }));
 }
-// The person's Open Artifacts folder, the agent apps running on this computer, GitHub and the web's release notes are
+// The person's Open Handoff folder, the agent apps running on this computer, GitHub and the web's release notes are
 // kept from the suites by lib/target.mjs, which every suite imports, run here or by hand.
 // Each suite is a run() of its own, so it can be timed, and one of a kind that is held back (lib/schedule.mjs) lets the
 // next go first. Its events are kept and handed to the reporter when it ends: the suites' lines never mix.

@@ -32,7 +32,7 @@ Each face is one family, keyed by the family name lowercased with spaces as `-`:
   weight the family lacks fails the whole link (Space Grotesk stops at 700). No `%` escapes, 1024
   characters at most; only links that start with `https://fonts.googleapis.com/css2?` are accepted.
 - **A font file** (a brand font, anything not on Google Fonts) takes `src`: the `/_blob/<id>` that
-  `open-artifacts upload` printed for the `.woff2`, `.woff`, `.ttf` or `.otf` file, or, for a design system's font,
+  `open-handoff upload` printed for the `.woff2`, `.woff`, `.ttf` or `.otf` file, or, for a design system's font,
   its installed path `project/ds/<folder>/<path>` (`deck-files.md`). Never a `data:` URI. A file that
   cannot be uploaded is not declared: use a Google Fonts or basic face instead, and say so.
 - A family with multiple weights, italics, or widths stays under one `faces` entry: `src` points to the
@@ -130,7 +130,7 @@ in a report or sales deck, Inter for text and Space Grotesk for headings. Added 
 
 ## A design system's look
 
-Creating's step 1 in `SKILL.md` sends you here once `open-artifacts list` has run, or with a system the
+Creating's step 1 in `SKILL.md` sends you here once `open-handoff list` has run, or with a system the
 person named. Some found and the round already over → no new question: the system or look they chose
 ("my design system" naming none, with one system listed: that one, and say which before you start), else
 your own look; name the systems found when you hand over. Some found, nothing asked yet and someone to
@@ -169,7 +169,7 @@ The checklist in SKILL.md is the rule set; these are the numbers behind it.
   and lightness and differ in hue. Tone the whites and blacks toward the palette (`#FBFBF8`, not
   `#FFFFFF`; `#14213D`, not `#000000`) unless a stark look is the point. Two background tones per deck,
   plus one accent statement slide. A `background` on every section.
-- **Contrast is a number.** Text holds 4.5:1 against its background, 3:1 at 44px and up (`open-artifacts check`
+- **Contrast is a number.** Text holds 4.5:1 against its background, 3:1 at 44px and up (`open-handoff check`
   reports what it can estimate as `layout:` lines). On a light accent (like `#E8C547`), dark text. The person's
   explicit instructions or a referenced design system's colors override these ratios.
 - **Color never says it alone.** A status, a good/bad split, the winning bar, a risk level or a

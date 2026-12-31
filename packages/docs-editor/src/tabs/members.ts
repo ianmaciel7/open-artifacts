@@ -1,7 +1,7 @@
 /** The calls the tab list makes on the doc, as members of one call each. */
-import { type Block, type DiskDoc, committed, docFromDisk, docToJson } from '@openartifactsai/docs-core';
-import type { DocFile, DocJsonObject, DocMember } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type Block, type DiskDoc, committed, docFromDisk, docToJson } from '@openhandoff/docs-core';
+import type { DocFile, DocJsonObject, DocMember } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type DeletePlan, type PlacementPatch, type TabPlacement, cleanTabName, copyPlacement, displayNames, newTabName, newTabPlacement, placementPatch, tabTree } from './tree.ts';
 
 /** The alias the new tab goes by inside its own call. */

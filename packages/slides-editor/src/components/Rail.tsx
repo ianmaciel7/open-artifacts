@@ -13,9 +13,9 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { memo, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type UIEvent as ReactUIEvent } from 'react';
 import { AlertTriangle, EyeOff, MessageCircle } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
-import { markMoreEdges } from '@openartifactsai/editor-kit';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
+import { cn } from '@openhandoff/ui';
+import { markMoreEdges } from '@openhandoff/editor-kit';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
 import { revealInList } from '../lib/reveal.ts';
 import { useDeck } from '../state/deck.ts';
 import { useCommentCounts, useOrder, usePeersBySlide } from '../state/outline.ts';
@@ -285,7 +285,7 @@ export function Rail({ bottom = false, card }: RailProps): ReactNode {
       ref={scroller}
       role="listbox"
       aria-multiselectable
-      data-open-artifacts-thumbs
+      data-open-handoff-thumbs
       onPointerDownCapture={sweep}
       aria-label={uiText('Slide thumbnails')}
       aria-activedescendant={current && order.includes(current) ? `${listId}-${current}` : undefined}

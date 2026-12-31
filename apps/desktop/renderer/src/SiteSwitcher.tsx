@@ -1,4 +1,4 @@
-import type { SiteSignInStart, SitesView } from '@openartifactsai/protocol';
+import type { SiteSignInStart, SitesView } from '@openhandoff/protocol';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { errorInfo } from '../../src/errors.ts';
 import type { DialogProps, WordsProps } from './types.ts';
@@ -10,8 +10,8 @@ import type { DialogProps, WordsProps } from './types.ts';
 // its id). "Add a site…" opens the add dialog of Settings → Sharing, "Manage sites…" Settings → Sharing itself. There
 // is no "current site": the library is always this computer's. Every change is one of the daemon's `sites.*` routes,
 // through the main process.
-import { ApprovalBox, SiteIcon, waitForApproval, type SettingsApi, type SignIn } from '@openartifactsai/library-page';
-import { accountLines, signInHost } from '@openartifactsai/library-page/settings';
+import { ApprovalBox, SiteIcon, waitForApproval, type SettingsApi, type SignIn } from '@openhandoff/library-page';
+import { accountLines, signInHost } from '@openhandoff/library-page/settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CloseIcon } from './icons.tsx';
 import { buttonWords, switcherButton, switcherRows, type SwitcherRow } from './site-switcher.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, insertNodes, nodeAt, pinNode, removeNodes, type BoxNode, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, insertNodes, nodeAt, pinNode, removeNodes, type BoxNode, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
 import { HANDLES } from '../src/components/stage/geometry.ts';
 import { resizeMultipleNodes, type ResizeMember } from '../src/lib/multi-resize.ts';
 import { flowStays, leaveFlow, type Pin } from '../src/lib/union-resize.ts';

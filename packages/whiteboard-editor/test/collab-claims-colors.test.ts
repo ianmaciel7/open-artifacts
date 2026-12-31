@@ -2,7 +2,7 @@
  * Tests of how shared claims are tracked (framing, growing around what the
  * agent adds, idle, expiry, the asker's own claim going once the agent
  * stops) and of how a peer's published color is read. (The palette and the
- * keeper of one page's color: `@openartifactsai/editor-kit`.)
+ * keeper of one page's color: `@openhandoff/editor-kit`.)
  */
 
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import {
   type BoardElement,
   type ClaimedArea,
   type NoteElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import {
   EMPTY_CLAIM_TRACK,
   besideDrops,
@@ -30,7 +30,7 @@ import {
   type ClaimTrack,
 } from '../src/collab/claim-frames.ts';
 import { parsePeer, peerColorClaims } from '../src/collab/peers.ts';
-import { peerColorFromId } from '@openartifactsai/editor-kit';
+import { peerColorFromId } from '@openhandoff/editor-kit';
 
 const note = (id: string, x: number, y: number): NoteElement => ({ type: 'note', id, x, y, w: 100, h: 100, color: 'yellow', text: '', tilt: 0 });
 

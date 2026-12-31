@@ -2,14 +2,14 @@
 
 [中文](runtime.zh-CN.md)
 
-After reading this you can ship Open Artifacts inside your app, know which copy starts the daemon when several apps carry
+After reading this you can ship Open Handoff inside your app, know which copy starts the daemon when several apps carry
 one, and choose how it updates.
 
 ## What the runtime is
 
-The runtime is the content of the npm package `@openartifactsai/cli`: `scripts/open-artifacts.mjs` (the command line and
-the daemon), and `vendor/` with the Shell, the type server and the built-in types. One daemon runs per Open Artifacts
-home (`~/.agents/open-artifacts`, or `OPEN_ARTIFACTS_HOME`), shared by every app on the computer.
+The runtime is the content of the npm package `@openhandoff/cli`: `scripts/open-handoff.mjs` (the command line and
+the daemon), and `vendor/` with the Shell, the type server and the built-in types. One daemon runs per Open Handoff
+home (`~/.agents/open-handoff`, or `OPEN_HANDOFF_HOME`), shared by every app on the computer.
 
 ## Carrying one
 
@@ -18,7 +18,7 @@ Ship the runtime folder with your app and name it when you connect:
 ```js
 const oa = await createHarness({
   harness: 'my-agent',
-  runtime: { dir: '/Applications/MyAgent.app/Contents/Resources/open-artifacts', version: '0.16.1', update: 'prompt' },
+  runtime: { dir: '/Applications/MyAgent.app/Contents/Resources/open-handoff', version: '0.16.1', update: 'prompt' },
 });
 ```
 
@@ -30,21 +30,21 @@ The whole package is about 114 MB on disk, 39 MB compressed (December 2026). An 
 [only the types it offers](#only-the-types-you-offer).
 
 The examples find the runtime they carry with `hostRuntime()` in
-[`examples/harness-node/harness.mjs`](../../examples/harness-node/harness.mjs): the installed `@openartifactsai/cli`
+[`examples/harness-node/harness.mjs`](../../examples/harness-node/harness.mjs): the installed `@openhandoff/cli`
 package, or in this repository the built skill, read for its version. It returns nothing when
-`OPEN_ARTIFACTS_DAEMON_BIN` is set, and throws when it finds no runtime.
+`OPEN_HANDOFF_DAEMON_BIN` is set, and throws when it finds no runtime.
 
 With no `runtime`, the kit chooses among the runtimes other apps registered and the shared ones.
-`OPEN_ARTIFACTS_DAEMON_BIN` (an `open-artifacts` entry file) skips the choice. When there is nothing to start it throws `no_daemon`, fix line: `Set OPEN_ARTIFACTS_DAEMON_BIN to the open-artifacts entry, or pass bin (createHarness:
+`OPEN_HANDOFF_DAEMON_BIN` (an `open-handoff` entry file) skips the choice. When there is nothing to start it throws `no_daemon`, fix line: `Set OPEN_HANDOFF_DAEMON_BIN to the open-handoff entry, or pass bin (createHarness:
 runtime.dir).`
 
 ## Only the types you offer
 
-An app that [carries Open Artifacts as its own](host-app.md) and offers some of the built-in types can leave the others
+An app that [carries Open Handoff as its own](host-app.md) and offers some of the built-in types can leave the others
 out of its package. Make the folder to ship from the npm package, in your app's build:
 
 ```bash
-npx @openartifactsai/cli runtime pack resources/open-artifacts --types docs,slides
+npx @openhandoff/cli runtime pack resources/open-handoff --types docs,slides
 ```
 
 You list what goes in, so a type a later release adds stays out until you name it. The command says what it made:
@@ -61,7 +61,7 @@ the types, those that went in because a listed one uses them (`slides`, `design`
 (December 2026, measured with `tar` and gzip.) To add types later, name only the new ones. The folder keeps those it has:
 
 ```bash
-npx @openartifactsai/cli runtime pack resources/open-artifacts --add sheets
+npx @openhandoff/cli runtime pack resources/open-handoff --add sheets
 ```
 
 `--from <folder>` takes the runtime from another folder than the command's own. `--json` prints
@@ -69,9 +69,9 @@ npx @openartifactsai/cli runtime pack resources/open-artifacts --add sheets
 made; that one is replaced as a whole. From a build script in JavaScript, the kit does the same:
 
 ```js
-import { packRuntime } from '@openartifactsai/harness-kit';
+import { packRuntime } from '@openhandoff/harness-kit';
 
-packRuntime({ from: 'node_modules/@openartifactsai/cli', to: 'resources/open-artifacts', types: ['docs', 'slides'] });
+packRuntime({ from: 'node_modules/@openhandoff/cli', to: 'resources/open-handoff', types: ['docs', 'slides'] });
 ```
 
 **What the app's users see.** The folder is a runtime like any other: pass it as `runtime.dir`. Its
@@ -82,7 +82,7 @@ packRuntime({ from: 'node_modules/@openartifactsai/cli', to: 'resources/open-art
 - An artifact of another type stays in the library. Opening it says "My App was packaged without motion artifacts.", and
   its files are untouched. Nothing is downloaded at that moment.
 - When the next version of your app carries more types, the kit replaces the daemon that runs, also when the version of
-  Open Artifacts is the same, and those artifacts open. A daemon that already has all your types is left running, so a
+  Open Handoff is the same, and those artifacts open. A daemon that already has all your types is left running, so a
   version with fewer types counts from the daemon's next start.
 
 **It is for a home of your own.** A folder with some of the types does not start in the home the person's agent apps
@@ -96,7 +96,7 @@ never share a folder.
 ## Which one starts
 
 When no daemon runs, the kit starts the **newest** runtime among your own, the registered ones and the shared ones, whose
-Harness API versions meet yours, within the person's pin (`open-artifacts runtime pin ^0.14`) when one is set. A tie goes
+Harness API versions meet yours, within the person's pin (`open-handoff runtime pin ^0.14`) when one is set. A tie goes
 to your own. A running daemon older than your own runtime is replaced.
 
 A runtime you declare `update: 'bundled'` is one your app's package manager replaces in place (a plugin under
@@ -108,12 +108,12 @@ halfway. When the copy cannot be made, the kit starts your runtime where it is a
 `<home>/logs/daemon.out`. With `daemon.own` instead of `runtime`, set `own.copy: true` for the same; a `daemon.bin`
 override is always started as it is.
 
-The kit starts it as `<your Node or Electron> <runtime>/scripts/open-artifacts.mjs daemon run`, detached, with
+The kit starts it as `<your Node or Electron> <runtime>/scripts/open-handoff.mjs daemon run`, detached, with
 `ELECTRON_RUN_AS_NODE=1`, so an Electron app needs no separate Node. Its output goes to `<home>/logs/daemon.out`; a
 start that fails throws `daemon_failed` naming that file. An Electron app with its `RunAsNode` fuse off starts it itself
 ([below](#electron-apps-with-the-runasnode-fuse-off)).
 
-A home with a `host.json` ([your app carries Open Artifacts as its own](host-app.md)) also needs a daemon that started
+A home with a `host.json` ([your app carries Open Handoff as its own](host-app.md)) also needs a daemon that started
 with that file: one of an earlier file is replaced, and a runtime too old to know the file is not used.
 
 ## When your app quits
@@ -140,7 +140,7 @@ Other apps connected at that moment reconnect, and one with `autoStart` (the def
 executable; with none, open pages stop working until an app starts the daemon again. Only a daemon your app starts is
 tied to it: one that already ran is used as it is. The default is `false`. A runtime older than this option ignores it.
 
-The kit passes the process id as `OPEN_ARTIFACTS_APP_PID` in the daemon's environment, also in the `env` your own
+The kit passes the process id as `OPEN_HANDOFF_APP_PID` in the daemon's environment, also in the `env` your own
 `daemon.spawn` gets. Installers that put each version in a folder of its own (Squirrel.Windows) do not need the option.
 
 ## Electron apps with the RunAsNode fuse off
@@ -159,9 +159,9 @@ const oa = await createHarness({
   daemon: {
     spawn: ({ bin, args, env, logFile }) => {
       const child = utilityProcess.fork(bin, args, {
-        env: { ...env, OPEN_ARTIFACTS_NODE_CHILDREN: 'threads' },
+        env: { ...env, OPEN_HANDOFF_NODE_CHILDREN: 'threads' },
         stdio: 'pipe',
-        serviceName: 'Open Artifacts',
+        serviceName: 'Open Handoff',
       });
       const log = createWriteStream(logFile, { flags: 'a' });
       child.stdout?.pipe(log);
@@ -172,7 +172,7 @@ const oa = await createHarness({
 });
 ```
 
-The kit hands `spawn` the entry (`bin`), `['daemon', 'run']`, the environment with `OPEN_ARTIFACTS_HOME` and without
+The kit hands `spawn` the entry (`bin`), `['daemon', 'run']`, the environment with `OPEN_HANDOFF_HOME` and without
 `ELECTRON_RUN_AS_NODE`, and the log file (`<home>/logs/daemon.out`, whose folder exists). It still chooses the runtime,
 waits for the daemon, checks its version, and tries the next runtime when one does not start; a start that throws is
 named in the `daemon_failed` message. Return the process (anything with `once('exit')`) to move on as soon as it ends;
@@ -219,16 +219,16 @@ daemon runs inside an Electron process, that executable is an Electron helper or
 Node, so the daemon runs them in worker threads of its own process instead. It decides from how it runs itself, without
 starting anything:
 
-- `OPEN_ARTIFACTS_NODE_CHILDREN=process|threads` in the daemon's environment wins (the snippet above sets `threads` in
+- `OPEN_HANDOFF_NODE_CHILDREN=process|threads` in the daemon's environment wins (the snippet above sets `threads` in
   the `env` it passes to `fork`, to say so explicitly);
 - under plain Node it uses child processes;
 - under Electron running as Node (`ELECTRON_RUN_AS_NODE` honoured, no `process.type`) it uses child processes;
 - inside an Electron process (`process.type` is set, as in a utility process) it uses threads. An app whose fuse is on
-  that forks the daemon in a utility process and wants child processes sets `OPEN_ARTIFACTS_NODE_CHILDREN=process`.
+  that forks the daemon in a utility process and wants child processes sets `OPEN_HANDOFF_NODE_CHILDREN=process`.
 
 `ELECTRON_RUN_AS_NODE` in the environment does not decide it: an app with the fuse off may have it set and ignore it.
 
-`open-artifacts doctor` shows the choice ("Type server processes"), `GET /__open-artifacts/health` returns it as `nodeChildren`, and
+`open-handoff doctor` shows the choice ("Type server processes"), `GET /__open-handoff/health` returns it as `nodeChildren`, and
 the daemon log says it once. A third-party type whose server command is not `node` still runs as a child process.
 
 Limits of threads mode:
@@ -257,17 +257,17 @@ Limits of threads mode:
 
 Which policy is in effect, first match wins:
 
-1. **The machine.** `OPEN_ARTIFACTS_RUNTIME_UPDATE=off`, or a machine policy file with `{"runtimeUpdate": "off"}`
-   (`$OPEN_ARTIFACTS_MACHINE_POLICY`, else `/Library/Application Support/Open Artifacts/policy.json`,
-   `/etc/open-artifacts/policy.json`, `%ProgramData%\Open Artifacts\policy.json`; when that file is missing, the one
-   placed before 0.23 under `Open Artifact` or `/etc/open-artifact/`) switches checks and updates off.
-2. **The person.** `settings.json` `runtime.update`, set from the home page version dialog / **Settings → About**, or with `open-artifacts runtime policy auto|prompt|bundled`
+1. **The machine.** `OPEN_HANDOFF_RUNTIME_UPDATE=off`, or a machine policy file with `{"runtimeUpdate": "off"}`
+   (`$OPEN_HANDOFF_MACHINE_POLICY`, else `/Library/Application Support/Open Handoff/policy.json`,
+   `/etc/open-handoff/policy.json`, `%ProgramData%\Open Handoff\policy.json`; when that file is missing, the one
+   placed before 0.23 under `Open Handoff` or `/etc/open-handoff/`) switches checks and updates off.
+2. **The person.** `settings.json` `runtime.update`, set from the home page version dialog / **Settings → About**, or with `open-handoff runtime policy auto|prompt|bundled`
    (`default` removes it).
 3. **The adapters.** The most conservative `update` of the registered runtimes; an adapter that says `bundled` abstains
    unless every one says `bundled`.
 4. `prompt`.
 
-`open-artifacts runtime policy` with no word prints the policy and where it comes from.
+`open-handoff runtime policy` with no word prints the policy and where it comes from.
 
 ### Saying yes from your app
 
@@ -280,15 +280,15 @@ const { installed, pending, message } = await oa.runtime.update();   // or updat
 const status = await oa.runtime.status();
 ```
 
-`oa.runtime.status()` answers what `open-artifacts runtime status --json` prints: the running version, the one that
+`oa.runtime.status()` answers what `open-handoff runtime status --json` prints: the running version, the one that
 would start, every runtime here, the policy and its source, the pin, the registry, the last check and a pending switch.
 `oa.runtime.update(version?)` installs the newest compatible runtime, or that version; it is refused with `not_granted`
 when the person chose `bundled` or the machine switched updates off. Both throw `unsupported` (fix line: `Update the
-Open Artifacts runtime this computer runs.`) when the daemon does not list the feature `runtime.update`.
+Open Handoff runtime this computer runs.`) when the daemon does not list the feature `runtime.update`.
 
 ### How an update is checked
 
-- The source is `@openartifactsai/cli` on the npm registry: `$OPEN_ARTIFACTS_REGISTRY`, else `settings.json`
+- The source is `@openhandoff/cli` on the npm registry: `$OPEN_HANDOFF_REGISTRY`, else `settings.json`
   `runtime.registry`, else the usual npm configuration (`$npm_config_registry`, the user `.npmrc`, then the global
   npmrc `$NPM_CONFIG_GLOBALCONFIG` names, where an app that runs npm for its agent may set a mirror), else
   `registry.npmjs.org`. Plain `http` only for a loopback registry.
@@ -302,19 +302,19 @@ Open Artifacts runtime this computer runs.`) when the daemon does not list the f
   they were installed or copied from an app. A home that several apps use keeps the three newest. A home of your own
   (with a [`host.json`](host-app.md)) keeps the version its daemon runs. The running version, newer ones and the one the
   person pinned always stay. A folder still in use on Windows goes the next time, so your app has nothing to clean up.
-- The daemon switches to the new runtime once it is idle (no open page, no tool call or long action running), when the person clicks **Restart now** (`POST /api/open-artifacts.runtime.restart`, person-only), or at the
+- The daemon switches to the new runtime once it is idle (no open page, no tool call or long action running), when the person clicks **Restart now** (`POST /api/open-handoff.runtime.restart`, person-only), or at the
   next start. Updates are logged to `<home>/logs/daemon.log`.
 
 ## Anonymous statistics
 
 The daemon counts installs of official templates and, once a day, a few numbers about its use, after telling the person
 and until they turn it off: [Anonymous statistics](../statistics.md) says exactly what. To keep them off for your users,
-start the daemon with `OPEN_ARTIFACTS_STATISTICS=off` in its environment (the kit and the stdio bridge pass yours on).
+start the daemon with `OPEN_HANDOFF_STATISTICS=off` in its environment (the kit and the stdio bridge pass yours on).
 Then nothing is counted, sent or asked for, the notice is not shown, and Settings → Statistics says that the environment
 turned them off.
 
 The daemon keeps the environment it was started with, and every app on the computer shares it. So this covers a daemon
-your app starts, or one of its own (`OPEN_ARTIFACTS_HOME`); one that another app started goes by the person's own choice.
+your app starts, or one of its own (`OPEN_HANDOFF_HOME`); one that another app started goes by the person's own choice.
 Do not change the person's `statistics` setting for them, and do not call `statistics.notice` unless your interface
 showed them the notice itself. A [site](../hosting.md) never counts or sends anything.
 
@@ -322,19 +322,19 @@ showed them the notice itself. A [site](../hosting.md) never counts or sends any
 
 A plugin that cannot carry the runtime (Doubao Work's: its plugins hold only skills, at most 16 MB; MiniMax Code's: it
 loads no plugin of more than 1024 files or with names beyond plain ASCII) carries a launcher instead,
-`scripts/open-artifacts.mjs` in its skill: `packages/daemon/src/light-launcher.ts` bundled with the plugin's own
+`scripts/open-handoff.mjs` in its skill: `packages/daemon/src/light-launcher.ts` bundled with the plugin's own
 settings (`plugins/doubao/src/`, `plugins/minimax/src/`), which MiniMax Code's MCP server and hooks run too. On each call it runs the highest runtime
 here, registered or shared, whose version is at least the plugin's (its SKILL.md was rendered by that version) and
 whose Harness API versions meet its own, within the pin. When there is none, it downloads exactly the plugin's version,
 never the latest, with the same code as an update (`packages/daemon/src/runtime-download.ts`: the npm configuration,
 the sha512 check, the tarball reader, a staging folder renamed into `<home>/runtime/<version>/`). It asks the npm
-configuration's registry first and `registry.npmjs.org` when that one lacks the version; `$OPEN_ARTIFACTS_REGISTRY` or
+configuration's registry first and `registry.npmjs.org` when that one lacks the version; `$OPEN_HANDOFF_REGISTRY` or
 `runtime.registry` names the only one.
 
 That download is allowed in protected mode. It is the runtime the person chose by
 installing the plugin, fetched late. It never changes the pin or the policy. It does not happen when the machine
 switches updates off, or when the pin keeps out the plugin's version and every newer one; the command then says how to
-install a runtime by hand. `node "<skill>/scripts/open-artifacts.mjs" runtime-path` prints the choice as JSON without
+install a runtime by hand. `node "<skill>/scripts/open-handoff.mjs" runtime-path` prints the choice as JSON without
 downloading or starting anything.
 
 A `hook` never downloads: an app gives a hook seconds (MiniMax Code stops one after 10), so with no runtime here the
@@ -345,12 +345,12 @@ server's first start, which has 10 minutes in MiniMax Code) has downloaded the r
 
 | Command | Does |
 | --- | --- |
-| `open-artifacts runtime status [--json] [--check]` | the runtimes here and which one starts; `--check` asks the registry now |
-| `open-artifacts runtime update [--version <x.y.z>]` | installs the newest compatible runtime, or that version |
-| `open-artifacts runtime pin <range> \| --clear` | keeps the runtime within a range |
-| `open-artifacts runtime policy [auto\|prompt\|bundled\|default] [--json]` | prints or sets the person's policy |
-| `open-artifacts runtime pack <folder> --types <type,…> [--from <folder>] [--json]` | makes a runtime folder with [only those built-in types](#only-the-types-you-offer), for an app's package; `--add <type,…>` instead of `--types` adds to the one that is there |
-| `open-artifacts daemon restart` | stops the running daemon, waits for its process to exit, and starts another (a start when none runs) |
+| `open-handoff runtime status [--json] [--check]` | the runtimes here and which one starts; `--check` asks the registry now |
+| `open-handoff runtime update [--version <x.y.z>]` | installs the newest compatible runtime, or that version |
+| `open-handoff runtime pin <range> \| --clear` | keeps the runtime within a range |
+| `open-handoff runtime policy [auto\|prompt\|bundled\|default] [--json]` | prints or sets the person's policy |
+| `open-handoff runtime pack <folder> --types <type,…> [--from <folder>] [--json]` | makes a runtime folder with [only those built-in types](#only-the-types-you-offer), for an app's package; `--add <type,…>` instead of `--types` adds to the one that is there |
+| `open-handoff daemon restart` | stops the running daemon, waits for its process to exit, and starts another (a start when none runs) |
 
 `update`, `pin`, changing `policy` and `daemon restart` require [full access](../settings.md#agent-permissions) in an agent session.
 
@@ -372,7 +372,7 @@ connects, attaching your sessions again; `harness.daemon.restart()` and `harness
 
 The daemon is shared, and a stop holds only while nothing else wants it: another app's kit reconnects by itself and,
 with `autoStart` (the default), starts the daemon again within its reconnect delay (measured: under half a second with
-a 200 ms delay); so does any `open-artifacts` command line, MCP bridge or hook that runs. `stop()` answers
+a 200 ms delay); so does any `open-handoff` command line, MCP bridge or hook that runs. `stop()` answers
 `{ stopped, others }`: `others` lists the other apps' connections the daemon had (`connection`, `harness`, `title`,
 `polling`, `sessions`; your own left out), or is `null` when that could not be read, so you can tell the person that
 those apps may start it again. Your harness stays stopped even when another app has started a daemon; `readDaemon(home)`
@@ -385,9 +385,9 @@ The tools then treat it as read-only ([tools](tools.md#artifacts-written-by-a-ne
 
 ## A single executable
 
-For an app with neither Node nor Electron, `open-artifacts-<platform>-<arch>` (`.exe` on Windows) is Node with the
-runtime inside. It has the same command line as `open-artifacts`, so your app ships it and runs
-`open-artifacts-darwin-arm64 harness --stdio --harness my-agent` ([other languages](non-node.md)).
+For an app with neither Node nor Electron, `open-handoff-<platform>-<arch>` (`.exe` on Windows) is Node with the
+runtime inside. It has the same command line as `open-handoff`, so your app ships it and runs
+`open-handoff-darwin-arm64 harness --stdio --harness my-agent` ([other languages](non-node.md)).
 
 On first use it unpacks the runtime into the shared folder `<home>/runtime/<version>/`, checked by sha512 as an update
 is, and runs it from there. That folder is an ordinary shared runtime: a newer one on the computer may still start
@@ -395,10 +395,10 @@ instead, run by the executable's Node. The daemon and the type servers it starts
 computer needs no `node`.
 
 The commands the daemon gives an agent (in the skill text and in tool answers) start with the executable's path instead
-of `node`, quoted when it has spaces or shell characters (on Windows that is always, because of the backslashes), and `open-artifacts doctor` says `Node.js <version> (inside the single-file
+of `node`, quoted when it has spaces or shell characters (on Windows that is always, because of the backslashes), and `open-handoff doctor` says `Node.js <version> (inside the single-file
 executable <path>)`. Two limits:
 
-- In PowerShell a quoted program path must be called with `&` (`& "C:\Program Files\My Agent\open-artifacts-win32-x64.exe" …`).
+- In PowerShell a quoted program path must be called with `&` (`& "C:\Program Files\My Agent\open-handoff-win32-x64.exe" …`).
   The daemon's text does not add the `&`, so an agent running such a command in PowerShell has to.
 - The executable has been built and tested on macOS arm64 only. Other platforms build with the same script but are
   untested.
@@ -408,9 +408,9 @@ It is not published yet: build it yourself for each platform you ship, on that p
 ```text
 npm run build
 node scripts/build-skill.mjs
-node scripts/build.mjs --only sea      # dist/sea/open-artifacts-<platform>-<arch>
+node scripts/build.mjs --only sea      # dist/sea/open-handoff-<platform>-<arch>
 ```
 
 The Node that builds it is the one inside it: an official nodejs.org build of Node 25.5 or later (`--node <path>` or
-`OPEN_ARTIFACTS_SEA_NODE` to choose one). A Node built without single executable support, such as Homebrew's, cannot
+`OPEN_HANDOFF_SEA_NODE` to choose one). A Node built without single executable support, such as Homebrew's, cannot
 be used. On macOS the result is signed ad hoc; sign it with your own identity before you ship it.

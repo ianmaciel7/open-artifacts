@@ -4,7 +4,7 @@
  * ({@link ChangelogReader}) and a way to the daemon's settings routes ({@link SettingsApi}). How a session is opened or started and how a thumbnail is taken are the store's
  * `PageHost` (store.ts).
  */
-import type { FolderFollow, FolderSource, ReplicaMode, ReplicaStatus, ReplicaSyncResult, UiLanguage } from '@openartifactsai/protocol';
+import type { FolderFollow, FolderSource, ReplicaMode, ReplicaStatus, ReplicaSyncResult, UiLanguage } from '@openhandoff/protocol';
 import type { ChangelogAnswer } from './library/changelog.ts';
 import type { FolderRoute } from './library/folder-routes.ts';
 import type { ArtifactList, DeleteAnswer, FolderList, ImportedArtifact, OpenAnswer, PageArtifact, PageFolder } from './library/routes.ts';

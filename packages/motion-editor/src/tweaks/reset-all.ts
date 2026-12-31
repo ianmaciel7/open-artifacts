@@ -4,9 +4,9 @@
  * left as it is now.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { moduleDocumentPath, HAND_TITLES_MODULE, RECOLORED_MODULE, RECUT_MODULE, REFACED_MODULE, RETOUCHED_MODULE, RETYPED_MODULE, TUNED_MODULE } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { moduleDocumentPath, HAND_TITLES_MODULE, RECOLORED_MODULE, RECUT_MODULE, REFACED_MODULE, RETOUCHED_MODULE, RETYPED_MODULE, TUNED_MODULE } from '@openhandoff/motion-core';
 import { pushUndo, topUndo, undo } from '../engine/undo.ts';
 import { whenReady } from '../edit-tools/when-ready.ts';
 import { filmBehind } from '../edit-tools/film-behind.ts';

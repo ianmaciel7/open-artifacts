@@ -33,7 +33,7 @@ test('an unsaved style change holds the warning that leaving loses work', async 
   // The ui package's components are `.tsx`, which the test runner can't load: a stub stands in for its toasts.
   const stub = new URL('./toast-stub.ts', import.meta.url).href;
   registerHooks({
-    resolve: (specifier, context, next) => (specifier === '@openartifactsai/ui' ? { url: stub, shortCircuit: true } : next(specifier, context)),
+    resolve: (specifier, context, next) => (specifier === '@openhandoff/ui' ? { url: stub, shortCircuit: true } : next(specifier, context)),
   });
   const { changeStyle, useStyleEditor } = await import('../src/design/style.ts');
   const { leaveHolds } = await import('../src/sync/leave.ts');

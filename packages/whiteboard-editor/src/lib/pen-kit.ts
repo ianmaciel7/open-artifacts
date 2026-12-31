@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { HEX_COLOR_PATTERN, INK_COLOR_NAMES, type HexColor, type InkColor, type StrokeBrush } from '@openartifactsai/whiteboard-core';
+import { HEX_COLOR_PATTERN, INK_COLOR_NAMES, type HexColor, type InkColor, type StrokeBrush } from '@openhandoff/whiteboard-core';
 
 /** Every pen the kit holds. `highlighter` is the marker made see-through. */
 export const PEN_SLOTS = ['pen', 'pencil', 'marker', 'highlighter', 'watercolor', 'eraser'] as const;

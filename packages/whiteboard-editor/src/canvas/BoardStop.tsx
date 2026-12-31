@@ -7,7 +7,7 @@
  */
 
 import { useMemo, type MouseEvent } from 'react';
-import { boardPages, countReadableElements } from '@openartifactsai/whiteboard-core';
+import { boardPages, countReadableElements } from '@openhandoff/whiteboard-core';
 import { whiteboardRegionLabel } from '../elements/describe.ts';
 import { placementHint } from '../lib/item-hints.ts';
 import { areaCommentHintText, boardEntryDescribed, boardEntryHint, boardEntryHintText } from '../lib/board-entry.ts';

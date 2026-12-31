@@ -16,10 +16,10 @@
 
 import { watchPreviews } from './tweak-save.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { createProjectSync, type RemoteFile } from '@openartifactsai/editor-kit';
-import type { PublishBatch } from '@openartifactsai/runtime';
-import { serializeCanvas } from '@openartifactsai/design-core';
-import { toast } from '@openartifactsai/ui';
+import { createProjectSync, type RemoteFile } from '@openhandoff/editor-kit';
+import type { PublishBatch } from '@openhandoff/runtime';
+import { serializeCanvas } from '@openhandoff/design-core';
+import { toast } from '@openhandoff/ui';
 import { boardNeedsWrite, isDirty, unsavedEdits, useDocument, type SentBatch } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { invalidateAll } from './frames.ts';

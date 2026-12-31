@@ -7,8 +7,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { ChartLine, CirclePlay, LayoutDashboard, LoaderCircle, ScrollText, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { REMIX_FORMS } from '@openartifactsai/data-core';
-import { Button, Section, cn } from '@openartifactsai/ui';
+import { REMIX_FORMS } from '@openhandoff/data-core';
+import { Button, Section, cn } from '@openhandoff/ui';
 import { askWithEdits } from './edit-flow.ts';
 import { redoDraft, remixDraft, useDraftFlow } from './flow.ts';
 import { usePersonName } from './people.ts';

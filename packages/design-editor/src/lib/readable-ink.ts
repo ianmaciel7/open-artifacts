@@ -1,6 +1,6 @@
 /** The color new text needs when the one it would inherit can't be read where it is put. */
 
-import { parseColor, type Backdrop } from '@openartifactsai/dc';
+import { parseColor, type Backdrop } from '@openhandoff/dc';
 import { contrastOf, groundColor, type Rgb } from './contrast.ts';
 
 /** The size a click is judged over, in artboard pixels. */

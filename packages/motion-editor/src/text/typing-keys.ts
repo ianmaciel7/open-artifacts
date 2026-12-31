@@ -3,9 +3,9 @@
  * words and a letter types over all of them. While typing, a letter pressed with the focus lost goes back to the words.
  */
 
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { flushSync } from 'react-dom';
-import { findLayer } from '@openartifactsai/motion-stage';
+import { findLayer } from '@openhandoff/motion-stage';
 import { filmSizeNow } from '../layers/layer-actions.ts';
 import { directEditing } from '../layers/reader.ts';
 import { selectRows, useLayers } from '../layers/store.ts';

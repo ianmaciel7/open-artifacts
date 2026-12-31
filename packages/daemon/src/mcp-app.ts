@@ -2,7 +2,7 @@
  * The MCP App: an artifact's live page inside the conversation, for MCP clients that show MCP Apps
  * (the `io.modelcontextprotocol/ui` extension).
  *
- * By default, a client that declares the extension in `initialize` (the `open-artifacts mcp` bridge then sends
+ * By default, a client that declares the extension in `initialize` (the `open-handoff mcp` bridge then sends
  * {@link MCP_HEADERS}`.ui` with every request) gets:
  * - the `ShowArtifact {url}` tool, whose `_meta.ui.resourceUri` is {@link VIEW_URI};
  * - the view resource: a bar with the artifact's title, Full screen, Open in browser and Send comments, over a frame
@@ -19,7 +19,7 @@
  * Other clients see none of this: their tools and instructions stay as they were.
  */
 
-import { CARD_ICON_SVG, CARD_MIME, CARD_THEME_CSS, cardKitJs } from '@openartifactsai/protocol';
+import { CARD_ICON_SVG, CARD_MIME, CARD_THEME_CSS, cardKitJs } from '@openhandoff/protocol';
 import { PANE_CSS, PANE_HTML, PANE_JS } from './mcp-pane.ts';
 
 /** The MCP Apps extension id. */
@@ -27,7 +27,7 @@ export const MCP_APP_EXTENSION = 'io.modelcontextprotocol/ui';
 /** MCP Apps' HTML resource type. */
 export const MCP_APP_MIME = CARD_MIME;
 /** The view's resource. */
-export const VIEW_URI = 'ui://open-artifacts/view.html';
+export const VIEW_URI = 'ui://open-handoff/view.html';
 
 /** Whether an `initialize` request's client capabilities show MCP Apps. */
 export function clientShowsApps(capabilities: unknown): boolean {
@@ -70,7 +70,7 @@ export const MCP_APP_NOTE =
 /** The `ShowArtifact` tool. */
 export const SHOW_TOOL = {
   name: 'ShowArtifact',
-  title: 'Open Artifacts',
+  title: 'Open Handoff',
   description:
     'Show an artifact\'s live page (or, without url, the library) in the conversation, where the person can look, edit, comment, go full screen, open it in a browser and send you their comments. It opens no browser tab: with a built-in browser, open view_url there too. Always give view_url in your reply; with no built-in browser and no card in sight, call Artifact {action: "open", url} once.',
   inputSchema: {
@@ -78,19 +78,19 @@ export const SHOW_TOOL = {
     properties: {
       url: {
         type: 'string',
-        description: 'The artifact: open-artifacts://artifact/<id>. Omit to open the Open Artifacts library.',
+        description: 'The artifact: open-handoff://artifact/<id>. Omit to open the Open Handoff library.',
       },
     },
     additionalProperties: false,
   },
-  annotations: { title: 'Open Artifacts', readOnlyHint: true, openWorldHint: false },
+  annotations: { title: 'Open Handoff', readOnlyHint: true, openWorldHint: false },
   _meta: {
     // Every argument is optional, so the person can open it from the host's own menus, in and out of a conversation.
     ui: { resourceUri: VIEW_URI, entrypoints: [{ type: 'global' }, { type: 'thread' }] },
     'com.google.antigravity/ui': {
       entrypoints: [
-        { type: 'aux_pane', title: 'Open Artifacts' },
-        { type: 'global', title: 'Open Artifacts' },
+        { type: 'aux_pane', title: 'Open Handoff' },
+        { type: 'global', title: 'Open Handoff' },
       ],
     },
   },
@@ -132,7 +132,7 @@ function viewMeta(origin: string): Record<string, unknown> {
 
 /** `resources/list`'s entry. */
 export function viewListing(origin: string): Record<string, unknown> {
-  return { uri: VIEW_URI, name: 'open-artifacts-view', title: 'Open Artifacts', mimeType: MCP_APP_MIME, _meta: viewMeta(origin) };
+  return { uri: VIEW_URI, name: 'open-handoff-view', title: 'Open Handoff', mimeType: MCP_APP_MIME, _meta: viewMeta(origin) };
 }
 
 /** `resources/read`'s contents. */
@@ -147,7 +147,7 @@ export function viewContents(origin: string, version: string): Record<string, un
  * page's `home_hello`), which says the page showed; a `securitypolicyviolation` for the frame says the host refused it.
  * With no artifact (`ShowArtifact` from an app's sidebar or side pane) it frames the library page without the bar,
  * answers its `home_hello` with `host_hello` (`caps.artifacts`, the view's theme), and shows the artifact a card or a
- * new artifact asks for (`open_artifact`) in the same frame.
+ * new artifact asks for (`open_handoff`) in the same frame.
  * An artifact shown from the library has no bar either: the view answers its Shell's `shell_hello` with `host_hello`
  * (`caps.home`, `caps.browser`, the view's theme), so the Shell's own bar starts with a home button (its `close` takes
  * the view back to the library) and its title menu offers Open in browser (`open_browser`, opened with `ui/open-link`).
@@ -163,7 +163,7 @@ export function viewContents(origin: string, version: string): Record<string, un
  */
 const viewHtml = (version: string): string => String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open Artifacts</title>
+<title>Open Handoff</title>
 <style>
 ${CARD_THEME_CSS}
 *{box-sizing:border-box}
@@ -203,7 +203,7 @@ body.preview.full #image{max-height:calc(100vh - 160px)}
 </style></head><body>
 <div class="bar">
 ${CARD_ICON_SVG}
-<div class="text"><div class="title" id="title">Open Artifacts</div><div class="meta" id="meta"></div></div>
+<div class="text"><div class="title" id="title">Open Handoff</div><div class="meta" id="meta"></div></div>
 <div class="actions">
 <button id="back" hidden></button>
 <button id="full" hidden></button>
@@ -235,7 +235,7 @@ let framed = '';
 /* Where the page says it is: a slide, a tab, a sheet. */
 let place = '';
 let shown = false, stuck = false, blocked = false, linkOff = false, timer = 0;
-const artifactId = url => /^open-artifacts:\/\/artifact\/(art_[0-9a-z]+)$/.exec(url || '')?.[1];
+const artifactId = url => /^open-handoff:\/\/artifact\/(art_[0-9a-z]+)$/.exec(url || '')?.[1];
 const isId = id => typeof id === 'string' && /^art_[0-9a-z]+$/.test(id);
 const picture = () => document.body.classList.contains('preview');
 const pane = previewPane({
@@ -258,8 +258,8 @@ function scheme() {
   if (theme === 'light' || theme === 'dark') return theme;
   return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
-const greet = (origin, caps) => $('page').contentWindow?.postMessage({openArtifacts:'host_hello', caps, protocol:1, theme:{scheme:scheme()}}, origin);
-/* The library page's host_hello: it shows artifacts here (open_artifact), with a message for the conversation when the
+const greet = (origin, caps) => $('page').contentWindow?.postMessage({openHandoff:'host_hello', caps, protocol:1, theme:{scheme:scheme()}}, origin);
+/* The library page's host_hello: it shows artifacts here (open_handoff), with a message for the conversation when the
    person starts one from a template's form, in this view's theme. */
 function helloLibrary() { if (libOrigin) greet(libOrigin, {artifacts:true, message:true}); }
 /* The Shell of an artifact: its title menu opens the page in the browser through this view (caps.browser). Under a
@@ -273,12 +273,12 @@ function bare() {
   size();
 }
 function relabel() {
-  $('title').textContent = data ? data.title || (library ? 'Open Artifacts' : tr('Untitled artifact','未命名作品')) : 'Open Artifacts';
+  $('title').textContent = data ? data.title || (library ? 'Open Handoff' : tr('Untitled artifact','未命名作品')) : 'Open Handoff';
   $('meta').textContent = problem || (data ? (data.type ? data.type + ' · ' : '') + (data.view_url || data.url) : tr('Loading…','加载中…'));
   $('note').textContent = problem || tr('The page shows here once the artifact is ready. If it stays empty, use Open in browser.','作品准备好后会显示在这里。如果一直是空的，请点“在浏览器打开”。');
   $('page').title = tr('Artifact page','作品页面');
   $('back').textContent = tr('Library','作品库');
-  $('back').title = tr('Back to the Open Artifacts library','回到 Open Artifacts 作品库');
+  $('back').title = tr('Back to the Open Handoff library','回到 Open Handoff 作品库');
   $('open').textContent = $('open2').textContent = tr('Open in browser','在浏览器打开');
   $('retry').textContent = tr('Retry','重试');
   $('close').textContent = tr('Close','关闭');
@@ -425,12 +425,12 @@ const words = value => typeof value === 'string' ? value : '';
 /* What the framed page says: the library page, or an artifact's Shell. */
 function fromPage(m, origin) {
   if (!data?.view_url || origin !== new URL(data.view_url, location.href).origin) return;
-  switch (m.openArtifacts) {
+  switch (m.openHandoff) {
     /* A home page says hello: the library page, or the home page the Shell went to (its close button, All artifacts).
        Away from the library, the view goes back to it where the frame now is; with no library of its own (a card in the
        conversation), that page becomes its library. */
     case 'home_hello':
-      if (!library) { show(home || {title:'Open Artifacts', view_url:new URL('/', origin).href}, ''); looked(); }
+      if (!library) { show(home || {title:'Open Handoff', view_url:new URL('/', origin).href}, ''); looked(); }
       libOrigin = origin;
       helloLibrary();
       return;
@@ -438,7 +438,7 @@ function fromPage(m, origin) {
        comments follow it. */
     case 'shell_hello': {
       if (!isId(m.id)) return;
-      const url = 'open-artifacts://artifact/' + m.id, at = new URL('/a/' + m.id, origin).href;
+      const url = 'open-handoff://artifact/' + m.id, at = new URL('/a/' + m.id, origin).href;
       if (library || data.url !== url) {
         place = '';
         show({url, view_url:at, title:words(m.title), type:words(m.type)}, at);
@@ -455,15 +455,15 @@ function fromPage(m, origin) {
       return;
     }
     /* The library page asks for the artifact a card or New opens. */
-    case 'open_artifact':
+    case 'open_handoff':
       if (!library || !isId(m.id)) return;
-      show({url:'open-artifacts://artifact/' + m.id, view_url:new URL('/a/' + m.id, data.view_url).href, title:words(m.title), type:words(m.type)});
+      show({url:'open-handoff://artifact/' + m.id, view_url:new URL('/a/' + m.id, data.view_url).href, title:words(m.title), type:words(m.type)});
       looked();
       if (words(m.message).trim()) say(m.message.slice(0, 8000));
       return;
   }
   if (library || origin !== shellOrigin) return;
-  switch (m.openArtifacts) {
+  switch (m.openHandoff) {
     case 'shell_ready':
       if (home) { hosted = true; clearTimeout(hostTimer); bare(); }
       return;
@@ -490,7 +490,7 @@ function fromPage(m, origin) {
 }
 let placed = false;
 addEventListener('message', e => {
-  if (!e.source || e.source !== $('page').contentWindow || typeof e.data?.openArtifacts !== 'string') return;
+  if (!e.source || e.source !== $('page').contentWindow || typeof e.data?.openHandoff !== 'string') return;
   landed();
   fromPage(e.data, e.origin);
 });

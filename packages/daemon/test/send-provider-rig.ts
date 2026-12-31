@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { SendStep } from '@openartifactsai/protocol';
+import type { SendStep } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendJob, type SendOutcome, type SendPictureFile, type SendProvider, type SendTokens } from '../src/send/provider.ts';
 import { testVideo } from '../src/send/providers/micropub-check.ts';
 import type { FakeSendServer } from '../../../e2e/lib/fake-send-services.mjs';
@@ -129,7 +129,7 @@ export function rigOf(provider: SendProvider, settings: Record<string, string>, 
   return rig;
 }
 
-export const REDIRECT = (provider: SendProvider): string => `http://${provider.signIn!.callbackHost}:4800/api/open-artifacts.send.callback`;
+export const REDIRECT = (provider: SendProvider): string => `http://${provider.signIn!.callbackHost}:4800/api/open-handoff.send.callback`;
 
 /** Signs in as a browser would: the authorize page sends it straight back with a code. */
 export async function signInAt(provider: SendProvider, settings: Record<string, string>, secrets: Record<string, string>): Promise<{ tokens: SendTokens; code: string; verifier: string; url: URL }> {

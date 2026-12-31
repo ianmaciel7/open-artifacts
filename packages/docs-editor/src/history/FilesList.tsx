@@ -2,10 +2,10 @@
  * The panel's Files: the doc's uploads in two sections, what nothing in the tabs shows first, with deleting those for
  * everyone (one's own, or anyone's for the owner) one file at a time.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, Tip } from '@openartifactsai/editor-kit/react';
-import { Button, Dialog, cn, toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton, Tip } from '@openhandoff/editor-kit/react';
+import { Button, Dialog, cn, toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { Braces, FileIcon, FileText, ImageIcon, Sheet, Trash2, Video } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { CallDenied, docClient } from '../app/doc-client.ts';

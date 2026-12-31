@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { WakeThread } from '@openartifactsai/protocol';
+import type { WakeThread } from '@openhandoff/protocol';
 import { localPicture, localThreadPictures, localWakePictures } from '../src/comment-pictures.ts';
 
 const root = join('/', 'library', 'coast');

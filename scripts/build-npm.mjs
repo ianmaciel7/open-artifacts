@@ -3,33 +3,26 @@
  * Stages the npm packages in dist/npm/<folder>/, one folder per package, ready for `npm publish` from there. The
  * workspace's own package.json files stay private, so nothing is published from the repository by mistake.
  *
- *   @openartifactsai/<library>  the libraries in LIBRARIES, compiled from TypeScript to JavaScript with .d.ts files
+ *   @openhandoff/<library>  the libraries in LIBRARIES, compiled from TypeScript to JavaScript with .d.ts files
  *                             (src/ keeps its layout; exports point at the .js and .d.ts files)
- *   @openartifactsai/cli        the skill folder (skills/open-artifacts/): the `open-artifacts` command with the daemon,
+ *   @openhandoff/cli        the skill folder (skills/open-handoff/): the `open-handoff` command with the daemon,
  *                             the Shell and the built-in types vendored
- *   @openartifactsai/media-providers  the media providers (packages/media-providers/), the one file npm run build
+ *   @openhandoff/media-providers  the media providers (packages/media-providers/), the one file npm run build
  *                             makes of them (dist/media-providers/): the daemon downloads it the first time a source of
  *                             it runs, when no Desktop app carries it
- *   dsh-open-artifacts         the DeepSeek Harness plugin (plugins/dsh/), its `files`
- *   pi-open-artifacts          the Pi package (plugins/pi/): its TypeScript sources as they are (Pi loads them), and
+ *   dsh-open-handoff         the DeepSeek Harness plugin (plugins/dsh/), its `files`
+ *   pi-open-handoff          the Pi package (plugins/pi/): its TypeScript sources as they are (Pi loads them), and
  *                             the three packages above it runs on as dependencies, at this release's version
- *   omp-open-artifacts         the OMP package (plugins/omp/): the same shape, with its `skills/` as they are (OMP scans
+ *   omp-open-handoff         the OMP package (plugins/omp/): the same shape, with its `skills/` as they are (OMP scans
  *                             them in an extension package)
- *   opencode-open-artifacts    the OpenCode 2 plugin (plugins/opencode/): the same shape (OpenCode runs its TypeScript
+ *   opencode-open-handoff    the OpenCode 2 plugin (plugins/opencode/): the same shape (OpenCode runs its TypeScript
  *                             under the Bun of its own executable), plus the Desktop manifest and its window files
  *
  * Needs a build first: `npm run build` (the frame client, the DSH plugin) and `node scripts/build-skill.mjs`.
  *
- * With `--legacy` it stages the bridge packages in dist/npm-legacy/<folder>/ instead: the same `cli`,
- * `dsh-open-artifacts`, `pi-open-artifacts` and `omp-open-artifacts`, under the names they had before the rename
- * (`@open-artifact/cli` with only the `open-artifact` command, `dsh-open-artifact`, `pi-open-artifact`,
- * `omp-open-artifact`) and with a README that says where they moved. Published once (0.23.0), they are the update the
- * runtimes and plugins installed by the old names still look for (scripts/legacy-runtime.mjs). `opencode-open-artifacts`
- * came after the rename and has no old name.
  *
  *   node scripts/build-npm.mjs                      stage every package; prints them in publishing order
  *   node scripts/build-npm.mjs --order              print the folders in publishing order (dependencies first)
- *   node scripts/build-npm.mjs --legacy [--order]   the same for the bridge packages
  *   node scripts/build-npm.mjs --names              print the names of the packages it stages, without staging
  *   node scripts/build-npm.mjs … --out <dir>        stage in <dir> instead (the tests)
  */
@@ -40,16 +33,14 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkGui } from '../plugins/opencode/scripts/check-gui.mjs';
 import { relativeTsSpecifiers, rewriteDeclarationSpecifiers } from './declaration-specifiers.mjs';
-import { LEGACY_RUNTIME_FILES, legacyPackageField, toBridge } from './legacy-runtime.mjs';
 import { missingSkillVendorFiles } from './vendor-types.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const LEGACY = process.argv.includes('--legacy');
 const outAt = process.argv.indexOf('--out');
 /** Where the packages are staged: dist/npm/, dist/npm-legacy/ for the bridge packages (`--legacy`), or `--out <dir>`. */
-const OUT = outAt > 0 && process.argv[outAt + 1] ? resolve(process.argv[outAt + 1]) : join(ROOT, 'dist', LEGACY ? 'npm-legacy' : 'npm');
+const OUT = outAt > 0 && process.argv[outAt + 1] ? resolve(process.argv[outAt + 1]) : join(ROOT, 'dist', 'npm');
 const TSC_OUT = join(ROOT, 'dist', 'npm-tsc');
-const REPOSITORY = 'https://github.com/openartifactsai/open-artifacts';
+const REPOSITORY = 'https://github.com/ianmaciel7/open-handoff';
 
 /** The workspace packages published as libraries (folders under packages/). Apps and the daemon stay private. */
 const LIBRARIES = [
@@ -143,7 +134,7 @@ function importsOf(dir) {
 function common(pkg, directory) {
   return {
     license: pkg.license ?? 'Apache-2.0',
-    author: { name: 'openartifactsai', url: 'https://github.com/openartifactsai' },
+    author: { name: 'ianmaciel7', url: 'https://github.com/ianmaciel7' },
     homepage: `${REPOSITORY}#readme`,
     repository: { type: 'git', url: `git+${REPOSITORY}.git`, directory },
     bugs: { url: `${REPOSITORY}/issues` },
@@ -284,59 +275,57 @@ function stageLibrary(dir) {
   else {
     writeFileSync(
       join(out, 'README.md'),
-      `# ${pkg.name}\n\n${pkg.description ?? ''}\n\nPart of [Open Artifacts](${REPOSITORY}): slide decks, design canvases and whiteboards an agent makes\nand you view, edit and comment on in one local page. Source: [\`packages/${dir}\`](${REPOSITORY}/tree/main/packages/${dir}).\n`,
+      `# ${pkg.name}\n\n${pkg.description ?? ''}\n\nPart of [Open Handoff](${REPOSITORY}): slide decks, design canvases and whiteboards an agent makes\nand you view, edit and comment on in one local page. Source: [\`packages/${dir}\`](${REPOSITORY}/tree/main/packages/${dir}).\n`,
     );
   }
   return published;
 }
 
-// ---------------------------------------------------------------- @openartifactsai/cli
+// ---------------------------------------------------------------- @openhandoff/cli
 
 function stageCli() {
-  const skill = join(ROOT, 'skills', 'open-artifacts');
+  const skill = join(ROOT, 'skills', 'open-handoff');
   const missing = missingSkillVendorFiles(skill, { repo: ROOT });
   if (missing.length > 0)
-    fail(`skills/open-artifacts is incomplete (missing ${missing.join(', ')}); run npm run build, then node scripts/build-skill.mjs`);
+    fail(`skills/open-handoff is incomplete (missing ${missing.join(', ')}); run npm run build, then node scripts/build-skill.mjs`);
   const out = join(OUT, 'cli');
   rmSync(out, { recursive: true, force: true });
   cpSync(skill, out, { recursive: true });
   const daemon = readJson(join(ROOT, 'packages', 'daemon', 'package.json'));
   const { protocols } = readJson(join(skill, 'vendor', 'runtime.json'));
   const published = {
-    name: '@openartifactsai/cli',
+    name: '@openhandoff/cli',
     version: daemon.version,
     description:
-      'The open-artifacts command: the local Open Artifacts daemon with its Shell and the built-in types (slides, design, design system, whiteboard, sheets, data, docs, motion, page), an MCP server for agent apps, and the hooks that bring page comments back to the agent.',
+      'The open-handoff command: the local Open Handoff daemon with its Shell and the built-in types (slides, design, design system, whiteboard, sheets, data, docs, motion, page), an MCP server for agent apps, and the hooks that bring page comments back to the agent.',
     type: 'module',
-    bin: { 'open-artifacts': 'scripts/open-artifacts.mjs' },
+    bin: { 'open-handoff': 'scripts/open-handoff.mjs' },
     files: ['scripts', 'vendor', 'reference', 'SKILL.md', 'LICENSE', 'NOTICE'],
     engines: rootPkg.engines,
     keywords: ['artifacts', 'slides', 'design', 'design-system', 'whiteboard', 'sheets', 'spreadsheet', 'data', 'docs', 'motion', 'animation', 'dashboard', 'page', 'mcp', 'agent'],
-    ...common(daemon, 'skills/open-artifacts'),
+    ...common(daemon, 'skills/open-handoff'),
     // The Harness API versions this runtime speaks: runtime updates install only versions every adapter here speaks.
-    // Also by the field's old name, which the harness-kit and daemon of 0.22 read (scripts/legacy-runtime.mjs).
-    openArtifacts: { protocols },
-    ...legacyPackageField(protocols),
+    openHandoff: { protocols },
   };
   writeJson(join(out, 'package.json'), published);
   copyLegal(out);
   writeFileSync(
     join(out, 'README.md'),
-    `# @openartifactsai/cli
+    `# @openhandoff/cli
 
-The \`open-artifacts\` command of [Open Artifacts](${REPOSITORY}): slide decks, design canvases and whiteboards an agent
+The \`open-handoff\` command of [Open Handoff](${REPOSITORY}): slide decks, design canvases and whiteboards an agent
 makes as folders of files, which you view, edit, comment on and export in one local page. Comments sent from the
 page come back to the agent. Needs Node.js 22.18 or later.
 
 \`\`\`bash
-npx @openartifactsai/cli artifact '{"action":"list","scope":"types"}'   # the Artifact tool from the command line
-npx @openartifactsai/cli mcp --harness <name>                           # a stdio MCP server for an agent app
-npx @openartifactsai/cli daemon status
-npx @openartifactsai/cli help
+npx @openhandoff/cli artifact '{"action":"list","scope":"types"}'   # the Artifact tool from the command line
+npx @openhandoff/cli mcp --harness <name>                           # a stdio MCP server for an agent app
+npx @openhandoff/cli daemon status
+npx @openhandoff/cli help
 \`\`\`
 
 It carries the daemon, the Shell and the built-in types, and starts the one local daemon when none runs. The same
-folder is the \`open-artifacts\` skill (\`SKILL.md\`); the plugins for Claude Code, Codex, Cursor, Copilot,
+folder is the \`open-handoff\` skill (\`SKILL.md\`); the plugins for Claude Code, Codex, Cursor, Copilot,
 Antigravity, Grok Build and WorkBuddy carry it too, Doubao Work's carries a light skill that downloads this
 package the first time, and Grok Bot's a skill that runs it with npx. See the [repository](${REPOSITORY}) for them.
 `,
@@ -344,7 +333,7 @@ package the first time, and Grok Bot's a skill that runs it with npx. See the [r
   return published;
 }
 
-// ---------------------------------------------------------------- @openartifactsai/media-providers
+// ---------------------------------------------------------------- @openhandoff/media-providers
 
 /**
  * The media providers, as npm run build bundled them (dist/media-providers/media.mjs: no dependencies left). The
@@ -365,10 +354,10 @@ function stageMediaProviders() {
     version: own.version,
     description: own.description,
     type: 'module',
-    bin: { 'open-artifacts-media': 'media.mjs' },
+    bin: { 'open-handoff-media': 'media.mjs' },
     files: ['media.mjs', 'README.md', 'LICENSE', 'NOTICE'],
     engines: rootPkg.engines,
-    keywords: ['open-artifacts', 'speech', 'tts', 'transcription', 'image-generation', 'media'],
+    keywords: ['open-handoff', 'speech', 'tts', 'transcription', 'image-generation', 'media'],
     ...common(own, 'packages/media-providers'),
   };
   writeJson(join(out, 'package.json'), published);
@@ -376,35 +365,32 @@ function stageMediaProviders() {
   return published;
 }
 
-// ---------------------------------------------------------------- dsh-open-artifacts
+// ---------------------------------------------------------------- dsh-open-handoff
 
 function stageDsh() {
   const source = join(ROOT, 'plugins', 'dsh');
   const pkg = readJson(join(source, 'package.json'));
   if (!existsSync(join(source, 'lib', 'index.js')) || !existsSync(join(source, 'vendor'))) fail('plugins/dsh is not built; run npm run build first');
-  const out = join(OUT, 'dsh-open-artifacts');
+  const out = join(OUT, 'dsh-open-handoff');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  // The 0.22 entry beside the launcher (the build writes it; vendor/ has the 0.22 bundle name): with them the 0.22
-  // harness-kit and daemon take the plugin folder for a runtime too (scripts/legacy-runtime.mjs).
-  const [legacyEntry] = LEGACY_RUNTIME_FILES;
-  for (const entry of [...pkg.files, legacyEntry]) {
+  for (const entry of [...pkg.files]) {
     if (!existsSync(join(source, entry))) fail(`plugins/dsh/${entry} is missing`);
     cpSync(join(source, entry), join(out, entry), { recursive: true });
   }
   const { private: _private, devDependencies: _dev, scripts: _scripts, ...rest } = pkg;
-  const published = { ...rest, files: [...pkg.files, legacyEntry, 'LICENSE'], ...common(pkg, 'plugins/dsh') };
+  const published = { ...rest, files: [...pkg.files, 'LICENSE'], ...common(pkg, 'plugins/dsh') };
   writeJson(join(out, 'package.json'), published);
   copyLegal(out);
   return published;
 }
 
-// ---------------------------------------------------------------- pi-open-artifacts
+// ---------------------------------------------------------------- pi-open-handoff
 
 function stagePi() {
   const source = join(ROOT, 'plugins', 'pi');
   const pkg = readJson(join(source, 'package.json'));
-  const out = join(OUT, 'pi-open-artifacts');
+  const out = join(OUT, 'pi-open-handoff');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const entry of pkg.files) {
@@ -422,12 +408,12 @@ function stagePi() {
   return published;
 }
 
-// ---------------------------------------------------------------- omp-open-artifacts
+// ---------------------------------------------------------------- omp-open-handoff
 
 function stageOmp() {
   const source = join(ROOT, 'plugins', 'omp');
   const pkg = readJson(join(source, 'package.json'));
-  const out = join(OUT, 'omp-open-artifacts');
+  const out = join(OUT, 'omp-open-handoff');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const entry of pkg.files) {
@@ -445,12 +431,12 @@ function stageOmp() {
   return published;
 }
 
-// ---------------------------------------------------------------- opencode-open-artifacts
+// ---------------------------------------------------------------- opencode-open-handoff
 
 function stageOpencode() {
   const source = join(ROOT, 'plugins', 'opencode');
   const pkg = readJson(join(source, 'package.json'));
-  const out = join(OUT, 'opencode-open-artifacts');
+  const out = join(OUT, 'opencode-open-handoff');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   for (const entry of pkg.files) {
@@ -486,30 +472,12 @@ function publishingOrder(packages) {
   return order;
 }
 
-// ---------------------------------------------------------------- the bridge packages (--legacy)
-
-/** The CLI and the three plugin packages under their old names (scripts/legacy-runtime.mjs `toBridge`). */
-function stageLegacy() {
-  rmSync(OUT, { recursive: true, force: true });
-  mkdirSync(OUT, { recursive: true });
-  return [
-    ['cli', stageCli],
-    ['dsh-open-artifacts', stageDsh],
-    ['pi-open-artifacts', stagePi],
-    ['omp-open-artifacts', stageOmp],
-  ].map(([folder, stage]) => ({ folder, pkg: toBridge(join(OUT, folder), folder, stage(), { repository: REPOSITORY }) }));
-}
-
-/**
- * The names of the packages this stages (without `--legacy`), for publish-npm --deprecate-legacy (which skips a name
- * that had no old one) and --sync-mirror.
- */
 function packageNames() {
   const name = (dir) => readJson(join(dir, 'package.json')).name;
   return [
     ...LIBRARIES.map((dir) => name(join(ROOT, 'packages', dir))),
-    '@openartifactsai/cli',
-    '@openartifactsai/media-providers',
+    '@openhandoff/cli',
+    '@openhandoff/media-providers',
     ...['dsh', 'pi', 'omp', 'opencode'].map((dir) => name(join(ROOT, 'plugins', dir))),
   ];
 }
@@ -528,16 +496,15 @@ if (process.argv.includes('--order')) {
 }
 
 let staged;
-if (LEGACY) staged = stageLegacy();
-else {
+{
   compileLibraries();
   staged = LIBRARIES.map((dir) => ({ folder: dir, pkg: stageLibrary(dir) }));
   staged.push({ folder: 'cli', pkg: stageCli() });
   staged.push({ folder: 'media-providers', pkg: stageMediaProviders() });
-  staged.push({ folder: 'dsh-open-artifacts', pkg: stageDsh() });
-  staged.push({ folder: 'pi-open-artifacts', pkg: stagePi() });
-  staged.push({ folder: 'omp-open-artifacts', pkg: stageOmp() });
-  staged.push({ folder: 'opencode-open-artifacts', pkg: stageOpencode() });
+  staged.push({ folder: 'dsh-open-handoff', pkg: stageDsh() });
+  staged.push({ folder: 'pi-open-handoff', pkg: stagePi() });
+  staged.push({ folder: 'omp-open-handoff', pkg: stageOmp() });
+  staged.push({ folder: 'opencode-open-handoff', pkg: stageOpencode() });
   rmSync(TSC_OUT, { recursive: true, force: true });
 }
 for (const folder of publishingOrder(staged)) {

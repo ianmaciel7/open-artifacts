@@ -1,14 +1,14 @@
 {
-  "name": "open-artifacts",
-  "displayName": "Open Artifacts",
+  "name": "open-handoff",
+  "displayName": "Open Handoff",
   "version": "0.43.2",
-  "description": "Make slide decks, design canvases, whiteboards, spreadsheets, data dashboards, docs, animated films, design systems and free HTML pages as folders of files that open in one local page where the person views, edits, comments and exports; comments sent from the page come back to Grok. /open-artifacts <type or template> <what to make>. Runs locally on Node.js 22 or later.",
+  "description": "Make slide decks, design canvases, whiteboards, spreadsheets, data dashboards, docs, animated films, design systems and free HTML pages as folders of files that open in one local page where the person views, edits, comments and exports; comments sent from the page come back to Grok. /open-handoff <type or template> <what to make>. Runs locally on Node.js 22 or later.",
   "author": {
-    "name": "openartifactsai",
-    "url": "https://github.com/openartifactsai"
+    "name": "ianmaciel7",
+    "url": "https://github.com/ianmaciel7"
   },
-  "homepage": "https://github.com/openartifactsai/open-artifacts",
-  "repository": "https://github.com/openartifactsai/open-artifacts",
+  "homepage": "https://github.com/ianmaciel7/open-handoff",
+  "repository": "https://github.com/ianmaciel7/open-handoff",
   "license": "Apache-2.0",
   "logo": "assets/icon.svg",
   "keywords": [

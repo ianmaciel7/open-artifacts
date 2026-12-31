@@ -1,5 +1,5 @@
 /**
- * `GET /api/open-artifacts.events`: the Library's event stream (`LibraryEvent`s as server-sent events) for the
+ * `GET /api/open-handoff.events`: the Library's event stream (`LibraryEvent`s as server-sent events) for the
  * artifacts this request's principals may see, fed by `HostEvents`.
  *
  * The principals are the signed-in person (or agent), plus each link guest whose cookie the request carries, of an
@@ -13,7 +13,7 @@
  * (Cloudflare's hub, for a page whose boot says `cloud.eventSocket`).
  */
 
-import { artifactIdOfLabel, type LibraryEvent } from '@openartifactsai/protocol';
+import { artifactIdOfLabel, type LibraryEvent } from '@openhandoff/protocol';
 import { principalRef, type AccessCache, type PrincipalRef } from '../authz/access.ts';
 import { authenticate, FOLDER_GUEST_COOKIE, guestsOn, MAX_FOLDER_GUEST_COOKIES } from '../auth/session.ts';
 import { httpError, parseCookies, type Ctx, type Router } from '../http.ts';
@@ -204,9 +204,9 @@ export class LibraryFeed {
   }
 }
 
-/** Registers `GET /api/open-artifacts.events`. */
+/** Registers `GET /api/open-handoff.events`. */
 export function eventRoutes<C extends EventStreamCtx>(router: Router<C>): void {
-  router.get('/api/open-artifacts.events', async (request, ctx) => {
+  router.get('/api/open-handoff.events', async (request, ctx) => {
     const { audience, known } = await libraryAudienceOf(request, ctx);
     const encoder = new TextEncoder();
     let feed: LibraryFeed | null = null;

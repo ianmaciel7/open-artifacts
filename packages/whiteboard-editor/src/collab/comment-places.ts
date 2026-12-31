@@ -36,9 +36,9 @@ import {
   type ElementMeasures,
   type PageId,
   type PickedWords,
-} from '@openartifactsai/whiteboard-core';
-import type { AnnotationSpace, Camera } from '@openartifactsai/editor-kit';
-import type { CommentAnnotation, CommentThread, JsonRecord } from '@openartifactsai/runtime';
+} from '@openhandoff/whiteboard-core';
+import type { AnnotationSpace, Camera } from '@openhandoff/editor-kit';
+import type { CommentAnnotation, CommentThread, JsonRecord } from '@openhandoff/runtime';
 import type { Point } from '../lib/camera.ts';
 
 /**

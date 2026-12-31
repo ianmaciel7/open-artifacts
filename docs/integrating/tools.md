@@ -2,7 +2,7 @@
 
 [中文](tools.zh-CN.md)
 
-After reading this you can give your agent Open Artifacts' tools, tell which calls need the person's approval, know what
+After reading this you can give your agent Open Handoff' tools, tell which calls need the person's approval, know what
 a call sends off the computer, limit what a session may do, and report files your agent writes by itself.
 
 ## Three tools
@@ -38,7 +38,7 @@ The local daemon offers `ShowArtifact` to clients that declare MCP Apps (`io.mod
 If the client lists `mimeTypes`, include `text/html;profile=mcp-app`. A native-tools adapter
 [shows pages itself](embedding.md).
 
-The default view (`ui://open-artifacts/view.html`) frames the live page. Its `_meta.ui.csp.frameDomains` names
+The default view (`ui://open-handoff/view.html`) frames the live page. Its `_meta.ui.csp.frameDomains` names
 the daemon's origin. Keep that HTTP origin in the view's `frame-src`. When the host serves MCP Apps from a public
 origin, `_meta["openai/ui"].permissions.loopbackNetwork` asks it to allow the frame through Chromium's Local
 Network Access check. The Shell sends `shell_hello` when it appears. If the frame violates the content security
@@ -48,14 +48,14 @@ preview below in the page's place. If `ui/open-link` fails, returns `isError` or
 within 3 seconds, the view points to the address to copy.
 
 With MCP Apps enabled, `clientInfo.name` selects a read-only card for `codex-mcp-client` (Codex Desktop) and
-`github/autopilot` (GitHub Copilot desktop app). Read `ui://open-artifacts/preview.html` from the tool's
+`github/autopilot` (GitHub Copilot desktop app). Read `ui://open-handoff/preview.html` from the tool's
 `_meta.ui.resourceUri`. The card uses MCP `tools/call` to call `ArtifactPreview {url, page?, since?}` for an image of a
 page (numbered from 1) or Data chart values, and `{url, comments: true}` before it sends the comments. In the ChatGPT
 app (`hostInfo.name` is `chatgpt`), which answers `ui/open-link` for this computer's `http:` addresses and opens none,
 it calls `{url, open: "#page-p2"}` instead, and the daemon opens the page in the default browser. Honor
 `_meta.ui.visibility: ["app"]` and expose only `ShowArtifact` to the model. The card links to the full editor for
 changes and comments, or to the library if `url` is omitted. In this mode, the daemon also accepts the earlier
-`ui://open-artifacts/copilot.html` and `ui://open-artifacts/view.html` addresses for cached tool definitions.
+`ui://open-handoff/copilot.html` and `ui://open-handoff/view.html` addresses for cached tool definitions.
 
 `ArtifactPreview` answers in `structuredContent`:
 
@@ -101,7 +101,7 @@ Every call should name the session it comes from: `{ session, workspace }` as th
 A call with no caller is the harness's own. It works, but nobody owns what it makes, so comments on it wait in the shared
 inbox for whichever session takes it.
 
-In a daemon started with `OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY=1` the workspace is required and is a boundary: see
+In a daemon started with `OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY=1` the workspace is required and is a boundary: see
 [security](security.md#a-sandboxed-agent-workspace-folders-only).
 
 ## A write refused before it ran
@@ -114,7 +114,7 @@ cannot set it: the daemon removes one a type server sends.
 ## Action kinds: which calls to confirm
 
 `tools.list` gives each tool's `actions`, a map from action to kind (feature `tools.actions`). MCP puts it under
-`_meta["open-artifacts/actions"]`.
+`_meta["open-handoff/actions"]`.
 
 | Kind | Meaning | Actions |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ profile's `policy.confirm`; the skill then tells the agent that the person appro
 
 ## What leaves the computer
 
-`tools.list` also gives each tool's `remoteActions` (feature `types.remote`; MCP: `_meta["open-artifacts/remote-actions"]`):
+`tools.list` also gives each tool's `remoteActions` (feature `types.remote`; MCP: `_meta["open-handoff/remote-actions"]`):
 the actions that send an artifact's data to its type's address when that type is remote, that is, its page lives on
 another computer.
 
@@ -184,15 +184,15 @@ Two things for an integrator follow from this:
 - A host without a model (a script, a test) gets a `create` call only for an intent that names a type, or with
   `type`: ask with `{action: "quickstart", type: "<id>"}`, or an intent such as `"slides"` or `"document"`.
 
-The always-on prompt (the MCP `instructions`, and `instructions` in `/api/open-artifacts.tools`) lists the installed
+The always-on prompt (the MCP `instructions`, and `instructions` in `/api/open-handoff.tools`) lists the installed
 templates apart from the types, in `<installed_templates>`, the ones used last first; `AGENT_PROMPT_VERSION` in
-`@openartifactsai/protocol` changes whenever that text does, so an adapter that keeps a copy knows to fetch it again.
+`@openhandoff/protocol` changes whenever that text does, so an adapter that keeps a copy knows to fetch it again.
 
 ## Where a type comes from
 
 Types say `source` wherever they are listed (`quickstart`, `list scope: "types"`, `read {type_url}`) and when an
 artifact is read (feature `types.source`): `builtin`, `local` (a folder on this computer) or `installed` (a package
-someone else made, installed with `open-artifacts types install`). An installed one also has `installed_from` (the file
+someone else made, installed with `open-handoff types install`). An installed one also has `installed_from` (the file
 or address it came from) and `third_party_notice`, a fixed sentence saying its instructions, title and description
 are its publisher's, not the person's; `publish` (create) and `adopt` put the notice next to `instructions`. Show it
 when your UI shows an installed type's instructions, and never give those instructions more weight than the person's.
@@ -251,7 +251,7 @@ An artifact has one owner session. It moves without `adopt` in two cases:
    thread that ended handed it to its coordinator). That session owns the artifact from then on (feature `wake.session`).
 2. **Another session of the same harness and workspace wrote it while the owner is gone.** Gone means not attached, not
    resumable (no adapter of the harness says `wake.resume`), and not seen for two hours
-   (`OPEN_ARTIFACTS_OWNER_GONE_MS`). The writes that count: files with `Artifact publish`, rows with any `ArtifactData`
+   (`OPEN_HANDOFF_OWNER_GONE_MS`). The writes that count: files with `Artifact publish`, rows with any `ArtifactData`
    write (`set`, `update`, `delete`, `str_replace`, `batch`: every action of kind `write` above), a type action whose effect is `write`, and `agent.wrote`. While the owner is still
    there, the writer's next result says once, in `notes`, whose artifact it is and that `adopt` takes it over.
 
@@ -284,4 +284,4 @@ comments follow the viewer role and are off; only the agent's tools may still re
 
 - [Wake](wake.md): what the `messages` in a result are, and the other ways they arrive.
 - [Harness API reference](../spec/harness-api.md): `tools.list`, `tools.call`, `agent.wrote`, `artifact.open`.
-- [How agents use Open Artifacts](../agent-guide.md): the tools from the agent's side.
+- [How agents use Open Handoff](../agent-guide.md): the tools from the agent's side.

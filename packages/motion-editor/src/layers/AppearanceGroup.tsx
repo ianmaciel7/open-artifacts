@@ -7,10 +7,10 @@ import { MotionSlider } from '../controls/MotionSlider.tsx';
 
 import { useMemo, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { ColorPicker, IconButton, NumberInput, Row, SwitchInput, type ColorSwatch } from '@openartifactsai/ui';
+import { ColorPicker, IconButton, NumberInput, Row, SwitchInput, type ColorSwatch } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
-import { scanFilmColors, type RetouchLayer, type RetouchProperty } from '@openartifactsai/motion-core';
-import type { LayerLook, LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { scanFilmColors, type RetouchLayer, type RetouchProperty } from '@openhandoff/motion-core';
+import type { LayerLook, LayerRow } from '@openhandoff/motion-stage/protocol';
 import { useFilm } from '../stores/film.ts';
 import { useFilmSize } from '../player/StageView.tsx';
 import { boxAt, moveRoom, moveTo, placedOf, scaleTo, shownTurn, standOf, stretchTo, turnTo, SCALE_RANGE, writeMove, type FilmSize } from './place.ts';

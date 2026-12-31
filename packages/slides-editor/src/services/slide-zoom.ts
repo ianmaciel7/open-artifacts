@@ -1,4 +1,4 @@
-import { watchCanvasPinches, watchTouchZoom, type TouchZoomView } from '@openartifactsai/editor-kit';
+import { watchCanvasPinches, watchTouchZoom, type TouchZoomView } from '@openhandoff/editor-kit';
 import { useView } from '../state/view.ts';
 import { slidesComments } from './comments.ts';
 

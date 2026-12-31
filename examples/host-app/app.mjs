@@ -1,6 +1,6 @@
 /**
- * My App: an agent app that carries Open Artifacts as part of its own product. One chat with a scripted agent, a
- * Templates list and the artifact beside it, all in the app's own page; no page of Open Artifacts but the artifact's.
+ * My App: an agent app that carries Open Handoff as part of its own product. One chat with a scripted agent, a
+ * Templates list and the artifact beside it, all in the app's own page; no page of Open Handoff but the artifact's.
  *
  * The page is served on loopback here so that the example runs anywhere. An Electron app has the same calls behind its
  * IPC: every one of them is a method of `oa.templates`, and the page needs none of the daemon's addresses or token.
@@ -9,7 +9,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { build } from 'esbuild';
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 import { ScriptedAgent } from '../harness-node/agent.mjs';
 import { callerOf, hostRuntime } from '../harness-node/harness.mjs';
 import { registerTools } from '../harness-node/tools.mjs';
@@ -20,7 +20,7 @@ const BODY_MAX = 32 << 20;
 const pageFile = (name) => new URL(`./page/${name}`, import.meta.url);
 
 /**
- * Starts the app. `home` is Open Artifacts' folder in the app's own data (never the one the person's other agent apps
+ * Starts the app. `home` is Open Handoff' folder in the app's own data (never the one the person's other agent apps
  * share), `workspace` the chat's folder. Answers its page's address and what a test looks at.
  */
 export async function startApp({ home, workspace, runtime = hostRuntime(), port = 0, say = () => undefined, ...options }) {
@@ -56,7 +56,7 @@ export async function startApp({ home, workspace, runtime = hostRuntime(), port 
 
   /** One turn of the scripted agent: makes `title` from `type`. */
   async function make(type, title) {
-    const made = await agent.runTool('Artifact', { action: 'publish', type_url: `open-artifacts://type/${type}`, title });
+    const made = await agent.runTool('Artifact', { action: 'publish', type_url: `open-handoff://type/${type}`, title });
     if (!made.error) {
       waiting = null;
       agent.add('assistant', `Made “${made.title ?? title}”.`);

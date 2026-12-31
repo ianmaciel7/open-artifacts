@@ -3,10 +3,10 @@
  * what only the doc has: the composer of a new thread, the message being edited, the list's filter, where each thread
  * of the open tab hangs, and who can be @mentioned.
  */
-import type { AgentStatus, CommentThread, JsonRecord } from '@openartifactsai/runtime';
-import { agentTargetOf, announce, canSendComment, createComments, dropAgentTarget, type CommentsController, type MessageOptions } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { AgentStatus, CommentThread, JsonRecord } from '@openhandoff/runtime';
+import { agentTargetOf, announce, canSendComment, createComments, dropAgentTarget, type CommentsController, type MessageOptions } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { maybeSession } from '../app/session.ts';
 import { getDocs } from '../app/store.ts';

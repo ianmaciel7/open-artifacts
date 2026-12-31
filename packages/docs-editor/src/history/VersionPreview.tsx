@@ -2,9 +2,9 @@
  * A past version shown read-only in place of the tab's text: its changes against the version before it, the tab as it
  * is now or (a restore) the version it brought back, stepped through one by one; restore it, or go back.
  */
-import { ChromeButton, ChromeMenu, ChromeMenuItem, TipButton } from '@openartifactsai/editor-kit/react';
-import { Button } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, TipButton } from '@openhandoff/editor-kit/react';
+import { Button } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { ChevronDown, ChevronUp, Eye, History, Loader2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { ForWhom } from '../app/ForWhom.tsx';

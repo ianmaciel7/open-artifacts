@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { MessageCircle, TriangleAlert, X } from 'lucide-react';
-import { Button, IconButton, cn } from '@openartifactsai/ui';
-import type { ConnectionFix, Dataset } from '@openartifactsai/data-core';
+import { Button, IconButton, cn } from '@openhandoff/ui';
+import type { ConnectionFix, Dataset } from '@openhandoff/data-core';
 import { useDismissFocusLanding } from '../app/dismiss-focus.ts';
 import { useFocusHandoff } from '../sources/focus.ts';
 import { RequestAccessButton } from '../sources/RequestAccessButton.tsx';

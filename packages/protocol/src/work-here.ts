@@ -17,10 +17,10 @@ export const WORK_HERE_PARAMS = {
    * To the site: the daemon's origin, `http://` and a name of this computer. To the daemon: `1`, by an Electron app that
    * follows the way back in its views; any other Electron view is not given the address.
    */
-  here: 'open_artifacts_here',
-  key: 'open_artifacts_here_key',
+  here: 'open_handoff_here',
+  key: 'open_handoff_here_key',
   /** To the daemon: `local`, its page that makes the artifact a local copy. */
-  work: 'open_artifacts_work',
+  work: 'open_handoff_work',
 } as const;
 
 /** The computer a site's page came from: the daemon's origin, and the key for this artifact (`''`: the daemon asks). */

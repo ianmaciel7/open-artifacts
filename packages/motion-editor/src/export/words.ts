@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
-import type { FilmShapeId } from '@openartifactsai/motion-core';
-import type { ExportPhase } from '@openartifactsai/motion-export';
+import type { FilmShapeId } from '@openhandoff/motion-core';
+import type { ExportPhase } from '@openhandoff/motion-export';
 
 export const EXPORT = uiText('Export');
 export const EXPORT_DENIED = uiText('You can\u2019t export this video.');

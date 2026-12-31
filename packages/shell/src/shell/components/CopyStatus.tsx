@@ -5,8 +5,8 @@
  */
 
 import { CloudAlert, CloudCheck, CloudDownload, CloudOff, CloudUpload, GitMerge, LoaderCircle, LogIn, PencilOff, RefreshCw, TriangleAlert } from 'lucide-react';
-import type { ReplicaState, ReplicaStatus } from '@openartifactsai/protocol';
-import { cn, toast } from '@openartifactsai/ui';
+import type { ReplicaState, ReplicaStatus } from '@openhandoff/protocol';
+import { cn, toast } from '@openhandoff/ui';
 import { useEffect, useRef } from 'react';
 import { t } from '../../lib/i18n.ts';
 import { copyLine, copyProblem, copyTrouble, shownState } from '../../lib/local-copy.ts';

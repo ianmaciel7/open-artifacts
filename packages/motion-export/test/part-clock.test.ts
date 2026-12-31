@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { framePlace, playedCut, playedSpans } from '@openartifactsai/editor-kit/video-codecs';
+import { framePlace, playedCut, playedSpans } from '@openhandoff/editor-kit/video-codecs';
 import { selectionWindow, variableCadence } from '../src/clip/part-clock.ts';
 
 test('an isolated short frame does not make a constant rate clip irregular', () => {

@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/labels.ts';
-import { TIME_LEFT_SETTINGS } from '@openartifactsai/motion-core';
+import { TIME_LEFT_SETTINGS } from '@openhandoff/motion-core';
 
 export type WorkWhat = 'making' | 'finalizing';
 

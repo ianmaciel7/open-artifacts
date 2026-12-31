@@ -5,9 +5,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { agentResultMessage, sendFailure } from '@openartifactsai/editor-kit';
-import type { AgentSendResult } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import { agentResultMessage, sendFailure } from '@openhandoff/editor-kit';
+import type { AgentSendResult } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import { useAgentActivity } from '../platform/agent-activity.ts';
 import { maybeSession } from '../services/session.ts';
 

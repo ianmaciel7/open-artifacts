@@ -23,10 +23,10 @@ import {
   Type,
   type LucideIcon,
 } from 'lucide-react';
-import { IconButton, cn } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
-import { findLayer, isLayerOnAt, type PlacedLayer } from '@openartifactsai/motion-stage/layers';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { IconButton, cn } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { findLayer, isLayerOnAt, type PlacedLayer } from '@openhandoff/motion-stage/layers';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { entryCounts } from './entry.ts';
 import { deselectLayer, pickLayer } from './reader.ts';
 import { toggleFromList } from '../group/controller.ts';

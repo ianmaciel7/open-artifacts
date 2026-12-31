@@ -4,7 +4,7 @@
  *
  * It runs as a profile's `generate` command does (`models/cli/process.ts`): no shell, an empty folder of its own as the
  * working folder (where it writes its files), a short list of environment variables and nothing else of the daemon's,
- * its own process group, and a cancel or its time limit ends the whole group. The key goes in `OPEN_ARTIFACTS_MEDIA_KEY`
+ * its own process group, and a cancel or its time limit ends the whole group. The key goes in `OPEN_HANDOFF_MEDIA_KEY`
  * only: never in the arguments, never on standard input. What it says on standard error is for the daemon's log, with
  * the key taken out; nothing it says reaches the agent but its `error.message`, also without the key.
  */
@@ -13,8 +13,8 @@ import { mkdtempSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
-import { isMediaErrorCode, MEDIA_COMMAND, MEDIA_KEY_ENV, type MediaErrorCode } from '@openartifactsai/protocol';
-import { scrubKey } from '@openartifactsai/model-gateway';
+import { isMediaErrorCode, MEDIA_COMMAND, MEDIA_KEY_ENV, type MediaErrorCode } from '@openhandoff/protocol';
+import { scrubKey } from '@openhandoff/model-gateway';
 import { removeRunFolder, runCli, type CliRunOutcome } from '../models/cli/process.ts';
 
 /** The variables a program of the person's gets from the daemon's environment (nothing else of it). */
@@ -28,7 +28,7 @@ export const CHILD_ENV = [
 ] as const;
 
 /** The variables a media command gets. */
-export const MEDIA_CHILD_ENV = [...CHILD_ENV, 'OPEN_ARTIFACTS_MEDIA_SPEECH_SDK'] as const;
+export const MEDIA_CHILD_ENV = [...CHILD_ENV, 'OPEN_HANDOFF_MEDIA_SPEECH_SDK'] as const;
 
 /** A media call that failed, in the protocol's codes; `detail` (the command's own words) is for the log only. */
 export class MediaFailure extends Error {
@@ -215,7 +215,7 @@ export async function runMediaCommand<T>(run: MediaCommandRun<T>): Promise<T> {
     env: mediaChildEnv(run.env, run.key, run.program.node === true),
     timeoutMs: run.timeoutMs,
     signal: run.signal,
-    folder: 'open-artifacts-media-',
+    folder: 'open-handoff-media-',
     ...(run.tmpRoot ? { tmpRoot: run.tmpRoot } : {}),
     onProgress: (progress) => run.onProgress?.(progress),
     use: async ({ answer, outcome, stderr }, dir) => {

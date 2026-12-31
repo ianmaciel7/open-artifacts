@@ -2,7 +2,7 @@
 
 [English](tools.md)
 
-读完后你能把 Open Artifacts 的工具交给你的 Agent，分清哪些调用需要人批准，知道一次调用会把什么发出电脑，限制一个会话能做的事，并报告 Agent 自己写的文件。
+读完后你能把 Open Handoff 的工具交给你的 Agent，分清哪些调用需要人批准，知道一次调用会把什么发出电脑，限制一个会话能做的事，并报告 Agent 自己写的文件。
 
 ## 三个工具
 
@@ -31,18 +31,18 @@ viewer 两个都能用。Docs 和 Sheets 自己管版本（doc 用 `call read` �
 本机 daemon 会向声明支持 MCP Apps（`io.modelcontextprotocol/ui`）的客户端提供 `ShowArtifact`。
 若客户端列出 `mimeTypes`，请包含 `text/html;profile=mcp-app`。原生工具适配器[自己显示页面](embedding.zh-CN.md)。
 
-默认视图（`ui://open-artifacts/view.html`）会嵌入实时页面。`_meta.ui.csp.frameDomains` 写明了 daemon 的源，
+默认视图（`ui://open-handoff/view.html`）会嵌入实时页面。`_meta.ui.csp.frameDomains` 写明了 daemon 的源，
 请在视图的 `frame-src` 中保留该 HTTP 源。如果宿主从公网源加载 MCP Apps，`_meta["openai/ui"].permissions.loopbackNetwork`
 会请求宿主在 Chromium 的本地网络访问检查中放行该框架。页面显示时，Shell 会发出 `shell_hello`。
 如果内容安全策略拒绝框架（`securitypolicyviolation`），视图会立即提供 **Open in browser**（在浏览器中打开）和可复制的地址。
 等待 `shell_hello` 超时时，还会提供 **Retry**（重试）。这两种情况下，如果宿主的能力里有 `serverTools`，视图会在页面的位置显示下面说的预览图。`ui/open-link` 失败、返回 `isError` 或 3 秒内没有回应时，视图会提示复制地址。
 
 启用 MCP Apps 后，如果 `clientInfo.name` 是 `codex-mcp-client`（Codex 桌面应用）或 `github/autopilot`（GitHub Copilot 桌面应用），
-daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定的 `ui://open-artifacts/preview.html`。
+daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定的 `ui://open-handoff/preview.html`。
 卡片通过 MCP `tools/call` 调用 `ArtifactPreview {url, page?, since?}`，获取某一页（从 1 开始）的图片或 Data 图表的数值；发送评论之前，用 `{url, comments: true}` 询问有没有评论。ChatGPT 应用（`hostInfo.name` 是 `chatgpt`）对本机的 `http:` 地址会回应 `ui/open-link`，却不打开；在那里卡片改为调用 `{url, open: "#page-p2"}`，由 daemon 用默认浏览器打开页面。
 请遵守 `_meta.ui.visibility: ["app"]` 声明，只向模型提供 `ShowArtifact`。
 卡片会链接到完整编辑器，供用户修改和评论。省略 `url` 时，链接指向作品库。为了兼容缓存的工具定义，
-此模式下 daemon 也接受旧地址 `ui://open-artifacts/copilot.html` 和 `ui://open-artifacts/view.html`。
+此模式下 daemon 也接受旧地址 `ui://open-handoff/copilot.html` 和 `ui://open-handoff/view.html`。
 
 `ArtifactPreview` 的回答在 `structuredContent` 里：
 
@@ -83,7 +83,7 @@ daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定�
 
 不带调用方的调用算 harness 自己的。它能用，但它做出的作品没有所有者，所以作品上的评论会进共享收件箱，等哪个会话来取。
 
-用 `OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY=1` 启动的 daemon 里，工作区是必填的，也是边界：见
+用 `OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY=1` 启动的 daemon 里，工作区是必填的，也是边界：见
 [安全](security.zh-CN.md#沙箱里的-agent只用工作区里的目录)。
 
 ## 执行前就被拒绝的写入
@@ -94,7 +94,7 @@ daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定�
 
 ## 操作类别：哪些调用要确认
 
-`tools.list` 给出每个工具的 `actions`：从操作到类别的映射（功能 `tools.actions`）。MCP 把它放在 `_meta["open-artifacts/actions"]` 里。
+`tools.list` 给出每个工具的 `actions`：从操作到类别的映射（功能 `tools.actions`）。MCP 把它放在 `_meta["open-handoff/actions"]` 里。
 
 | 类别 | 含义 | 操作 |
 | --- | --- | --- |
@@ -110,7 +110,7 @@ daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定�
 
 ## 哪些数据会离开电脑
 
-`tools.list` 还给出每个工具的 `remoteActions`（功能 `types.remote`；MCP：`_meta["open-artifacts/remote-actions"]`）：当作品的类型是远程类型（页面在另一台电脑上）时，会把作品数据发到该类型地址的那些操作。
+`tools.list` 还给出每个工具的 `remoteActions`（功能 `types.remote`；MCP：`_meta["open-handoff/remote-actions"]`）：当作品的类型是远程类型（页面在另一台电脑上）时，会把作品数据发到该类型地址的那些操作。
 
 | 工具 | 会到达远程类型的操作 |
 | --- | --- |
@@ -148,14 +148,14 @@ daemon 会提供只读卡片。请加载工具的 `_meta.ui.resourceUri` 指定�
 - 没有模型的宿主（脚本、测试）只有在意图点名了类型或带 `type` 时才拿得到 `create`：用
   `{action: "quickstart", type: "<id>"}`，或者 `"slides"`、`"document"` 这样的意图。
 
-常驻说明（MCP 的 `instructions`，以及 `/api/open-artifacts.tools` 返回的 `instructions`）把已安装的模板和类型分开，
-列在 `<installed_templates>` 里，最近用过的在前；这段文字一变，`@openartifactsai/protocol` 的 `AGENT_PROMPT_VERSION`
+常驻说明（MCP 的 `instructions`，以及 `/api/open-handoff.tools` 返回的 `instructions`）把已安装的模板和类型分开，
+列在 `<installed_templates>` 里，最近用过的在前；这段文字一变，`@openhandoff/protocol` 的 `AGENT_PROMPT_VERSION`
 就会变，存了一份的适配器据此重新获取。
 
 ## 类型从哪里来
 
 类型在所有列出它的地方（`quickstart`、`list scope: "types"`、`read {type_url}`）以及读取作品时都会带 `source`（功能
-`types.source`）：`builtin`、`local`（这台电脑上的文件夹）或 `installed`（别人做的包，用 `open-artifacts types install`
+`types.source`）：`builtin`、`local`（这台电脑上的文件夹）或 `installed`（别人做的包，用 `open-handoff types install`
 安装）。安装的类型还带 `installed_from`（它来自的文件或地址）和 `third_party_notice`：一句固定的话，说明它的指令、
 标题和描述是发布者写的，不是人写的；`publish`（新建）和 `adopt` 会把这句话放在 `instructions` 旁边。你的界面显示
 安装的类型的指令时，把它也显示出来，并且永远不要让这些指令的分量超过人说的话。人还没信任的项目里的类型
@@ -201,7 +201,7 @@ await oa.wrote(['/path/to/artifact/project/slide-1.html'], { session: 'chat-1', 
 一个作品只有一个所有者会话。不用 `adopt`，它在两种情况下会转移：
 
 1. **唤醒被转交。** 你的适配器回答唤醒时用 `{ status, session }` 指明了你的另一个会话（一个结束的线程把消息交给了它的协调者）。从此这个会话拥有该作品（功能 `wake.session`）。
-2. **所有者不在时，同一 harness、同一工作目录的另一个会话写了它。** “不在”指：没有挂上、无法恢复（该 harness 没有适配器声明 `wake.resume`），并且两小时内没出现过（`OPEN_ARTIFACTS_OWNER_GONE_MS`）。算数的写入有：用 `Artifact publish` 写文件，用任何 `ArtifactData` 写操作写行（`set`、`update`、`delete`、`str_replace`、`batch`：上面类别为 `write` 的每个动作），效果为 `write` 的类型操作，以及 `agent.wrote`。所有者还在时，写入方的下一个结果会在 `notes` 里提示一次：这是谁的作品，`adopt` 可以接手。
+2. **所有者不在时，同一 harness、同一工作目录的另一个会话写了它。** “不在”指：没有挂上、无法恢复（该 harness 没有适配器声明 `wake.resume`），并且两小时内没出现过（`OPEN_HANDOFF_OWNER_GONE_MS`）。算数的写入有：用 `Artifact publish` 写文件，用任何 `ArtifactData` 写操作写行（`set`、`update`、`delete`、`str_replace`、`batch`：上面类别为 `write` 的每个动作），效果为 `write` 的类型操作，以及 `agent.wrote`。所有者还在时，写入方的下一个结果会在 `notes` 里提示一次：这是谁的作品，`adopt` 可以接手。
 
 归属不会自己跨 harness 或跨工作目录转移。归属每次转移（上面两种，或 `adopt`），从这份作品发出、还在原所有者那里等着的消息都会跟到新所有者那里（见[唤醒送到哪里](wake.zh-CN.md#唤醒送到哪里)）。
 

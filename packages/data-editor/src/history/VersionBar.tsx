@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { LoaderCircle, X } from 'lucide-react';
-import { Card } from '@openartifactsai/editor-kit/react';
-import { Button, IconButton, isComposingKey } from '@openartifactsai/ui';
+import { Card } from '@openhandoff/editor-kit/react';
+import { Button, IconButton, isComposingKey } from '@openhandoff/ui';
 import {
   BACK_TO_LATEST_LABEL,
   OPENING_VERSION_MESSAGE,

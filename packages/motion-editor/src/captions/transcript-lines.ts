@@ -1,7 +1,7 @@
 /** Captions from a transcript's timed stretches, on the seconds of the file it was made from. */
 
-import { MIN_CAPTION_SECONDS, splitSaidText, timeSaidLines } from '@openartifactsai/motion-core';
-import type { TranscriptResult } from '@openartifactsai/runtime';
+import { MIN_CAPTION_SECONDS, splitSaidText, timeSaidLines } from '@openhandoff/motion-core';
+import type { TranscriptResult } from '@openhandoff/runtime';
 import { useWorking } from '../stores/working.ts';
 import * as words from './words.ts';
 

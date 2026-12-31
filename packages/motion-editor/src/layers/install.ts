@@ -5,7 +5,7 @@
  */
 
 import { createElement } from 'react';
-import { findLayer } from '@openartifactsai/motion-stage/layers';
+import { findLayer } from '@openhandoff/motion-stage/layers';
 import { pickMadeCopy } from './copies.ts';
 import { watchPicturePlay } from './PicturePlay.tsx';
 import { watchLayerThumbs } from './thumbs.ts';

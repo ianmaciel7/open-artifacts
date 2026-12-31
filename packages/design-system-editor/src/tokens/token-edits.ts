@@ -3,7 +3,7 @@ import { uiFormat, uiText } from '../i18n/locale.ts';
 import {
   TOKEN_LIMITS, TOKEN_NAME, aliasTarget, cleanName, cssIdent, familyEntries, fileRole, normalizeTokens, removeEntry,
   renameEntry, serializeTokens, tokenNames, updateEntry, updateStyle, type NormalizedTokens, type RawTokens,
-} from '@openartifactsai/design-system-core';
+} from '@openhandoff/design-system-core';
 import { removeTypeStyle, styleNames } from '../typography/type-edit.ts';
 
 export function referenceFile(path: string): boolean {

@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
-import { artifactUrl, type DaemonState, type ReplicaConflict, type ToolCallResult } from '@openartifactsai/protocol';
+import { artifactUrl, type DaemonState, type ReplicaConflict, type ToolCallResult } from '@openhandoff/protocol';
 import { api, readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { conflictAnswersOf, syncText } from '../src/replica-text.ts';
@@ -24,7 +24,7 @@ const replicas = new FakeReplicas();
 let here: string[] = [];
 let there: string[] = [];
 
-const caller = { harness: 'dsh', session: 'copies-tools', workspace: tempDir('open-artifacts-ws-') };
+const caller = { harness: 'dsh', session: 'copies-tools', workspace: tempDir('open-handoff-ws-') };
 const tool = (name: string, args: Record<string, unknown>): Promise<ToolCallResult> => api<ToolCallResult>(state, 'tools.call', { name, arguments: args, caller });
 const sync = (id: string, args: Record<string, unknown> = {}): Promise<ToolCallResult> => tool('Artifact', { action: 'sync', url: artifactUrl(id), ...args });
 const localUrl = (id: string): string => `${daemon.origin}/a/${id}`;
@@ -33,16 +33,16 @@ before(async () => {
   typeServer = createServer((req, res) => {
     req.resume();
     const { pathname } = new URL(req.url ?? '/', 'http://x');
-    const action = /\/__open-artifacts\/actions\/(.+)$/.exec(pathname)?.[1];
+    const action = /\/__open-handoff\/actions\/(.+)$/.exec(pathname)?.[1];
     if (action) here.push(decodeURIComponent(action));
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(pathname.endsWith('/actions') ? { actions: [{ name: 'check', title: 'Check', effect: 'read' }] } : { ok: true, threads: [], docs: [] }));
   });
   const port = await new Promise<number>((done) => typeServer.listen(0, '127.0.0.1', () => done((typeServer.address() as { port: number }).port)));
-  const dir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'card');
+  const dir = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'card');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ name: 'card', description: 'The card test type.', entry: { url: `http://127.0.0.1:${port}/card/{id}`, actions: true } }));
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-'), replicas });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-'), replicas });
   replicas.store = daemon.store;
   state = (await readDaemon())!;
   daemon.link.call = (async (_record: unknown, action: string) => {
@@ -155,7 +155,7 @@ test('sync that fails says why, that nothing is lost, and who can help', async (
   assert.deepEqual(answer.error, { code: 'unreachable', message: answer.summary, fix: 'Go on working on the copy here: it syncs by itself once the site answers.' });
   answer = await failing({ state: 'signed_out', changes: 0, error: { code: 'signed_out', message: 'signed out' } });
   assert.equal(answer.summary, 'This computer is signed out of Work. Nothing here waits to be sent.');
-  assert.deepEqual(answer.error, { code: 'signed_out', message: answer.summary, fix: `Ask the person to sign in again: open-artifacts site login ${SITE}. Nothing here is lost meanwhile.` });
+  assert.deepEqual(answer.error, { code: 'signed_out', message: answer.summary, fix: `Ask the person to sign in again: open-handoff site login ${SITE}. Nothing here is lost meanwhile.` });
   answer = await failing({ state: 'failed', changes: 1, error: { code: 'too_large', message: 'The artifact is larger than the site takes' } });
   assert.equal(answer.summary, 'The sync with Work failed: The artifact is larger than the site takes. 1 changed file stays on this computer until a sync sends it.');
   assert.deepEqual(answer.error, { code: 'too_large', message: answer.summary, fix: 'Nothing here is lost. Tell the person why it failed; do not sync again until that has changed.' });
@@ -232,12 +232,12 @@ test('comments and actions of a local copy run here; those of an artifact edited
   const id = publishedCopy(daemon.store, 'Here', { type: 'card' });
   const live = publishedCopy(daemon.store, 'There', { type: 'card', mode: 'live' });
   assert.equal((await tool('ArtifactComments', { action: 'read', url: artifactUrl(id) })).error, undefined);
-  assert.ok(here.some((name) => name.startsWith('open-artifacts.comments.')), JSON.stringify(here));
+  assert.ok(here.some((name) => name.startsWith('open-handoff.comments.')), JSON.stringify(here));
   assert.equal(there.length, 0, JSON.stringify(there));
   here = [];
   await tool('ArtifactComments', { action: 'read', url: artifactUrl(live) });
-  assert.ok(there.some((name) => name.startsWith('open-artifacts.comments.')), JSON.stringify(there));
-  assert.deepEqual(here.filter((name) => name.startsWith('open-artifacts.comments.')), []);
+  assert.ok(there.some((name) => name.startsWith('open-handoff.comments.')), JSON.stringify(there));
+  assert.deepEqual(here.filter((name) => name.startsWith('open-handoff.comments.')), []);
 });
 
 test('a copy written offline is a copy written: no note about a site that does not answer', async () => {

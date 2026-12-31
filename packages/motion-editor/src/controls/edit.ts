@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   SCENES_MODULE,
   TUNED_MODULE,
@@ -21,7 +21,7 @@ import {
   type MotionKey,
   type SliderField,
   type Tuning,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmEngine } from '../engine/engine-context.ts';
 import { pushUndo, type UndoDeclined } from '../engine/undo.ts';
 import { KeyAxis, type KeyMark } from './key-time.ts';

@@ -1,7 +1,7 @@
 # The page: its HTML, marks and scripts
 
 Read this before you write the page or change its HTML or scripts. It says what the dashboard drops from a page, how
-each value shown names its source, and what scripts get: `d3`, `dash` and `openartifacts`. `SKILL.md` has the
+each value shown names its source, and what scripts get: `d3`, `dash` and `openhandoff`. `SKILL.md` has the
 datasets a page reads, `reference/one-writer.md` who writes what in a page, and `reference/design-defaults.md` how it
 should look.
 
@@ -16,7 +16,7 @@ dropped: a `<script src>` or `<link>` naming anything but the dashboard's files,
 no React), `on…=` attributes, and each `<iframe>`, `<object>`, `<embed>` and `<base>` with its contents. A
 `<form>` stays: submitting it runs your listeners and never leaves the page, as long as it is submitted by a button,
 Enter or `requestSubmit()` (`form.submit()` skips the listeners and navigates). An image's `src` is a `data:` URL or
-the `/_blob/<id>` url that `open-artifacts upload` printed for the image file. Use no
+the `/_blob/<id>` url that `open-handoff upload` printed for the image file. Use no
 network, storage or cookies: rows kept in a reader's browser would outlast their access, so what people enter goes
 in the store as saved rows. Data values are untrusted, saved rows as much as any: `textContent` and d3's
 `.text()` show them, but `innerHTML` and `.html()` would run what they hold. Link to or open a URL
@@ -109,10 +109,10 @@ Scripts get `d3` v7 (all but d3-dsv, d3-fetch, d3-polygon and d3-random) and `da
   a source again, and from a draw or `onData` would never stop. `dash.params()`, `dash.setParams({name: value})` and
   `dash.resetParams()` handle filters, `dash.setLink(name)` links.
 
-A script also gets `openartifacts`, whose `use(name)` resolves to what the page may reach, or `null`: `"db"`, the store
+A script also gets `openhandoff`, whose `use(name)` resolves to what the page may reach, or `null`: `"db"`, the store
 for saved rows ("Saved rows" in `reference/features.md`); `"user"`, whose `me()` says who is reading; `"downloads"`,
 whose `save({name, data})` hands the reader a file; and `"assets"`, uploads, only for those who can edit. In the
 embedded view (`#view-inline`, in `reference/sharing.md`) only `"db"`, to read, and `"user"` are there. There is no
 top-level `await`, so call it inside a function, on what the reader does. What the page shows from saved rows still
-comes from their dataset, through `dash.data`. A script written before the rename may say `openartifact`: it is the
+comes from their dataset, through `dash.data`. A script written before the rename may say `openhandoff`: it is the
 same object.

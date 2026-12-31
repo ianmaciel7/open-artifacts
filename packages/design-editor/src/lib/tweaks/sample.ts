@@ -1,4 +1,4 @@
-import { fenceUntrusted, type SampleCapability } from '@openartifactsai/runtime';
+import { fenceUntrusted, type SampleCapability } from '@openhandoff/runtime';
 import { readOffers } from './check.ts';
 import { TWEAK_FORMAT, tweakWords, type TweakAsk } from './request.ts';
 import { MAX_OFFERS, TWEAK_PROPERTIES, type Recipe } from './recipe.ts';

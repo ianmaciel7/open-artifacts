@@ -1,4 +1,4 @@
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 
 export interface NameKeys {
   text: string;

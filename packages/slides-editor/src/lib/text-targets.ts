@@ -1,6 +1,6 @@
 /** Which texts a text command or control acts on, for what is selected on a slide. */
 
-import { isGenerated, isTextual, nodeAt, pathKey, textSubject, type BoxNode, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { isGenerated, isTextual, nodeAt, pathKey, textSubject, type BoxNode, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 
 export interface TextTargets {
   paths: NodePath[];

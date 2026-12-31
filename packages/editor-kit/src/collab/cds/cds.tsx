@@ -1,5 +1,5 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox';
-import { isComposingKey, usePopupBackRef } from '@openartifactsai/ui';
+import { isComposingKey, usePopupBackRef } from '@openhandoff/ui';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { clsx as cn } from 'clsx';

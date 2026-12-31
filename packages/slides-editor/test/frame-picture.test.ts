@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { EmbedNode, SlideNode } from '@openartifactsai/slides-core';
+import type { EmbedNode, SlideNode } from '@openhandoff/slides-core';
 import { copiedNode, packPictures, readStills, unpackPictures } from '../src/lib/frame-picture.ts';
 
 const frame: EmbedNode = {

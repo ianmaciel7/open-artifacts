@@ -76,7 +76,7 @@ export interface FolderRecord {
  */
 export type FolderCan = 'add_artifact' | 'add_child' | 'delete' | 'delete_keeps' | 'move' | 'rename' | 'share';
 
-/** One library folder as lists show it (`GET /api/open-artifacts.folders`). */
+/** One library folder as lists show it (`GET /api/open-handoff.folders`). */
 export interface FolderView {
   id: string;
   name: string;
@@ -419,7 +419,7 @@ export function moveRefusal(
 // ---------------------------------------------------------------------------------------------------------------
 // The Library API's bodies (routes `folders*` of `LIBRARY_ROUTES`)
 
-/** `GET /api/open-artifacts.folders`: every folder, and the limits. */
+/** `GET /api/open-handoff.folders`: every folder, and the limits. */
 export interface FoldersResponse {
   folders: FolderView[];
   limits: FolderLimits;
@@ -432,7 +432,7 @@ export interface DefaultFolderResponse {
   suggestedFolderIds: string[];
 }
 
-/** `POST /api/open-artifacts.folders.create`. Answers {@link FolderResponse}. */
+/** `POST /api/open-handoff.folders.create`. Answers {@link FolderResponse}. */
 export interface CreateFolderRequest {
   name: string;
   /** The folder to make it in; absent or `null` for the top level. */
@@ -455,7 +455,7 @@ export interface FolderResponse {
 }
 
 /**
- * `POST /api/open-artifacts.folders.update`: rename, pin or unpin. With `etag`, refused (`folder_stale`) when the
+ * `POST /api/open-handoff.folders.update`: rename, pin or unpin. With `etag`, refused (`folder_stale`) when the
  * folder changed since. A name that is the same once checked answers the folder as it is. Answers {@link FolderResponse}.
  */
 export interface UpdateFolderRequest {
@@ -477,7 +477,7 @@ export interface UpdateFolderRequest {
 }
 
 /**
- * `POST /api/open-artifacts.folders.delete`. Without `contents` only an empty folder is deleted (`folder_not_empty`
+ * `POST /api/open-handoff.folders.delete`. Without `contents` only an empty folder is deleted (`folder_not_empty`
  * otherwise); with `'up'`, what it holds (folders and artifacts) moves to its parent, or to the top level, first. No
  * artifact is deleted either way. With `etag`, refused (`folder_stale`) when the folder changed since. On this
  * computer, a folder that is shared, or holds one that is, at any depth ({@link folderSharedWithin}), is refused
@@ -495,7 +495,7 @@ export interface DeleteFolderResult {
 }
 
 /**
- * `POST /api/open-artifacts.folders.move`: an artifact or a folder moved to another folder, or to the top level
+ * `POST /api/open-handoff.folders.move`: an artifact or a folder moved to another folder, or to the top level
  * (`to: null`). With `from`, refused (`moved_elsewhere`) when it is not there now. Moving it where it is is done.
  *
  * On a site, a move that changes who can open what is moved (it joins or leaves shared folders) is answered with

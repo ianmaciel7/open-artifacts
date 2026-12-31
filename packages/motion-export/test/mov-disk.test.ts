@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { MovPart } from '@openartifactsai/wasm-motion';
+import type { MovPart } from '@openhandoff/wasm-motion';
 import { DISK_FRAMES_FOLDER, DISK_LEFT_MS, framesOnDisk, sweepDiskFrames } from '../src/mov/disk.ts';
 import type { DiskFile, DiskFolder, DiskLocks, DiskPlace, DiskWritable } from '../src/mov/disk.ts';
 import { encodeMov } from '../src/mov/encode.ts';

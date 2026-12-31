@@ -17,7 +17,7 @@ import {
   type Film,
   type JsonObject,
   type TextScan,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { filmScan } from '../text/text-model.ts';
 import { oneLine, type FilmMatch } from './film-find.ts';
 

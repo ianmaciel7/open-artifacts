@@ -7,8 +7,8 @@
  */
 
 import { create } from 'zustand';
-import { isTextField } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui';
+import { isTextField } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui';
 import { announce } from './announce.ts';
 import { CHAT_CLOSED, CHAT_FADE_MS, CHAT_IDLE_MS, chatLine, clampLine, opensChat } from '../lib/cursor-chat.ts';
 

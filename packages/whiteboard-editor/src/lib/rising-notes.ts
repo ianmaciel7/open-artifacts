@@ -22,7 +22,7 @@ import {
   type ElementId,
   type ElementMeasures,
   type NoteElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** What goes up with dragged notes: each item with the box it started at, or `undefined` for what only tags along (arrows, things resting on a note). */
 export type RisingNotes = ReadonlyMap<ElementId, Box | undefined>;

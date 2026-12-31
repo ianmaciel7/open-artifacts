@@ -8,8 +8,8 @@
 
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { DRAWINGS_KEPT, DrawingPictures, filesNamedIn, svgDataUrl } from '@openartifactsai/editor-kit';
-import { blobToDataUrl } from '@openartifactsai/export-kit';
+import { DRAWINGS_KEPT, DrawingPictures, filesNamedIn, svgDataUrl } from '@openhandoff/editor-kit';
+import { blobToDataUrl } from '@openhandoff/export-kit';
 import { artifactFile, notePictureType, svgPicture } from '../lib/svg-files.ts';
 
 const pictures = new DrawingPictures({

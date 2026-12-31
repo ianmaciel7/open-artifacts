@@ -1,5 +1,5 @@
 /**
- * @openartifactsai/export-kit: the capture and export code the Slides, Design,
+ * @openhandoff/export-kit: the capture and export code the Slides, Design,
  * Whiteboard and Data editors share in the browser.
  *
  * - capture.ts: DOM to pictures (inlined copies drawn through

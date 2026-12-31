@@ -1,5 +1,5 @@
-import { isDashboardAnchor } from '@openartifactsai/protocol';
-import { parseParameters } from '@openartifactsai/data-core';
+import { isDashboardAnchor } from '@openhandoff/protocol';
+import { parseParameters } from '@openhandoff/data-core';
 import type { DataEngine } from '../data/engine.ts';
 import { useAgentActivity } from '../platform/agent-activity.ts';
 import { getShownInputs, getShownContent } from '../state/shown.ts';

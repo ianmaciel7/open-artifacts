@@ -3,21 +3,21 @@
  * turn, and ZCode has no declarative monitors; this extension therefore holds the daemon's harness
  * connection itself, so page messages reach an idle session the moment they are sent.
  *
- * The connection is `@openartifactsai/harness-kit`'s `createHarness`: it finds the daemon (never starts one: the
+ * The connection is `@openhandoff/harness-kit`'s `createHarness`: it finds the daemon (never starts one: the
  * skill's hooks and commands do that), says hello with wake caps, reconnects with backoff, attaches every session
  * again after a reconnect and hands what waited in a session's inbox to `wake`. ZCode loads this file as it is, with
  * no dependencies, so `node scripts/build-plugins.mjs` bundles the kit into `dist/plugins/zcode/extension/index.mjs`;
  * here, in the repository, it imports the kit from the workspace.
  */
 
-import { adoptLegacyEnv, createHarness, pluginOff } from '@openartifactsai/harness-kit';
+import { createHarness, pluginOff } from '@openhandoff/harness-kit';
 
 /** How long the reconnect backoff waits, first and at most. */
 const RECONNECT = { minMs: 1000, maxMs: 8000 };
 
 /**
  * One extension: what `activate` and `deactivate` share. `options.home` and `options.reconnect` are for tests (the
- * home defaults to `$OPEN_ARTIFACTS_HOME`, then `~/.agents/open-artifacts`).
+ * home defaults to `$OPEN_HANDOFF_HOME`, then `~/.agents/open-handoff`).
  */
 export function createExtension(options = {}) {
   /** The activation generation: each `activate` takes the next number for its callbacks, and `deactivate` moves the
@@ -239,9 +239,8 @@ export function createExtension(options = {}) {
 const extension = createExtension();
 
 export function activate(ctx) {
-  // Our variables' names from before 0.23 (`OPEN_ARTIFACT_*`) count, as their new ones.
-  adoptLegacyEnv();
-  // Off in this session (`OPEN_ARTIFACTS_PLUGIN=off`): an app that runs ZCode brings Open Artifacts itself.
+  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
+  // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs ZCode brings Open Handoff itself.
   if (pluginOff()) return;
   extension.activate(ctx);
 }

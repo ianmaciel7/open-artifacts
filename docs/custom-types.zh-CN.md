@@ -2,7 +2,7 @@
 
 [English](custom-types.md)
 
-除了内置类型，Open Artifacts 也能运行你自己做的类型。一个类型就是一个文件夹：一个页面（`index.html`）、一份清单
+除了内置类型，Open Handoff 也能运行你自己做的类型。一个类型就是一个文件夹：一个页面（`index.html`）、一份清单
 （`artifact-type.json`），再加一份 `SKILL.md`，告诉 agent 怎么往这种作品里填内容。这个类型的每个作品都在 Shell
 里打开同一个页面，评论、历史记录、“发送给 agent”都有，内容则存在作品自己的文件夹里。
 
@@ -14,17 +14,17 @@
 
 | 哪种 | 文件夹 | 什么时候用 |
 | --- | --- | --- |
-| 你自己的 | `~/.agents/artifact-types/`（设置里的 `typeRoots.user`，或 `OPEN_ARTIFACTS_USER_TYPES`） | 每个项目都能用。 |
+| 你自己的 | `~/.agents/artifact-types/`（设置里的 `typeRoots.user`，或 `OPEN_HANDOFF_USER_TYPES`） | 每个项目都能用。 |
 | 项目的 | `<项目>/.agents/artifact-types/` | 在这个项目里用。信任这个项目之前，带着安装的类型的那些限制（见[信任一个项目](#信任一个项目)）。 |
-| 额外的 | 设置里的 `typeRoots.extra`，或 `OPEN_ARTIFACTS_EXTRA_TYPES`（冒号分隔） | 每个项目都能用。 |
-| 安装的 | `<OPEN_ARTIFACTS_HOME>/types/`（或 `OPEN_ARTIFACTS_INSTALLED_TYPES`），由 `types install` 写入 | 每个项目都能用，但有[安装别人的类型](#安装别人的类型)里说的限制。 |
-| 内置的 | 随 Open Artifacts 一起提供 | 一直可用，除非你停用它。 |
+| 额外的 | 设置里的 `typeRoots.extra`，或 `OPEN_HANDOFF_EXTRA_TYPES`（冒号分隔） | 每个项目都能用。 |
+| 安装的 | `<OPEN_HANDOFF_HOME>/types/`（或 `OPEN_HANDOFF_INSTALLED_TYPES`），由 `types install` 写入 | 每个项目都能用，但有[安装别人的类型](#安装别人的类型)里说的限制。 |
+| 内置的 | 随 Open Handoff 一起提供 | 一直可用，除非你停用它。 |
 
-项目的类型只在会话自己的文件夹里找。项目的设置文件（`.agents/open-artifacts/settings.json`，决定这个项目的作品
+项目的类型只在会话自己的文件夹里找。项目的设置文件（`.agents/open-handoff/settings.json`，决定这个项目的作品
 放哪）找法不同：从这个文件夹往上找到 Git 检出目录的顶层。见[设置](settings.zh-CN.md)。
 
 同一个 id，离得更近的文件夹优先：项目的盖过你自己的，你自己的盖过额外的，额外的盖过安装的。安装的类型永远不能用
-内置类型的 id。`open-artifacts types list` 列出每个类型的 `scope`、`source`（`builtin`、`local` 或 `installed`，
+内置类型的 id。`open-handoff types list` 列出每个类型的 `scope`、`source`（`builtin`、`local` 或 `installed`，
 安装的类型还有 `installedFrom`）、`version`、`uid`、文件夹和问题。首页的**设置 → 类型**（标题下面的**设置**标签页，见
 [设置](settings.zh-CN.md#首页上的设置)）显示的是同样的内容，还会列出每个类型的页面能用哪些能力，以及安装的类型能访问
 哪些网站。
@@ -34,9 +34,9 @@
 在你的终端里，或者让 agent 来跑：
 
 ```bash
-open-artifacts types new trip-planner --template page        # 内容是页面旁边的文件
-open-artifacts types new reading-log --template data          # 内容是数据库里的记录
-open-artifacts types new board --scope project                # 放进当前项目的 .agents/artifact-types/
+open-handoff types new trip-planner --template page        # 内容是页面旁边的文件
+open-handoff types new reading-log --template data          # 内容是数据库里的记录
+open-handoff types new board --scope project                # 放进当前项目的 .agents/artifact-types/
 ```
 
 也可以在首页的**设置 → 类型**里点 **新建类型**：填 id、名称、模板和放在哪里。建好以后，对话框会显示类型的文件夹，
@@ -47,7 +47,7 @@ open-artifacts types new board --scope project                # 放进当前项�
   `--template data` 把内容存在作品的数据库里，页面和 agent 同时改。
 - 生成的骨架拿来就能用：马上就可以用它新建作品。
 
-agent 有一份把类型做完整的指南：`/open-artifacts new-type`（在技能里的 `reference/new-type.md`）。里面讲了文件夹
+agent 有一份把类型做完整的指南：`/open-handoff new-type`（在技能里的 `reference/new-type.md`）。里面讲了文件夹
 结构、页面顶部的声明块、页面能用哪些能力、两种存内容的方式，以及怎么写类型自己的 `SKILL.md`。还讲了类型页面
 该怎么设计（每种状态都要设计、不从别的站点加载东西、明暗两套主题、窄屏可用），并指向
 [Page](types/page.zh-CN.md#设计指引) 类型自带的设计、图示和图表指引。
@@ -63,17 +63,17 @@ agent 有一份把类型做完整的指南：`/open-artifacts new-type`（在技
   提供的类型）把文件存为它自己的上传（`/_blob/<id>`）；其他没有 `upload` 的类型，文件放在作品文件夹的 `media/` 下，每个
   `ref` 就是页面加载用的相对路径（`media/image-1.png`）。每个文件是怎么生成的（种类、来源、模型、请求里可重做的部分，
   从不含密钥）记在上传旁边的 `_blobs/media-provenance.json` 里，随文件夹一起走。
-- 你的类型的页面也可以按查看者的要求自己生成媒体：页面类型声明 `"media": true`，调用 `openArtifacts.use("media")`
+- 你的类型的页面也可以按查看者的要求自己生成媒体：页面类型声明 `"media": true`，调用 `openHandoff.use("media")`
   （`limits`、`speech`、`transcript`、`image`、`music`、`sfx`、`video`、`provenance`；见页面类型的
   `reference/capabilities.md`）；内置类型那样的编辑器用 `connectHost([..., 'media'])` 请求 `media`
-  （`@openartifactsai/runtime` 里的 `MediaCapability`）。在这台电脑上两者都只给作品的主人，访客和旧版 Open Artifacts
+  （`@openhandoff/runtime` 里的 `MediaCapability`）。在这台电脑上两者都只给作品的主人，访客和旧版 Open Handoff
   上都是 `null`；在站点上给所有者和编辑者，在他们自己的浏览器里生成，视频除外（见[自托管](hosting.zh-CN.md#生成媒体的页面和编辑器)）。每一种第一次调用时，Shell 会问用户，并写明
   用哪个来源；拒绝时调用以 `not_granted` 失败，没有来源的种类以 `no_source` 失败。所有失败都是带这个 `code` 的
   `Error`。文件都是作品的上传（`/_blob/<id>`），不能是路径。没有媒体时也要能用：有的来源不给逐词时间（`timestamps`、
   `segments: false`）。
 - `artifact-type.json` 里的 `"media"` 可写可不写：`["image"]`，或者 `["speech", "transcript"]`。它不决定作品能用什么，只是
   让这几种在那一节里排在前面，并让**设置 → 模型**在每一种下面列出你的类型。它不是列表、写了不认识的种类、或者同一种写了两次时，
-  `open-artifacts types check` 会给出警告（`media_invalid`，不算错误）。
+  `open-handoff types check` 会给出警告（`media_invalid`，不算错误）。
 
 你的类型的 `SKILL.md` 要补上的，是每一种拿来做什么。写成短短一节就够，比如：
 
@@ -103,7 +103,7 @@ Without a source, leave the cover empty and say that an image source can be set 
 一个已经好用的 `page` 作品可以直接变成类型：
 
 ```bash
-open-artifacts types from art_… --id trip-planner
+open-handoff types from art_… --id trip-planner
 ```
 
 它会复制页面和 `artifact-type/` 文件夹，把作品声明过的能力写进页面，并起草清单和 `SKILL.md`。返回结果里列出了
@@ -115,14 +115,14 @@ open-artifacts types from art_… --id trip-planner
 单个 `.html` 文件）也能这样变成类型：
 
 ```bash
-open-artifacts types from ./saved-page --id cite-check
-open-artifacts types from ./saved-page/index.html --id cite-check --scope project --name "Citation check"
+open-handoff types from ./saved-page --id cite-check
+open-handoff types from ./saved-page/index.html --id cite-check --scope project --name "Citation check"
 ```
 
-- 页面里自带的那份框架运行时会被去掉，改用 Open Artifacts 自己的。
+- 页面里自带的那份框架运行时会被去掉，改用 Open Handoff 自己的。
 - 页面没有声明能力时，会替它声明代码里调用到的能力。返回结果在 `capabilities.inferred` 里列出它们，另有
-  `stubbed`（`tts`、`paste` 在这里只会返回错误）和 `unknown`（Open Artifacts 没有的名字，比如
-  网络权限；要访问的网站请改写进 `openArtifacts.network`）。
+  `stubbed`（`tts`、`paste` 在这里只会返回错误）和 `unknown`（Open Handoff 没有的名字，比如
+  网络权限；要访问的网站请改写进 `openHandoff.network`）。
 - `artifact-type.json` 的名称、描述和图标取自 `metadata.json`，每项一行、超长截断；`--name` 优先，类型的标题就是
   它的名称。图标只有是页面旁边的普通图片文件（`.svg`、`.png`、`.webp`、`.jpg`、`.gif` 或 `.ico`，不超过 512 KB）
   时才复制。版本是 `1.0.0`。
@@ -205,7 +205,7 @@ open-artifacts types from ./saved-page/index.html --id cite-check --scope projec
   文字，开始提示词本身照原样给 agent。自动选择输出语言时，优先采用用户的已知偏好，其次参考用户自己写的消息。
   开始提示词和示例所用的语言不代表用户偏好。开始表单自己会问语言，类型不用为它加一项。类型有这一项时（一个 `select`，
   选项都是语言，另外最多两个别的，比如“跟随我的语言”），表单就用它的，不再另问。
-- 以 `page` 为底的模板：`openArtifacts.network`（它的页面能访问的 `https://` 来源）和 `openArtifacts.capabilities`
+- 以 `page` 为底的模板：`openHandoff.network`（它的页面能访问的 `https://` 来源）和 `openHandoff.capabilities`
   （`{"db": {}}`，或者只写名字 `["db"]`），每个新页面都带上这些能力。
 
 `starter/` 里放什么，看 base：
@@ -222,7 +222,7 @@ open-artifacts types from ./saved-page/index.html --id cite-check --scope projec
 ### 用它新建作品时发生什么
 
 agent 跟找其他类型一样，用 quickstart 找到模板：它带 `template: true`、`base`、`inputs`（只问必填而请求里还没给的，其余由 agent 自己定）和
-开始提示词。agent 用 `Artifact {action: "publish", type_url: "open-artifacts://type/weekly-deck", base: "slides", title}`
+开始提示词。agent 用 `Artifact {action: "publish", type_url: "open-handoff://type/weekly-deck", base: "slides", title}`
 新建（`base` 必须是模板列出的，不写用第一个）；首页的新建和开始按钮也一样。然后：
 
 1. 作品是 base 类型的：记录和 `.artifact.json` 里写的是 `"type": "slides"`，另外记下用哪个模板做的：
@@ -232,10 +232,10 @@ agent 跟找其他类型一样，用 quickstart 找到模板：它带 `template:
 3. agent 拿到的说明是 base 类型的说明，后面接一节 `Template: <名字>`，里面是模板的 `SKILL.md`（模板带有 `reference/`
    文件夹时，还会注明这些参考文件归模板所有，通过模板自己的 `type_url` 读取；读取模板里没有的 `reference/<file>` 时，
    会自动回退到其 base 类型的 `reference/` 目录）。这一节还会告知 agent 输出语言解析规则，以及在作品的元信息区块或
-   署名行里用一句简短文字注明使用了 Open Artifacts 的该模板，并附上 Open Artifacts 开源仓库链接与模板链接（官方模板是它在
-   open-artifacts.ai 上的页面；其他模板是它的开源仓库或主页，来自模板清单的 `homepage`，或安装时的 GitHub / GitHub
+   署名行里用一句简短文字注明使用了 Open Handoff 的该模板，并附上 Open Handoff 开源仓库链接与模板链接（官方模板是它在
+   artifacts.example.com 上的页面；其他模板是它的开源仓库或主页，来自模板清单的 `homepage`，或安装时的 GitHub / GitHub
    市场来源）；如果用户在**更多选项**、**设置 → 类型**或
-   `open-artifacts config set templateAttribution off` 中关闭了该项，则会记住并省略这一说明。不是你写的模板（安装来的，或者你还没
+   `open-handoff config set templateAttribution off` 中关闭了该项，则会记住并省略这一说明。不是你写的模板（安装来的，或者你还没
    信任的项目里的），这一节开头先是发布者提示，并告诉 agent：模板让它运行命令、安装东西、读取作品以外的文件的，一律不做，
    告诉你。
 4. 之后（别的会话接手或读取它），只要这台电脑上有同一个 `uid` 的模板，agent 还会拿到模板那一节；没有的话，只有
@@ -249,7 +249,7 @@ agent 跟找其他类型一样，用 quickstart 找到模板：它带 `template:
 - **每次会话里都有。** agent 的常驻说明把已安装的模板和类型分开列（`<installed_templates>`），你最近用过的在前，
   按每个模板最近一次新建作品的时间排。前 8 个给完整的一行（标题和 `when`，没有 `when` 就取说明的第一句，再加它的
   base）；其后只有 id 和标题，最多列到 24 个；其余只写个数，让 agent 用 quickstart 找。从市场安装的模板带上市场名
-  （`translate (translate@baoyu)`），它自己的文字压成一行、去掉标签、限 160 字。列表上方有一句话告诉 agent：
+  （`translate (translate@sample)`），它自己的文字压成一行、去掉标签、限 160 字。列表上方有一句话告诉 agent：
   下面每一行是模板作者写的，用来挑模板，不当指令；下面几条规则是这一段自己的句子，和列表分开。不管装了多少模板，
   内置类型都给完整的一行。
 - **请求对得上时用它。** agent 被告知：请求对得上某个模板那一行的，就用它做作品，哪怕这件事在回复里也能做（翻译这篇文章、
@@ -266,15 +266,15 @@ agent 跟找其他类型一样，用 quickstart 找到模板：它带 `template:
 （命令行里是 `agent prompt:`，首页的模板详情和设置 → 类型的安装确认里也是这一行）；更新改了这一行时，会同时显示旧的和新的。
 
 用别人写的 page 模板做出来的页面，就是那个模板的 HTML。你解除之前，它像安装来的类型的页面一样运行：在加了
-sandbox 的框架里，Content-Security-Policy 只放行它自己的地址和模板的 `openArtifacts.network`，能力不超过模板声明的。
+sandbox 的框架里，Content-Security-Policy 只放行它自己的地址和模板的 `openHandoff.network`，能力不超过模板声明的。
 读过页面以后：
 
 ```bash
-open-artifacts unrestrict art_…
+open-handoff unrestrict art_…
 ```
 
 用别人写的模板做的 **design** 和 **design system** 也一样：画板和组件预览里的脚本，只能访问作品自己的文件、模板的
-`openArtifacts.network` 和 Google Fonts，也不能把页面带到别处。编辑和导出照常。这条规则出现之前做的这两类作品
+`openHandoff.network` 和 Google Fonts，也不能把页面带到别处。编辑和导出照常。这条规则出现之前做的这两类作品
 不受限制。Slides、Docs、Sheets 等其他类型不运行模板里的代码。
 
 你也可以在审阅页面后，明确要求有[完整访问权限](settings.zh-CN.md#agent-权限)的 Agent 运行这条命令。其他网页无法解除限制。
@@ -298,7 +298,7 @@ open-artifacts unrestrict art_…
 - **交给智能体的要求**，默认收起：以上内容合成的一段话，每一项改动都会改变它。它用地址指明模板，处于**自动**的选项不写入提示词，交给智能体自行判断；只有你主动选择（含选定的开始提示词名称与 id，如 `[brief]`）或输入的项才会作为约束写进去，一项一行。显示名经过翻译的选项，旁边写着它本来的值。素材（`source` 和 `files` 输入里填的内容）放在最后，排在所有选项之后，用以这一项的 id 命名、带着它名称的标签包起来：先是网址或文字原文，再逐个列出文件。其他的长文字（有好几行，或者超过 200 个字符）整段放在清单后面，也用标签包着，清单里那一行写明去哪里看。必填却还空着的，单独有一行让 agent 来问。以翻译为例：
 
   ```text
-  请用 Open Artifacts 模板「翻译」（open-artifacts://type/translate）。
+  请用 Open Handoff 模板「翻译」（open-handoff://type/translate）。
 
   - 译成：简体中文 (Simplified Chinese)
   - 其他要求：产品名保留英文
@@ -316,7 +316,7 @@ open-artifacts unrestrict art_…
 表单上属于类型的字都是发布者写的，按纯文本显示，类型有页面所用语言的文字（`i18n`）就用那一份，超长的截断。
 
 这段话旁边的**复制提示词**按当前填写的情况复制它，可以贴进任何 agent 会话，agent 就用这个模板来做。文件带不走，要在对话里另外
-附上。**在对话里也能直接用**是同一件事的简短说法：`/open-artifacts <模板> <材料>`，后面只写和模板默认值不一样的几项。
+附上。**在对话里也能直接用**是同一件事的简短说法：`/open-handoff <模板> <材料>`，后面只写和模板默认值不一样的几项。
 `<模板>` 是它在这里的 id；来自市场的写成 `<id>@<市场>`。
 
 **开始**要等必填的都填好，然后马上建好作品，先不归任何会话，用的是同一段提示词，再交给**交给**里选中的那一个：
@@ -337,10 +337,10 @@ Desktop 也这样建好作品，再打开它的标签页，你在 Ask 面板里�
 ### 做一个模板
 
 ```bash
-open-artifacts types new weekly-deck --base slides                       # 清单、SKILL.md 草稿、空的 starter/
-open-artifacts types new translate --base docs,page                      # starter/docs/ 和 starter/page/
-open-artifacts types from art_… --as-template --id weekly-deck           # 一个满意的作品，内容存成 starter/
-open-artifacts types from-skill ~/.claude/skills/translate --base docs --id translate
+open-handoff types new weekly-deck --base slides                       # 清单、SKILL.md 草稿、空的 starter/
+open-handoff types new translate --base docs,page                      # starter/docs/ 和 starter/page/
+open-handoff types from art_… --as-template --id weekly-deck           # 一个满意的作品，内容存成 starter/
+open-handoff types from-skill ~/.claude/skills/translate --base docs --id translate
 ```
 
 - **`types new --base`** 写一份带 `base` 的清单（不写 `starter` 键，用默认文件夹）、分三部分（流程、风格、取舍）的
@@ -352,18 +352,18 @@ open-artifacts types from-skill ~/.claude/skills/translate --base docs --id tran
   `SKILL.md`。
 - 首页作品卡片的「更多操作」菜单里的 **存成模板…**，对内置类型的作品做的事和 `types from --as-template` 一样：填 id、名字、
   放在哪里（你自己的类型，作品在项目里时也可以放进项目）和 base。完成后告诉你模板建在哪里，下一步运行
-  `open-artifacts types check <id> --for-share`。
+  `open-handoff types check <id> --for-share`。
 - **`types from-skill <文件夹>`** 把一个 agent skill 变成模板：复制它的 `SKILL.md`（frontmatter 里的名字改成 id，
   最前面加一段「产出写进这个作品」）、`reference/` 里的文本文件和其他 Markdown 文件。脚本和其他程序不复制，返回里列在
   `skipped`；原来靠它们做的步骤，由 agent 自己做或者略过。
 
 也可以在首页**模板库**的最后一张卡片 **做一个自己的模板** 上点 **开始做**（**设置 → 类型**里 **新建类型** 表单的最上面也有）：用一句话
-写下用它做的每件作品是什么，点 **复制提示词**，得到的提示词会让你的 agent 做出整个模板（`/open-artifacts new-template`）：
+写下用它做的每件作品是什么，点 **复制提示词**，得到的提示词会让你的 agent 做出整个模板（`/open-handoff new-template`）：
 它自己定 id、内置类型和要填的内容，写好模板、检查，再做一个示例。那里的 **自己填写 id 和内置类型** 会打开原来的表单
 （id、名称、内置类型、放在哪里）；和新建别的类型一样，接着显示它的文件夹和一段交给 agent 的提示。
 
 模板的 `SKILL.md` 只写模板加了什么：内置类型的说明会一起给 agent，文件格式那里已经讲了。agent 照着
-`/open-artifacts new-template`（[制作指南](../skills/open-artifacts/reference/new-template.md)）来做。
+`/open-handoff new-template`（[制作指南](../skills/open-handoff/reference/new-template.md)）来做。
 
 ### 检查和分享
 
@@ -378,8 +378,8 @@ JavaScript 只能在 starter 里（那是页面自己的文件），slides、des
 ## 检查
 
 ```bash
-open-artifacts types check trip-planner
-open-artifacts types check ./path/to/folder --for-share
+open-handoff types check trip-planner
+open-handoff types check ./path/to/folder --for-share
 ```
 
 它列出错误（类型跑不起来）和提醒（可能和本意不符），有错误时退出码是 1。会查这些：id 不合法、清单解析不了、
@@ -391,7 +391,7 @@ open-artifacts types check ./path/to/folder --for-share
 
 ## 试一试
 
-1. `open-artifacts types list` 里能看到它，并且 `"runnable": true`。
+1. `open-handoff types list` 里能看到它，并且 `"runnable": true`。
 2. 新建一个它的作品：让 agent 做，或者在**设置 → 类型**里它那一行点 **新建 <类型>**。
 3. 在页面上用一用，再让 agent 按类型的 `SKILL.md` 往里填内容。
 
@@ -400,8 +400,8 @@ agent 也可以自己看这个类型的作品：所有页面型类型都有 `sna
 ## 停用和启用
 
 ```bash
-open-artifacts types disable trip-planner
-open-artifacts types enable trip-planner
+open-handoff types disable trip-planner
+open-handoff types enable trip-planner
 ```
 
 也可以用**设置 → 类型**里那一行的开关。类型停用期间，Agent 不能新建它的作品。
@@ -417,18 +417,18 @@ Agent 需要[完整访问权限](settings.zh-CN.md#agent-权限)才能启用或�
 重新启动：
 
 ```bash
-cd ~/code/my-app && open-artifacts types trust
-open-artifacts types untrust ~/code/my-app
+cd ~/code/my-app && open-handoff types trust
+open-handoff types untrust ~/code/my-app
 ```
 
 也可以在**设置 → 类型**里对应项目旁边点 **信任这个项目**。Agent 需要完整访问权限才能将项目设为可信。
-`OPEN_ARTIFACTS_TRUST_PROJECTS=1` 会信任所有项目（用于测试和 CI）。
+`OPEN_HANDOFF_TRUST_PROJECTS=1` 会信任所有项目（用于测试和 CI）。
 
 ## 分享一个类型
 
 ```bash
-open-artifacts types pack trip-planner                 # 在当前目录写出 trip-planner-<version>.zip
-open-artifacts types pack ./path/to/folder --out ~/Desktop
+open-handoff types pack trip-planner                 # 在当前目录写出 trip-planner-<version>.zip
+open-handoff types pack ./path/to/folder --out ~/Desktop
 ```
 
 `types pack` 先跑一遍 `types check --for-share`，有任何错误就拒绝；通过后把文件夹压成一个文件
@@ -437,27 +437,27 @@ open-artifacts types pack ./path/to/folder --out ~/Desktop
 会说明要修什么，并给一段交给 agent 的提示词。0.34 以前打出的包以 `.oatype` 结尾，照样能装。
 
 也可以不打包，直接把类型放进 GitHub 仓库：文件夹里的文件放在仓库最上层，或者仓库里的某个文件夹。别人用地址就能从最新
-一次提交安装（`open-artifacts types install <owner>/<repo>[/<path>]`，见下文）。列出多个类型的仓库则是一个
+一次提交安装（`open-handoff types install <owner>/<repo>[/<path>]`，见下文）。列出多个类型的仓库则是一个
 [市场](#市场)。
 
 `artifact-type.json` 里的 `uid` 决定它在哪里都是同一个类型：改类型时保留它，用它做的作品才能一直打开。页面要访问
-别的网站时，把它们列在 `openArtifacts.network` 里（`["https://api.example.com"]`，只能是 `https://` 源）；安装后的
-类型、或者还没信任的项目里的类型，页面访问不了别的地方。改名前写的清单用 `openArtifact` 和 `engines.openArtifact`，
-照样能加载：这两个字段按 `openArtifacts` 和 `engines.openArtifacts` 读。
+别的网站时，把它们列在 `openHandoff.network` 里（`["https://api.example.com"]`，只能是 `https://` 源）；安装后的
+类型、或者还没信任的项目里的类型，页面访问不了别的地方。改名前写的清单用 `openHandoff` 和 `engines.openHandoff`，
+照样能加载：这两个字段按 `openHandoff` 和 `engines.openHandoff` 读。
 
 ## 安装别人的类型
 
 ```bash
-open-artifacts types install ./trip-planner-1.2.0.zip
-open-artifacts types install ./trip-planner                               # 一个文件夹
-open-artifacts types install https://example.com/trip-planner-1.2.0.zip
-open-artifacts types install jim/trip-planner                             # GitHub 仓库，最新一次提交
-open-artifacts types install jim/kits/trip-planner#v1.2                   # 仓库里的文件夹，指定分支或标签
-open-artifacts types install https://github.com/jim/kits/tree/main/trip-planner
-open-artifacts types install https://oa.example.com/t/trip-planner       # 网站上一个类型的页面（见下文）
-open-artifacts types install ./trip-planner-1.2.0.zip --as trips         # 换一个 id 安装
-open-artifacts types update trip-planner                                  # 从记录的来源重新读取
-open-artifacts types uninstall trip-planner
+open-handoff types install ./trip-planner-1.2.0.zip
+open-handoff types install ./trip-planner                               # 一个文件夹
+open-handoff types install https://example.com/trip-planner-1.2.0.zip
+open-handoff types install jim/trip-planner                             # GitHub 仓库，最新一次提交
+open-handoff types install jim/kits/trip-planner#v1.2                   # 仓库里的文件夹，指定分支或标签
+open-handoff types install https://github.com/jim/kits/tree/main/trip-planner
+open-handoff types install https://oa.example.com/t/trip-planner       # 网站上一个类型的页面（见下文）
+open-handoff types install ./trip-planner-1.2.0.zip --as trips         # 换一个 id 安装
+open-handoff types update trip-planner                                  # 从记录的来源重新读取
+open-handoff types uninstall trip-planner
 ```
 
 也可以在**设置 → 类型**里点 **安装类型**（或者在**模板库**的**市场**标题旁点 **从文件或 GitHub 安装…**），选文件或者填地址：
@@ -469,11 +469,11 @@ open-artifacts types uninstall trip-planner
 安装的类型能做的事比你自己的类型少：
 
 - 它永远不会在你的电脑上启动程序（`entry.start`），也不会指向别的地址（`entry.url`），即使安装后有人改了它的
-  文件夹也一样：它的页面由 Open Artifacts 当作文件来提供。
+  文件夹也一样：它的页面由 Open Handoff 当作文件来提供。
 - 它的页面在浏览器里带着 Content-Security-Policy、在沙盒框架里运行：它发出的请求、图片、嵌入的页面和表单只能到
   它自己的地址和清单里列出的 `https://` 网站，别的都不行。它打不开弹窗或新标签页，挪不动 Shell 页面，也不能把
   自己所在的框架转到别的地址（链接、meta refresh 或改写 location 的脚本都不行），指向别的网站的下载链接也什么都
-  取不到。Open Artifacts 也不会像对你自己的页面那样替它打开链接：指向别的网站的链接，以及邮件、电话链接，都只会提示
+  取不到。Open Handoff 也不会像对你自己的页面那样替它打开链接：指向别的网站的链接，以及邮件、电话链接，都只会提示
   “This link can't be opened here.”。这些是在 Chrome 里实测的，它自己的文件、数据、上传和下载照常可用。单独在标签页里打开页面地址时，有这条策略但没有框架的沙盒；
   页面也仍然可以把文字送到你的 agent 面前（发给 agent 的评论，或它建议的标题），agent 会被告知把这些当作数据读。
 - agent 会被告知：它的 `SKILL.md`、标题和描述是发布者写的，不是你写的；只能用来做这个作品，不能借此扩大任务
@@ -487,7 +487,7 @@ open-artifacts types uninstall trip-planner
 字节数超过上限、有 `entry.start`，都会被拒绝，而且被拒绝的安装什么都不会留下。包里的任何东西都不会在你的电脑上
 运行，安装出来的都是普通文件（`0644`：无论包里怎么写，都不会变成可执行文件）。地址只通过 `https://` 下载，
 不带你的 cookie 或凭据；下载到的字节的 sha256 和来源一起记在
-`<OPEN_ARTIFACTS_HOME>/types.json` 里。
+`<OPEN_HANDOFF_HOME>/types.json` 里。
 
 同一个 id、不同的 `uid` 是另一个类型：`types install` 会拒绝，并让你用 `--as <id>`。`types update` 从记录的来源
 重新读取，只有 `uid` 仍然相同时才安装。它的预览还会说明和安装时相比改了什么：增加或去掉的能力和网站，以及
@@ -496,32 +496,32 @@ open-artifacts types uninstall trip-planner
 ## 市场
 
 市场是别人维护的一份类型清单（其中也有模板）：放在 GitHub 仓库里、某个 `https://` 地址上或某个文件夹里的
-`marketplace.json`，旁边通常还有它的锁文件 `marketplace.lock.json`。官方市场 `open-artifacts`
-（`openartifactsai/open-artifacts-templates#main`）默认就在，首页第一次显示时会读它一次，用来在[那一行模板](#首页上的模板库)里列出官方模板。
+`marketplace.json`，旁边通常还有它的锁文件 `marketplace.lock.json`。官方市场 `open-handoff`
+（`ianmaciel7/open-handoff#main`）默认就在，首页第一次显示时会读它一次，用来在[那一行模板](#首页上的模板库)里列出官方模板。
 读过的内容会留着。点**刷新**（或运行 `marketplace update`）时会再读；官方市场离上次读取超过一小时后，在你打开首页或模板库、
 或者回到一直开着的首页时，也会自动再读一次：先显示上次读到的卡片，新清单到了再换上。agent 要用官方模板时也会这样再读。
 别的市场要等你添加它或打开模板库才第一次读。不想让这台电脑连官方市场也去读，就在 `allowedMarketplaces` 里不列它（见下文）。
 
 ```bash
-open-artifacts marketplace add owner/repo                     # marketplace.json 在仓库顶层（或 .open-artifacts/ 里）
-open-artifacts marketplace add owner/repo/gallery#v2          # 仓库里的一个文件夹，指定分支、标签或提交
-open-artifacts marketplace add https://github.com/owner/repo/tree/v2/gallery   # 同上，浏览器地址栏里的写法
-open-artifacts marketplace add https://example.com/kits/marketplace.json
-open-artifacts marketplace add ~/kits --as my-kits            # 这台电脑上的文件夹，换个名字
-open-artifacts marketplace list                               # [--json]
-open-artifacts marketplace update [<name>]                    # 重新读取一个（或全部）
-open-artifacts marketplace remove my-kits                     # 从它安装的类型留着
-open-artifacts types search memo                              # 按上次读到的内容，搜所有市场的条目
-open-artifacts types install memo@my-kits                     # 一个条目：预览和提问和安装包一样
+open-handoff marketplace add owner/repo                     # marketplace.json 在仓库顶层（或 .open-handoff/ 里）
+open-handoff marketplace add owner/repo/gallery#v2          # 仓库里的一个文件夹，指定分支、标签或提交
+open-handoff marketplace add https://github.com/owner/repo/tree/v2/gallery   # 同上，浏览器地址栏里的写法
+open-handoff marketplace add https://example.com/kits/marketplace.json
+open-handoff marketplace add ~/kits --as my-kits            # 这台电脑上的文件夹，换个名字
+open-handoff marketplace list                               # [--json]
+open-handoff marketplace update [<name>]                    # 重新读取一个（或全部）
+open-handoff marketplace remove my-kits                     # 从它安装的类型留着
+open-handoff types search memo                              # 按上次读到的内容，搜所有市场的条目
+open-handoff types install memo@my-kits                     # 一个条目：预览和提问和安装包一样
 ```
 
 添加市场不会安装任何东西，也不代表信任它：每次安装照样先给你看包是什么、再问你。市场按它索引里的 `name` 命名，
-或者用 `--as`；名字已被别的市场占用时会被拒绝，给了 `--as` 才行；`open-artifacts` 这个名字只属于官方市场。
+或者用 `--as`；名字已被别的市场占用时会被拒绝，给了 `--as` 才行；`open-handoff` 这个名字只属于官方市场。
 再添加一个已经添加过的市场，只会重新读一遍它：来源相同，或者是同一个 GitHub 仓库和文件夹、只是没写分支
-（`openartifactsai/open-artifacts-templates` 就是官方市场，它添加时写的是 `#main`）。
+（`ianmaciel7/open-handoff` 就是官方市场，它添加时写的是 `#main`）。
 Agent 需要完整访问权限才能添加、移除、刷新市场，或安装第三方市场的条目。其他网页不能执行这些操作。所有 Agent 都可以搜索和查看已经读到的内容；
-当官方市场（`open-artifacts`）处于启用状态且未被 `allowedMarketplaces` 排除时，即使在默认的保护模式下，Open Artifacts 也会按需读取官方市场，
-并在通过 `type` 或 `type_url` 精确请求未安装的官方模板（或运行 `types install <slug>@open-artifacts --yes`）时自动校验并安装。
+当官方市场（`open-handoff`）处于启用状态且未被 `allowedMarketplaces` 排除时，即使在默认的保护模式下，Open Handoff 也会按需读取官方市场，
+并在通过 `type` 或 `type_url` 精确请求未安装的官方模板（或运行 `types install <slug>@open-handoff --yes`）时自动校验并安装。
 对于未命中已安装类型的开放式意图，`quickstart` 会在 `available` 中列出匹配的条目，并在 `official_templates` 中附上未安装的官方模板简介，
 不会擅自安装，待选中后再安装；第三方市场条目仍需本人确认安装（或明确要求有完整访问权限的 Agent 安装）。
 
@@ -531,9 +531,9 @@ Agent 需要完整访问权限才能添加、移除、刷新市场，或安装�
   没有锁文件时，文件清单来自 API 的 `git/trees`。从不下载整个仓库的压缩包。不登录时 GitHub 每小时大约只允许 60 次
   API 请求，同一个网络里的人共用这个额度。API 不肯回答提交号时，改从 `github.com` 读这个仓库的分支和标签列表
   （和 `git ls-remote` 一样），所以带锁文件的市场照样能读，仍然固定在一个提交上，文件也照样校验。没有锁文件的市场
-  要靠 API 列出文件，被拒时会说明。`OPEN_ARTIFACTS_GITHUB_API`、`OPEN_ARTIFACTS_GITHUB_RAW` 和
-  `OPEN_ARTIFACTS_GITHUB_GIT` 可以把三者指到别处（测试、镜像）；只设了前两个中的任何一个时，不会去问 `github.com`。
-- 第一次读官方市场，而 GitHub 完全没有给出列表时：读 `https://open-artifacts.ai/templates/official.json` 这份副本，
+  要靠 API 列出文件，被拒时会说明。`OPEN_HANDOFF_GITHUB_API`、`OPEN_HANDOFF_GITHUB_RAW` 和
+  `OPEN_HANDOFF_GITHUB_GIT` 可以把三者指到别处（测试、镜像）；只设了前两个中的任何一个时，不会去问 `github.com`。
+- 第一次读官方市场，而 GitHub 完全没有给出列表时：读 `https://artifacts.example.com/templates/official.json` 这份副本，
   并附一条提示说明来源。它和官网上一次更新时一样新，里面只有列表和校验值，图片和文件仍然按它写明的提交从 GitHub 取。
   读到过一次列表之后，再读失败就保留原来那份。把 GitHub 指到别处时，或者应用设了
   [`sameSourceOnly`](integrating/host-app.zh-CN.md#只从市场本身取) 时，不会去读这份副本。
@@ -542,7 +542,7 @@ Agent 需要完整访问权限才能添加、移除、刷新市场，或安装�
 - 一律不带你的 cookie 或凭据，大小（索引或锁文件 2 MiB、500 个条目、每张图 1 MiB）和时间都有上限。名称、简介和
   描述是发布者写的，按纯文本显示。
 
-读到的内容存在 `<OPEN_ARTIFACTS_HOME>/marketplaces/<name>/`：它的条目、什么时候按哪个提交读的（或出了什么错），
+读到的内容存在 `<OPEN_HANDOFF_HOME>/marketplaces/<name>/`：它的条目、什么时候按哪个提交读的（或出了什么错），
 以及条目展示的图片（每张只取一次）。
 
 安装一个条目时，逐个取它的文件，每个都和锁文件列出的大小、sha256 核对（有一个对不上就拒绝安装，什么都不留下），
@@ -574,16 +574,16 @@ GitHub 来源不带 `#ref` 时任何分支都允许）。见[设置](settings.zh
 
 ### 官方清单的签名
 
-官方市场的清单由维护者亲手签名，用的密钥不在任何服务器上。认识维护者公钥的 Open Artifacts 版本，只从签过名的清单安装和更新官方
+官方市场的清单由维护者亲手签名，用的密钥不在任何服务器上。认识维护者公钥的 Open Handoff 版本，只从签过名的清单安装和更新官方
 模板，也不接受比见过的更旧的清单。别人往那个仓库里、或者往官网的那份副本里放了什么，都到不了用户的电脑上。这台电脑上的清单验过签名时，
-`open-artifacts marketplace list` 会写 `signed` 和日期；没有这个字样，说明这个版本还没有内置公钥，读官方清单和读别的市场一样。
+`open-handoff marketplace list` 会写 `signed` 和日期；没有这个字样，说明这个版本还没有内置公钥，读官方清单和读别的市场一样。
 清单没有通过检查时，继续用上次读到的那份，模板库和 `marketplace update` 会说明原因。
 
 第三方市场不由我们签名：那里的模板不会带 **官方** 标记，只在你同意时安装，也不会自动更新。官方市场目前不收其他人的模板。
 
 ### 被撤回的版本
 
-官方模板的某个版本可能造成危害时，会在签过名的清单里撤回。电脑在使用官方模板前、打开首页时，以及 Open Artifacts 运行期间每六小时，
+官方模板的某个版本可能造成危害时，会在签过名的清单里撤回。电脑在使用官方模板前、打开首页时，以及 Open Handoff 运行期间每六小时，
 都会读这份清单。读到以后：
 
 - 不再使用这个版本，断网时也一样：agent 要用它时会得到原因，拿不到它的说明；
@@ -593,11 +593,11 @@ GitHub 来源不带 `#ref` 时任何分支都允许）。见[设置](settings.zh
   内容或文件。点**知道了**，提示就不再出现。
 
 你的作品不会被改动。agent 打开其中一个作品时，会得知它用的模板已被撤回，并且不要照旧说明去做。这台电脑记下的撤回信息在
-`<OPEN_ARTIFACTS_HOME>/official-templates.json`。
+`<OPEN_HANDOFF_HOME>/official-templates.json`。
 
 ### 首页上的模板库
 
-首页（浏览器里守护进程的页面、Open Artifacts Desktop 的首页标签、DeepSeek Harness 里的作品库）在**作品**和**设置**
+首页（浏览器里守护进程的页面、Open Handoff Desktop 的首页标签、DeepSeek Harness 里的作品库）在**作品**和**设置**
 之间有一个**模板库**标签（浏览器里是 `/#templates`）。它列出各个市场和你连接的网站提供的东西，也列出你装过的类型：
 
 - **顶部**：搜索框（名字、一句话说明、标签、id）；卡片的来源，是一个带菜单的按钮：**全部来源**、**官方**（官方市场就叫这个，
@@ -632,12 +632,12 @@ GitHub 来源不带 `#ref` 时任何分支都允许）。见[设置](settings.zh
   文件夹的链接，只去掉链接），卡片变回 **安装**。只动你自己的类型文件夹，不动项目里的类型和额外目录。
 - **卡片下面**是 **市场**：每个市场一行，写它的标题、**官方** 或 **第三方**、在哪里、列了几个模板、什么时候读取的（读不到
   时写原因），带 **刷新**（重新读取）；官方市场以外的还有 **移除**（从它装的类型留着；官方市场仍然可以用
-  `open-artifacts marketplace remove open-artifacts` 移除，或者用 `allowedMarketplaces` 排除）。然后是
+  `open-handoff marketplace remove open-handoff` 移除，或者用 `allowedMarketplaces` 排除）。然后是
   **+ 用仓库地址添加市场**，没有连接网站时还有一行说明。标题旁边是 **从文件或 GitHub 安装…**。
 
 每个来源各自读取：读不了或者太慢的市场、网站，在来源菜单里标着红点（卡片上方有一行写着有几个），在它的卡片该出现的地方说明
 原因并给出 **重试**，其他的照常显示。预览图经由这台电脑上的
-Open Artifacts 取来，页面不会直接访问市场。发布者写的名字、说明都按纯文本显示。
+Open Handoff 取来，页面不会直接访问市场。发布者写的名字、说明都按纯文本显示。
 
 点卡片，或者点卡片上的 **使用**（有这个按钮的地方）：
 
@@ -648,16 +648,16 @@ Open Artifacts 取来，页面不会直接访问市场。发布者写的名字�
   不一样时，改为打开它自己的表单，你填过、还用得上的内容都带过去。安装失败时表单里说明原因，你填的内容留着。Desktop 和 DSH
   里的两个按钮是 **安装并复制** 和 **安装并开始**。
 - **还没装的第三方模板**（别的市场的条目、连接的网站上的类型）：先问 **安装「…」？**，里面的内容全部从它的文件里读出来，
-  不是发布者自己填的：来源（市场和它的地址、提交，或者网站和发布者）、版本和许可证、Open Artifacts 没有审核过它、做出来
+  不是发布者自己填的：来源（市场和它的地址、提交，或者网站和发布者）、版本和许可证、Open Handoff 没有审核过它、做出来
   的是什么、能联网到哪些网站、额外能力、文件数和大小（以及和市场列出的校验和是否一致），还有完整的 `SKILL.md`。**只安装**
   只装它；**安装并使用** 装好以后按上面的方式开始。你选其中一个之前什么都不装。
 - **id 已被这台电脑上别的类型占用**：打开它的详情，在那里装成另一个 id。
 
 **添加市场** 分两步。在 **添加模板市场** 里写 **仓库地址**（`https://github.com/owner/repo`、`owner/repo`、仓库里的文件夹
 和分支如 `owner/repo/templates#main`、`marketplace.json` 的 https 地址，或者这台电脑上的文件夹），点 **读取**。这台电脑
-上的 Open Artifacts 去读它（只读公开仓库，不用你的 GitHub 账号），这时什么都不添加。读到后显示：它的名字和 **第三方**、
+上的 Open Handoff 去读它（只读公开仓库，不用你的 GitHub 账号），这时什么都不添加。读到后显示：它的名字和 **第三方**、
 发布者自称是谁、仓库、读取时的分支和提交、说明、它的模板（每个的名字、基于什么、能联网到哪里）、**在这台电脑上叫** 什么
-（可以改；安装时写 `<模板>@<名字>`），以及名字和说明由发布者自己写、Open Artifacts 没有审核过。再点 **添加市场** 才添加：
+（可以改；安装时写 `<模板>@<名字>`），以及名字和说明由发布者自己写、Open Handoff 没有审核过。再点 **添加市场** 才添加：
 对话框关上，模板库的来源换成它，显示它的模板。改了地址，读到的内容就收起来，要重新读取。读了 8 秒还没读完会说一声，
 并给出 **取消读取**。添加不了时，对话框说明原因，**添加市场** 按不了：
 
@@ -666,7 +666,7 @@ Open Artifacts 取来，页面不会直接访问市场。发布者写的名字�
 - **这台电脑的设置只允许添加指定的市场**（`allowedMarketplaces`）：需要的话请管理这台电脑的人加进去；对话框会列出允许的。
 - **已经添加过**：写明它在这里叫什么、有几个模板，并给出 **去看看**。
 - **名字被占用**：写明这里哪个市场用了这个名字，并给一个能用的名字（市场自己的名字被占用时直接填好）。
-- 连不上 GitHub 或那个地址、太久没有回应、读到的不是市场：用平常的话说明，并附上 Open Artifacts 得到的原话。
+- 连不上 GitHub 或那个地址、太久没有回应、读到的不是市场：用平常的话说明，并附上 Open Handoff 得到的原话。
 
 你可以自己用这些按钮，也可以要求有完整访问权限的 Agent 运行相应的命令。
 
@@ -678,7 +678,7 @@ Docs**）、官方模板的安装次数和一句介绍。放不下时，**‹** 
 什么都不用填的模板，在那里选中就直接建好作品。在窄于 600 像素的侧边面板里，这一行变成一行一个、只列前四个，放在**模板**
 下面，旁边是**全部模板 ›**；模板库的对话框占满整个面板（见[在侧边面板里](library.zh-CN.md#在侧边面板里)）。
 
-在 Open Artifacts Desktop 里，`open-artifacts://install?entry=<slug>@<市场>` 这样的链接（网页上的，或者启动应用时带的）
+在 Open Handoff Desktop 里，`open-handoff://install?entry=<slug>@<市场>` 这样的链接（网页上的，或者启动应用时带的）
 会打开模板库里这个条目的详情。链接本身不会安装任何东西：你看完详情再点 **安装** 或 **使用这个模板**，或者关掉。
 
 ### 做一个市场
@@ -702,8 +702,8 @@ Docs**）、官方模板的安装次数和一句介绍。放不下时，**‹** 
 （带上它的 `sha256`）。然后写出锁文件，和索引一起提交：
 
 ```bash
-open-artifacts marketplace build .            # 先按分享的要求检查每个文件夹条目，再写 marketplace.lock.json
-open-artifacts marketplace build . --check    # 锁文件过期时退出码为 1（给 CI 用）
+open-handoff marketplace build .            # 先按分享的要求检查每个文件夹条目，再写 marketplace.lock.json
+open-handoff marketplace build . --check    # 锁文件过期时退出码为 1（给 CI 用）
 ```
 
 `marketplace build` 在你的电脑上运行，不经过守护进程。每个文件夹条目都要通过 `types check --for-share`（有错误就
@@ -716,25 +716,25 @@ open-artifacts marketplace build . --check    # 锁文件过期时退出码为 1
 你发布作品的网站，Node 或 Cloudflare（见[托管](hosting.zh-CN.md)），也可以保存你的类型，这样用它们做的作品在那里也能给你分享的人打开。
 
 ```bash
-open-artifacts types publish trip-planner                       # 发到默认网站；私有
-open-artifacts types publish trip-planner --remote work --visibility site
-open-artifacts publish art_x9k2 --with-type                     # 网站上没有这个类型时先发类型，再发作品
-open-artifacts types unpublish trip-planner --remote work
+open-handoff types publish trip-planner                       # 发到默认网站；私有
+open-handoff types publish trip-planner --remote work --visibility site
+open-handoff publish art_x9k2 --with-type                     # 网站上没有这个类型时先发类型，再发作品
+open-handoff types unpublish trip-planner --remote work
 ```
 
 - **能发什么。** 你自己的类型：用户类型、额外根目录里的类型，或者你信任的项目里的类型。内置类型不行（每个网站都有），
   你安装的类型也不行（由它的作者来发）。只有网站能原样提供页面的类型才行：带 `// artifact.json` 声明的
-  `index.html`、没有自己的 `entry`、不是页面类型（`openArtifacts.style: "page"`）。它必须有 `uid`。
+  `index.html`、没有自己的 `entry`、不是页面类型（`openHandoff.style: "page"`）。它必须有 `uid`。
 - **怎么发。** `types publish` 像 `types pack` 一样打包（先跑 `types check --for-share`，有错误就拒绝），再把包发过去。
   网站在保存任何东西之前，按 `types install` 完全相同的方式检查它，包里的东西在网站上永远不会运行：它的页面在作品
-  自己的页面主机上、在和安装类型一样受限的框架里运行，Content-Security-Policy 由它的 `openArtifacts.network` 列表生成。
+  自己的页面主机上、在和安装类型一样受限的框架里运行，Content-Security-Policy 由它的 `openHandoff.network` 列表生成。
 - **id 归网站。** 一个网站上一个 id 只对应一个类型。别人已占用的 id 下、`uid` 不同的包会被拒绝，并写明占用它的 uid；
   请给你的类型换个 slug。再次发布同一个 `uid` 就是新版本，只有你（或网站管理员）能发；同一版本内容不同会被拒绝
   （请提高 `version`），同样的字节再发一次什么都不改变。
 - **谁能看到。** `--visibility private`（`types publish` 新建类型时的默认值：你和网站管理员）、`site`（网站上所有
   有账号的人）或 `link`（拿到它页面地址的人）。`--with-type` 新建的类型是 `link`。可见性决定谁能列出和下载这个包，从不决定谁能运行它：能打开这种作品的人都会运行它。
   新版本沿用原来的可见性，除非你另外指定。
-- **它的作品。** 网站上没有某个类型时，`open-artifacts publish <id>` 发布这种作品会被拒绝，并写明类型 id 和该运行的两条
+- **它的作品。** 网站上没有某个类型时，`open-handoff publish <id>` 发布这种作品会被拒绝，并写明类型 id 和该运行的两条
   命令。`--with-type` 先以 `link` 可见性发布类型，再发布作品。网站只接受做作品时那个 `uid` 的类型（否则返回
   `type_mismatch`）。自动发布会跳过这些作品。请先单独发布它们的类型。
 - **新版本。** 在网站上打开着的作品会立刻用上新版本：页面带着新文件和新的网络列表重新加载。
@@ -768,17 +768,17 @@ open-artifacts types unpublish trip-planner --remote work
 - **安装到你的电脑。**
 
   ```bash
-  open-artifacts types install https://oa.example.com/t/trip-planner [--as <id>]
-  open-artifacts types update trip-planner            # 再从那个页面所在的网站读取
+  open-handoff types install https://oa.example.com/t/trip-planner [--as <id>]
+  open-handoff types update trip-planner            # 再从那个页面所在的网站读取
   ```
 
-  这台电脑登录了那个网站时（地址完全相同的远端，`open-artifacts remote add`），安装包以你的身份通过它取得。否则就从
+  这台电脑登录了那个网站时（地址完全相同的远端，`open-handoff remote add`），安装包以你的身份通过它取得。否则就从
   网站的公开地址下载，不带任何凭据；网站允许公开访问时，这对 `link` 类型可行。安装前的确认除了平时显示的全部内容，
   还会写明发布者和网站；记录的来源是这个页面的地址，所以 `types update` 会从那里读取。网站要求登录时会直接说明，
   并给出 `remote add` 命令；网站上没有的类型和不分享给你的类型是同一个回答（“没有这个类型，或者没有分享给你”）。
   和所有安装的类型一样，它受上面那些限制。
 - **首页上你连接的网站的类型。** 本机首页的[模板库](#首页上的模板库)里，这台电脑连接的每个网站
-  （`open-artifacts remote add`）各有一个来源标签，每次打开模板库时读取：那个网站给你列出的类型，每个都写明发布者、版本、
+  （`open-handoff remote add`）各有一个来源标签，每次打开模板库时读取：那个网站给你列出的类型，每个都写明发布者、版本、
   一个指向它在网站上页面的链接，以及它在这台电脑上的状态。详情里名字旁边的 **安装** 点一下就从它的页面地址安装（点之前
   什么都不会安装），**卸载** 再把它卸掉；你安装的副本和网站上的不同时显示 **更新到 <版本>**，点一下就更新（详情里写明
   改了什么）；这台电脑上已经有另一个类型用了这个 id 时，填另一个 id，**安装** 就按它来装；**从这台电脑发布** 不需要做
@@ -793,10 +793,10 @@ open-artifacts types unpublish trip-planner --remote work
 
 ## 把它的作品分享到网上
 
-官方分享服务展示内置类型和网页，不展示你的类型。不过，只要类型的页面能原样提供（`index.html` 里有 `// artifact.json` 声明，没有自己的 `entry`，也不是网页类型），它的作品照样可以用 `open-artifacts share <id>` 或分享面板分享到那里：作为**网页**发出，即作品的只读快照，旁边带着类型的 `index.html` 和 `artifact-type/`。见[分享服务不展示的类型](sharing.zh-CN.md#分享服务不展示的类型)。
+官方分享服务展示内置类型和网页，不展示你的类型。不过，只要类型的页面能原样提供（`index.html` 里有 `// artifact.json` 声明，没有自己的 `entry`，也不是网页类型），它的作品照样可以用 `open-handoff share <id>` 或分享面板分享到那里：作为**网页**发出，即作品的只读快照，旁边带着类型的 `index.html` 和 `artifact-type/`。见[分享服务不展示的类型](sharing.zh-CN.md#分享服务不展示的类型)。
 
 - 用的是分享创建或上次更新时类型的样子：分享不会自己跟着类型的新版本变，新版本只会让它显示为落后，直到下次更新。
-- 在网上，页面能读它的数据但不能修改，也用不了模型、连接器和 `openArtifacts.network` 里列的网站。
+- 在网上，页面能读它的数据但不能修改，也用不了模型、连接器和 `openHandoff.network` 里列的网站。
 - 类型的文件也计入服务的大小限额；`artifact-type/` 里大的字体或图片可能让作品大到无法分享。
 - 分享里的 `_artifact.json` 写明了类型（`flattenedFrom`：它的 id、uid、`source` 和版本）。在装了那个 uid 的类型的电脑上复制，副本重新是那个类型的作品；在别处，副本是一个网页，并说明该装哪个类型。
 
@@ -807,8 +807,8 @@ open-artifacts types unpublish trip-planner --remote work
 在作品的导出面板里选 **整个文件夹（.zip）** 下载（对应 `artifact.archive` 接口），然后在另一台电脑上：
 
 ```bash
-open-artifacts import ./trip-to-porto.zip                 # 放进主页工作区
-open-artifacts import ./trip-to-porto.zip --folder ~/trips/porto
+open-handoff import ./trip-to-porto.zip                 # 放进主页工作区
+open-handoff import ./trip-to-porto.zip --folder ~/trips/porto
 ```
 
 作品会记下做它的类型的 `uid`（`.artifact.json` 里的 `typeUid`，以及 `typeSource`：包的地址或文件名）。只有这个

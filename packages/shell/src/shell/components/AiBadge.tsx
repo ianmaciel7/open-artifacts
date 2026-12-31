@@ -5,7 +5,7 @@
  */
 
 import { Sparkles } from 'lucide-react';
-import { Tooltip, cn } from '@openartifactsai/ui';
+import { Tooltip, cn } from '@openhandoff/ui';
 import { locale, t } from '../../lib/i18n.ts';
 import { useShell } from '../store.ts';
 import { badgeOf, badgeText } from '../usage.ts';

@@ -4,7 +4,7 @@
  * the app said is kept for this view (its session storage): the pages it goes on to, and the artifacts it shows inside
  * itself, follow. A person's own tab keeps nothing: there `?lang=` is that one page's.
  */
-import { VIEW_TICKET_PARAM, sameLanguage, withLanguage } from '@openartifactsai/protocol';
+import { VIEW_TICKET_PARAM, sameLanguage, withLanguage } from '@openhandoff/protocol';
 import { SAID_LANGUAGE_KEY, addressLanguage, viewerLanguage } from './language.ts';
 
 /** What of a window tells who shows the page. */
@@ -18,7 +18,7 @@ export interface ShownWindow {
 export function insideArtifact(win: ShownWindow = globalThis as ShownWindow): boolean {
   if (win.parent === undefined || win.parent === win) return false;
   const params = new URLSearchParams(win.location?.search ?? '');
-  if (params.has('open_artifacts_embed') || params.has('open_artifacts_card')) return true;
+  if (params.has('open_handoff_embed') || params.has('open_handoff_card')) return true;
   return Array.from(win.location?.ancestorOrigins ?? []).includes(win.location?.origin ?? '');
 }
 

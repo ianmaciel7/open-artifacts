@@ -1,5 +1,5 @@
-import { BUILT_IN_THEME_MAP, type DocTheme } from '@openartifactsai/docs-core';
-import type { DocProject } from '@openartifactsai/runtime/doc-api';
+import { BUILT_IN_THEME_MAP, type DocTheme } from '@openhandoff/docs-core';
+import type { DocProject } from '@openhandoff/runtime/doc-api';
 
 export function initialTheme(
   project: Pick<DocProject, 'head' | 'created' | 'display'>,

@@ -1,8 +1,8 @@
 /**
- * `@openartifactsai/editor-kit/react`: the views editors share. Every one is
- * driven by a controller from the pure entry (`@openartifactsai/editor-kit`)
+ * `@openhandoff/editor-kit/react`: the views editors share. Every one is
+ * driven by a controller from the pure entry (`@openhandoff/editor-kit`)
  * plus props for what differs per editor. Include
- * `@openartifactsai/editor-kit/styles.css` so Tailwind sees their classes.
+ * `@openhandoff/editor-kit/styles.css` so Tailwind sees their classes.
  */
 export * from './use-export-allowed.tsx';
 export * from './collab/use-agent-target.tsx';

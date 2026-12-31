@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 
 /** The alt text field's state. */
 export interface AltTextFieldState {

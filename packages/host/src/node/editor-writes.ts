@@ -16,7 +16,7 @@
  * Pure: the caller reads the files as they are when the changes go in.
  */
 
-import { isAnnotationMessageId, readStoredAnnotation, serverWrittenPath } from '@openartifactsai/protocol';
+import { isAnnotationMessageId, readStoredAnnotation, serverWrittenPath } from '@openhandoff/protocol';
 import type { LinkEditor } from '../core/link/services.ts';
 
 export const COMMENTS_FILE = 'comments.json';

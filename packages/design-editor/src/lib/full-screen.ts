@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { pageOf, type Canvas } from '@openartifactsai/design-core';
+import { pageOf, type Canvas } from '@openhandoff/design-core';
 import { steppableArtboards } from './artboard-steps.ts';
 
 /** Said as the editor gives way to one artboard. */

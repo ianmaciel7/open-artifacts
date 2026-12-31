@@ -9,7 +9,6 @@ import { createRequire } from 'node:module';
 import { createInterface } from 'node:readline';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { legacyEnvName } from '../packages/harness-kit/src/legacy.ts';
 import { DEFAULT_HOME, expandHome, resolveProfile } from '../apps/desktop/src/profile.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,8 +17,8 @@ const log = (line) => console.log(`[desktop:dev] ${line}`);
 
 /**
  * The profile the launcher runs: `<repo>/.desktop-dev` on port 4890 by default, or with `--shared-home` the person's
- * own home (`~/.agents/open-artifacts`, found where it is now: `findHome`, harness-kit's `resolveHome` unless a test
- * passes its own) and whatever daemon serves it, named explicitly so a parent's `OPEN_ARTIFACTS_HOME` cannot point the
+ * own home (`~/.agents/open-handoff`, found where it is now: `findHome`, harness-kit's `resolveHome` unless a test
+ * passes its own) and whatever daemon serves it, named explicitly so a parent's `OPEN_HANDOFF_HOME` cannot point the
  * app elsewhere.
  */
 export function developmentProfile(argv = [], { findHome } = {}) {
@@ -43,7 +42,7 @@ export function changeKind(path) {
   if (/^packages\/(ui|library-page)\/src\//.test(path)) return null;
   if (/^packages\/[^/]+\/(src\/|bin\/|generated\/|package\.json$|vite[^/]*\.[cm]?ts$|[^/]+\.html$)/.test(path)) return 'runtime';
   if (/^artifact-types\/[^/]+\/(?!scripts\/)/.test(path)) return 'runtime';
-  if (/^skills\/open-artifacts\/reference\//.test(path) || /^scripts\/(build|build-skill|vendor-types)\.mjs$/.test(path)) return 'runtime';
+  if (/^skills\/open-handoff\/reference\//.test(path) || /^scripts\/(build|build-skill|vendor-types)\.mjs$/.test(path)) return 'runtime';
   return null;
 }
 
@@ -115,7 +114,7 @@ export async function runDesktop(argv) {
       'Usage: npm run desktop -- [--home <dir>] [--port <n>] [--shared-home] [Electron app options]\n\n' +
         'Defaults: <repo>/.desktop-dev, port 4890. React/CSS update in place. Runtime changes (daemon, Shell, editors, types)\n' +
         'rebuild and restart the daemon only; open tabs reload. Main/preload changes wait for a restart: type r and Enter.\n' +
-        '--shared-home: your own library (~/.agents/open-artifacts) and the daemon your agents use; it is never stopped,\n' +
+        '--shared-home: your own library (~/.agents/open-handoff) and the daemon your agents use; it is never stopped,\n' +
         'replaced or pinned, so runtime changes reach only a non-shared profile.',
     );
     return;
@@ -177,14 +176,12 @@ export async function runDesktop(argv) {
     abort.signal.throwIfAborted();
     const binary = createRequire(join(APP, 'package.json'))('electron');
     // A shared home's daemon is the person's: a daemon this run starts for it keeps their runtime updates.
-    const env = { ...process.env, OA_DESKTOP_RENDERER_URL: `${vite.resolvedUrls.local[0]}dev.html`, ...(profile.sharedHome ? {} : { OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off' }) };
-    if (profile.sharedHome) for (const name of ['OPEN_ARTIFACTS_RUNTIME_UPDATE', legacyEnvName('OPEN_ARTIFACTS_RUNTIME_UPDATE')]) delete env[name];
+    const env = { ...process.env, OA_DESKTOP_RENDERER_URL: `${vite.resolvedUrls.local[0]}dev.html`, ...(profile.sharedHome ? {} : { OPEN_HANDOFF_RUNTIME_UPDATE: 'off' }) };
+    if (profile.sharedHome) delete env.OPEN_HANDOFF_RUNTIME_UPDATE;
     // Parent agent/plugin runtime paths must not override this checkout's bundled runtime.
-    // By their names before 0.23 too (OPEN_ARTIFACT_*), which the app's daemon would take for the new ones.
-    for (const name of Object.keys(env)) if (/^OPEN_ARTIFACTS?_/.test(name) && /_(BIN|DIR|URL)$/.test(name)) delete env[name];
-    for (const name of ['OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_HARNESS_PROFILES']) {
+    for (const name of Object.keys(env)) if (/^OPEN_HANDOFF_/.test(name) && /_(BIN|DIR|URL)$/.test(name)) delete env[name];
+    for (const name of ['OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_HARNESS_PROFILES']) {
       delete env[name];
-      delete env[legacyEnvName(name)];
     }
     delete env.ELECTRON_RUN_AS_NODE;
     // The terminal's input is the launcher's (a typed `r` restarts), not the app's.
@@ -380,7 +377,7 @@ export async function runDesktop(argv) {
         : `Profile: ${profile.home}; daemon port: ${profile.port}; renderer: ${vite.resolvedUrls.local[0]}dev.html`,
     );
     let initialized = false;
-    vite.watcher.add(['packages', 'artifact-types', 'scripts', 'apps/desktop/src', 'apps/desktop/scripts', 'apps/desktop/build.ts', 'skills/open-artifacts/reference'].map((path) => join(ROOT, path)));
+    vite.watcher.add(['packages', 'artifact-types', 'scripts', 'apps/desktop/src', 'apps/desktop/scripts', 'apps/desktop/build.ts', 'skills/open-handoff/reference'].map((path) => join(ROOT, path)));
     vite.watcher.on('all', (event, file) => {
       if (!['add', 'change', 'unlink'].includes(event) || abort.signal.aborted) return;
       const path = relative(ROOT, file);

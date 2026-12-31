@@ -24,7 +24,7 @@ import {
   AGENT_SESSION_EVENT, AGENT_SESSION_MAX_AGE_MS, DATA_REFRESH_EVENT, annotationPicturePath, isAnnotationMessageId, wakeItemsOf, wakeSourceThread,
   type ArtifactRequest, type ArtifactRole, type LinkEvent, type TypeApiPresence, type TypeApiWakeRequest, type TypeApiWakeResult,
   type WakeRequestItem, type WakeSender, type WakeSourceThread, type WakeThread,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { offerWake } from '../plugins/hooks.ts';
 import { artifactRef, type Plugins } from '../plugins/registry.ts';
 import { httpError } from '../http.ts';

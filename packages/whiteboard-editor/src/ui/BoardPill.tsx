@@ -14,7 +14,7 @@
 
 import { useAlone } from '../state/alone.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { LIVE_MESSAGES, hasFlowingArrow } from '@openartifactsai/whiteboard-core';
+import { LIVE_MESSAGES, hasFlowingArrow } from '@openhandoff/whiteboard-core';
 import { ChevronDown, CloudOff, Loader2, Lock, MessageCircle, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_ZOOM, ZOOM_PRESETS, zoomPercent } from '../lib/camera.ts';
@@ -23,8 +23,8 @@ import { zoomKeysDescription } from '../lib/zoom-keys.ts';
 import { redo, undo } from '../services/commands.ts';
 import { useShellDraws } from '../services/shell.ts';
 import { fitBoard, fitSelection, goToSection, titledSections } from '../services/navigation.ts';
-import { readOnlyLabel } from '@openartifactsai/editor-kit';
-import { ChromeMenuCheckboxItem, useWheelZooms, WheelZoomMenuItem } from '@openartifactsai/editor-kit/react';
+import { readOnlyLabel } from '@openhandoff/editor-kit';
+import { ChromeMenuCheckboxItem, useWheelZooms, WheelZoomMenuItem } from '@openhandoff/editor-kit/react';
 import { maybeSession } from '../services/session.ts';
 import { announceZoom, stopCameraGlideAloud, zoomStep, zoomTo } from '../services/viewport.ts';
 import { PAGE_ZOOM_HINT, PAGE_ZOOM_LABEL, pageZoomOffered, togglePageZoom } from '../services/page-zoom.ts';

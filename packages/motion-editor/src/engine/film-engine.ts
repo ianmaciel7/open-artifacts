@@ -7,7 +7,7 @@
  * `useCameUp` says which try is on show.
  */
 
-import { FilmSoundPlayer, speechTimingNotes, spokenBuffer, type FilmSoundInput } from '@openartifactsai/motion-audio';
+import { FilmSoundPlayer, speechTimingNotes, spokenBuffer, type FilmSoundInput } from '@openhandoff/motion-audio';
 import { recordingSettings } from '../host/recording-settings.ts';
 import {
   HAND_TITLES_MODULE,
@@ -22,9 +22,9 @@ import {
   type FilmRecordsHeld,
   type MissingFont,
   type PlaySeconds,
-} from '@openartifactsai/motion-core';
-import type { HostToStage, RenderMode, StageFilm, StageMeta, StageToHost } from '@openartifactsai/motion-stage';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/motion-core';
+import type { HostToStage, RenderMode, StageFilm, StageMeta, StageToHost } from '@openhandoff/motion-stage';
+import { toast } from '@openhandoff/ui';
 import type { FilmSource } from '../host/live-film.ts';
 import { addConsoleLine, selectDuration, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

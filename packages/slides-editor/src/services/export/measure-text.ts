@@ -40,7 +40,7 @@ export function turnAndScale(el: Element, top: Element | null = null, styleOf: (
 }
 
 /** What stands in an element without being part of its lines. */
-const APART = 'ul, ol, [data-open-artifacts-cell-picture]';
+const APART = 'ul, ol, [data-open-handoff-cell-picture]';
 
 /**
  * How many lines the words of an element take, itself turned by `degrees` and drawn at `scale`. A formula is one box,

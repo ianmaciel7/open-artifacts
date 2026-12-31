@@ -1,4 +1,4 @@
-import { buildVideoViewContext, playSeconds, type PickedEntry, type VideoViewContext, type VideoViewMode } from '@openartifactsai/motion-core';
+import { buildVideoViewContext, playSeconds, type PickedEntry, type VideoViewContext, type VideoViewMode } from '@openhandoff/motion-core';
 
 export interface ViewInputs {
   panel: string | null;

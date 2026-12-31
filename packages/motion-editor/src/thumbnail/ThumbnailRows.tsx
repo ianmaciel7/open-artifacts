@@ -1,5 +1,5 @@
 import { type ReactElement } from 'react';
-import { MenuItem, MenuSubmenu } from '@openartifactsai/ui';
+import { MenuItem, MenuSubmenu } from '@openhandoff/ui';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';
 import { formatPlaybackTime } from '../transport/time-format.ts';

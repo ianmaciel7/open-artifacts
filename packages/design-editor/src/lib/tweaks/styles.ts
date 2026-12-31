@@ -4,7 +4,7 @@
  * what the person wrote there themselves.
  */
 
-import { parseStyle, serializeStyle, type StyleDeclaration } from '@openartifactsai/dc';
+import { parseStyle, serializeStyle, type StyleDeclaration } from '@openhandoff/dc';
 import { FormulaError, evaluate, fill, type Budget, type FormulaScope, type FormulaValue, type KidBox } from './formula.ts';
 import { SCRIPT_TEXT, type AppliedTool, type ControlValue, type Recipe } from './recipe.ts';
 

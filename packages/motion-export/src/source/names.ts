@@ -1,5 +1,5 @@
-import { ASSET_FILE_EXTENSIONS, FILM_NAME_PATTERN, MODULE_FILE_EXTENSIONS } from '@openartifactsai/motion-core';
-import type { AssetMime, FontLicence, ModuleKind } from '@openartifactsai/motion-core';
+import { ASSET_FILE_EXTENSIONS, FILM_NAME_PATTERN, MODULE_FILE_EXTENSIONS } from '@openhandoff/motion-core';
+import type { AssetMime, FontLicence, ModuleKind } from '@openhandoff/motion-core';
 
 /** Names some computers cannot save a file under. */
 const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i;

@@ -14,8 +14,8 @@
  * A site's address (its origin) is what ties the three together. A site connected through Link is named as
  * `remotes.json` names it; a site that only takes snapshots is `sharing.sites.<name>.url`.
  *
- * What a site offers comes from its discovery document (`/.well-known/open-artifacts`); a server without one is asked
- * at each protocol's own address instead (`/api/v1/meta` for the share protocol, `/__open-artifacts/health` for Link),
+ * What a site offers comes from its discovery document (`/.well-known/open-handoff`); a server without one is asked
+ * at each protocol's own address instead (`/api/v1/meta` for the share protocol, `/__open-handoff/health` for Link),
  * which is how the official site works today. What was read is kept a day, in memory and in `site-offers.json`, so a
  * restart and an offline start still know it. Before anything was read, a site is taken to offer what it is connected
  * for. `capabilities` in the share service's `GET /api/v1/me` and in `link.hello` change it for the signed-in account
@@ -27,39 +27,7 @@
  * token, and nothing is sent to a site but these anonymous reads and the protocols' own calls.
  */
 
-import {
-  FALLBACK_LIVE_CAPS,
-  FALLBACK_SNAPSHOT_CAPS,
-  LOCAL_SITE,
-  OFFICIAL_SITE,
-  OFFICIAL_SITE_URL,
-  OpenArtifactsError,
-  RESERVED_SITE_NAMES,
-  SITE_DISABLED,
-  SITE_DISCOVERY_MAX_BYTES,
-  SITE_DISCOVERY_PATH,
-  SITE_NAME,
-  SITE_UNKNOWN,
-  accountLiveApi,
-  legacyServerUrl,
-  markerOf,
-  readSiteDiscovery,
-  sharingOf,
-  siteCapsOf,
-  siteNameFor,
-  siteOrigin,
-  withAccountCaps,
-  type ArtifactRecord,
-  type OpenArtifactsSettings,
-  type ResolvedSharing,
-  type SiteCaps,
-  type SiteProbe,
-  type SiteSignInResult,
-  type SiteSignInStart,
-  type SiteView,
-  type SitesView,
-  type SyncMode,
-} from '@openartifactsai/protocol';
+import { FALLBACK_LIVE_CAPS, FALLBACK_SNAPSHOT_CAPS, LOCAL_SITE, OFFICIAL_SITE, OFFICIAL_SITE_URL, OpenHandoffError, RESERVED_SITE_NAMES, SITE_DISABLED, SITE_DISCOVERY_MAX_BYTES, SITE_DISCOVERY_PATH, SITE_NAME, SITE_UNKNOWN, accountLiveApi, markerOf, readSiteDiscovery, sharingOf, siteCapsOf, siteNameFor, siteOrigin, withAccountCaps, type ArtifactRecord, type OpenHandoffSettings, type ResolvedSharing, type SiteCaps, type SiteProbe, type SiteSignInResult, type SiteSignInStart, type SiteView, type SitesView, type SyncMode } from '@openhandoff/protocol';
 import type { LinkHub } from './link.ts';
 import { files, readJson, writeJson } from './paths.ts';
 import type { CloudPreset } from './preset.ts';
@@ -87,9 +55,9 @@ const message = (error: unknown): string => (error as Error)?.message ?? String(
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** The official site's address: `OPEN_ARTIFACTS_OFFICIAL_SITE_URL` (tests, a development copy of the site), else the built-in one. */
+/** The official site's address: `OPEN_HANDOFF_OFFICIAL_SITE_URL` (tests, a development copy of the site), else the built-in one. */
 export function officialSiteUrl(): string {
-  const raw = process.env.OPEN_ARTIFACTS_OFFICIAL_SITE_URL;
+  const raw = process.env.OPEN_HANDOFF_OFFICIAL_SITE_URL;
   return (raw && siteOrigin(raw)) || OFFICIAL_SITE_URL;
 }
 
@@ -181,7 +149,7 @@ const address = (value: unknown): string | undefined => (siteOrigin(value) ? Str
 /**
  * Reads what the site at `origin` offers: its discovery document when it has a good one, else each protocol's own
  * address (an older server): `GET /api/v1/meta` answering as a share service offers snapshots
- * ({@link FALLBACK_SNAPSHOT_CAPS}), `GET /__open-artifacts/health` answering as an Open Artifacts site offers live
+ * ({@link FALLBACK_SNAPSHOT_CAPS}), `GET /__open-handoff/health` answering as an Open Handoff site offers live
  * artifacts ({@link FALLBACK_LIVE_CAPS}). A site on plain http beyond this computer is only asked at those addresses.
  */
 export async function readSiteOffer(origin: string, fetchImpl: typeof fetch = fetch, timeoutMs = SITE_READ_MS): Promise<SiteOffer> {
@@ -217,13 +185,9 @@ export async function readSiteOffer(origin: string, fetchImpl: typeof fetch = fe
     }
   }
   const health = async (): Promise<Read> => {
-    const url = new URL('/__open-artifacts/health', origin);
+    const url = new URL('/__open-handoff/health', origin);
     const first = await readJsonAt(fetchImpl, url, ANSWER_MAX_BYTES, timeoutMs);
-    // A site from before the rename answers at its older name.
-    const older = 'status' in first && first.status === 404 ? legacyServerUrl(url.href) : null;
-    if (!older) return first;
-    const second = await readJsonAt(fetchImpl, new URL(older), ANSWER_MAX_BYTES, timeoutMs);
-    return 'status' in second && second.status !== 404 ? second : first;
+    return first;
   };
   const [meta, live] = await Promise.all([readJsonAt(fetchImpl, new URL('/api/v1/meta', origin), ANSWER_MAX_BYTES, timeoutMs), health()]);
   const caps: SiteCaps = {};
@@ -240,7 +204,7 @@ export async function readSiteOffer(origin: string, fetchImpl: typeof fetch = fe
   }
   if ('status' in live) {
     answered = true;
-    // A site whose catalog does not answer says 503, as an Open Artifacts site all the same.
+    // A site whose catalog does not answer says 503, as an Open Handoff site all the same.
     if ((live.status === 200 || live.status === 503) && markerOf(live.json) === 1) caps.live = structuredClone(FALLBACK_LIVE_CAPS);
   }
   if (!answered) {
@@ -248,7 +212,7 @@ export async function readSiteOffer(origin: string, fetchImpl: typeof fetch = fe
     return { origin, caps: {}, source: 'probe', name: host, at, reachable: false, problem: `${host} could not be reached (${why}).` };
   }
   if (!caps.snapshot && !caps.live) {
-    offer.problem = `${host} answers, but offers nothing Open Artifacts can share to${documentProblem ? ` (${documentProblem})` : ''}.`;
+    offer.problem = `${host} answers, but offers nothing Open Handoff can share to${documentProblem ? ` (${documentProblem})` : ''}.`;
   }
   return offer;
 }
@@ -270,7 +234,7 @@ function keptCaps(value: unknown): unknown {
 function keptLiveOrigin(siteUrl: string, value: unknown): string | null {
   const live = siteOrigin(value);
   if (!live || live === siteUrl) return null;
-  const read = readSiteDiscovery({ open_artifacts: 1, site: { name: 'kept' }, live: { protocol: 1, api: live, access: ['link'], roles: ['viewer'] } }, siteUrl);
+  const read = readSiteDiscovery({ open_handoff: 1, site: { name: 'kept' }, live: { protocol: 1, api: live, access: ['link'], roles: ['viewer'] } }, siteUrl);
   return 'discovery' in read && read.discovery.live ? live : null;
 }
 
@@ -283,7 +247,7 @@ export interface SiteEntry {
   url: string | null;
   builtin: boolean;
   enabled: boolean;
-  /** Turned off by an install preset (`OPEN_ARTIFACTS_OFFICIAL_SITE=0`): it cannot be turned on here. */
+  /** Turned off by an install preset (`OPEN_HANDOFF_OFFICIAL_SITE=0`): it cannot be turned on here. */
   lockedOff: boolean;
   /** Its name in `remotes.json`: this computer is connected to it through Link. */
   remote: string | null;
@@ -305,7 +269,7 @@ export interface SiteEntry {
 
 /** Options of {@link SiteRegistry}. */
 export interface SiteRegistryOptions {
-  settings: () => OpenArtifactsSettings;
+  settings: () => OpenHandoffSettings;
   store: ArtifactStore;
   link: LinkHub;
   webShare: WebShareHub;
@@ -372,7 +336,7 @@ export class SiteRegistry {
     const settings = this.o.settings();
     const sharing = sharingOf(settings);
     const preset = this.o.preset();
-    const lockedOff = preset.officialSite === false;
+    const lockedOff = !this.officialUrl || preset.officialSite === false;
     const base = { lockedOff: false, remote: null, configured: false, legacyEndpoint: false, addedAt: null, preset: false, insecure: false, agentMayPublish: false };
     const local: SiteEntry = { ...base, id: LOCAL_SITE, url: null, liveUrl: null, builtin: true, enabled: true };
     const officialLive = this.liveOriginOf(this.officialUrl);
@@ -451,7 +415,7 @@ export class SiteRegistry {
     }
     // In the order they were added; one with no date (from the older `share.endpoint`) after them.
     added.sort((a, b) => (a.addedAt ?? '￿').localeCompare(b.addedAt ?? '￿') || a.id.localeCompare(b.id));
-    return [local, official, ...added];
+    return this.officialUrl ? [local, official, ...added] : [local, ...added];
   }
 
   /** The site named `id`, or `null`. */
@@ -463,18 +427,18 @@ export class SiteRegistry {
   require(id: unknown): SiteEntry {
     const entry = this.get(id);
     if (entry) return entry;
-    throw new OpenArtifactsError(SITE_UNKNOWN, `No site ${typeof id === 'string' && id ? id : '(none named)'} on this computer.`, {
+    throw new OpenHandoffError(SITE_UNKNOWN, `No site ${typeof id === 'string' && id ? id : '(none named)'} on this computer.`, {
       status: 404,
-      fix: 'open-artifacts site list shows the sites.',
+      fix: 'open-handoff site list shows the sites.',
     });
   }
 
   /** The refusal of something new on a site that is turned off ({@link SITE_DISABLED}, 403), or `null`. */
-  disabled(entry: SiteEntry): OpenArtifactsError | null {
+  disabled(entry: SiteEntry): OpenHandoffError | null {
     if (entry.enabled) return null;
-    return new OpenArtifactsError(SITE_DISABLED, `The site ${entry.id} is turned off on this computer.`, {
+    return new OpenHandoffError(SITE_DISABLED, `The site ${entry.id} is turned off on this computer.`, {
       status: 403,
-      fix: entry.lockedOff ? 'This computer was set up without it.' : `The person turns it on in the settings (Sharing), or runs open-artifacts site enable ${entry.id}.`,
+      fix: entry.lockedOff ? 'This computer was set up without it.' : `The person turns it on in the settings (Sharing), or runs open-handoff site enable ${entry.id}.`,
     });
   }
 
@@ -542,7 +506,7 @@ export class SiteRegistry {
   }
 
   /**
-   * The endpoint a snapshot goes to when no site is named (the older `webshare.*` routes, `open-artifacts share <id>`):
+   * The endpoint a snapshot goes to when no site is named (the older `webshare.*` routes, `open-handoff share <id>`):
    * the default site's while it takes snapshots, else the official site's.
    */
   defaultSnapshotEndpoint(): string {
@@ -583,7 +547,7 @@ export class SiteRegistry {
   }
 
   /** Why nothing new may be shared at the share service `endpoint` now (its site is turned off), or `null`. */
-  endpointRefusal(endpoint: string): OpenArtifactsError | null {
+  endpointRefusal(endpoint: string): OpenHandoffError | null {
     const entry = this.siteOfEndpoint(endpoint);
     return entry ? this.disabled(entry) : null;
   }
@@ -857,7 +821,7 @@ export class SiteRegistry {
     const entries = this.entries();
     const known = origin === this.officialUrl ? entries.find((e) => e.id === OFFICIAL_SITE) : entries.find((e) => e.url === origin || e.liveUrl === origin);
     const offer = await readSiteOffer(origin, this.fetchImpl);
-    if (!offer.reachable) throw new OpenArtifactsError('connect_failed', offer.problem ?? `${origin} could not be reached.`, { status: 502 });
+    if (!offer.reachable) throw new OpenHandoffError('connect_failed', offer.problem ?? `${origin} could not be reached.`, { status: 502 });
     return {
       url: origin,
       name: offer.name ?? new URL(origin).host,
@@ -881,22 +845,22 @@ export class SiteRegistry {
     const origin = this.originOf(body.url, insecureHttp);
     const entries = this.entries();
     if (origin === this.officialUrl) {
-      throw new OpenArtifactsError('conflict', `${origin} is the built-in site (${OFFICIAL_SITE}).`, { status: 409, fix: `Sign in to it: open-artifacts site login ${OFFICIAL_SITE}.` });
+      throw new OpenHandoffError('conflict', `${origin} is the built-in site (${OFFICIAL_SITE}).`, { status: 409, fix: `Sign in to it: open-handoff site login ${OFFICIAL_SITE}.` });
     }
     const known = entries.find((e) => e.url === origin || e.liveUrl === origin);
-    if (known) throw new OpenArtifactsError('conflict', `This computer has ${origin} already, as ${known.id}.`, { status: 409, fix: `Sign in to it: open-artifacts site login ${known.id}.` });
+    if (known) throw new OpenHandoffError('conflict', `This computer has ${origin} already, as ${known.id}.`, { status: 409, fix: `Sign in to it: open-handoff site login ${known.id}.` });
     const taken = entries.map((e) => e.id.toLowerCase());
     let name = typeof body.name === 'string' ? body.name.trim() : '';
     if (name) {
-      if (!SITE_NAME.test(name)) throw new OpenArtifactsError('invalid_argument', 'A site name is letters, digits, - and _ (at most 32), like work.');
-      if (RESERVED_SITE_NAMES.includes(name.toLowerCase())) throw new OpenArtifactsError('invalid_argument', `${name} is the name of a built-in site: choose another.`);
-      if (taken.includes(name.toLowerCase())) throw new OpenArtifactsError('conflict', `This computer has a site named ${name} already.`, { status: 409, fix: 'Choose another name (--name).' });
+      if (!SITE_NAME.test(name)) throw new OpenHandoffError('invalid_argument', 'A site name is letters, digits, - and _ (at most 32), like work.');
+      if (RESERVED_SITE_NAMES.includes(name.toLowerCase())) throw new OpenHandoffError('invalid_argument', `${name} is the name of a built-in site: choose another.`);
+      if (taken.includes(name.toLowerCase())) throw new OpenHandoffError('conflict', `This computer has a site named ${name} already.`, { status: 409, fix: 'Choose another name (--name).' });
     }
     const offer = await readSiteOffer(origin, this.fetchImpl);
-    if (!offer.reachable) throw new OpenArtifactsError('connect_failed', offer.problem ?? `${origin} could not be reached.`, { status: 502 });
+    if (!offer.reachable) throw new OpenHandoffError('connect_failed', offer.problem ?? `${origin} could not be reached.`, { status: 502 });
     // No name given: one from the site's own name (its discovery document's), else its host.
     if (!name) name = siteNameFor(origin, entries.map((e) => e.id), offer.source === 'discovery' ? offer.name : null);
-    if (!offer.caps.live && !offer.caps.snapshot) throw new OpenArtifactsError('unsupported', offer.problem ?? `${origin} offers nothing Open Artifacts can share to.`, { status: 422 });
+    if (!offer.caps.live && !offer.caps.snapshot) throw new OpenHandoffError('unsupported', offer.problem ?? `${origin} offers nothing Open Handoff can share to.`, { status: 422 });
     this.loadOffers().set(origin, offer);
     this.saveOffers();
     const browse = body.browse !== false;
@@ -929,7 +893,7 @@ export class SiteRegistry {
   /** `POST sites.signin`: signs this computer in to a site it has (`sync`: which protocol; unset, Link when it is connected or offered). */
   async signIn(body: { site?: unknown; sync?: unknown; browse?: unknown }): Promise<SiteSignInStart> {
     let entry = this.require(body.site);
-    if (!entry.url) throw new OpenArtifactsError('invalid_argument', 'This network needs no sign-in.');
+    if (!entry.url) throw new OpenHandoffError('invalid_argument', 'This network needs no sign-in.');
     const off = this.disabled(entry);
     if (off) throw off;
     // Not connected through Link yet, and what it offers not read from its discovery document: read it now, so a
@@ -945,7 +909,7 @@ export class SiteRegistry {
     const sync: SyncMode = body.sync === 'snapshot' || body.sync === 'live' ? body.sync : entry.remote || caps.live ? 'live' : 'snapshot';
     const browse = body.browse !== false;
     if (sync === 'live') {
-      if (!entry.remote && !offersLive) throw new OpenArtifactsError('unsupported', `${entry.id} does not offer live artifacts.`, { status: 422 });
+      if (!entry.remote && !offersLive) throw new OpenHandoffError('unsupported', `${entry.id} does not offer live artifacts.`, { status: 422 });
       // Signed in already: a new approval replaces the token once it is given (the published artifacts stay linked, and
       // what waits to sync stays); cancelled or refused, the token there is kept. Said when it brings the `share` scope.
       let reconnect: 'share' | undefined;
@@ -969,7 +933,7 @@ export class SiteRegistry {
         ...(reconnect ? { reconnect } : {}),
       };
     }
-    if (!caps.snapshot) throw new OpenArtifactsError('unsupported', `${entry.id} does not take snapshots.`, { status: 422 });
+    if (!caps.snapshot) throw new OpenHandoffError('unsupported', `${entry.id} does not take snapshots.`, { status: 422 });
     const started = await this.o.webShare.signIn({ endpoint: url, browse, app: 'cli' });
     this.signIns.set(entry.id, { sync, origin: url, added: false });
     return { site: entry.id, url, sync, user_code: started.user_code, verification_uri: started.verification_uri, verification_uri_complete: started.verification_uri_complete, expires_in: started.expires_in, opened: started.opened };
@@ -979,7 +943,7 @@ export class SiteRegistry {
   async signInResult(site: unknown, ms: number): Promise<SiteSignInResult> {
     const name = typeof site === 'string' ? site : '';
     const flow = this.signIns.get(name);
-    if (!flow) throw new OpenArtifactsError('not_found', `No sign-in to ${name || '(none named)'} is under way.`, { status: 404, fix: `open-artifacts site login ${name || '<site>'}` });
+    if (!flow) throw new OpenHandoffError('not_found', `No sign-in to ${name || '(none named)'} is under way.`, { status: 404, fix: `open-handoff site login ${name || '<site>'}` });
     try {
       const result = flow.sync === 'live' ? await this.o.link.signInResult(this.get(name)?.remote ?? name, ms) : await this.o.webShare.signInResult(flow.origin, ms);
       if (result.status === 'pending') return { status: 'pending' };
@@ -1011,7 +975,7 @@ export class SiteRegistry {
   /** `POST sites.signout`: forgets this computer's sign-ins to the site (the site stays). */
   async signOut(site: unknown): Promise<{ signedOut: boolean }> {
     const entry = this.require(site);
-    if (!entry.url) throw new OpenArtifactsError('invalid_argument', 'This network has no sign-in.');
+    if (!entry.url) throw new OpenHandoffError('invalid_argument', 'This network has no sign-in.');
     let signedOut = false;
     if (entry.remote) signedOut = this.o.link.signOut(entry.remote) || signedOut;
     if (this.o.webShare.signedInUser(entry.url)) signedOut = (await this.o.webShare.signOut(entry.url)).signedOut || signedOut;
@@ -1035,16 +999,16 @@ export class SiteRegistry {
   async remove(site: unknown, force: boolean): Promise<{ removed: string; unlinked: string[]; autoShareOff?: true }> {
     const entry = this.require(site);
     if (entry.builtin) {
-      throw new OpenArtifactsError('invalid_argument', `${entry.id} is built in and cannot be removed.`, {
-        fix: entry.id === OFFICIAL_SITE ? `Turn it off instead: open-artifacts site disable ${OFFICIAL_SITE}.` : undefined,
+      throw new OpenHandoffError('invalid_argument', `${entry.id} is built in and cannot be removed.`, {
+        fix: entry.id === OFFICIAL_SITE ? `Turn it off instead: open-handoff site disable ${OFFICIAL_SITE}.` : undefined,
       });
     }
     const url = entry.url!;
     const snapshots = this.o.store.list().filter((record) => record.share && this.siteOfEndpoint(record.share.endpoint)?.id === entry.id);
     if (snapshots.length) {
-      throw new OpenArtifactsError('conflict', `${snapshots.length} artifact${snapshots.length === 1 ? ' is' : 's are'} shared on ${entry.id}: ${snapshots.map((r) => r.id).join(', ')}.`, {
+      throw new OpenHandoffError('conflict', `${snapshots.length} artifact${snapshots.length === 1 ? ' is' : 's are'} shared on ${entry.id}: ${snapshots.map((r) => r.id).join(', ')}.`, {
         status: 409,
-        fix: `Stop ${snapshots.length === 1 ? 'it' : 'them'} first (open-artifacts share <id> --stop --site ${entry.id}).`,
+        fix: `Stop ${snapshots.length === 1 ? 'it' : 'them'} first (open-handoff share <id> --stop --site ${entry.id}).`,
       });
     }
     const wasDefault = this.defaultId() === entry.id;
@@ -1083,7 +1047,7 @@ export class SiteRegistry {
       return;
     }
     const entry = this.require(site);
-    if (entry.id === LOCAL_SITE) throw new OpenArtifactsError('invalid_argument', 'This network is not a site to share to by default: choose a site on the web.');
+    if (entry.id === LOCAL_SITE) throw new OpenHandoffError('invalid_argument', 'This network is not a site to share to by default: choose a site on the web.');
     const off = this.disabled(entry);
     if (off) throw off;
     this.o.save({ defaultSite: entry.id });
@@ -1098,16 +1062,16 @@ export class SiteRegistry {
     const entry = this.require(site);
     const bool = (value: unknown, field: string): boolean | undefined => {
       if (value === undefined || value === null) return undefined;
-      if (typeof value !== 'boolean') throw new OpenArtifactsError('invalid_argument', `${field}: true or false.`);
+      if (typeof value !== 'boolean') throw new OpenHandoffError('invalid_argument', `${field}: true or false.`);
       return value;
     };
     const enabled = bool(change.enabled, 'enabled');
     const agent = bool(change.agentMayPublish, 'agentMayPublish');
     if (entry.id === LOCAL_SITE && (enabled !== undefined || agent !== undefined)) {
-      throw new OpenArtifactsError('invalid_argument', 'This network is always there: stop sharing an artifact on it from its Share panel.');
+      throw new OpenHandoffError('invalid_argument', 'This network is always there: stop sharing an artifact on it from its Share panel.');
     }
     if (enabled === true && entry.lockedOff) {
-      throw new OpenArtifactsError('not_granted', 'This computer was set up without the official site (an install preset), so it cannot be turned on here.', { status: 403 });
+      throw new OpenHandoffError('not_granted', 'This computer was set up without the official site (an install preset), so it cannot be turned on here.', { status: 403 });
     }
     const patch: SharingPatch = {};
     if (enabled !== undefined || agent !== undefined) {

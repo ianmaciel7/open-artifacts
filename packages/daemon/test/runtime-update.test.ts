@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
-import { readRuntimesFile } from '@openartifactsai/harness-kit';
-import type { RuntimeUpdateEvent } from '@openartifactsai/protocol';
+import { readRuntimesFile } from '@openhandoff/harness-kit';
+import type { RuntimeUpdateEvent } from '@openhandoff/protocol';
 import { ownRuntime } from '../src/client.ts';
 import {
   RuntimeManager,
@@ -31,18 +31,18 @@ import {
 import { makeRuntime, runtimeTarball, sri, startRegistry, tarball, type FakeRegistry } from './runtime-fixtures.ts';
 
 const SHARED = join(TEST_HOME, 'runtime');
-const POLICY = process.env.OPEN_ARTIFACTS_MACHINE_POLICY!;
+const POLICY = process.env.OPEN_HANDOFF_MACHINE_POLICY!;
 let registry: FakeRegistry | null = null;
 
 function reset(): void {
   for (const name of ['runtime', 'runtime-update.json', 'runtimes.json', 'settings.json']) rmSync(join(TEST_HOME, name), { recursive: true, force: true });
   rmSync(POLICY, { force: true });
-  delete process.env.OPEN_ARTIFACTS_RUNTIME_UPDATE;
+  delete process.env.OPEN_HANDOFF_RUNTIME_UPDATE;
 }
 
 async function serve(...versions: Parameters<typeof startRegistry>[0]): Promise<FakeRegistry> {
   registry = await startRegistry(versions);
-  process.env.OPEN_ARTIFACTS_REGISTRY = registry.url;
+  process.env.OPEN_HANDOFF_REGISTRY = registry.url;
   return registry;
 }
 
@@ -50,7 +50,7 @@ beforeEach(reset);
 afterEach(async () => {
   await registry?.close();
   registry = null;
-  process.env.OPEN_ARTIFACTS_REGISTRY = 'http://127.0.0.1:9/';
+  process.env.OPEN_HANDOFF_REGISTRY = 'http://127.0.0.1:9/';
 });
 
 const installed = (): string[] => (existsSync(SHARED) ? readdirSync(SHARED) : []);
@@ -67,17 +67,17 @@ test('update installs the newest compatible version, verified, and status shows 
   assert.equal(result.installed, '99.2.0');
   assert.deepEqual(installed(), ['99.2.0']);
   const dir = join(SHARED, '99.2.0');
-  assert.equal(readFileSync(join(dir, 'scripts', 'open-artifacts.mjs'), 'utf8'), "console.log('runtime 99.2.0');\n");
+  assert.equal(readFileSync(join(dir, 'scripts', 'open-handoff.mjs'), 'utf8'), "console.log('runtime 99.2.0');\n");
   const record = JSON.parse(readFileSync(join(dir, '.install.json'), 'utf8'));
   assert.equal(record.integrity, sri(runtimeTarball('99.2.0')));
   assert.deepEqual(record.attestation, { present: true, verified: false, predicateType: 'https://slsa.dev/provenance/v1', url: `${reg.url}/attestations/99.2.0` });
 
   // Nothing about the person goes out: two GETs, no credentials or cookies.
-  assert.deepEqual(reg.requests.map((r) => r.path), ['/@openartifactsai%2fcli', '/tarballs/99.2.0.tgz']);
+  assert.deepEqual(reg.requests.map((r) => r.path), ['/@openhandoff%2fcli', '/tarballs/99.2.0.tgz']);
   for (const request of reg.requests) {
     assert.equal(request.headers.authorization, undefined);
     assert.equal(request.headers.cookie, undefined);
-    assert.equal(request.headers['user-agent'], 'open-artifacts-runtime');
+    assert.equal(request.headers['user-agent'], 'open-handoff-runtime');
   }
 
   const status = runtimeStatus({ running: '0.0.1', own: ownRuntime() });
@@ -100,7 +100,7 @@ test('a tarball that does not match the registry integrity is refused and nothin
 });
 
 test('malicious tarballs are refused: path traversal, absolute paths, links, entries outside the package', async () => {
-  const outside = tempDir('open-artifacts-outside-');
+  const outside = tempDir('open-handoff-outside-');
   // A tar path names folders with `/` on every platform: `C:/Users/…` on Windows, `/tmp/…` elsewhere.
   const outsideInTar = outside.split(sep).join('/');
   const cases: Array<[string, Buffer, RegExp]> = [
@@ -130,8 +130,8 @@ test('malicious tarballs are refused: path traversal, absolute paths, links, ent
   assert.throws(() => readTarball(gzipSync(raw)), /bad checksum/);
   assert.throws(() => readTarball(gzipSync(gunzipSync(good).subarray(0, 700))), /ends in the middle/);
   // A tarball of something else than the runtime.
-  await serve({ version: '99.1.0', tarball: tarball([{ name: 'package/package.json', data: JSON.stringify({ name: 'evil', version: '99.1.0' }) }, { name: 'package/scripts/open-artifacts.mjs', data: '' }]) });
-  await assert.rejects(updateRuntime({ own: ownRuntime() }), /is not @openartifactsai\/cli@99.1.0/);
+  await serve({ version: '99.1.0', tarball: tarball([{ name: 'package/package.json', data: JSON.stringify({ name: 'evil', version: '99.1.0' }) }, { name: 'package/scripts/open-handoff.mjs', data: '' }]) });
+  await assert.rejects(updateRuntime({ own: ownRuntime() }), /is not @openhandoff\/cli@99.1.0/);
 });
 
 test('an interrupted download installs nothing', async () => {
@@ -142,9 +142,9 @@ test('an interrupted download installs nothing', async () => {
 
 test('policy: machine off > settings > the most conservative adapter (bundled abstains) > prompt', () => {
   assert.deepEqual(effectivePolicy(), { update: 'prompt', source: 'default' });
-  const a = makeRuntime(tempDir('open-artifacts-rt-a-'), '1.0.0');
-  const b = makeRuntime(tempDir('open-artifacts-rt-b-'), '1.0.0');
-  const c = makeRuntime(tempDir('open-artifacts-rt-c-'), '1.0.0');
+  const a = makeRuntime(tempDir('open-handoff-rt-a-'), '1.0.0');
+  const b = makeRuntime(tempDir('open-handoff-rt-b-'), '1.0.0');
+  const c = makeRuntime(tempDir('open-handoff-rt-c-'), '1.0.0');
   const write = (runtimes: object[]): void => writeFileSync(join(TEST_HOME, 'runtimes.json'), JSON.stringify({ runtimes }));
   write([{ dir: a, version: '1.0.0', update: 'auto', harness: 'a' }]);
   assert.deepEqual(effectivePolicy(), { update: 'auto', source: 'adapter' });
@@ -170,7 +170,7 @@ test('policy: machine off > settings > the most conservative adapter (bundled ab
   writeFileSync(POLICY, JSON.stringify({ runtimeUpdate: 'off' }));
   assert.deepEqual(effectivePolicy(), { update: 'off', source: 'machine' });
   rmSync(POLICY);
-  process.env.OPEN_ARTIFACTS_RUNTIME_UPDATE = 'off';
+  process.env.OPEN_HANDOFF_RUNTIME_UPDATE = 'off';
   assert.deepEqual(effectivePolicy(), { update: 'off', source: 'machine' });
 });
 
@@ -184,7 +184,7 @@ test('updates are refused when off for the computer, before any request', async 
 test('package metadata sent gzip-encoded (as registry.npmmirror.com does) is read whole', async () => {
   const { createServer } = await import('node:http');
   const { gzipSync } = await import('node:zlib');
-  const packument = JSON.stringify({ name: '@openartifactsai/cli', 'dist-tags': { latest: '9.9.9' }, versions: { '9.9.9': { name: '@openartifactsai/cli', version: '9.9.9', description: 'x'.repeat(20_000) } } });
+  const packument = JSON.stringify({ name: '@openhandoff/cli', 'dist-tags': { latest: '9.9.9' }, versions: { '9.9.9': { name: '@openhandoff/cli', version: '9.9.9', description: 'x'.repeat(20_000) } } });
   const body = gzipSync(packument);
   const server = createServer((_req, res) => {
     // content-length is the encoded size, smaller than what fetch hands back once decoded.
@@ -201,21 +201,21 @@ test('package metadata sent gzip-encoded (as registry.npmmirror.com does) is rea
   }
 });
 
-test('the registry: OPEN_ARTIFACTS_REGISTRY, settings, npm config; https only off loopback', async () => {
-  const saved = process.env.OPEN_ARTIFACTS_REGISTRY;
-  delete process.env.OPEN_ARTIFACTS_REGISTRY;
+test('the registry: OPEN_HANDOFF_REGISTRY, settings, npm config; https only off loopback', async () => {
+  const saved = process.env.OPEN_HANDOFF_REGISTRY;
+  delete process.env.OPEN_HANDOFF_REGISTRY;
   try {
     assert.equal(registryUrl({ NPM_CONFIG_USERCONFIG: '/nonexistent' }), 'https://registry.npmjs.org/');
     assert.equal(registryUrl({ npm_config_registry: 'https://mirror.example/npm', NPM_CONFIG_USERCONFIG: '/nonexistent' }), 'https://mirror.example/npm/');
-    const rc = join(tempDir('open-artifacts-npmrc-'), '.npmrc');
-    writeFileSync(rc, 'registry=https://a.example/\n@openartifactsai:registry=https://b.example/\n');
+    const rc = join(tempDir('open-handoff-npmrc-'), '.npmrc');
+    writeFileSync(rc, 'registry=https://a.example/\n@openhandoff:registry=https://b.example/\n');
     assert.equal(registryUrl({ NPM_CONFIG_USERCONFIG: rc }), 'https://b.example/');
     saveRuntimeSettings({ registry: 'https://c.example' });
     assert.equal(registryUrl({ NPM_CONFIG_USERCONFIG: rc }), 'https://c.example/');
-    process.env.OPEN_ARTIFACTS_REGISTRY = 'http://registry.example/';
+    process.env.OPEN_HANDOFF_REGISTRY = 'http://registry.example/';
     await assert.rejects(updateRuntime({ own: ownRuntime() }), /only over https/);
   } finally {
-    process.env.OPEN_ARTIFACTS_REGISTRY = saved;
+    process.env.OPEN_HANDOFF_REGISTRY = saved;
   }
 });
 
@@ -304,9 +304,9 @@ test('runtime update and pin are the person\'s; status is not', async () => {
   };
   const refused = await run(['update'], { CLAUDECODE: '1' });
   assert.notEqual(refused.status, 0);
-  assert.match(refused.stderr, /Updating the Open Artifacts runtime is the person's decision/);
+  assert.match(refused.stderr, /Updating the Open Handoff runtime is the person's decision/);
   assert.deepEqual(installed(), []);
-  assert.match((await run(['pin', '^99'], { CODEX_THREAD_ID: 't' })).stderr, /Pinning the Open Artifacts runtime/);
+  assert.match((await run(['pin', '^99'], { CODEX_THREAD_ID: 't' })).stderr, /Pinning the Open Handoff runtime/);
 
   const pinned = await run(['pin', '~99.1']);
   assert.equal(pinned.status, 0, pinned.stderr);
@@ -328,8 +328,8 @@ test('runtime update and pin are the person\'s; status is not', async () => {
 
 test('the update event skips bundled adapters; a host may not update under the person\'s bundled or the machine switch', async () => {
   const reg = await serve({ version: '99.1.0', tarball: runtimeTarball('99.1.0') });
-  const a = makeRuntime(tempDir('open-artifacts-rt-a-'), '1.0.0');
-  const b = makeRuntime(tempDir('open-artifacts-rt-b-'), '1.0.0');
+  const a = makeRuntime(tempDir('open-handoff-rt-a-'), '1.0.0');
+  const b = makeRuntime(tempDir('open-handoff-rt-b-'), '1.0.0');
   writeFileSync(join(TEST_HOME, 'runtimes.json'), JSON.stringify({ runtimes: [{ dir: a, version: '1.0.0', update: 'prompt', harness: 'claude-code' }, { dir: b, version: '1.0.0', update: 'bundled', harness: 'dsh' }] }));
   const events: RuntimeUpdateEvent[] = [];
   const skipped: string[][] = [];
@@ -364,7 +364,7 @@ test('runtime policy is the person\'s; their update works under bundled; errors 
   const shown = await run(['policy']);
   assert.equal(shown.status, 0, shown.stderr);
   assert.match(shown.stdout, /prompt \(default/);
-  assert.match((await run(['policy', 'auto'], { CLAUDECODE: '1' })).stderr, /Changing the Open Artifacts runtime update policy is the person's decision/);
+  assert.match((await run(['policy', 'auto'], { CLAUDECODE: '1' })).stderr, /Changing the Open Handoff runtime update policy is the person's decision/);
   assert.equal(settings(), undefined);
   assert.notEqual((await run(['policy', 'sometimes'])).status, 0);
 

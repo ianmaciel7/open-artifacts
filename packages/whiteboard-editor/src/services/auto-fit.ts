@@ -15,7 +15,7 @@
  * still settling its size ends up fitted to the size it settles on.
  */
 
-import { elementBounds, unionBounds, type Box } from '@openartifactsai/whiteboard-core';
+import { elementBounds, unionBounds, type Box } from '@openhandoff/whiteboard-core';
 import { fitRect } from '../lib/camera.ts';
 import { COMPACT_ZOOM, compactCamera, isCompactScreen } from '../lib/compact-view.ts';
 import { claimFrame } from '../collab/claim-frames.ts';

@@ -1,6 +1,6 @@
 /** Which slide stands for the deck in its cover picture. */
 
-import type { Slide } from '@openartifactsai/slides-core';
+import type { Slide } from '@openhandoff/slides-core';
 import { withoutScenes } from './without-scenes.ts';
 
 const showsSomething = (slide: Slide | null): slide is Slide => slide !== null && withoutScenes(slide).children.length > 0;

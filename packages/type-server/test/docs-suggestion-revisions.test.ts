@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { blocksToMarkdown, committed, proposalIds, suggestionAsOf } from '@openartifactsai/docs-core';
+import { blocksToMarkdown, committed, proposalIds, suggestionAsOf } from '@openhandoff/docs-core';
 import { birth, runCall } from '../src/docs/calls.ts';
 import { docDirOf, DocStore } from '../src/docs/store.ts';
 

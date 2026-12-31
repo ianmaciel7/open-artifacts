@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
 

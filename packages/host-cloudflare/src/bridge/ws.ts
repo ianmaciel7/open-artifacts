@@ -8,7 +8,7 @@
  * while it attaches, and {@link DeferredSocket.accept} hands it to the pair's server end.
  */
 import { Buffer } from 'node:buffer';
-import type { HostedSocket } from '@openartifactsai/type-server';
+import type { HostedSocket } from '@openhandoff/type-server';
 
 export type { HostedSocket };
 

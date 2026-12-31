@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { artifactUrl, type DaemonState, type LibraryEvent, type SessionRef, type TypeApiPresence } from '@openartifactsai/protocol';
+import { artifactUrl, type DaemonState, type LibraryEvent, type SessionRef, type TypeApiPresence } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, takeOverPrompt, type Daemon } from '../src/daemon.ts';
 import { RequestLedger, type LedgerEntry } from '../src/requests.ts';
@@ -140,15 +140,15 @@ test("what the person typed in an editor is kept with its reply; a button's requ
 
 let daemon: Daemon;
 let state: DaemonState;
-const workspace = tempDir('open-artifacts-requests-ws-');
+const workspace = tempDir('open-handoff-requests-ws-');
 const events: LibraryEvent[] = [];
 const stop = new AbortController();
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
-  const response = await fetch(`${state.url}/api/open-artifacts.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
+  const response = await fetch(`${state.url}/api/open-handoff.events`, { headers: { authorization: `Bearer ${state.token}` }, signal: stop.signal });
   void (async () => {
     const decoder = new TextDecoder();
     let buffer = '';
@@ -176,7 +176,7 @@ after(async () => {
 const session = (name: string, harness = 'ledger-app'): SessionRef => ({ harness, session: name, workspace });
 
 async function ask(id: string, text: string, userText?: string): Promise<{ via: string; id: string }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
     body: JSON.stringify({ id, text, userText }),
@@ -186,7 +186,7 @@ async function ask(id: string, text: string, userText?: string): Promise<{ via: 
 }
 
 async function presence(id: string): Promise<TypeApiPresence> {
-  const response = await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } });
+  const response = await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('design')}` } });
   return (await response.json()) as TypeApiPresence;
 }
 
@@ -213,7 +213,7 @@ test('a hand-over keeps only the brief in Ask history, and the full prompt still
 
 /** A request as an editor of `type` sends it, through its type server. */
 async function askInEditor(id: string, type: string, request: Record<string, unknown>): Promise<string> {
-  const response = await fetch(`${state.url}/api/open-artifacts.type.wake`, {
+  const response = await fetch(`${state.url}/api/open-handoff.type.wake`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${daemon.typeToken(type)}` },
     body: JSON.stringify({ id, ...request }),
@@ -310,7 +310,7 @@ test('a session known by its hooks: the hook that runs when the agent stops, wit
   const owner = session('hooked', 'ledger-hooks');
   const record = daemon.store.create({ root: join(workspace, `r-${++n}`), type: 'design', owner, title: 'Hooked' });
   const hook = async (event: string): Promise<string[]> => {
-    const response = await fetch(`${state.url}/api/open-artifacts.hook`, {
+    const response = await fetch(`${state.url}/api/open-handoff.hook`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
       body: JSON.stringify({ event, harness: owner.harness, session: owner.session, workspace, pids: [] }),

@@ -1,4 +1,4 @@
-import { elementKind, isTextEditable, type HtmlElement } from '@openartifactsai/dc';
+import { elementKind, isTextEditable, type HtmlElement } from '@openhandoff/dc';
 import { uiText } from '../i18n/locale.ts';
 
 /** Names shared by the text style button and the artboard presets in Properties. */

@@ -1,5 +1,5 @@
 // The suites open nothing on the screen of the person who runs them, and neither does the product when it is told not
-// to (OPEN_ARTIFACTS_BROWSER=none). Every path that opens a page in the computer's browser is run with the system's
+// to (OPEN_HANDOFF_BROWSER=none). Every path that opens a page in the computer's browser is run with the system's
 // opener stood in for (lib/opener/, first on PATH), which writes down what it was asked to open. No browser. Not on
 // Windows, whose opener is part of cmd. Needs `npm run build`; skipped, and says why, otherwise.
 //
@@ -22,7 +22,7 @@ import { OPENER_DIR, openedLinks } from './lib/no-browser.mjs';
 import { writeNoteType } from './lib/sample-pages.mjs';
 import { e2eRoot, install, removeTmp, repoRoot, skipFor, tmpDir, typePath } from './lib/target.mjs';
 
-const LAUNCHER = path.join(repoRoot, 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs');
+const LAUNCHER = path.join(repoRoot, 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs');
 const OPENER = process.platform === 'darwin' ? 'open' : 'xdg-open';
 const T = { timeout: 120000 };
 const skip = process.platform === 'win32' ? 'nothing can stand in for the opener of Windows' : skipFor('docs');
@@ -61,7 +61,7 @@ describe('nothing opens on the person\u2019s screen', { skip }, () => {
   });
 
   /**
-   * Opens a page by each of the three, on a daemon of its own with OPEN_ARTIFACTS_BROWSER set to `browser`: what each
+   * Opens a page by each of the three, on a daemon of its own with OPEN_HANDOFF_BROWSER set to `browser`: what each
    * answered, the page each was for, and `opened`, what the opener is asked for from then on.
    */
   async function openAll(name, browser) {
@@ -76,27 +76,27 @@ describe('nothing opens on the person\u2019s screen', { skip }, () => {
       // A screen, on Linux, where a computer without one opens nothing anyway.
       DISPLAY: ':0',
       HOME: root,
-      OPEN_ARTIFACTS_HOME: home,
-      OPEN_ARTIFACTS_USER_TYPES: ctx.types,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
-      OPEN_ARTIFACTS_PORT: String(await freePort()),
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_BROWSER: browser,
+      OPEN_HANDOFF_HOME: home,
+      OPEN_HANDOFF_USER_TYPES: ctx.types,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'),
+      OPEN_HANDOFF_PORT: String(await freePort()),
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_BROWSER: browser,
       OA_E2E_OPENED: log,
     };
-    const as = (harness, args) => run(LAUNCHER, args, { cwd: workspace, env: { ...env, OPEN_ARTIFACTS_HARNESS: harness, OPEN_ARTIFACTS_SESSION: 'quiet-1' }, timeout: 60000 });
+    const as = (harness, args) => run(LAUNCHER, args, { cwd: workspace, env: { ...env, OPEN_HANDOFF_HARNESS: harness, OPEN_HANDOFF_SESSION: 'quiet-1' }, timeout: 60000 });
     const answer = async (harness, args) => {
       const r = await as(harness, args);
       assert.equal(r.code, 0, `${args.join(' ')}: ${r.stderr || r.stdout}`);
       return r.json;
     };
-    const make = (harness, title) => answer(harness, ['artifact', JSON.stringify({ action: 'publish', type_url: 'open-artifacts://type/note', title, open: 'never' })]);
+    const make = (harness, title) => answer(harness, ['artifact', JSON.stringify({ action: 'publish', type_url: 'open-handoff://type/note', title, open: 'never' })]);
     const byTool = await make('claude-code', 'Opened by the tool');
     const byFlag = await make('my-app', 'Opened by the flag');
     assert.deepEqual(openedLinks(log), [], 'making them opened nothing');
     const tool = await answer('claude-code', ['artifact', JSON.stringify({ action: 'open', url: byTool.url })]);
     const flag = await answer('my-app', ['open', byFlag.url, '--browser']);
-    const type = await cli(ctx.docs.dir, { HOME: root, OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'type-servers'), OPEN_ARTIFACTS_BROWSER: browser }).run(['open', path.join(root, 'doc'), '--type', 'docs', '--browser'], { env: { DISPLAY: ':0', OA_E2E_OPENED: log } });
+    const type = await cli(ctx.docs.dir, { HOME: root, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'type-servers'), OPEN_HANDOFF_BROWSER: browser }).run(['open', path.join(root, 'doc'), '--type', 'docs', '--browser'], { env: { DISPLAY: ':0', OA_E2E_OPENED: log } });
     assert.equal(type.code, 0, type.stderr);
     return { tool, flag, link: type.stdout.trim(), views: [byTool.view_url, byFlag.view_url], env, opened: () => openedLinks(log) };
   }
@@ -110,7 +110,7 @@ describe('nothing opens on the person\u2019s screen', { skip }, () => {
     assert.deepEqual(opened().sort(), [...views, link].sort());
   });
 
-  it('(b) with OPEN_ARTIFACTS_BROWSER=none none does, and each gives the link', T, async () => {
+  it('(b) with OPEN_HANDOFF_BROWSER=none none does, and each gives the link', T, async () => {
     const { tool, flag, link, views, env, opened } = await openAll('off', 'none');
     const next = 'Give the person this link to open it in a browser.';
     assert.deepEqual(tool, { opened: false, view_url: views[0], next });
@@ -131,11 +131,11 @@ describe('nothing opens on the person\u2019s screen', { skip }, () => {
       import { it } from 'node:test';
       import ${lib('target.mjs')};
       it('passes', () => {
-        assert.deepEqual([process.env.OPEN_ARTIFACTS_BROWSER, process.env.OPEN_ARTIFACTS_DESKTOP_LAUNCH], ['none', 'off']);
+        assert.deepEqual([process.env.OPEN_HANDOFF_BROWSER, process.env.OPEN_HANDOFF_DESKTOP_LAUNCH], ['none', 'off']);
         ${link ? `assert.equal(spawnSync(${JSON.stringify(OPENER)}, [${JSON.stringify(link)}]).status, 0);` : ''}
       });
     `);
-    const env = { ...process.env, OPEN_ARTIFACTS_BROWSER: '', OPEN_ARTIFACTS_DESKTOP_LAUNCH: '' };
+    const env = { ...process.env, OPEN_HANDOFF_BROWSER: '', OPEN_HANDOFF_DESKTOP_LAUNCH: '' };
     for (const name of ['OA_E2E_OPENED', 'NODE_TEST_CONTEXT']) delete env[name];
     const start = () => spawnSync(process.execPath, [suite], { env, encoding: 'utf8', timeout: 60000 });
     write(null);

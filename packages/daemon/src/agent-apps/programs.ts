@@ -2,7 +2,7 @@
  * Finding an agent app's command line, and `node`, the way a person's terminal would: an app started from the Finder
  * does not get the terminal's PATH. In order, the first that exists:
  *
- *   1. `OPEN_ARTIFACTS_<PROGRAM>_BIN` (as the profiles' `generate.command` already read: CLAUDE, CODEX, COPILOT, …);
+ *   1. `OPEN_HANDOFF_<PROGRAM>_BIN` (as the profiles' `generate.command` already read: CLAUDE, CODEX, COPILOT, …);
  *   2. this process's PATH;
  *   3. the login shell's PATH (not on Windows; read at most once, `context.ts`);
  *   4. the usual places: /opt/homebrew/bin, /usr/local/bin, ~/.local/bin, ~/.bun/bin, ~/.npm-global/bin, and the app's
@@ -20,15 +20,15 @@
  */
 
 import { posix, win32 } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
+import { compareVersions } from '@openhandoff/harness-kit';
 import { shellWord } from '../paths.ts';
 import type { AgentsContext } from './context.ts';
 
 /** The oldest Node.js the plugins run on. */
 export const NODE_MIN = '22.18.0';
 
-/** The variable that names a program's path (`claude` → `OPEN_ARTIFACTS_CLAUDE_BIN`). */
-export const programVariable = (program: string): string => `OPEN_ARTIFACTS_${program.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_BIN`;
+/** The variable that names a program's path (`claude` → `OPEN_HANDOFF_CLAUDE_BIN`). */
+export const programVariable = (program: string): string => `OPEN_HANDOFF_${program.toUpperCase().replace(/[^A-Z0-9]/g, '_')}_BIN`;
 
 /**
  * A variable of the context's environment. On Windows its name in any case, as Windows reads it: a copy of the

@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { readPx, type EmbedNode } from '@openartifactsai/slides-core';
+import { readPx, type EmbedNode } from '@openhandoff/slides-core';
 import { mountFrameStill } from '../render/embed-still.ts';
 import { uiText } from '../i18n/locale.ts';
 import { drawCodeFrameStill, startCodeFrame, type CodeFrameHandle } from './host.ts';
@@ -42,7 +42,7 @@ export function CodeStage({ node, slideId, sceneJs, mode, style, frameProps, not
     setFlashed(false);
     const holder = hostRef.current;
     if (!stillOnly || !holder) return;
-    const slideRoot = holder.closest<HTMLElement>('.open-artifacts-slide');
+    const slideRoot = holder.closest<HTMLElement>('.open-handoff-slide');
     const capture = drawCodeFrameStill({
       width, height, sceneJs, html: node.html, slideId, time: 0, boxes: measureSlideWordBoxes(slideRoot), notes,
     });
@@ -57,7 +57,7 @@ export function CodeStage({ node, slideId, sceneJs, mode, style, frameProps, not
     const canvas = surface.ownerDocument.createElement('canvas');
     canvas.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none';
     surface.append(canvas);
-    const slideRoot = hostRef.current?.closest<HTMLElement>('.open-artifacts-slide') ?? null;
+    const slideRoot = hostRef.current?.closest<HTMLElement>('.open-handoff-slide') ?? null;
     const boxes = measureSlideWordBoxes(slideRoot);
     const apply = poseController(slideRoot, boxes);
     const displayed = { boxes, t: 0 };

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { Button, Dialog, cn } from '@openartifactsai/ui';
+import { Button, Dialog, cn } from '@openhandoff/ui';
 import { DISCARD_LABEL, KEEP_EDITING_LABEL } from '../drafts/words.ts';
 import { holdLeaveLosesWork } from '../sync/index.ts';
 import { discardChangesQuestion } from './words.ts';

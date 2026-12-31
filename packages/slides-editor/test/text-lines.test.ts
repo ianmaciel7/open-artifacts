@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ListNode, Run, StyleMap, TableCell, TextBoxNode } from '@openartifactsai/slides-core';
+import type { ListNode, Run, StyleMap, TableCell, TextBoxNode } from '@openhandoff/slides-core';
 import {
   boxBlocks,
   cellBoxStyle,
@@ -44,7 +44,7 @@ describe('the lines of a paragraph', () => {
       marginInlineEnd: '0px',
       textIndent: '12px',
       lineHeight: '1.4',
-      marginTop: 'calc(24px * var(--open-artifacts-fit, 1))',
+      marginTop: 'calc(24px * var(--open-handoff-fit, 1))',
     });
   });
 
@@ -99,11 +99,11 @@ describe('the lines of a paragraph', () => {
 describe('the items of a list', () => {
   it('draws the marker, its place and its font from the look', () => {
     assert.deepEqual(listItemStyle({ type: 'decimal-paren', inside: true, color: '#00ff00', font: { size: 0.75 } }, 12), {
-      '--open-artifacts-marker-size': '0.75em',
-      '--open-artifacts-marker-gap': 'initial',
-      '--open-artifacts-marker-face': 'initial',
-      '--open-artifacts-marker': '#00ff00',
-      paddingTop: 'calc(12px * var(--open-artifacts-fit, 1))',
+      '--open-handoff-marker-size': '0.75em',
+      '--open-handoff-marker-gap': 'initial',
+      '--open-handoff-marker-face': 'initial',
+      '--open-handoff-marker': '#00ff00',
+      paddingTop: 'calc(12px * var(--open-handoff-fit, 1))',
       listStyleType: 'decimal-paren',
       listStylePosition: 'inside',
     });
@@ -156,7 +156,7 @@ describe('the lines of a table cell', () => {
 
   it('colors a marker like the first words of its line', () => {
     const lines = cellLines({ ...cell(''), runs: [{ text: ' ' }, { text: 'Red', marks: { color: '#ff0000' } }] }, { 'list-style-type': 'disc' })!;
-    assert.equal((cellLineStyle(lines[0]!, 'left', false) as Record<string, unknown>)['--open-artifacts-marker'], '#ff0000');
+    assert.equal((cellLineStyle(lines[0]!, 'left', false) as Record<string, unknown>)['--open-handoff-marker'], '#ff0000');
   });
 
   it('keeps room for the markers on the side the words start from', () => {

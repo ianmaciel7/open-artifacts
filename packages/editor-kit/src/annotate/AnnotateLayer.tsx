@@ -5,7 +5,7 @@
  * middle of what shows).
  */
 
-import { isComposingKey } from '@openartifactsai/ui';
+import { isComposingKey } from '@openhandoff/ui';
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { CommentsLayer } from '../collab/cds/layer.tsx';
 import type { Camera } from '../collab/pins.ts';

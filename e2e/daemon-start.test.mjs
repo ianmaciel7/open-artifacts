@@ -4,7 +4,7 @@
 //  (a) On a new home.
 //  (b) After the daemon was killed outright: its lock and daemon.json are still there.
 //
-// The built command line (skills/open-artifacts/vendor), one process per app, each starting a daemon process of its own.
+// The built command line (skills/open-handoff/vendor), one process per app, each starting a daemon process of its own.
 // Left to themselves these come up some milliseconds apart, which hides two that both take the lock. So each daemon
 // waits right before it first writes the lock until all of them are there (GATE).
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 90000 };
 const APPS = 5;
-const built = path.join(repoRoot, 'skills', 'open-artifacts', 'vendor', 'open-artifacts.mjs');
+const built = path.join(repoRoot, 'skills', 'open-handoff', 'vendor', 'open-handoff.mjs');
 const GATE = `
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -47,9 +47,9 @@ if (skip) console.log(`# daemon-start: skipped: ${skip}`);
 describe('several apps start the daemon at the same moment', { skip }, () => {
   const root = tmpDir('daemon-start');
   const home = path.join(root, 'home');
-  const env = { ...process.env, HOME: root, OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_IDLE_MS: '0', OPEN_ARTIFACTS_PORT: '0' };
+  const env = { ...process.env, HOME: root, OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_IDLE_MS: '0', OPEN_HANDOFF_PORT: '0' };
   for (const name of Object.keys(env)) {
-    if (/^OPEN_ARTIFACTS?_(DAEMON_BIN|SHELL_DIR|HOME_DIR|BUILTIN_TYPES|EXTRA_TYPES|HARNESS_PROFILES|REMOTE|REMOTE_TOKEN|HARNESS|SESSION|APP_PID)$/.test(name)) delete env[name];
+    if (/^OPEN_HANDOFF?_(DAEMON_BIN|SHELL_DIR|HOME_DIR|BUILTIN_TYPES|EXTRA_TYPES|HARNESS_PROFILES|REMOTE|REMOTE_TOKEN|HARNESS|SESSION|APP_PID)$/.test(name)) delete env[name];
   }
   const gate = path.join(root, 'gate.mjs');
   fs.writeFileSync(gate, GATE);

@@ -1,5 +1,5 @@
 /**
- * Type packages: `open-artifacts types pack | install | uninstall | update`, and the `types.preview`,
+ * Type packages: `open-handoff types pack | install | uninstall | update`, and the `types.preview`,
  * `types.install`, `types.uninstall` and `types.update` routes of the home page.
  *
  * A package (`<id>-<version>.zip`; `.oatype` before 0.34) is a zip of one type folder, checked with `types check
@@ -7,7 +7,7 @@
  * address fetched once, or a folder of a GitHub repository, `marketplaces.ts`), checks every entry and the
  * manifest with the protocol's rules (`type-package.ts`) before a byte is written, unpacks it into a dot folder of the
  * installed root (which a scan skips) and renames it into place only once the unpacked folder passes the same rules
- * again. Where each installed type came from is in `<OPEN_ARTIFACTS_HOME>/types.json`.
+ * again. Where each installed type came from is in `<OPEN_HANDOFF_HOME>/types.json`.
  *
  * Nothing from a package is run in Node: the declaration is read as literal data, and no `entry.start` is ever
  * started for an installed type (`servers.ts`).
@@ -16,34 +16,9 @@
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
-import {
-  OpenArtifactsError,
-  TYPE_ID,
-  TYPE_PACKAGE_EXTENSION,
-  TYPE_PACKAGE_LIMITS,
-  builtinIntentWarnings,
-  isLoopbackHostName,
-  isTemplateManifest,
-  packageEntryProblems,
-  starterFolderOf,
-  templateBases,
-  packageFileName,
-  readStaticDeclaration,
-  type ArtifactTypeManifest,
-  type InstalledTypeEntry,
-  type InstalledTypesIndex,
-  type OpenArtifactsSettings,
-  type TypeCheckProblem,
-  type TypePackagePreview,
-  type TypeSourceKind,
-  type ArtifactRecord,
-  type SiteTypeStanding,
-  type TypesSiteType,
-  fetchCurrentOrLegacy,
-  hostTitle,
-} from '@openartifactsai/protocol';
-import { checkTypePackage, leftOutOfPackage, type CheckedTypePackage } from '@openartifactsai/server-sdk/type-package';
-import { moveIntoPlace, unpackZip, unpackZipFile, zipBytes, ZipRefusal, type ArchiveEntry, type CheckedZipFile } from '@openartifactsai/server-sdk/zip';
+import { OpenHandoffError, TYPE_ID, TYPE_PACKAGE_EXTENSION, TYPE_PACKAGE_LIMITS, builtinIntentWarnings, isLoopbackHostName, isTemplateManifest, packageEntryProblems, starterFolderOf, templateBases, packageFileName, readStaticDeclaration, type ArtifactTypeManifest, type InstalledTypeEntry, type InstalledTypesIndex, type OpenHandoffSettings, type TypeCheckProblem, type TypePackagePreview, type TypeSourceKind, type ArtifactRecord, type SiteTypeStanding, type TypesSiteType, hostTitle } from '@openhandoff/protocol';
+import { checkTypePackage, leftOutOfPackage, type CheckedTypePackage } from '@openhandoff/server-sdk/type-package';
+import { moveIntoPlace, unpackZip, unpackZipFile, zipBytes, ZipRefusal, type ArchiveEntry, type CheckedZipFile } from '@openhandoff/server-sdk/zip';
 import { bringsCode, currentHost, offeredStarters, refusalHere, templateHere } from './embedding-host.ts';
 import { hasSteps, instructionSteps, isInstructionFile, newSteps, toldSteps, type StepFile } from './instruction-steps.ts';
 import { withdrawnSentence, withdrawnVersion } from './official-list.ts';
@@ -65,7 +40,7 @@ const MAX_REDIRECTS = 5;
 
 // ---- the index ------------------------------------------------------------------------------------------------------
 
-/** `<OPEN_ARTIFACTS_HOME>/types.json`, or an empty one. */
+/** `<OPEN_HANDOFF_HOME>/types.json`, or an empty one. */
 export function installedIndex(): InstalledTypesIndex {
   const read = readJson<Partial<InstalledTypesIndex> | null>(files.typesIndex(), null);
   const types: Record<string, InstalledTypeEntry> = {};
@@ -122,11 +97,11 @@ export interface PackedType {
  * Packs a type folder in memory after the sharing checks (`types check --for-share`; any error refuses it): what
  * `types pack` writes and `types publish` sends to a site.
  */
-export async function packTypeBytes(dir: string, o: { settings: OpenArtifactsSettings; registry: TypeRegistry; workspace?: string | null }): Promise<PackedType> {
+export async function packTypeBytes(dir: string, o: { settings: OpenHandoffSettings; registry: TypeRegistry; workspace?: string | null }): Promise<PackedType> {
   const check = checkType(dir, { settings: o.settings, registry: o.registry, workspace: o.workspace ?? null, forShare: true });
   if (!check.ok) {
-    throw new OpenArtifactsError('invalid_argument', `${check.id} is not ready to share:\n${check.errors.map((e) => `  - ${e.message}`).join('\n')}`, {
-      fix: `Fix what open-artifacts types check ${dir} --for-share lists, then pack it again.`,
+    throw new OpenHandoffError('invalid_argument', `${check.id} is not ready to share:\n${check.errors.map((e) => `  - ${e.message}`).join('\n')}`, {
+      fix: `Fix what open-handoff types check ${dir} --for-share lists, then pack it again.`,
     });
   }
   const manifest = JSON.parse(readFileSync(join(dir, 'artifact-type.json'), 'utf8')) as ArtifactTypeManifest;
@@ -147,7 +122,7 @@ export async function packTypeBytes(dir: string, o: { settings: OpenArtifactsSet
  * `types pack <dir> [--out]`: checks the folder for sharing ({@link packTypeBytes}) and writes `<id>-<version>.zip`
  * to `out` (a file, or a folder to put it in; default the working directory).
  */
-export async function packType(dir: string, o: { settings: OpenArtifactsSettings; registry: TypeRegistry; workspace?: string | null; out?: string; cwd?: string }): Promise<PackResult> {
+export async function packType(dir: string, o: { settings: OpenHandoffSettings; registry: TypeRegistry; workspace?: string | null; out?: string; cwd?: string }): Promise<PackResult> {
   const packed = await packTypeBytes(dir, o);
   const cwd = o.cwd ?? process.cwd();
   const where = o.out ? resolve(cwd, o.out) : cwd;
@@ -165,11 +140,11 @@ export interface ReadPackage {
   files: CheckedZipFile[];
 }
 
-const refuse = (message: string, fix?: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', message, fix ? { fix } : undefined);
+const refuse = (message: string, fix?: string): OpenHandoffError => new OpenHandoffError('invalid_argument', message, fix ? { fix } : undefined);
 const listed = (problems: TypeCheckProblem[]): string => problems.map((p) => `  - ${p.message}`).join('\n');
 
 /**
- * Why the app that carries Open Artifacts here does not offer a package, or null: every way a type gets installed reads
+ * Why the app that carries Open Handoff here does not offer a package, or null: every way a type gets installed reads
  * its package here, so no address, file or marketplace passes by what the app said.
  */
 async function packageRefusal(bytes: Uint8Array, pkg: CheckedTypePackage, entry: string | null): Promise<string | null> {
@@ -210,18 +185,18 @@ export async function readTypePackage(bytes: Uint8Array, source: string, o: { as
   const pkg = await checkTypePackage(bytes, source, { as: o.as ?? null, lenient: true });
   const { id, uid } = pkg;
   const refused = await packageRefusal(bytes, pkg, o.entry ?? null);
-  if (refused) throw new OpenArtifactsError('unsupported', refused, { status: 403 });
+  if (refused) throw new OpenHandoffError('unsupported', refused, { status: 403 });
   const warnings: string[] = [];
   if (pkg.skipped.length) warnings.push(`Left out (a type to share never holds them): ${shortList(pkg.skipped)}.`);
   const known = installedEntry(id);
   if (known && known.uid !== uid) {
-    throw new OpenArtifactsError('conflict', `An installed type ${id} is another type (uid ${known.uid}, from ${known.source}); this package's uid is ${uid}.`, {
-      fix: `Install it under another id: open-artifacts types install ${source} --as <id>.`,
+    throw new OpenHandoffError('conflict', `An installed type ${id} is another type (uid ${known.uid}, from ${known.source}); this package's uid is ${uid}.`, {
+      fix: `Install it under another id: open-handoff types install ${source} --as <id>.`,
     });
   }
   const folder = join(files.installedTypes(), id);
   if (!known && existsSync(folder)) {
-    throw new OpenArtifactsError('conflict', `${folder} exists but is not in ${files.typesIndex()}: it was not installed by open-artifacts types install.`, {
+    throw new OpenHandoffError('conflict', `${folder} exists but is not in ${files.typesIndex()}: it was not installed by open-handoff types install.`, {
       fix: `Move that folder away, or install this one under another id with --as <id>.`,
     });
   }
@@ -251,7 +226,7 @@ export async function readTypePackage(bytes: Uint8Array, source: string, o: { as
   };
   const digest = await packageDigest(bytes, pkg.files);
   const withdrawn = withdrawnVersion(uid, digest);
-  if (withdrawn) throw new OpenArtifactsError('unsupported', withdrawnSentence(withdrawn, id), { status: 403 });
+  if (withdrawn) throw new OpenHandoffError('unsupported', withdrawnSentence(withdrawn, id), { status: 403 });
   return {
     preview: {
       id,
@@ -380,25 +355,25 @@ export async function fetchTypePackageAnswer(address: string, o: { timeoutMs?: n
   const scheme = url.protocol;
   try {
     for (let hop = 0; ; hop++) {
-      // A site from before the rename answers `/api/open-artifact.types.package` only: tried after a 404 there.
-      const response = await fetchCurrentOrLegacy(fetch, url.href, { redirect: 'manual', credentials: 'omit', signal, headers: { accept: 'application/zip, application/octet-stream' } }, {});
+      // A site from before the rename answers `/api/open-handoff.types.package` only: tried after a 404 there.
+      const response = await fetch(url.href, { redirect: 'manual', credentials: 'omit', signal, headers: { accept: 'application/zip, application/octet-stream' } });
       if (response.status >= 300 && response.status < 400) {
         void response.body?.cancel().catch(() => undefined);
         const location = response.headers.get('location');
-        if (!location || hop >= MAX_REDIRECTS) throw new OpenArtifactsError('download_failed', `${address} answered with a redirect (${response.status}) that is not followed.`);
+        if (!location || hop >= MAX_REDIRECTS) throw new OpenHandoffError('download_failed', `${address} answered with a redirect (${response.status}) that is not followed.`);
         const next = allowedUrl(new URL(location, url).href);
-        if (next.protocol !== scheme) throw new OpenArtifactsError('redirected', `${address} redirects to ${next.protocol}//: a package is fetched with the scheme it was asked for.`);
+        if (next.protocol !== scheme) throw new OpenHandoffError('redirected', `${address} redirects to ${next.protocol}//: a package is fetched with the scheme it was asked for.`);
         url = next;
         continue;
       }
       if (!response.ok) {
         void response.body?.cancel().catch(() => undefined);
-        throw new OpenArtifactsError('download_failed', `${address} answered ${response.status}.`, { status: response.status });
+        throw new OpenHandoffError('download_failed', `${address} answered ${response.status}.`, { status: response.status });
       }
       const declared = Number(response.headers.get('content-length'));
       if (Number.isFinite(declared) && declared > max) {
         void response.body?.cancel().catch(() => undefined);
-        throw new OpenArtifactsError('too_large', `${address} is ${declared} bytes, more than a type package may be (${max}).`);
+        throw new OpenHandoffError('too_large', `${address} is ${declared} bytes, more than a type package may be (${max}).`);
       }
       if (!response.body) return { bytes: new Uint8Array(), headers: response.headers };
       const reader = response.body.getReader();
@@ -410,17 +385,17 @@ export async function fetchTypePackageAnswer(address: string, o: { timeoutMs?: n
         size += value.byteLength;
         if (size > max) {
           void reader.cancel().catch(() => undefined);
-          throw new OpenArtifactsError('too_large', `${address} sent more than a type package may be (${max} bytes).`);
+          throw new OpenHandoffError('too_large', `${address} sent more than a type package may be (${max} bytes).`);
         }
         chunks.push(value);
       }
       return { bytes: Buffer.concat(chunks), headers: response.headers };
     }
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw error;
+    if (error instanceof OpenHandoffError) throw error;
     const name = (error as Error)?.name;
-    if (name === 'TimeoutError' || name === 'AbortError') throw new OpenArtifactsError('timeout', `${address} did not send the package within ${(o.timeoutMs ?? PACKAGE_DOWNLOAD_MS) / 1000} s.`);
-    throw new OpenArtifactsError('download_failed', `${address} could not be fetched (${(error as Error)?.message ?? error}).`);
+    if (name === 'TimeoutError' || name === 'AbortError') throw new OpenHandoffError('timeout', `${address} did not send the package within ${(o.timeoutMs ?? PACKAGE_DOWNLOAD_MS) / 1000} s.`);
+    throw new OpenHandoffError('download_failed', `${address} could not be fetched (${(error as Error)?.message ?? error}).`);
   }
 }
 
@@ -451,11 +426,11 @@ export async function loadTypePackage(target: string, cwd = process.cwd()): Prom
   try {
     st = statSync(file);
   } catch {
-    throw new OpenArtifactsError('not_found', `${file} is not there.`);
+    throw new OpenHandoffError('not_found', `${file} is not there.`);
   }
   if (st.isDirectory()) return { bytes: await folderPackageBytes(file), source: file };
   if (!st.isFile()) throw refuse(`${file} is not a file or a folder.`);
-  if (st.size > PACKAGE_DOWNLOAD_MAX) throw new OpenArtifactsError('too_large', `${file} is ${st.size} bytes, more than a type package may be.`);
+  if (st.size > PACKAGE_DOWNLOAD_MAX) throw new OpenHandoffError('too_large', `${file} is ${st.size} bytes, more than a type package may be.`);
   return { bytes: readFileSync(file), source: file };
 }
 
@@ -466,7 +441,7 @@ export async function loadTypePackage(target: string, cwd = process.cwd()): Prom
  */
 export async function folderPackageBytes(dir: string): Promise<Uint8Array> {
   if (!existsSync(join(dir, 'artifact-type.json'))) {
-    throw new OpenArtifactsError('not_found', `${dir} has no artifact-type.json: it is not a type's folder.`, { fix: 'Give the folder that holds artifact-type.json, or the .zip.' });
+    throw new OpenHandoffError('not_found', `${dir} has no artifact-type.json: it is not a type's folder.`, { fix: 'Give the folder that holds artifact-type.json, or the .zip.' });
   }
   const top = basename(resolve(dir)).replace(/^\.+/, '') || 'package';
   const entries: ArchiveEntry[] = [];
@@ -475,8 +450,8 @@ export async function folderPackageBytes(dir: string): Promise<Uint8Array> {
     if (e.kind === 'dir' || leftOutOfPackage(e.path)) continue;
     if (e.kind !== 'file') throw refuse(`${join(dir, e.path)} is a link or not a plain file: a type to share has plain files only.`);
     total += e.size;
-    if (entries.length >= TYPE_PACKAGE_LIMITS.files) throw new OpenArtifactsError('too_large', `${dir} holds more than ${TYPE_PACKAGE_LIMITS.files} files.`);
-    if (total > TYPE_PACKAGE_LIMITS.totalBytes) throw new OpenArtifactsError('too_large', `${dir} is more than ${TYPE_PACKAGE_LIMITS.totalBytes} bytes.`);
+    if (entries.length >= TYPE_PACKAGE_LIMITS.files) throw new OpenHandoffError('too_large', `${dir} holds more than ${TYPE_PACKAGE_LIMITS.files} files.`);
+    if (total > TYPE_PACKAGE_LIMITS.totalBytes) throw new OpenHandoffError('too_large', `${dir} is more than ${TYPE_PACKAGE_LIMITS.totalBytes} bytes.`);
     const file = join(dir, ...e.path.split('/'));
     const st = statSync(file);
     entries.push({ name: `${top}/${e.path}`, file, size: st.size, mode: 0o644, mtime: st.mtime });
@@ -536,8 +511,8 @@ export interface InstallResult extends InstalledTypeEntry {
 export async function installTypePackage(pkg: ReadPackage, o: { expectUid?: string; marketplace?: InstalledTypeEntry['marketplace'] } = {}): Promise<InstallResult> {
   const { preview } = pkg;
   if (o.expectUid && o.expectUid !== preview.uid) {
-    throw new OpenArtifactsError('type_mismatch', `${preview.source} is now another type (uid ${preview.uid}, not ${o.expectUid}): it is not installed over ${preview.id}.`, {
-      fix: `Install it under another id: open-artifacts types install ${preview.source} --as <id>.`,
+    throw new OpenHandoffError('type_mismatch', `${preview.source} is now another type (uid ${preview.uid}, not ${o.expectUid}): it is not installed over ${preview.id}.`, {
+      fix: `Install it under another id: open-handoff types install ${preview.source} --as <id>.`,
     });
   }
   const root = ensureDir(files.installedTypes());
@@ -553,17 +528,17 @@ export async function installTypePackage(pkg: ReadPackage, o: { expectUid?: stri
       TYPE_PACKAGE_LIMITS.totalBytes,
     );
   } catch (error) {
-    if (error instanceof ZipRefusal) throw new OpenArtifactsError(error.code === 'too_large' ? 'too_large' : 'bad_archive', `${preview.source}: ${error.message}`);
+    if (error instanceof ZipRefusal) throw new OpenHandoffError(error.code === 'too_large' ? 'too_large' : 'bad_archive', `${preview.source}: ${error.message}`);
     throw error;
   }
   const { temp } = unpacked;
   let aside: string | null = null;
   try {
     const again = packageEntryProblems(packageFolderEntries(temp));
-    if (again.length) throw new OpenArtifactsError('bad_archive', `${preview.source} did not unpack as it declared:\n${listed(again)}`);
+    if (again.length) throw new OpenHandoffError('bad_archive', `${preview.source} did not unpack as it declared:\n${listed(again)}`);
     const known = installedEntry(preview.id);
     if (existsSync(dest)) {
-      if (!known || known.uid !== preview.uid) throw new OpenArtifactsError('conflict', `${dest} exists and is not an install of this type.`);
+      if (!known || known.uid !== preview.uid) throw new OpenHandoffError('conflict', `${dest} exists and is not an install of this type.`);
       aside = join(root, `.${preview.id}.${Date.now().toString(36)}.old`);
       renameSync(dest, aside);
     }
@@ -598,7 +573,7 @@ export function uninstallType(id: string): { id: string; dir: string; removed: t
   const index = installedIndex();
   const dir = join(files.installedTypes(), id);
   if (!Object.hasOwn(index.types, id)) {
-    throw new OpenArtifactsError('not_found', `${id} is not an installed type.`, { fix: 'open-artifacts types list shows each type with its source; only installed ones are uninstalled.' });
+    throw new OpenHandoffError('not_found', `${id} is not an installed type.`, { fix: 'open-handoff types list shows each type with its source; only installed ones are uninstalled.' });
   }
   if (existsSync(dir)) {
     // Out of the root first (one rename), so a scan never sees half a folder.
@@ -624,7 +599,7 @@ export function removeOwnType(registry: Pick<TypeRegistry, 'roots' | 'list'>, id
   const root = registry.roots(null).find((r) => r.scope === 'user')?.root;
   const own = registry.list(null, { includeShadowed: true }).find((t) => t.id === id && t.scope === 'user');
   if (!root || !own) {
-    throw new OpenArtifactsError('not_found', `${id} is not a type of your own types folder.`, { fix: 'open-artifacts types list shows each type with its scope; an installed one is uninstalled without scope.' });
+    throw new OpenHandoffError('not_found', `${id} is not a type of your own types folder.`, { fix: 'open-handoff types list shows each type with its scope; an installed one is uninstalled without scope.' });
   }
   const dir = resolve(own.dir);
   if (dirname(dir) !== resolve(root) || basename(dir).startsWith('.')) throw refuse(`${dir} is not a folder of ${root}.`);
@@ -651,7 +626,7 @@ export function removeOwnType(registry: Pick<TypeRegistry, 'roots' | 'list'>, id
 /** `types update <id>`: where the installed type came from, to read it again. */
 export function updateSource(id: string): InstalledTypeEntry {
   const entry = installedEntry(id);
-  if (!entry) throw new OpenArtifactsError('not_found', `${id} is not an installed type.`, { fix: 'Only an installed type is updated; open-artifacts types list shows the source of each.' });
+  if (!entry) throw new OpenHandoffError('not_found', `${id} is not an installed type.`, { fix: 'Only an installed type is updated; open-handoff types list shows the source of each.' });
   return entry;
 }
 
@@ -688,7 +663,7 @@ export function stagedPackage(hash: string): { bytes: Uint8Array; source: string
     const entry = marketplace && typeof marketplace === 'object' ? { name: String(marketplace.name), slug: String(marketplace.slug), at: String(marketplace.at) } : null;
     return { bytes, source: String(source), ...(entry ? { marketplace: entry } : {}) };
   } catch {
-    throw new OpenArtifactsError('not_found', 'That package is no longer waiting to be installed.', { fix: 'Choose it again.' });
+    throw new OpenHandoffError('not_found', 'That package is no longer waiting to be installed.', { fix: 'Choose it again.' });
   }
 }
 
@@ -754,13 +729,13 @@ export function markerSourceOf(type: Pick<TypeInfo, 'id' | 'scope'>): string {
  * (`typeUid`) is opened and written only by a type of that uid. No uid recorded: nothing is checked (and none is
  * written in after the fact). The same uid: fine. Another uid, or a type without one: `type_mismatch`.
  */
-export function typeMismatch(record: Pick<ArtifactRecord, 'id' | 'title' | 'type' | 'typeUid'>, type: Pick<TypeInfo, 'id' | 'uid' | 'scope' | 'dir'> | null): OpenArtifactsError | null {
+export function typeMismatch(record: Pick<ArtifactRecord, 'id' | 'title' | 'type' | 'typeUid'>, type: Pick<TypeInfo, 'id' | 'uid' | 'scope' | 'dir'> | null): OpenHandoffError | null {
   if (!record.typeUid || !type) return null;
   if (type.uid === record.typeUid) return null;
-  return new OpenArtifactsError(
+  return new OpenHandoffError(
     'type_mismatch',
     `${record.title || record.id} was made with another type named ${record.type} (uid ${record.typeUid}); the ${type.scope} type ${type.id} here ${type.uid ? `is uid ${type.uid}` : 'has no uid'} (${type.dir}), so it is not opened or changed with it.`,
-    { fix: `Install the type it was made with (open-artifacts types install <its package>), or make the artifact again with this type.` },
+    { fix: `Install the type it was made with (open-handoff types install <its package>), or make the artifact again with this type.` },
   );
 }
 

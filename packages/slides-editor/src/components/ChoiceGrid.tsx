@@ -1,8 +1,8 @@
 /** One of several choices, each a picture with its name in a tip: a radio group whose arrow keys move and choose. */
 
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { cn, isComposingKey } from '@openartifactsai/ui';
-import { Tip, TipGroup } from '@openartifactsai/editor-kit/react';
+import { cn, isComposingKey } from '@openhandoff/ui';
+import { Tip, TipGroup } from '@openhandoff/editor-kit/react';
 import { nextChoice } from '../lib/choice-steps.ts';
 
 export interface PictureChoice<T extends string> {

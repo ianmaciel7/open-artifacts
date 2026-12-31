@@ -3,7 +3,7 @@ export interface IconLook {
   glyph: 'sheet' | 'slide' | 'grid' | 'diamond' | 'swatches' | 'bars' | 'ring' | 'play' | 'window';
 }
 /**
- * The app's icon: a white rounded square, with a faint edge, carrying the Open Artifacts mark (two rounded sheets, the
+ * The app's icon: a white rounded square, with a faint edge, carrying the Open Handoff mark (two rounded sheets, the
  * front one tilted right and laid over the one behind, tilted left, a dot in the front one:
  * `plugins/codex/assets/icon.svg`) in colour — both sheets' lines in the brand blue, the back sheet filled pale blue,
  * the front one white, the dot amber ({@link APP_LOOK}) — drawn here pixel by pixel at every size an `.icns` holds,
@@ -166,7 +166,7 @@ function glyphAt(glyph: IconLook['glyph'], x: number, y: number, ink: number[], 
 export const BRAND = '#2f5bb7';
 
 /**
- * Whether (u, v), in the units of the mark's 24-unit grid (y down), is on the Open Artifacts mark's ink: the lines
+ * Whether (u, v), in the units of the mark's 24-unit grid (y down), is on the Open Handoff mark's ink: the lines
  * (`stroke` wide, centred on the outlines) of two rounded sheets, 10.5 × 13.5 with corners of radius 2.75 — the back
  * one centred on (9.75, 10.5) and turned 10° anticlockwise, the front one centred on (14.25, 13.5) and turned 8°
  * clockwise, the back one's line showing only outside the front one — and a dot of radius `dot` at the front one's

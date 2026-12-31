@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, beforeEach, mock, test } from 'node:test';
-import { DEFAULT_SETTINGS, type ArtifactRecord } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, type ArtifactRecord } from '@openhandoff/protocol';
 import { archiveEntries, writeZip } from '../../type-server/src/archive.ts';
 import { Inbox } from '../src/inbox.ts';
 import { LinkHub } from '../src/link.ts';
@@ -18,10 +18,10 @@ import { ArtifactStore, sessionKeyOf } from '../src/store.ts';
 import type { WakeResult } from '../src/wake.ts';
 import { FakeHost } from './fake-host.ts';
 
-process.env.OPEN_ARTIFACTS_LINK_RETRY_MS = '40';
-process.env.OPEN_ARTIFACTS_LINK_RESCAN_MS = '50';
+process.env.OPEN_HANDOFF_LINK_RETRY_MS = '40';
+process.env.OPEN_HANDOFF_LINK_RESCAN_MS = '50';
 
-const owner = { harness: 'dsh', session: 'idle-1', workspace: tempDir('open-artifacts-ws-') };
+const owner = { harness: 'dsh', session: 'idle-1', workspace: tempDir('open-handoff-ws-') };
 const inbox = new Inbox();
 const store = new ArtifactStore();
 let host: FakeHost;
@@ -64,7 +64,7 @@ after(() => {
 });
 
 beforeEach(() => {
-  delete process.env.OPEN_ARTIFACTS_LINK_SITE_CHECK_MS;
+  delete process.env.OPEN_HANDOFF_LINK_SITE_CHECK_MS;
 });
 
 const asked = (id: string): number => manifests.filter((one) => one === id).length;
@@ -73,7 +73,7 @@ const local = (record: ArtifactRecord, path: string): string | null => (existsSy
 
 /** Published with `files`, its watch settled (the catch-up passes after it starts are over). */
 async function published(title: string, files: Record<string, string>): Promise<ArtifactRecord> {
-  const root = join(tempDir('open-artifacts-idle-'), 'work');
+  const root = join(tempDir('open-handoff-idle-'), 'work');
   mkdirSync(root, { recursive: true });
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(root, path, '..'), { recursive: true });
@@ -109,7 +109,7 @@ test('an idle artifact is not asked about; a change here, a word from the site, 
   host.artifacts.get(record.id)!.files.set('a.txt', Buffer.from('four'));
   await pause(300);
   assert.equal(asked(record.id), before);
-  process.env.OPEN_ARTIFACTS_LINK_SITE_CHECK_MS = '100';
+  process.env.OPEN_HANDOFF_LINK_SITE_CHECK_MS = '100';
   await until(() => local(record, 'a.txt') === 'four', 5000);
 });
 

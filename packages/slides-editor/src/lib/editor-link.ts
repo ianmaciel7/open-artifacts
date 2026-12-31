@@ -42,7 +42,7 @@ export function linkRange(anchor: HTMLAnchorElement, root: HTMLElement): Range {
     between.setStartAfter(left);
     between.setEndBefore(right);
     const line = right.closest(paragraph);
-    return !between.toString() && (left.closest(paragraph) === line || line?.hasAttribute('data-open-artifacts-line-joined') === true);
+    return !between.toString() && (left.closest(paragraph) === line || line?.hasAttribute('data-open-handoff-line-joined') === true);
   };
   const links = [...root.querySelectorAll('a')];
   let first = links.indexOf(anchor);

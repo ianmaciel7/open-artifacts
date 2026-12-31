@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, type Run, type Slide, type SlideNode, type StylePatch, type TableCell, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, type Run, type Slide, type SlideNode, type StylePatch, type TableCell, type TableNode } from '@openhandoff/slides-core';
 import { cellsInTableSize, patchWholeStyle, sizeTableType, tableTypeSize } from '../src/lib/whole-type.ts';
 
 const slide = (body: string): Slide => compileSlide(`<section id="a">${body}</section>`, { id: 'a' }).slide;

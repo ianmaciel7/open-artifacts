@@ -15,13 +15,13 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { toast } from '@openartifactsai/ui';
-import { boardFromHistoryFiles, boardHistoryPaths, pageContent, restoreElementsFrom, type Board, type ElementId } from '@openartifactsai/whiteboard-core';
-import type { HistoryCapability } from '@openartifactsai/runtime';
+import { toast } from '@openhandoff/ui';
+import { boardFromHistoryFiles, boardHistoryPaths, pageContent, restoreElementsFrom, type Board, type ElementId } from '@openhandoff/whiteboard-core';
+import type { HistoryCapability } from '@openhandoff/runtime';
 import { create } from 'zustand';
 import { changeBoard, useBoard } from '../state/board.ts';
 import { maybeSession } from './session.ts';
-import { readVersionFiles, wireVersionHistory } from '@openartifactsai/editor-kit';
+import { readVersionFiles, wireVersionHistory } from '@openhandoff/editor-kit';
 import { onShellCommand, setShellReport } from './shell.ts';
 
 /** A version loaded for preview. */

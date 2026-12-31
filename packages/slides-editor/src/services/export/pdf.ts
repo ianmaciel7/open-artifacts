@@ -7,10 +7,10 @@
  */
 
 import { uiText } from '../../i18n/locale.ts';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, displayedNotes, slideTitle } from '@openartifactsai/slides-core';
-import { buildPdf, type PdfBlock, type PdfPage, type PdfTextRun } from '@openartifactsai/wasm-export';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, displayedNotes, slideTitle } from '@openhandoff/slides-core';
+import { buildPdf, type PdfBlock, type PdfPage, type PdfTextRun } from '@openhandoff/wasm-export';
 import { mountSlide, slidePicture } from '../capture.ts';
-import { canvasBlob, pageBlocks, pageLinks, pageRuns } from '@openartifactsai/export-kit';
+import { canvasBlob, pageBlocks, pageLinks, pageRuns } from '@openhandoff/export-kit';
 import { localSlide } from '../location.ts';
 import { BROWSER_LIMIT } from './files.ts';
 import { OverLimit, projectedBytes, type QualityStep } from './budget.ts';

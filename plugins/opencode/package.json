@@ -1,13 +1,13 @@
 {
-  "name": "opencode-open-artifacts",
+  "name": "opencode-open-handoff",
   "version": "0.43.2",
-  "description": "Open Artifacts in OpenCode 2: the Artifact, ArtifactData and ArtifactComments tools, comments on artifact pages waking the OpenCode session that made them, the open-artifacts skill, and /open-artifacts <type or template> to make a new one.",
+  "description": "Open Handoff in OpenCode 2: the Artifact, ArtifactData and ArtifactComments tools, comments on artifact pages waking the OpenCode session that made them, the open-handoff skill, and /open-handoff <type or template> to make a new one.",
   "private": true,
   "type": "module",
   "keywords": [
     "opencode-plugin",
     "opencode",
-    "open-artifacts",
+    "open-handoff",
     "artifacts"
   ],
   "exports": {
@@ -25,9 +25,9 @@
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
-    "@openartifactsai/cli": "0.43.2",
-    "@openartifactsai/harness-kit": "0.43.2",
-    "@openartifactsai/protocol": "0.43.2"
+    "@openhandoff/cli": "0.43.2",
+    "@openhandoff/harness-kit": "0.43.2",
+    "@openhandoff/protocol": "0.43.2"
   },
   "engines": {
     "node": ">=22.18"

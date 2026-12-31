@@ -1,6 +1,6 @@
 /** Finding an artifact by its title, for the artifact picker of an editor's page on the site. */
 
-import { findArtifacts, type ArtifactMatches } from '@openartifactsai/protocol';
+import { findArtifacts, type ArtifactMatches } from '@openhandoff/protocol';
 import { loadPrincipal, type PrincipalRef } from '../authz/access.ts';
 import { artifactsWithRoles } from './library.ts';
 

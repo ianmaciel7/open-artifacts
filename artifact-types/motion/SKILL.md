@@ -5,7 +5,7 @@ description: >-
   explainer, demo, launch, social video, title sequence, animated story, original illustrated characters,
   a cut from supplied footage, a script for a recording or a request from a film's page. Use when the
   person wants keyframes, adjustable controls, several takes or different layouts. Scenes use HTML, CSS
-  and JavaScript to draw at a given time. Store the film through ArtifactData or open-artifacts write-db.
+  and JavaScript to draw at a given time. Store the film through ArtifactData or open-handoff write-db.
 ---
 
 # Motion
@@ -16,7 +16,7 @@ Preserve variants and the person's editing records. Offer pages, variants, new r
 or recording only when the view context lists them. If preview is declined, use offline stills.
 
 **With a host**, reuse the given film. To create one use `Artifact {action: "publish", type_url:
-"open-artifacts://type/motion", title, open: "after_first_write"}`. Keep the returned `url`,
+"open-handoff://type/motion", title, open: "after_first_write"}`. Keep the returned `url`,
 `view_url` and `root`. Pass the film's `url` to ArtifactData for `get`, `list`, `query`, `set`,
 `update`, `delete`, `str_replace` and `batch`. For an existing document use its last sha256 as
 `if_match` on `set` and `delete`.
@@ -28,7 +28,7 @@ Show the page after the first playable batch in step 3: with `open: "after_first
 by itself; else open `view_url` in a built-in browser, else `ShowArtifact {url}` if the app shows it inline, else
 `Artifact {action: "open", url}` once. Give the link when the person needs to open it themselves.
 
-**Standalone** read `reference/cli.md` first and use the `open-artifacts` commands there.
+**Standalone** read `reference/cli.md` first and use the `open-handoff` commands there.
 
 ## Rules that hold on every turn
 
@@ -129,8 +129,8 @@ A film consisting only of newly added clips or photos can serve as your first cu
    (read `reference/sound.md` first; no score if they asked for silence, or the film will play silent) and
    `modules/scenes.json`, whole, with `"stage": "final"` and `"prompt": "2"` kept, so the film is whole however the turn
    ends.
-7. **Check and look.** Run `open-artifacts check <root>`. Fix errors and inspect each scene.
-   A failed scene can show only its name card. Use `open-artifacts stills` or a host snapshot.
+7. **Check and look.** Run `open-handoff check <root>`. Fix errors and inspect each scene.
+   A failed scene can show only its name card. Use `open-handoff stills` or a host snapshot.
    Check timed changes and alternate views. After repairs inspect the affected moments again.
 8. **Deliver.** Include `view_url` or `url` once and say how to play the film and hear its sound. State any omission
    or unverified part briefly. For a recording, a local video or a set of variants use its guide's closing advice.
@@ -140,7 +140,7 @@ A film consisting only of newly added clips or photos can serve as your first cu
 ## Later turns
 
 On any turn after the one that made the film, in this conversation or a new one, and for a question about a film as
-much as for a change, a comment or a request from the page: first `list` the `modules` collection (`open-artifacts
+much as for a change, a comment or a request from the page: first `list` the `modules` collection (`open-handoff
 read-db <root> modules`), then read `reference/later.md` in full and go by the kind of film it finds. A film cut short
 is taken up, never started over.
 

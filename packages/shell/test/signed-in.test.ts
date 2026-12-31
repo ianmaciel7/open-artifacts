@@ -4,21 +4,21 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import type { ShellBoot } from '@openartifactsai/protocol';
+import type { ShellBoot } from '@openhandoff/protocol';
 import { daemonApi } from '../src/home/library/page.ts';
 import type { EventSourceLike } from '../src/lib/api.ts';
 import { stillSignedIn } from '../src/lib/signed-in.ts';
 import { checkSignedIn } from '../src/shell/signed-out.ts';
 import { useShell } from '../src/shell/store.ts';
 
-const answering = (status: number): typeof fetch => async () => new Response(status === 200 ? '{}' : 'Sign in to Open Artifacts.', { status });
+const answering = (status: number): typeof fetch => async () => new Response(status === 200 ? '{}' : 'Sign in to Open Handoff.', { status });
 
 describe('whether this browser is still signed in', () => {
   it('asks the library over HTTPS, and says so only when it knows', async () => {
     const asked: string[] = [];
     const fetcher: typeof fetch = async (input) => (asked.push(String(input)), new Response('{}'));
     assert.equal(await stillSignedIn(fetcher, 'https:'), true);
-    assert.deepEqual(asked, ['/api/open-artifacts.access.status']);
+    assert.deepEqual(asked, ['/api/open-handoff.access.status']);
     assert.equal(await stillSignedIn(answering(401), 'https:'), false);
     // A proxy's error page, no connection, and the library's own computer, where nobody signs in.
     assert.equal(await stillSignedIn(answering(502), 'https:'), null);
@@ -28,7 +28,7 @@ describe('whether this browser is still signed in', () => {
 });
 
 describe('an artifact left open', () => {
-  const boot = { id: 'art_1', url: 'open-artifacts://artifact/art_1', title: 'Doc', type: 'docs', page: 'https://library.test:4841/docs/a/', problem: null, empty: false } as unknown as ShellBoot;
+  const boot = { id: 'art_1', url: 'open-handoff://artifact/art_1', title: 'Doc', type: 'docs', page: 'https://library.test:4841/docs/a/', problem: null, empty: false } as unknown as ShellBoot;
   const initial = useShell.getState();
   let status = 200;
   let back = 0;

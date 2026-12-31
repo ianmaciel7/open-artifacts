@@ -10,8 +10,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { HistoryCapability, HistoryNotice, HistoryVersion } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import type { HistoryCapability, HistoryNotice, HistoryVersion } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { useFiles } from '../sync/files.ts';
 import { session } from '../host/session.ts';

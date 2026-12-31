@@ -1,5 +1,5 @@
 /** Site settings for admins. Look up an exact account, then confirm against its stable id. */
-import { Dialog, SettingsButton, SettingsGroup, SettingsNote } from '@openartifactsai/library-page';
+import { Dialog, SettingsButton, SettingsGroup, SettingsNote } from '@openhandoff/library-page';
 import { useRef, useState } from 'react';
 import { answerOf, ApiError } from '../../lib/api.ts';
 import { t, type MessageKey } from '../../lib/i18n.ts';
@@ -14,7 +14,7 @@ interface Member {
 type Counts = { sessions: number; tokens: number };
 
 async function post<T>(action: string, body: Record<string, string>): Promise<T> {
-  const response = await fetch(`/api/open-artifacts.admin.${action}`, {
+  const response = await fetch(`/api/open-handoff.admin.${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

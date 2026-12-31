@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { alignLines, type TextNode } from '@openartifactsai/slides-core';
+import { alignLines, type TextNode } from '@openhandoff/slides-core';
 import type { TextTree } from '../src/lib/caret-offset.ts';
 import { keptLines, touchedLines } from '../src/lib/caret-lines.ts';
 

@@ -5,8 +5,8 @@
  */
 
 import type { ReactElement } from 'react';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
-import { Menu, MenuItem, MenuSeparator } from '@openartifactsai/ui';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
+import { Menu, MenuItem, MenuSeparator } from '@openhandoff/ui';
 import { DELETE, DUPLICATE, LOCK, LOCKED_WHY, OBJECT_ACTIONS, PROPERTIES, UNLOCK } from '../objects/words.ts';
 import { isLocked } from './place-edit.ts';
 import { duplicatePicked, duplicateRefusal, hideOffered, isTwin, lockable, lockLayer, removeLayer, setLayerHidden } from './layer-actions.ts';

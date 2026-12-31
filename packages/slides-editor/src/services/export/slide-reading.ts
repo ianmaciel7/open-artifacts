@@ -3,8 +3,8 @@
  * charts and icons among them, each with the block of the document it belongs to.
  */
 
-import { groupLines, isWebLink, levelScripts, measureTagged, type DrawnItem, type LinkArea, type LinkReading, type PictureReading, type TaggedBlock, type TaggedOptions, type TextLine, type Word } from '@openartifactsai/export-kit';
-import { isDecorative, isUndescribed, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { groupLines, isWebLink, levelScripts, measureTagged, type DrawnItem, type LinkArea, type LinkReading, type PictureReading, type TaggedBlock, type TaggedOptions, type TextLine, type Word } from '@openhandoff/export-kit';
+import { isDecorative, isUndescribed, nodeAt, parsePathKey, SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { uiText } from '../../i18n/locale.ts';
 import { boxBlocks } from '../../lib/text-lines.ts';
 import { drawnFormulaText } from './formula-text.ts';
@@ -90,7 +90,7 @@ function pictureOf(element: Element, node: SlideNode): PictureReading | null | u
 
 /** The marker drawn at the start of a line that has a look of its own. */
 function drawnMarkerIn(line: Element): Element | undefined {
-  const first = line.hasAttribute('data-open-artifacts-line') ? line.firstElementChild : null;
+  const first = line.hasAttribute('data-open-handoff-line') ? line.firstElementChild : null;
   return first?.hasAttribute('aria-hidden') ? first : undefined;
 }
 
@@ -107,16 +107,16 @@ function knownParts(slide: Slide, { slides, index, localSlide }: ReadingPlace): 
   let formulas = 0;
   const drawnItems = new Map<Element, DrawnItem>();
   const nodeOf = (element: Element): SlideNode | undefined => {
-    const path = element.getAttribute('data-open-artifacts-path');
+    const path = element.getAttribute('data-open-handoff-path');
     const node = path === null ? undefined : nodeAt(slide, parsePathKey(path));
     // The label of a shape is drawn at the path of the shape.
-    return node?.kind === element.getAttribute('data-open-artifacts-kind') ? node : undefined;
+    return node?.kind === element.getAttribute('data-open-handoff-kind') ? node : undefined;
   };
   const markerStyle = (line: Element): string => {
-    const path = line.closest('[data-open-artifacts-path]')?.getAttribute('data-open-artifacts-path');
-    const block = line.closest('[data-open-artifacts-block]')?.getAttribute('data-open-artifacts-block');
+    const path = line.closest('[data-open-handoff-path]')?.getAttribute('data-open-handoff-path');
+    const block = line.closest('[data-open-handoff-block]')?.getAttribute('data-open-handoff-block');
     const node = path ? nodeAt(slide, parsePathKey(path)) : undefined;
-    return lineMarkerType(node, Number(line.getAttribute('data-open-artifacts-line')), block ? Number(block) : undefined) ?? '';
+    return lineMarkerType(node, Number(line.getAttribute('data-open-handoff-line')), block ? Number(block) : undefined) ?? '';
   };
   const jump = (element: Element, page: number): LinkReading | null => {
     const { width, height } = element.getBoundingClientRect();

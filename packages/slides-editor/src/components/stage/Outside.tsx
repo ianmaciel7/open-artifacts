@@ -5,7 +5,7 @@
  */
 
 import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, toRgba, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, toRgba, type Rect, type Slide } from '@openhandoff/slides-core';
 import { BLOCK_CORNER, blockColor, clearing, dropBelow, type OutsideBox } from '../../lib/outside.ts';
 import { unionRect } from './geometry.ts';
 import { useStageGesture } from './store.ts';
@@ -13,8 +13,8 @@ import { useStageGesture } from './store.ts';
 /** Slide px the dimming reaches past the slide: farther than any object lies. */
 const DIM_REACH = 8192;
 
-const WORDS = ['text', 'list', 'textbox'].map((kind) => `[data-open-artifacts-kind="${kind}"]`).join();
-const BARE = `${WORDS}, [data-open-artifacts-cell], [data-open-artifacts-kind="icon"], [data-open-artifacts-kind="connector"], [data-open-artifacts-kind="shape"] > line`;
+const WORDS = ['text', 'list', 'textbox'].map((kind) => `[data-open-handoff-kind="${kind}"]`).join();
+const BARE = `${WORDS}, [data-open-handoff-cell], [data-open-handoff-kind="icon"], [data-open-handoff-kind="connector"], [data-open-handoff-kind="shape"] > line`;
 
 /** The box of an object's words, which may be narrower than the object. */
 function wordsBox(el: Element): DOMRect | null {
@@ -29,7 +29,7 @@ function measureOutside(root: HTMLElement): OutsideBox[] {
   const slide = root.getBoundingClientRect();
   const scale = slide.width / SLIDE_WIDTH;
   const found: OutsideBox[] = [];
-  for (const el of root.querySelectorAll(':scope > [data-open-artifacts-kind], [data-open-artifacts-kind][style*="translate"]')) {
+  for (const el of root.querySelectorAll(':scope > [data-open-handoff-kind], [data-open-handoff-kind][style*="translate"]')) {
     const style = getComputedStyle(el);
     const isWords = el.matches(WORDS);
     const filled = (toRgba(style.backgroundColor)?.a ?? 0) === 1;

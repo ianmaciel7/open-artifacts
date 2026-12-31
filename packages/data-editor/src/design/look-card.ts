@@ -1,7 +1,7 @@
 /** What the design-system card says and shows about a dashboard's look. Pure. */
 
 import { uiText } from '../i18n/locale.ts';
-import { isGenericFontFamily, type DashboardLook, type LookTheme, type LookTone } from '@openartifactsai/data-core';
+import { isGenericFontFamily, type DashboardLook, type LookTheme, type LookTone } from '@openhandoff/data-core';
 
 export const DESIGN_SYSTEM_HEADING = uiText('Design system');
 export const CUSTOM_LOOK_LABEL = uiText('Custom look');

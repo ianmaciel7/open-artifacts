@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, createSourceDeck, readSourceSlide, type EmbedNode, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, createSourceDeck, readSourceSlide, type EmbedNode, type Slide } from '@openhandoff/slides-core';
 import { embedMarks, embedState, pageState, restingStep } from '../src/render/embed-state.ts';
 
 const embed = (attrs = '') => `<x-embed${attrs} style="position:absolute;left:0;top:0;width:300px;height:200px"><p>page</p></x-embed>`;

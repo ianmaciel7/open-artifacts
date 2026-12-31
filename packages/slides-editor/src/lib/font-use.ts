@@ -5,7 +5,7 @@
  * keeps its families is returned as the same object.
  */
 
-import { familyList, nodeAt, normalizeRuns, type NodePath, type Run, type Slide, type SlideNode, type StyleMap, type TableCell, type TableRow, type WordsLook } from '@openartifactsai/slides-core';
+import { familyList, nodeAt, normalizeRuns, type NodePath, type Run, type Slide, type SlideNode, type StyleMap, type TableCell, type TableRow, type WordsLook } from '@openhandoff/slides-core';
 
 /** Returns the stack to write in place of `stack`; '' takes the declaration out. */
 export type StackChange = (stack: string) => string;

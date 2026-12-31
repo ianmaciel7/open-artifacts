@@ -2,11 +2,11 @@
 
 [English](sharing.md)
 
-分享会给一个作品一个链接，**任何拿到链接的人**都能在浏览器里打开：只读，不需要装 Open Artifacts，也不需要账号。作品仍在你的电脑上；分享服务保存一份它的文件副本，并在这个链接上提供，直到你停止分享。
+分享会给一个作品一个链接，**任何拿到链接的人**都能在浏览器里打开：只读，不需要装 Open Handoff，也不需要账号。作品仍在你的电脑上；分享服务保存一份它的文件副本，并在这个链接上提供，直到你停止分享。
 
-作品可以分享到不止一种地方。官方分享服务保存你发送的那个版本的只读副本（快照）；你自己运行的[站点](hosting.zh-CN.md)则让作品保持实时：大家在上面登录、评论、一起编辑。这两种在 Open Artifacts 里都叫**站点**，用同一份列表和同一个命令 `open-artifacts share` 管理：见[站点](#站点)。
+作品可以分享到不止一种地方。官方分享服务保存你发送的那个版本的只读副本（快照）；你自己运行的[站点](hosting.zh-CN.md)则让作品保持实时：大家在上面登录、评论、一起编辑。这两种在 Open Handoff 里都叫**站点**，用同一份列表和同一个命令 `open-handoff share` 管理：见[站点](#站点)。
 
-这一篇讲的是单个作品。你电脑上的一整个作品库文件夹也可以分享，作为一个链接，连同里面的一切（`open-artifacts folder share`）：见[从你的电脑分享文件夹](library.zh-CN.md#从你的电脑分享文件夹)。在站点上，还可以在站点首页上从文件夹的共享对话框，把文件夹分享给登录的人，每人一个角色：见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
+这一篇讲的是单个作品。你电脑上的一整个作品库文件夹也可以分享，作为一个链接，连同里面的一切（`open-handoff folder share`）：见[从你的电脑分享文件夹](library.zh-CN.md#从你的电脑分享文件夹)。在站点上，还可以在站点首页上从文件夹的共享对话框，把文件夹分享给登录的人，每人一个角色：见[在站点上的文件夹](library.zh-CN.md#在站点上的文件夹)。
 
 可以在作品页面（以及 Desktop）的**分享**按钮里分享，也可以在命令行里分享。两者用同一组 daemon 路由，所以在一处设的东西会在另一处显示。
 
@@ -30,7 +30,7 @@
 
 ### 选择站点
 
-在你自己电脑的 daemon 上，面板为每个站点显示一张卡片，顺序和[站点列表](#站点)一样：这个网络、官方站点，然后是你添加的站点。每张卡片一开始都是收起的，只占一行：站点名、它现在的状态（例如**3 个链接已开启**、**未分享**、**已分享 · 实时**），还没分享的卡片再加一个**分享**按钮。点这一行展开卡片；面板开着时会记住你展开了哪些，关掉面板就忘记。每次打开面板，都会重新读取每个站点（它的名字、它给你的账号提供什么）。在分享面板和**添加站点**预览中，官方站点使用内置的 Open Artifacts 图标，其他站点可以提供自己的图标。
+在你自己电脑的 daemon 上，面板为每个站点显示一张卡片，顺序和[站点列表](#站点)一样：这个网络、官方站点，然后是你添加的站点。每张卡片一开始都是收起的，只占一行：站点名、它现在的状态（例如**3 个链接已开启**、**未分享**、**已分享 · 实时**），还没分享的卡片再加一个**分享**按钮。点这一行展开卡片；面板开着时会记住你展开了哪些，关掉面板就忘记。每次打开面板，都会重新读取每个站点（它的名字、它给你的账号提供什么）。在分享面板和**添加站点**预览中，官方站点使用内置的 Open Handoff 图标，其他站点可以提供自己的图标。
 
 1. **登录。**站点需要这台电脑先登录时，卡片显示**登录**：一个验证码，并在浏览器里打开站点的批准页面。在那里批准这台电脑，卡片会自己继续。两种方式都支持的站点，实时要在站点的实时地址上再批准一次，卡片会说明。
 2. **选方式。**两种方式都支持的站点显示**我更新的版本**（你发出一个版本，大家看到的就是这个版本）和**实时**（大家在站点上一起评论和编辑；你的电脑留一份副本，与站点同步）。你的套餐没有的方式会变灰，说明原因并附**升级**；站点还没开放的写**即将推出**。还没分享的卡片有一行说明它暂时用不了什么（例如**编辑：付费功能 · 升级**）。换一种方式，下面的确认框也跟着换成那种方式的。
@@ -58,15 +58,15 @@
 | 站点 | `site` 里的名字 | 是什么 |
 | --- | --- | --- |
 | 本网络 | `local` | 这台电脑，给同一网络里的人用。没有地址，没有账号，始终开着，不能移除也不能关闭。 |
-| 内置站点 | `official` | 官方分享服务，`https://open-artifacts.ai`。可以关闭，不能移除。 |
+| 内置站点 | `official` | 官方分享服务，`https://artifacts.example.com`。可以关闭，不能移除。 |
 | 你添加的站点 | 你起的名字 | 任何其他站点，按地址添加：[你自己运行的站点](hosting.zh-CN.md)，或另一个分享服务。按添加的先后排列。 |
 
 ```bash
-open-artifacts site list          # 每个站点一行；--json 看详情，--fresh 重新读取每个站点
-open-artifacts site status [<site>]   # 站点提供什么、你在那里是谁、这台电脑有多少作品发布在那里
+open-handoff site list          # 每个站点一行；--json 看详情，--fresh 重新读取每个站点
+open-handoff site status [<site>]   # 站点提供什么、你在那里是谁、这台电脑有多少作品发布在那里
 ```
 
-`site list` 的每一行用制表符分隔：站点名、站点自己的名称、地址、状态、它支持的分享方式（`live`、`snapshot`）、这台电脑登录的账号、这台电脑有多少作品发布在那里，默认站点末尾有 `default`。状态是 `ready`、`signed out`（先让这台电脑登录）、`offline`（连不上；它提供什么按上次所知）、`unsupported`（它有回应，但没有 Open Artifacts 能分享过去的东西），或 `off`（你关闭了它，见[下面](#关闭站点)）。
+`site list` 的每一行用制表符分隔：站点名、站点自己的名称、地址、状态、它支持的分享方式（`live`、`snapshot`）、这台电脑登录的账号、这台电脑有多少作品发布在那里，默认站点末尾有 `default`。状态是 `ready`、`signed out`（先让这台电脑登录）、`offline`（连不上；它提供什么按上次所知）、`unsupported`（它有回应，但没有 Open Handoff 能分享过去的东西），或 `off`（你关闭了它，见[下面](#关闭站点)）。
 
 ### 内容怎样保持同步的两种方式
 
@@ -81,34 +81,34 @@ open-artifacts site status [<site>]   # 站点提供什么、你在那里是谁�
 
 ### 两种方式都支持的站点
 
-一个站点可以两种都支持，而且各在各的地址：官方站点在自己的地址上收快照，实时作品放在它的发现文档 `live.api` 所写的地方（同一站点的另一个源）；只对部分账号提供实时作品的站点，则在你登录后由你账号的 capabilities 说明在哪里（读不懂这一点的旧版 Open Artifacts 在这样的站点上只提供快照）。它仍然是**一个站点**：`site list` 里一行，分享面板里一张卡片。实时登录是第二次批准，在实时地址上进行：先 `site login official`，再 `site login official --sync live`。`site status official` 会说明每种方式下你是谁，以及实时作品在哪里。
+一个站点可以两种都支持，而且各在各的地址：官方站点在自己的地址上收快照，实时作品放在它的发现文档 `live.api` 所写的地方（同一站点的另一个源）；只对部分账号提供实时作品的站点，则在你登录后由你账号的 capabilities 说明在哪里（读不懂这一点的旧版 Open Handoff 在这样的站点上只提供快照）。它仍然是**一个站点**：`site list` 里一行，分享面板里一张卡片。实时登录是第二次批准，在实时地址上进行：先 `site login official`，再 `site login official --sync live`。`site status official` 会说明每种方式下你是谁，以及实时作品在哪里。
 
-站点提供什么可能取决于你的账号。你在那里的方案没有实时作品、而站点说另一个方案有时，实时分享会显示为**付费功能**，并带一个**升级**链接（站点自己的页面；Open Artifacts 不显示价格，也不收款）。仍然要求实时分享会被拒绝，错误码是 `upgrade_required`：命令打印一句话和升级地址，什么也不发送。这台电脑连上实时之后，站点的 Link 针对你账号所说的，优先于分享服务的说法。
+站点提供什么可能取决于你的账号。你在那里的方案没有实时作品、而站点说另一个方案有时，实时分享会显示为**付费功能**，并带一个**升级**链接（站点自己的页面；Open Handoff 不显示价格，也不收款）。仍然要求实时分享会被拒绝，错误码是 `upgrade_required`：命令打印一句话和升级地址，什么也不发送。这台电脑连上实时之后，站点的 Link 针对你账号所说的，优先于分享服务的说法。
 
 实时分享的链接对站点放进来的人开放。有些站点只让已登录该站点的人通过链接加入：分享面板和 `share --status` 这时会写 **登录后凭链接可打开**（anyone signed in with the link），而不是任何有链接的人；实时分享前的提问也会这么说。
 
 ### 站点提供什么
 
-还没人登录之前，这台电脑就会问站点提供什么：支持哪几种分享方式、哪些通用访问级别（`restricted`、`link`、`public`）、链接能给哪些角色（`viewer`、`commenter`、`editor`）、能不能逐个点名、快照能不能被复制。答案是站点的**发现文档**，`GET <site>/.well-known/open-artifacts`；[站点发现](spec/site-discovery.zh-CN.md)是参考文档，写给自己做登录和权限的站点运营者。没有这份文档的站点，会改在各个协议自己的地址上询问（分享服务问 `/api/v1/meta`，你运行的站点问 `/__open-artifacts/health`），官方站点目前就是这样读的。你登录之后，站点还可以针对你的账号多说或少说一些。读到的内容保留一天（在 Open Artifacts 主目录的 `site-offers.json` 里），所以重启或离线启动时仍然知道；`site status` 和 `site list --fresh` 会重新读取。
+还没人登录之前，这台电脑就会问站点提供什么：支持哪几种分享方式、哪些通用访问级别（`restricted`、`link`、`public`）、链接能给哪些角色（`viewer`、`commenter`、`editor`）、能不能逐个点名、快照能不能被复制。答案是站点的**发现文档**，`GET <site>/.well-known/open-handoff`；[站点发现](spec/site-discovery.zh-CN.md)是参考文档，写给自己做登录和权限的站点运营者。没有这份文档的站点，会改在各个协议自己的地址上询问（分享服务问 `/api/v1/meta`，你运行的站点问 `/__open-handoff/health`），官方站点目前就是这样读的。你登录之后，站点还可以针对你的账号多说或少说一些。读到的内容保留一天（在 Open Handoff 主目录的 `site-offers.json` 里），所以重启或离线启动时仍然知道；`site status` 和 `site list --fresh` 会重新读取。
 
 站点不提供的选择会被拒绝（`unsupported`），并说明站点不提供它，或只对另一种分享方式提供。
 
 ### 添加站点、登录
 
 ```bash
-open-artifacts site add https://artifacts.example.com --name work
-open-artifacts site add https://artifacts.example.com --no-browser   # 改为打印地址和验证码
-open-artifacts site login official [--sync snapshot|live] [--no-browser]
-open-artifacts site logout <site>
+open-handoff site add https://artifacts.example.com --name work
+open-handoff site add https://artifacts.example.com --no-browser   # 改为打印地址和验证码
+open-handoff site login official [--sync snapshot|live] [--no-browser]
+open-handoff site logout <site>
 ```
 
-`site add` 会读取站点提供什么，把它加进列表，并按它支持的协议让这台电脑登录（两种都支持时先走实时）：显示一个验证码，在浏览器里打开站点的批准页（`--no-browser` 改为打印地址），然后等你批准。名字由字母、数字、`-` 和 `_` 组成（最长 32 个字符）；`local` 和 `official` 已被占用；不写 `--name` 时用站点自己的名字生成（叫 Open Artifacts 的站点得到 `open-artifacts`）；站点的名字用不上时（比如没有英文字母或数字）用地址生成（`artifacts.example.com` 得到 `artifacts`）。地址要用 `https`；`http` 只能用于这台电脑或私有网络，其他主机要加 `--insecure-http`（之后 `site status` 会说明它是明文 http）。只支持快照的站点保存为 `sharing.sites.<name>.url`；通过 Link 连接的站点，地址和登录保存在 `remotes.json`。`site login` 登录已在列表里的站点（`site login official` 就是登录分享服务，和 `account login` 一样）；站点两种都支持时，`--sync` 选协议，每种可能各需要登录一次。`site logout` 在本机忘掉登录。
+`site add` 会读取站点提供什么，把它加进列表，并按它支持的协议让这台电脑登录（两种都支持时先走实时）：显示一个验证码，在浏览器里打开站点的批准页（`--no-browser` 改为打印地址），然后等你批准。名字由字母、数字、`-` 和 `_` 组成（最长 32 个字符）；`local` 和 `official` 已被占用；不写 `--name` 时用站点自己的名字生成（叫 Open Handoff 的站点得到 `open-handoff`）；站点的名字用不上时（比如没有英文字母或数字）用地址生成（`artifacts.example.com` 得到 `artifacts`）。地址要用 `https`；`http` 只能用于这台电脑或私有网络，其他主机要加 `--insecure-http`（之后 `site status` 会说明它是明文 http）。只支持快照的站点保存为 `sharing.sites.<name>.url`；通过 Link 连接的站点，地址和登录保存在 `remotes.json`。`site login` 登录已在列表里的站点（`site login official` 就是登录分享服务，和 `account login` 一样）；站点两种都支持时，`--sync` 选协议，每种可能各需要登录一次。`site logout` 在本机忘掉登录。
 
 **在 Desktop 里打开站点。** 批准设备码后，这台电脑可以分享和同步作品。Desktop 里的站点标签页需要单独登录。如果登录需要跳转到外部身份服务，Desktop 会先在系统浏览器中打开站点的确认页，让你直接用浏览器里的账号登录或确认，再通过一次性 PKCE 票据把登录态回传给 Desktop 并自动打开作品；对于尚未支持浏览器回传的旧站点，Desktop 会回退到内置的独立登录弹窗完成认证并刷新标签页。如果站点提供全程在本站完成的登录方式，也可以直接在标签页里使用。
 
 ### 在 Desktop 里管理站点
 
-在 Open Artifacts Desktop 里，作品库标题栏上服务状态旁边的按钮显示[默认站点](#默认站点)；没有默认站点时显示**只在本机**。名字旁有个小圆点，表示这台电脑在那个站点上没登录，或者连不上它。没有“当前站点”这回事：作品库始终是这台电脑上的，切换只是选择没指定站点时分享发到哪里。
+在 Open Handoff Desktop 里，作品库标题栏上服务状态旁边的按钮显示[默认站点](#默认站点)；没有默认站点时显示**只在本机**。名字旁有个小圆点，表示这台电脑在那个站点上没登录，或者连不上它。没有“当前站点”这回事：作品库始终是这台电脑上的，切换只是选择没指定站点时分享发到哪里。
 
 点这个按钮，会按上面的顺序列出所有开着的站点：最上面是**只在本机**（这个网络），然后是每个站点，带地址、**实时协作**或**快照**、这台电脑登录的账号，默认站点打勾。
 
@@ -116,19 +116,19 @@ open-artifacts site logout <site>
 - **打开**显示这个站点：提供实时分享的站点在 Desktop 标签页里打开，其他站点在浏览器里打开它的页面。
 - **添加站点…**（也可以用**文件 → 添加站点…**）打开和设置 → 分享里同一个对话框：填地址，看站点提供什么，起名，再到浏览器里批准。还没有默认站点时，**设为默认站点**默认是勾上的。**管理站点…**打开设置 → 分享。
 
-**官方站点的实时地址。** 如果你添加的地址是官方站点的实时地址，而这台电脑已经有官方站点，对话框不会再加一个站点，而是提供**登录以使用实时**，登录官方站点的实时分享（已经登录过的，会直接说明）。官方站点的域名下、官方站点还没写明的地址（比如官方站点还没在 `https://app.open-artifacts.ai` 提供实时分享之前的这个地址）会作为单独的站点添加，对话框会说明这一点：等官方站点自己在这个地址提供实时分享后，两者会合成一个站点。
+**官方站点的实时地址。** 如果你添加的地址是官方站点的实时地址，而这台电脑已经有官方站点，对话框不会再加一个站点，而是提供**登录以使用实时**，登录官方站点的实时分享（已经登录过的，会直接说明）。官方站点的域名下、官方站点还没写明的地址（比如官方站点还没在 `https://artifacts.example.com` 提供实时分享之前的这个地址）会作为单独的站点添加，对话框会说明这一点：等官方站点自己在这个地址提供实时分享后，两者会合成一个站点。
 
 ### 分享到站点
 
 ```bash
-open-artifacts share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
+open-handoff share <id|url> --site <site> [--sync snapshot|live] [--access link|restricted|public]
                     [--role viewer|commenter|editor] [--no-copy] [--template on|off] [--with-type] [--data] [--yes]
-open-artifacts share <id|url> --update [--site <site>]     # 立刻发新版本（快照），或立刻同步（实时）
-open-artifacts share <id|url> --status [--site <site>]     # 作品在每个站点上（或只在那个站点上）的分享情况和可选的方式
-open-artifacts share <id|url> --refresh [--site <site>]    # 从站点重新读取
-open-artifacts share <id|url> --site <site> --auto on|off | --copy | --no-copy | --template on|off   # 快照的设置
-open-artifacts share <id|url> --stop [--site <site>]
-open-artifacts share list --site <site> [--json]           # 这台电脑分享在那个站点上的作品
+open-handoff share <id|url> --update [--site <site>]     # 立刻发新版本（快照），或立刻同步（实时）
+open-handoff share <id|url> --status [--site <site>]     # 作品在每个站点上（或只在那个站点上）的分享情况和可选的方式
+open-handoff share <id|url> --refresh [--site <site>]    # 从站点重新读取
+open-handoff share <id|url> --site <site> --auto on|off | --copy | --no-copy | --template on|off   # 快照的设置
+open-handoff share <id|url> --stop [--site <site>]
+open-handoff share list --site <site> [--json]           # 这台电脑分享在那个站点上的作品
 ```
 
 `--site` 指定站点；不写就用[默认站点](#默认站点)。第一次分享时，命令会说明将发送什么（快照：发送什么、不发送什么，[见下面](#分享)；实时：站点会保存一份跟随这台电脑的副本，以及它的类型是否要一起发过去），再问 `Share it? [y/N]`；`--yes` 替你回答，没有终端可问时，不加 `--yes` 就什么也不分享。不写的话，`--sync` 是站点支持的第一种方式（实时优先），`--access` 在快照和本网络上是 `link`、在实时分享上是站点自己的默认值，`--role` 是 `viewer`。
@@ -165,8 +165,8 @@ open-artifacts share list --site <site> [--json]           # 这台电脑分享�
 **怎么切换。**在标题的菜单里选另一种改法。
 
 - **切到实时编辑**：选**实时编辑**。先把你的改动同步上去，然后当前标签页转到站点的页面。有冲突时要先处理完。
-- **切回本机副本**：在站点的页面上选**在本机副本上改**。页面会等内容都保存好，然后当前标签页回到你的电脑，取回最新内容，在同一位置打开。那台电脑上的 Open Artifacts 要在运行。不是从站点页面过来的，会先用一个按钮问你。没切换成功时，页面会写明原因，并给出**重试**和回到站点的链接。
-- **菜单里是“在这台电脑上打开”时**：你是用链接打开站点页面的，这个浏览器还没有从你的电脑去过站点，页面不知道你的 Open Artifacts 在哪里。选它，会在新标签页里打开你电脑上的这个作品，位置不变，先问你**改用本机副本？**，再切换。这台电脑上要运行着 Open Artifacts 0.39 或更新的版本，并且用默认端口（4800）。没有打开，或者又回到站点时，请到这台电脑的[作品库页面](library.zh-CN.md#本机副本)，在这个作品的菜单里选**在本机副本上改**。在手机上，菜单只提示你在自己的电脑上打开作品。
+- **切回本机副本**：在站点的页面上选**在本机副本上改**。页面会等内容都保存好，然后当前标签页回到你的电脑，取回最新内容，在同一位置打开。那台电脑上的 Open Handoff 要在运行。不是从站点页面过来的，会先用一个按钮问你。没切换成功时，页面会写明原因，并给出**重试**和回到站点的链接。
+- **菜单里是“在这台电脑上打开”时**：你是用链接打开站点页面的，这个浏览器还没有从你的电脑去过站点，页面不知道你的 Open Handoff 在哪里。选它，会在新标签页里打开你电脑上的这个作品，位置不变，先问你**改用本机副本？**，再切换。这台电脑上要运行着 Open Handoff 0.39 或更新的版本，并且用默认端口（4800）。没有打开，或者又回到站点时，请到这台电脑的[作品库页面](library.zh-CN.md#本机副本)，在这个作品的菜单里选**在本机副本上改**。在手机上，菜单只提示你在自己的电脑上打开作品。
 
 连不上站点时，实时编辑的作品会在你的电脑上打开，仍然是**实时编辑**，标题右侧的图标变成警告色。要等站点恢复，才能改用本机副本。文档和表格的菜单里会说明，这段时间写的内容不会发过去。
 
@@ -190,7 +190,7 @@ open-artifacts share list --site <site> [--json]           # 这台电脑分享�
 
 **评论**：别人在站点上写的评论，以及发给你 Agent 的请求，会在下次同步时送到。在那之前，站点上会写着你的电脑上次什么时候同步过，以及他们发送的内容会在下次同步时送达。
 
-命令行里，`open-artifacts sync` 同步全部本机副本，`open-artifacts sync <id>` 同步一个，加 `--live` 或 `--local` 则改变怎么改它。
+命令行里，`open-handoff sync` 同步全部本机副本，`open-handoff sync <id>` 同步一个，加 `--live` 或 `--local` 则改变怎么改它。
 
 #### 两边改了同一处
 
@@ -208,7 +208,7 @@ open-artifacts share list --site <site> [--json]           # 这台电脑分享�
 
 #### 别人分享给你的作品
 
-别人在站点上以**编辑者**身份分享给你的作品，也可以在你的电脑上有一份本机副本。把它的地址交给作品库里的**从链接导入…**、`open-artifacts pull <链接>` 或你的 Agent。它的打开、同步和处理冲突，都和你自己作品的副本一样。你是评论者或查看者时，得到的是一份属于你自己、不会同步的副本。
+别人在站点上以**编辑者**身份分享给你的作品，也可以在你的电脑上有一份本机副本。把它的地址交给作品库里的**从链接导入…**、`open-handoff pull <链接>` 或你的 Agent。它的打开、同步和处理冲突，都和你自己作品的副本一样。你是评论者或查看者时，得到的是一份属于你自己、不会同步的副本。
 
 状态和分享面板里的卡片会写明这是谁的作品。怎么分享、在站点上叫什么、要不要下线，都由所有者决定，所以面板里没有这些设置，只有打开站点页面的链接。菜单里也没有**实时编辑**：要实时编辑，请打开它在站点上的页面。另外可能显示两种状态：
 
@@ -224,8 +224,8 @@ open-artifacts share list --site <site> [--json]           # 这台电脑分享�
 在两种都支持的站点上，分享可以换方式而保留链接。这件事由这台电脑来做，前提是你同意：用另一个 `--sync` 运行分享命令。它会说明将发生什么，并问 `Turn it? [y/N]`（`--yes` 替你回答）。
 
 ```bash
-open-artifacts share <id> --site official --sync live       # 快照变成实时作品
-open-artifacts share <id> --site official --sync snapshot   # 再变回来
+open-handoff share <id> --site official --sync live       # 快照变成实时作品
+open-handoff share <id> --site official --sync snapshot   # 再变回来
 ```
 
 - **快照变实时。** 作品发布到站点：文件夹留在你的电脑上，作为与它同步的[本机副本](#你电脑上的本机副本)。然后告诉分享服务，快照的链接现在指向实时作品（`live_url`）：打开旧链接的人会到达实时作品。快照的自动更新随之停止。站点上只显示一份分享，即实时的那份，并注明快照链接会跳转到它。早于这项功能的分享服务无法跳转：实时分享照样成立，快照链接继续显示快照，命令会说明这一点（不再需要时停止那个快照）。
@@ -238,7 +238,7 @@ open-artifacts share <id> --site official --sync snapshot   # 再变回来
 谁能打开实时作品由站点决定：它的通用访问级别、链接、被分享给的人。站点允许这台电脑修改时（站点提供这项功能，而且你批准这台电脑时同意了），分享面板会在这里显示并修改它，`share <id> --site <site> --access … --role …` 也会在第一次分享时设置它。在站点提供这项功能之前连上的电脑需要重新连接：面板会显示**重新连接**，命令行是
 
 ```bash
-open-artifacts site login <site>
+open-handoff site login <site>
 ```
 
 它会请你再次批准这台电脑（返回 `scope_missing` 也是这个意思）。在你重新连接之前，已发布的东西保持关联、照常同步；谁能打开它请到站点上修改。
@@ -251,36 +251,36 @@ open-artifacts site login <site>
 
 | 旧写法 | 新写法 |
 | --- | --- |
-| `open-artifacts account login` / `logout` / `status` | `site login official` / `site logout official` / `site status official` |
-| `open-artifacts share <id>`（不带 `--site`） | `share <id> --site <site> --sync snapshot`。旧写法总是做快照：默认站点支持快照时发到默认站点，否则发到官方站点。 |
-| `open-artifacts share <id> --update` / `--stop` / `--status` / `--refresh` | 同样加上 `--site <site>` |
-| `open-artifacts share <id> --auto on\|off`、`--copy` / `--no-copy`、`--template on\|off` | 同样加上 `--site <site>` |
+| `open-handoff account login` / `logout` / `status` | `site login official` / `site logout official` / `site status official` |
+| `open-handoff share <id>`（不带 `--site`） | `share <id> --site <site> --sync snapshot`。旧写法总是做快照：默认站点支持快照时发到默认站点，否则发到官方站点。 |
+| `open-handoff share <id> --update` / `--stop` / `--status` / `--refresh` | 同样加上 `--site <site>` |
+| `open-handoff share <id> --auto on\|off`、`--copy` / `--no-copy`、`--template on\|off` | 同样加上 `--site <site>` |
 | `share list [--all]` | 暂无新写法：用旧写法。 |
-| `open-artifacts remote add <name> <url>` | `site add <url> --name <name>` |
-| `open-artifacts remote list` / `status` / `remove <name>` | `site list` / `site status` / `site remove <site>` |
-| `open-artifacts remote default <name>` | `site default <site>` |
-| `open-artifacts remote auto on` / `off` | `config set sharing.autoShare auto` / `manual` |
-| `open-artifacts publish <id>` | `share <id> --site <site> --sync live` |
-| `open-artifacts unpublish <id>` | `share <id> --stop --site <site>` |
+| `open-handoff remote add <name> <url>` | `site add <url> --name <name>` |
+| `open-handoff remote list` / `status` / `remove <name>` | `site list` / `site status` / `site remove <site>` |
+| `open-handoff remote default <name>` | `site default <site>` |
+| `open-handoff remote auto on` / `off` | `config set sharing.autoShare auto` / `manual` |
+| `open-handoff publish <id>` | `share <id> --site <site> --sync live` |
+| `open-handoff unpublish <id>` | `share <id> --stop --site <site>` |
 
 旧命令和新命令是同一回事：用 `remote add` 添加的站点会出现在 `site list` 里，用 `publish` 做的分享会出现在 `share <id> --status` 里。旧的设置键见[设置](#设置)。
 
 ### 默认站点
 
-**默认站点**是没指定站点时用的那个：`open-artifacts share <id>`，以及[自动分享](#自动分享)。`site default <site>` 选择它，`site default --clear` 表示你要**不设默认站点**（`local` 不能当默认站点）：之后每次分享都要指定站点。你还没选过时，默认站点是安装预设指定的那个（`OPEN_ARTIFACTS_DEFAULT_SITE`），否则在官方站点开着时是官方站点，否则是唯一一个开着的已添加站点。如果一个都没有，`share` 会说 `No site to share to: name one`（用 `--site <site>`）。在 Desktop 里，也可以用[站点切换按钮](#在-desktop-里管理站点)选择。
+**默认站点**是没指定站点时用的那个：`open-handoff share <id>`，以及[自动分享](#自动分享)。`site default <site>` 选择它，`site default --clear` 表示你要**不设默认站点**（`local` 不能当默认站点）：之后每次分享都要指定站点。你还没选过时，默认站点是安装预设指定的那个（`OPEN_HANDOFF_DEFAULT_SITE`），否则在官方站点开着时是官方站点，否则是唯一一个开着的已添加站点。如果一个都没有，`share` 会说 `No site to share to: name one`（用 `--site <site>`）。在 Desktop 里，也可以用[站点切换按钮](#在-desktop-里管理站点)选择。
 
 ### 关闭站点
 
 ```bash
-open-artifacts site disable <site> [--stop-shares]
-open-artifacts site enable <site>
+open-handoff site disable <site> [--stop-shares]
+open-handoff site enable <site>
 ```
 
-被关闭的站点（`sharing.sites.<name>.enabled: false`）暂时不再使用：不会再往那里分享新东西，所有要分享到那里的命令都会被拒绝（`site_disabled`）。之前分享在那里的东西**仍然保持分享**，也不会被藏起来：它仍然出现在 `share <id> --status` 和 `share list --site <site>` 里，`share <id> --stop --site <site>` 仍然能停止它。`--stop-shares` 会先停止这台电脑在那里的所有分享，再关闭站点；停不掉的会被点名，站点照样关闭。关闭默认站点会忘掉你的选择，默认站点按你没选过时的规则来定。安装预设把官方站点关掉的电脑（`OPEN_ARTIFACTS_OFFICIAL_SITE=0`）不能在这里把它重新打开。
+被关闭的站点（`sharing.sites.<name>.enabled: false`）暂时不再使用：不会再往那里分享新东西，所有要分享到那里的命令都会被拒绝（`site_disabled`）。之前分享在那里的东西**仍然保持分享**，也不会被藏起来：它仍然出现在 `share <id> --status` 和 `share list --site <site>` 里，`share <id> --stop --site <site>` 仍然能停止它。`--stop-shares` 会先停止这台电脑在那里的所有分享，再关闭站点；停不掉的会被点名，站点照样关闭。关闭默认站点会忘掉你的选择，默认站点按你没选过时的规则来定。安装预设把官方站点关掉的电脑（`OPEN_HANDOFF_OFFICIAL_SITE=0`）不能在这里把它重新打开。
 
 ### 移除站点
 
-`open-artifacts site remove <site>` 把你添加的站点从列表里去掉，让这台电脑退出登录，并忘掉它提供什么。内置站点会被拒绝（要关闭 `official`，用关闭）。这台电脑在上面有快照的站点会被拒绝并点名那些作品：先停止它们。通过 Link 连接、上面还有已发布作品的站点也会被拒绝，除非加 `--force`，这会让它们变回只在本机（和 `remote remove --force` 一样）。[自动分享](#自动分享)开着时移除默认站点，会关掉自动分享，命令会说明这一点：现在成为默认的站点不会在你没决定的情况下开始收到每个新作品。首页的“设置 → 分享”在移除之前和之后也会这样说明。
+`open-handoff site remove <site>` 把你添加的站点从列表里去掉，让这台电脑退出登录，并忘掉它提供什么。内置站点会被拒绝（要关闭 `official`，用关闭）。这台电脑在上面有快照的站点会被拒绝并点名那些作品：先停止它们。通过 Link 连接、上面还有已发布作品的站点也会被拒绝，除非加 `--force`，这会让它们变回只在本机（和 `remote remove --force` 一样）。[自动分享](#自动分享)开着时移除默认站点，会关掉自动分享，命令会说明这一点：现在成为默认的站点不会在你没决定的情况下开始收到每个新作品。首页的“设置 → 分享”在移除之前和之后也会这样说明。
 
 首页的“设置 → 分享”列出各个站点、它们提供什么，以及这台电脑以谁的身份登录：两种方式都支持的站点，两种方式登录的账号不同时，每种方式各占一行。只登录了其中一种方式时，这一行会提供**登录以使用实时**（或“登录以使用我更新的版本”），这是单独的一次批准，实时要在站点的实时地址上批准。
 
@@ -289,7 +289,7 @@ open-artifacts site enable <site>
 把 `sharing.autoShare` 设为 `auto` 后，之后创建的每个作品都会在后台自动分享到默认站点，前提是该站点支持实时分享；在此之前做的作品保持原样。`manual`（默认）只分享你分享的东西。它就是以前的“自动发布新作品”（`remote auto on`）：
 
 ```bash
-open-artifacts config set sharing.autoShare auto
+open-handoff config set sharing.autoShare auto
 ```
 
 在作品到达之前，作品分享面板上默认站点的卡片会说明它正在自动分享，或者上一次尝试失败了以及原因；之后会自动再试。
@@ -297,20 +297,20 @@ open-artifacts config set sharing.autoShare auto
 ## 第一次分享前：登录
 
 ```bash
-open-artifacts account login            # 在浏览器里打开分享服务，在那里批准这台电脑
-open-artifacts account login --no-browser   # 改为打印地址和验证码
-open-artifacts account status           # 这台电脑以谁的身份登录（--json 看详情）
-open-artifacts account logout           # 在本机忘掉登录，并在服务那边吊销
+open-handoff account login            # 在浏览器里打开分享服务，在那里批准这台电脑
+open-handoff account login --no-browser   # 改为打印地址和验证码
+open-handoff account status           # 这台电脑以谁的身份登录（--json 看详情）
+open-handoff account logout           # 在本机忘掉登录，并在服务那边吊销
 ```
 
-登录按电脑算。服务发的令牌保存在 `~/.agents/open-artifacts/share-accounts.json`（权限 `0600`）；它不会被打印、写进日志，也不会由任何路由返回。服务说它已失效（你在账号里吊销了这台电脑）时，它会被忘掉，`account login` 会重新请求。
+登录按电脑算。服务发的令牌保存在 `~/.agents/open-handoff/share-accounts.json`（权限 `0600`）；它不会被打印、写进日志，也不会由任何路由返回。服务说它已失效（你在账号里吊销了这台电脑）时，它会被忘掉，`account login` 会重新请求。
 
 `account login`、`logout` 和 `status` 是 `site login official`、`site logout official` 和 `site status official` 的旧写法；其他站点用 `site login <site>`（见[站点](#添加站点登录)）。
 
 ## 分享
 
 ```bash
-open-artifacts share <id|url>
+open-handoff share <id|url>
 ```
 
 第一次分享时，命令先说明会发送什么、哪些不会发送，再问 `Share it? [y/N]`：
@@ -323,7 +323,7 @@ open-artifacts share <id|url>
 
 | 选项 | 含义 |
 | --- | --- |
-| `--no-copy` / `--copy` | 是否允许看的人把它复制到自己的 Open Artifacts（页面上的[复制一份](#复制分享出来的作品)）。 |
+| `--no-copy` / `--copy` | 是否允许看的人把它复制到自己的 Open Handoff（页面上的[复制一份](#复制分享出来的作品)）。 |
 | `--auto on` / `--auto off` | 你停止修改作品或它的标题 30 秒后自动更新分享，最多每分钟一次。默认关闭。 |
 | `--template on` / `--template off` | 用模板做的作品：分享里是否注明这个模板（[见下](#作品用的模板)）。默认注明；已经分享的，从下次更新起生效。 |
 | `--update` | 现在发送一个新版本。只上传改过的文件，其余的服务会保留。 |
@@ -343,7 +343,7 @@ open-artifacts share <id|url>
 - 类型的 `index.html` 和 `artifact-type/` 文件夹跟作品自己的文件一起发出，在这些路径上以类型的为准，盖过作品自己的同名文件。作品的数据（`db/`）和上传文件照常发送。
 - 大小限额把类型的文件也算进去。类型的某个文件超限时（比如一个很大的字体），拒绝的原因会写明那是类型的文件。
 - 用的是类型现在的样子。这台电脑装了更新的类型版本后，分享会显示为落后；下次更新时发送类型那时的页面。分享会一直按网页的方式更新；类型从这台电脑上没了，就不能更新（`type_missing`），直到类型装回来，停止分享照样可以。
-- 在网上，这个页面能用的就是分享出去的网页能用的：只读的数据、它自己的文件、谁在看。类型要的其他能力（模型、连接器、`openArtifacts.network` 里列的网站）在那里都用不了。
+- 在网上，这个页面能用的就是分享出去的网页能用的：只读的数据、它自己的文件、谁在看。类型要的其他能力（模型、连接器、`openHandoff.network` 里列的网站）在那里都用不了。
 - `_artifact.json` 写明它的来历：`type` 是 `page`，类型页面声明的能力，以及 `flattenedFrom`：类型的 id、uid、从哪里装的（`source`，你自己的文件夹是 `local`）和版本，还有它可以访问的网站（`network`）。复制时会读它（[见下](#复制分享出来的作品)）。
 
 第一次分享前的确认（命令的提问和分享面板）会先说明这一点。你自己运行的站点不一样：在那里实时分享会把类型本身一起发过去（[`--with-type`](#分享到站点)），作品也会跟着类型走。
@@ -357,7 +357,7 @@ open-artifacts share <id|url>
 分享服务可以下架一个链接（比如收到举报之后）。分享面板和 `share <id> --status` 会说明这件事和服务给出的原因；这台电脑会记住它，重启后也不丢，直到这个作品再次被分享。服务会把分享的文件保留一段时间（官方服务是 90 天），所以可以恢复这个分享：
 
 - **恢复时文件还在：** 原来的链接立即重新可用，还是同一个版本。这台电脑下次询问服务时（`share <id> --status`、`share <id> --refresh --site <site>`，或再次分享这个作品），会把这个分享收回来：作品重新算作在原链接分享，原来开着的自动更新重新打开，之后的更新都发到这个分享上。再次分享会给这个分享发一个新版本，链接不变。如果服务上的版本不是这台电脑最后发的那个（另一台电脑更新过），作品会显示为之后有改动。
-- **恢复时文件已经没了：** 链接一直不可用，直到你再次分享这个作品（`open-artifacts share <id>`，或面板里的“分享”）。这会把文件发到同一个分享上，原来的链接重新可用。`share <id> --status` 会说明是这种情况；这台电脑没看到分享被下架时也一样（下架和恢复都发生在这边没有询问的时候）：这时作品会显示为不再分享、被下架过、已经恢复。
+- **恢复时文件已经没了：** 链接一直不可用，直到你再次分享这个作品（`open-handoff share <id>`，或面板里的“分享”）。这会把文件发到同一个分享上，原来的链接重新可用。`share <id> --status` 会说明是这种情况；这台电脑没看到分享被下架时也一样（下架和恢复都发生在这边没有询问的时候）：这时作品会显示为不再分享、被下架过、已经恢复。
 
 如果服务没有恢复它，再次分享会得到一个新链接。在别处停止的分享（在服务的网站上或另一台电脑上）再次分享时总是得到新链接。
 
@@ -375,41 +375,41 @@ open-artifacts share <id|url>
 把它放进文件夹或拿出来，用作品库的**移动到**：分享面板里没有选文件夹的地方。
 
 ```bash
-open-artifacts share <id> --stop [--site <site>]               # 全部停止：此后文件夹都不再放它
+open-handoff share <id> --stop [--site <site>]               # 全部停止：此后文件夹都不再放它
 ```
 
 更新它、自动更新和复制，都和普通分享一样。
 
-分享服务会显示它的预览图（比如在文件夹的页面上），也就是这台电脑上它的缩略图；如果拍下缩略图以后作品又改过，就用另外拍的一张新图。分享时还没有它现在样子的图，有了就会补上预览图：在这里拍下时（Open Artifacts Desktop 或 DeepSeek Harness 应用的作品库页面会拍）、在[**编辑缩略图**](#标题和缩略图)里选了缩略图时、发送它所在的文件夹时，或者重新向服务读取它的分享时。预览图发给大家看到的那个版本，不产生新版本，而且只在那个版本就是这里的作品时才发；只在新版本时收预览图的分享服务，会在下次更新时收到。
+分享服务会显示它的预览图（比如在文件夹的页面上），也就是这台电脑上它的缩略图；如果拍下缩略图以后作品又改过，就用另外拍的一张新图。分享时还没有它现在样子的图，有了就会补上预览图：在这里拍下时（Open Handoff Desktop 或 DeepSeek Harness 应用的作品库页面会拍）、在[**编辑缩略图**](#标题和缩略图)里选了缩略图时、发送它所在的文件夹时，或者重新向服务读取它的分享时。预览图发给大家看到的那个版本，不产生新版本，而且只在那个版本就是这里的作品时才发；只在新版本时收预览图的分享服务，会在下次更新时收到。
 
 ## 复制分享出来的作品
 
-分享允许复制时，它的页面上有**复制一份**（英文界面是 Make a copy）。它给出一段简短的提示，让人粘贴到装有 Open Artifacts 的 agent 应用里；提示里带着这个分享的复制链接 `https://openartifacts.net/a/<id>/copy`。agent 用它做出副本（`Artifact {action: "import", source: "<复制链接>"}`），副本会为用户打开。没装 Open Artifacts 的人，也可以在“复制一份”里把文件下载为 `.zip`。
+分享允许复制时，它的页面上有**复制一份**（英文界面是 Make a copy）。它给出一段简短的提示，让人粘贴到装有 Open Handoff 的 agent 应用里；提示里带着这个分享的复制链接 `https://artifacts.example.com/a/<id>/copy`。agent 用它做出副本（`Artifact {action: "import", source: "<复制链接>"}`），副本会为用户打开。没装 Open Handoff 的人，也可以在“复制一份”里把文件下载为 `.zip`。
 
-不用 agent，也可以在首页（`open-artifacts open`，也就是 Open Artifacts Desktop 首页标签里的那个作品库页面）做副本：点**从链接导入…**（在作品库顶部的 **+** 菜单里；Desktop 里在标签栏的 **+** 菜单里，还有**文件 > 从链接导入…**），填上复制链接或分享页本身的地址，再点**复制一份**，副本就放进你的 Open Artifacts 文件夹并打开。已登录站点上作品的地址也可以填（见[别人分享给你的作品](#别人分享给你的作品)），claude.ai 上分享的设计画布、幻灯片、设计系统或网页的链接也可以填（见[设计](types/design.zh-CN.md#把-claudeai-上的设计搬过来)、[幻灯片](types/slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)、[设计系统](types/design-system.zh-CN.md#把-claudeai-上的设计系统搬过来)、[网页](types/page.zh-CN.md#把-claudeai-上的网页搬过来)）。在页面上（不在任何输入框里）粘贴这样的链接，或者把它拖到页面上，会打开同一个对话框并填好链接；不点“复制一份”就不会复制。副本做不成时，对话框里会说明原因；如果对话框已经关了，就用一条提示说明。副本有内容没带过来时（比如 claude.ai 上已经没有的素材），对话框会在打开副本之前先说明少了什么，点**打开**再打开它。
+不用 agent，也可以在首页（`open-handoff open`，也就是 Open Handoff Desktop 首页标签里的那个作品库页面）做副本：点**从链接导入…**（在作品库顶部的 **+** 菜单里；Desktop 里在标签栏的 **+** 菜单里，还有**文件 > 从链接导入…**），填上复制链接或分享页本身的地址，再点**复制一份**，副本就放进你的 Open Handoff 文件夹并打开。已登录站点上作品的地址也可以填（见[别人分享给你的作品](#别人分享给你的作品)），claude.ai 上分享的设计画布、幻灯片、设计系统或网页的链接也可以填（见[设计](types/design.zh-CN.md#把-claudeai-上的设计搬过来)、[幻灯片](types/slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)、[设计系统](types/design-system.zh-CN.md#把-claudeai-上的设计系统搬过来)、[网页](types/page.zh-CN.md#把-claudeai-上的网页搬过来)）。在页面上（不在任何输入框里）粘贴这样的链接，或者把它拖到页面上，会打开同一个对话框并填好链接；不点“复制一份”就不会复制。副本做不成时，对话框里会说明原因；如果对话框已经关了，就用一条提示说明。副本有内容没带过来时（比如 claude.ai 上已经没有的素材），对话框会在打开副本之前先说明少了什么，点**打开**再打开它。
 
 在[作品库文件夹](library.zh-CN.md)里发起复制，下载期间切到别处也不会改变目标目录。需要共享副本时，作品库会先请你确认。取消移动后，新作品留在最上层。下载期间关掉对话框可以继续浏览，稍后再打开副本。
 
 在命令行里：
 
 ```bash
-open-artifacts import https://openartifacts.net/a/<id>/copy               # 放进你的 Open Artifacts 文件夹
-open-artifacts import https://openartifacts.net/a/<id> --folder ./deck    # 分享页面本身的链接也可以
+open-handoff import https://artifacts.example.com/a/<id>/copy               # 放进你的 Open Handoff 文件夹
+open-handoff import https://artifacts.example.com/a/<id> --folder ./deck    # 分享页面本身的链接也可以
 ```
 
 - 副本是这台电脑上的一个新作品，有自己的 id。分享的东西一样都不带过来（没有指回去的链接、没有历史、没有评论），副本也不是分享状态：改它不会改动网上的任何东西。
 - 它用分享当前的文件做成，以分享服务提供的为准。每个文件的大小和 sha256 都会和分享的文件清单核对，任何失败（文件对不上、链接不再响应、副本超出大小限制）都不会写下任何东西。
 - 这台电脑上得有能打开它的类型：没有那个类型时副本会被拒绝（`type_missing`）。
-- [连同类型页面作为网页分享](#分享服务不展示的类型)的作品：这台电脑上有它写明的那个 uid 的类型时，副本重新是那个类型的作品，不带类型的 `index.html` 和 `artifact-type/`，此后跟着类型走。没有时，副本是一个网页，保留分享时类型页面的样子，它的标记里 `flattenedFrom` 写着原来的类型，副本的说明会告诉你它原来是哪个类型，类型是从某个地址装的时还给出安装命令；装好类型后再导入一次这个链接，就能得到那个类型的作品。类型在这台电脑上但被停用了，也当作没有：副本同样是这样的网页，说明会请你先启用这个类型（`open-artifacts types enable <id>`，或者**设置 → 类型**），再导入一次这个链接。这样的网页只保留复制来的网页可以有的能力（它的数据、评论、谁在看等），没有模型、连接器和访问其他网站。
+- [连同类型页面作为网页分享](#分享服务不展示的类型)的作品：这台电脑上有它写明的那个 uid 的类型时，副本重新是那个类型的作品，不带类型的 `index.html` 和 `artifact-type/`，此后跟着类型走。没有时，副本是一个网页，保留分享时类型页面的样子，它的标记里 `flattenedFrom` 写着原来的类型，副本的说明会告诉你它原来是哪个类型，类型是从某个地址装的时还给出安装命令；装好类型后再导入一次这个链接，就能得到那个类型的作品。类型在这台电脑上但被停用了，也当作没有：副本同样是这样的网页，说明会请你先启用这个类型（`open-handoff types enable <id>`，或者**设置 → 类型**），再导入一次这个链接。这样的网页只保留复制来的网页可以有的能力（它的数据、评论、谁在看等），没有模型、连接器和访问其他网站。
 - `_artifact.json` 只读取，不作为文件保留。它注明的模板跟着副本：留在副本的标记里（`template`），作品库里也记着，和复制一份作品时一样，副本能说明它是用哪个模板做的。
 - 所有者关闭了复制（`copy_not_allowed`）、分享已停止（`not_found`）或分享服务下架了它（`removed`）时，会被拒绝。
 - 制作副本不需要账号，也不需要登录。发给服务的只有请求本身：没有令牌，没有 cookie。任何 `https` 的分享服务都可以；只有本机（`localhost`、`127.0.0.1`）可以用 `http`。
 
-`open-artifacts import` 和首页的“从链接导入”还接受 claude.ai 上分享的设计画布、幻灯片、设计系统或网页的链接，这不经过分享服务：见[把 claude.ai 上的设计搬过来](types/design.zh-CN.md#把-claudeai-上的设计搬过来)、[把 claude.ai 上的幻灯片搬过来](types/slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)、[把 claude.ai 上的设计系统搬过来](types/design-system.zh-CN.md#把-claudeai-上的设计系统搬过来)和[把 claude.ai 上的网页搬过来](types/page.zh-CN.md#把-claudeai-上的网页搬过来)。
+`open-handoff import` 和首页的“从链接导入”还接受 claude.ai 上分享的设计画布、幻灯片、设计系统或网页的链接，这不经过分享服务：见[把 claude.ai 上的设计搬过来](types/design.zh-CN.md#把-claudeai-上的设计搬过来)、[把 claude.ai 上的幻灯片搬过来](types/slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)、[把 claude.ai 上的设计系统搬过来](types/design-system.zh-CN.md#把-claudeai-上的设计系统搬过来)和[把 claude.ai 上的网页搬过来](types/page.zh-CN.md#把-claudeai-上的网页搬过来)。
 
 ## 设置
 
-作品分享到哪里记录在你自己的设置文件（`~/.agents/open-artifacts/settings.json`）的 `sharing` 里。项目的设置文件不能设它（`config list` 会把它列为被忽略）：仓库没资格添加站点或打开分享。
+作品分享到哪里记录在你自己的设置文件（`~/.agents/open-handoff/settings.json`）的 `sharing` 里。项目的设置文件不能设它（`config list` 会把它列为被忽略）：仓库没资格添加站点或打开分享。
 
 | 键 | 默认值 | 含义 |
 | --- | --- | --- |
@@ -420,18 +420,18 @@ open-artifacts import https://openartifacts.net/a/<id> --folder ./deck    # 分�
 | `sharing.syncEvery` | `0` | `sync` 是 `auto` 时，每隔多少分钟在后台检查一次站点，5 到 1440。`0`：不检查。 |
 | `sharing.sites.<name>.url` | | 只支持快照的站点的地址，或自身地址与 Link 端点不同的 Link 站点的地址。（通过 Link 连接的站点，Link 地址在 `remotes.json` 里；`official` 没有这一项。） |
 | `sharing.sites.<name>.enabled` | `true` | `false` 关闭这个站点（[见上](#关闭站点)）。 |
-| `sharing.sites.<name>.agentMayPublish` | `false` | 在保护模式下，允许 Agent 向该站点发布实时作品或撤回。用 `open-artifacts site <name> --agent-may-publish on\|off` 设置。见 [Agent 权限](#agent-权限)。 |
+| `sharing.sites.<name>.agentMayPublish` | `false` | 在保护模式下，允许 Agent 向该站点发布实时作品或撤回。用 `open-handoff site <name> --agent-may-publish on\|off` 设置。见 [Agent 权限](#agent-权限)。 |
 | `sharing.sites.<name>.addedAt` | | 你添加它的时间（ISO），用于站点的固定排序。 |
 
 ```bash
-open-artifacts config set sharing.enabled false
-open-artifacts config set sharing.defaultSite work
-open-artifacts config set sharing.autoShare auto
-open-artifacts config set sharing.syncEvery 30
-open-artifacts config unset sharing.defaultSite
+open-handoff config set sharing.enabled false
+open-handoff config set sharing.defaultSite work
+open-handoff config set sharing.autoShare auto
+open-handoff config set sharing.syncEvery 30
+open-handoff config unset sharing.defaultSite
 ```
 
-`config set` 接受 `sharing.enabled`、`sharing.defaultSite`、`sharing.autoShare`、`sharing.sync` 和 `sharing.syncEvery`；站点本身用 `open-artifacts site …` 添加和修改，`agentMayPublish` 用 `open-artifacts site <name> --agent-may-publish on|off`（`site list` 里显示为 `agents may share`，`site status` 里也会写）。`config list` 会列出这些键和每个值的来源。
+`config set` 接受 `sharing.enabled`、`sharing.defaultSite`、`sharing.autoShare`、`sharing.sync` 和 `sharing.syncEvery`；站点本身用 `open-handoff site …` 添加和修改，`agentMayPublish` 用 `open-handoff site <name> --agent-may-publish on|off`（`site list` 里显示为 `agents may share`，`site status` 里也会写）。`config list` 会列出这些键和每个值的来源。
 
 ### 旧键
 
@@ -445,7 +445,7 @@ open-artifacts config unset sharing.defaultSite
 | `cloud.publish` | `sharing.autoShare` | 新键未设置时读它。`remote auto on\|off` 写入的是 `sharing.autoShare`。 |
 | `remotes.<name>.agentMayPublish` | `sharing.sites.<name>.agentMayPublish` | 新键未设置时读它。 |
 
-`config unset sharing.enabled` 和 `sharing.autoShare` 还会同时去掉 `share.enabled` 和 `cloud.publish`，这样旧值不会回来。安装时可以预设默认站点，也可以让一台电脑上的所有人都没有官方站点（`OPEN_ARTIFACTS_DEFAULT_SITE`、`OPEN_ARTIFACTS_OFFICIAL_SITE=0`，放在环境变量或 `preset.json` 里；见[连接你的电脑和 Agent](connecting-agents.zh-CN.md#提前配置电脑)）；你在设置里选的优先于预设。
+`config unset sharing.enabled` 和 `sharing.autoShare` 还会同时去掉 `share.enabled` 和 `cloud.publish`，这样旧值不会回来。安装时可以预设默认站点，也可以让一台电脑上的所有人都没有官方站点（`OPEN_HANDOFF_DEFAULT_SITE`、`OPEN_HANDOFF_OFFICIAL_SITE=0`，放在环境变量或 `preset.json` 里；见[连接你的电脑和 Agent](connecting-agents.zh-CN.md#提前配置电脑)）；你在设置里选的优先于预设。
 
 ## 删除已分享的作品
 
@@ -455,7 +455,7 @@ open-artifacts config unset sharing.defaultSite
 
 在作品库的[设置 → 权限与限额 → Agent 权限](settings.zh-CN.md#agent-权限)中选择。
 
-- **保护模式**允许 Agent 查看状态、打开分享面板。只想委托一个站点时，运行 `open-artifacts site work --agent-may-publish on`。
+- **保护模式**允许 Agent 查看状态、打开分享面板。只想委托一个站点时，运行 `open-handoff site work --agent-may-publish on`。
   这会允许对该站点使用 `publish`、`unpublish`、带 `cloud: "work"` 的 `Artifact share`，以及单纯发布和撤回实时作品的
   `share --site work` 和 `--stop`。创建邀请、转换分享方式、附带类型和实时数据需要另外授权。用 `off` 取消站点授权。
 - **允许分享**还可以委托 Agent 创建局域网邀请，分享、更新、发布作品和文件夹，或停止分享。请核对受众、角色和站点。
@@ -467,12 +467,12 @@ open-artifacts config unset sharing.defaultSite
 
 ## 给 agent
 
-- 用 `open-artifacts config get agentAccess` 检查当前权限。未知时按保护模式处理，仅执行对话中明确要求的操作。
+- 用 `open-handoff config get agentAccess` 检查当前权限。未知时按保护模式处理，仅执行对话中明确要求的操作。
   遇到拒绝时，用 `Artifact {action: "open", url, panel: "share"}` 为用户打开分享面板。
-- 有允许分享或完整访问权限时，用 `open-artifacts share <id> --site <site>` 或 `folder share`。局域网邀请使用
+- 有允许分享或完整访问权限时，用 `open-handoff share <id> --site <site>` 或 `folder share`。局域网邀请使用
   `Artifact {action: "share", url, lan: true, role: "viewer"}`。只把用户要求的链接交给他们。
   `lan: false` 停止这份作品的局域网分享。
-- 分享返回 `scope_missing`，表示这台电脑需要重新连接站点：由用户运行 `open-artifacts site login <site>`。返回 `upgrade_required`，表示用户在那里的方案不包含这项功能：告诉用户，并给出错误里带的地址（`current.url`）；不要换别的办法。
+- 分享返回 `scope_missing`，表示这台电脑需要重新连接站点：由用户运行 `open-handoff site login <site>`。返回 `upgrade_required`，表示用户在那里的方案不包含这项功能：告诉用户，并给出错误里带的地址（`current.url`）；不要换别的办法。
 - 删除已分享的作品不会撤下它的链接：删除的答复会说明（`web_share`）。告诉用户，如需停用须另行操作。
-- 你可以读取状态：`open-artifacts share <id> --status --json`（作品在每个站点上的分享情况）、`open-artifacts site list --json`（站点以及各自提供什么）、`open-artifacts share list --site <site> --json`。
+- 你可以读取状态：`open-handoff share <id> --status --json`（作品在每个站点上的分享情况）、`open-handoff site list --json`（站点以及各自提供什么）、`open-handoff share list --site <site> --json`。
 - 用户给你的复制链接（`https://…/a/<id>/copy`，或分享页面的链接 `https://…/a/<id>`）是别人分享的作品：`Artifact {action: "import", source: "<链接>"}` 会在本机做一份副本并为用户打开。制作副本不会分享任何东西。

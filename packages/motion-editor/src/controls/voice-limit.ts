@@ -1,4 +1,4 @@
-import { controlSetting, partSceneId, setControl, type ClockPart, type ControlBoard, type SliderField, type Tuning } from '@openartifactsai/motion-core';
+import { controlSetting, partSceneId, setControl, type ClockPart, type ControlBoard, type SliderField, type Tuning } from '@openhandoff/motion-core';
 import { controlVoiceFloor, type PlayedLine } from '../recut/voice-fit.ts';
 
 export function minimumForControl(parts: readonly ClockPart[], lines: readonly PlayedLine[], scene: string, duration: number): number {

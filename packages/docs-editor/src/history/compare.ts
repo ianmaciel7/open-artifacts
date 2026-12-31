@@ -12,8 +12,8 @@
  * text written anew reads as the old one replaced by the new; one list, table, quote, code block or embed dropped where
  * one of another kind went in reads as replaced by it. A block both versions hold in another order is a move.
  */
-import { type Block, type DocState, type Inline, type Marks, isAtom, isContents, isContentsLanguage, isText } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { type Block, type DocState, type Inline, type Marks, isAtom, isContents, isContentsLanguage, isText } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { uiSense } from '../i18n/sense.ts';
 import { clauses, ownColorWord, valueWord } from '../suggest/summary.ts';
 import { pairBlocks, writtenAnew } from './pairing.ts';

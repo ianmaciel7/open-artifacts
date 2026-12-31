@@ -3,10 +3,10 @@
  * where there is no room beside the text, behind a count button that opens them in a sheet. Nothing on them can be
  * decided or replied to: they show who suggested what, as the version stood.
  */
-import { TipButton } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
-import type { DocState } from '@openartifactsai/docs-core';
+import { TipButton } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
+import type { DocState } from '@openhandoff/docs-core';
 import { X } from 'lucide-react';
 import { type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject, forwardRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useDocs } from '../app/store.ts';

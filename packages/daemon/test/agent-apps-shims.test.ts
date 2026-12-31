@@ -117,7 +117,7 @@ test('shimCommand: Node.js beside the shim, else on the PATH; an .exe itself; wh
   const io: ShimIo = { readText: (path) => files.get(path) ?? null, exists: (path) => files.has(path) };
   const shim = `${NPM}\\codex.cmd`;
   const script = `${NPM}\\node_modules\\@openai\\codex\\bin\\codex.js`;
-  const args = ['plugin', 'marketplace', 'add', 'C:\\Users\\A & B\\.agents\\open-artifacts\\agent-plugins'];
+  const args = ['plugin', 'marketplace', 'add', 'C:\\Users\\A & B\\.agents\\open-handoff\\agent-plugins'];
   assert.match((shimCommand(shim, args, {}, io) as { error: string }).error, /could not be read/);
   files.set(shim, npmShim('node_modules\\@openai\\codex\\bin\\codex.js'));
   assert.match((shimCommand(shim, args, {}, io) as { error: string }).error, /codex\.js, which is not there/);
@@ -132,7 +132,7 @@ test('shimCommand: Node.js beside the shim, else on the PATH; an .exe itself; wh
   files.set(`${NPM}\\node_modules\\tool\\tool.exe`, '');
   assert.deepEqual(shimCommand(tool, ['a b'], {}, io), { file: `${NPM}\\node_modules\\tool\\tool.exe`, args: ['a b'] });
   files.set(tool, '@echo off\r\nC:\\tools\\tool.exe %*\r\n');
-  assert.match((shimCommand(tool, [], {}, io) as { error: string }).error, /not an npm command shim.*OPEN_ARTIFACTS_<PROGRAM>_BIN/);
+  assert.match((shimCommand(tool, [], {}, io) as { error: string }).error, /not an npm command shim.*OPEN_HANDOFF_<PROGRAM>_BIN/);
 });
 
 test('nodeOnPath: PATH or Path, absolute folders only', () => {
@@ -143,7 +143,7 @@ test('nodeOnPath: PATH or Path, absolute folders only', () => {
 });
 
 test('defaultExec on Windows runs npm’s .cmd as the script it wraps: every argument as given, no shell', { skip: WINDOWS_ONLY }, async () => {
-  const root = join(tempDir('open-artifacts-shim-'), 'A & B %PATH% ^ !x! (1)', 'npm');
+  const root = join(tempDir('open-handoff-shim-'), 'A & B %PATH% ^ !x! (1)', 'npm');
   const script = join(root, 'node_modules', 'echo-args', 'bin', 'echo-args.js');
   mkdirSync(dirname(script), { recursive: true });
   writeFileSync(script, 'process.stdout.write(JSON.stringify(process.argv.slice(2)));\n');
@@ -171,7 +171,7 @@ test('codex on Windows: the folder it registers as \\\\?\\C:\\… is the managed
   w.plant('codex/installed');
   const config = join(w.userHome, '.codex', 'config.toml');
   // As Codex 0.154 writes it on Windows: a literal string with the verbatim prefix.
-  writeFileSync(config, `[marketplaces.open-artifacts]\nsource_type = "local"\nsource = '\\\\?\\${w.market}'\n\n[plugins."open-artifacts@open-artifacts"]\nenabled = true\n`);
+  writeFileSync(config, `[marketplaces.open-handoff]\nsource_type = "local"\nsource = '\\\\?\\${w.market}'\n\n[plugins."open-handoff@open-handoff"]\nenabled = true\n`);
   const status = (await listAgents(w.ctx)).apps.find((app) => app.id === 'codex')!;
   assert.equal(status.plugin.state, 'current');
   assert.equal(status.plugin.source, 'managed');
@@ -195,7 +195,7 @@ test('an app installed by npm on Windows (only its .cmd, in %APPDATA%\\npm, noth
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(
     w.calls.map((call) => `${call.app} ${call.args.join(' ')}`),
-    [`codex plugin marketplace add ${w.market}`, 'codex plugin add open-artifacts@open-artifacts --json'],
+    [`codex plugin marketplace add ${w.market}`, 'codex plugin add open-handoff@open-handoff --json'],
   );
   assert.ok(result.steps.some((step) => step.command?.startsWith(`"${cmd}" plugin marketplace add`)), 'the command shown is the .cmd a person would run');
   assert.equal(result.app?.plugin.state, 'current');

@@ -23,7 +23,7 @@
 
 import { MEETING_PATH, projectMeeting } from './meeting.ts';
 import { meetingRecord } from './meeting-records.ts';
-import type { DocumentMap, DocumentValue } from '@openartifactsai/live-store/engine';
+import type { DocumentMap, DocumentValue } from '@openhandoff/live-store/engine';
 import { ELEMENT_ID_PATTERN, MAX_BOARD_ELEMENTS, type Board, type BoardContent, type BoardElement, type BoardInk, type ClaimedArea, type DrawingStyle, type ElementId, type HexColor, type StoredElement, type TimerFields } from './schema.ts';
 import { storedStickerOrder } from './table-stickers.ts';
 import { persistedElementByDerived, persistedElementOf } from './derived.ts';

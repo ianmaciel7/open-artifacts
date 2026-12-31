@@ -3,7 +3,7 @@
  * for it (`folders.suggestions`), each to add (a move into the folder) or pass over (`folders.suggestions.dismiss`); and
  * the shares that have artifacts here not sent yet, each with Send now. A site's library has neither.
  */
-import type { FolderSuggestion, FolderSuggestionsResponse } from '@openartifactsai/protocol';
+import type { FolderSuggestion, FolderSuggestionsResponse } from '@openhandoff/protocol';
 import { useCallback, useEffect, useState } from 'react';
 import { usePageEnv } from '../env.tsx';
 import { siteLabel } from '../filters.ts';

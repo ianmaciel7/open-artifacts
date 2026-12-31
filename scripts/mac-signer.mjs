@@ -4,7 +4,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
-const repository = 'openartifactsai/open-artifacts';
+const repository = 'ianmaciel7/open-handoff';
 const release = '.github/workflows/desktop-release.yml';
 const tag = /^desktop-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 

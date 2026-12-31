@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
-import { isObject, type Json, type JsonObject } from '@openartifactsai/sheets-core';
+import { isObject, type Json, type JsonObject } from '@openhandoff/sheets-core';
 import { SheetStore } from '../src/sheets/store.ts';
 
 const folders: string[] = [];

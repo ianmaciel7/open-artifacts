@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 import { isPictureSticker } from '../lib/sticker-icon-picture.ts';
 import { useBoard } from './board.ts';
 

@@ -6,10 +6,10 @@ import { createReadStream } from 'node:fs';
 import { open } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
-import { MEDIA_TYPES, mediaTypeOf } from '@openartifactsai/protocol';
-import { BASE_HEADERS, HttpError, readBody } from '@openartifactsai/server-sdk/http';
+import { MEDIA_TYPES, mediaTypeOf } from '@openhandoff/protocol';
+import { BASE_HEADERS, HttpError, readBody } from '@openhandoff/server-sdk/http';
 
-export { HttpError, isFramedNavigation, readBody, send, sendFrameDenied } from '@openartifactsai/server-sdk/http';
+export { HttpError, isFramedNavigation, readBody, send, sendFrameDenied } from '@openhandoff/server-sdk/http';
 
 /** Media types by extension (the protocol's table, which the daemon shares uploads by too). */
 export const MIME: Readonly<Record<string, string>> = MEDIA_TYPES;

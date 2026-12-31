@@ -1,6 +1,6 @@
 /**
- * `OPEN_ARTIFACTS_PLUGIN=off` (the kit's `plugin-switch.ts`, `src/plugin-off.ts`): in a session of an agent app started
- * with it, the app's Open Artifacts plugin gives nothing. The commands are the ones the plugins' manifests run, in a home
+ * `OPEN_HANDOFF_PLUGIN=off` (the kit's `plugin-switch.ts`, `src/plugin-off.ts`): in a session of an agent app started
+ * with it, the app's Open Handoff plugin gives nothing. The commands are the ones the plugins' manifests run, in a home
  * with no daemon: none of them starts one.
  */
 import assert from 'node:assert/strict';
@@ -9,21 +9,21 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { PLUGIN_SWITCH, pluginOff } from '@openartifactsai/harness-kit';
+import { PLUGIN_SWITCH, pluginOff } from '@openhandoff/harness-kit';
 import pkg from '../package.json' with { type: 'json' };
 import { runTestCli } from './cli-helper.ts';
 import { tempDir } from './helpers.ts';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 
 test('off, none, 0 and false turn it off; anything else, and a variable an app did not fill in, leaves it on', () => {
   for (const value of ['off', 'OFF', ' none ', '0', 'false']) assert.equal(pluginOff({ [PLUGIN_SWITCH]: value }), true, value);
-  for (const value of [undefined, '', 'on', '1', '${env:OPEN_ARTIFACTS_PLUGIN}']) assert.equal(pluginOff({ [PLUGIN_SWITCH]: value }), false, value);
+  for (const value of [undefined, '', 'on', '1', '${env:OPEN_HANDOFF_PLUGIN}']) assert.equal(pluginOff({ [PLUGIN_SWITCH]: value }), false, value);
 });
 
 test('the MCP server answers with no tools and no instructions, stays up until its client leaves, and starts no daemon', async () => {
-  const home = tempDir('open-artifacts-off-');
-  const child = spawn(process.execPath, [BIN, 'mcp', '--harness', 'copilot'], { env: { ...process.env, OPEN_ARTIFACTS_HOME: home, [PLUGIN_SWITCH]: 'off' }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const home = tempDir('open-handoff-off-');
+  const child = spawn(process.execPath, [BIN, 'mcp', '--harness', 'copilot'], { env: { ...process.env, OPEN_HANDOFF_HOME: home, [PLUGIN_SWITCH]: 'off' }, stdio: ['pipe', 'pipe', 'inherit'] });
   const ended = new Promise<number | null>((done) => child.on('exit', done));
   let text = '';
   child.stdout.on('data', (chunk) => (text += chunk));
@@ -50,8 +50,8 @@ test('the MCP server answers with no tools and no instructions, stays up until i
 });
 
 test('the hooks and the watcher end at once and say nothing', async () => {
-  const home = tempDir('open-artifacts-off-');
-  const env = { OPEN_ARTIFACTS_HOME: home, [PLUGIN_SWITCH]: 'off' };
+  const home = tempDir('open-handoff-off-');
+  const env = { OPEN_HANDOFF_HOME: home, [PLUGIN_SWITCH]: 'off' };
   const stdin = JSON.stringify({ hook_event_name: 'SessionStart', session_id: 's1', cwd: home });
   for (const args of [['hook', 'SessionStart', '--harness', 'copilot'], ['hook', 'Stop', '--harness', 'claude-code'], ['watch', '--harness', 'claude-code'], ['watch', '--rewake', '--harness', 'claude-code']]) {
     assert.deepEqual(await runTestCli(args, { env, stdin }), { code: 0, stdout: '', stderr: '' }, args.join(' '));
@@ -60,17 +60,17 @@ test('the hooks and the watcher end at once and say nothing', async () => {
 });
 
 test('the plugin’s skill does not lead the agent around it: its launcher’s commands say why they do not run', async () => {
-  const home = tempDir('open-artifacts-off-');
-  const env = { OPEN_ARTIFACTS_HOME: home, [PLUGIN_SWITCH]: 'off', OPEN_ARTIFACTS_PLUGIN_DIR: home };
+  const home = tempDir('open-handoff-off-');
+  const env = { OPEN_HANDOFF_HOME: home, [PLUGIN_SWITCH]: 'off', OPEN_HANDOFF_PLUGIN_DIR: home };
   for (const args of [['artifact', '{"action":"list"}'], ['data', '{}'], ['comments', '{"action":"read"}'], ['open', 'art_x'], ['wait']]) {
     const { code, stdout } = await runTestCli(args, { env });
     assert.equal(code, 1, args[0]);
     const { error } = JSON.parse(stdout) as { error: { code: string; message: string } };
     assert.equal(error.code, 'plugin_off');
-    assert.match(error.message, /OPEN_ARTIFACTS_PLUGIN=off/);
+    assert.match(error.message, /OPEN_HANDOFF_PLUGIN=off/);
   }
   assert.equal(existsSync(join(home, 'daemon.json')), false);
   // What makes no artifact still answers, and so does a command line that is not the plugin's.
   assert.equal((await runTestCli(['home'], { env })).stdout.trim(), home);
-  assert.match((await runTestCli(['artifact', 'not json'], { env: { ...env, OPEN_ARTIFACTS_PLUGIN_DIR: undefined } })).stderr, /the argument is JSON/);
+  assert.match((await runTestCli(['artifact', 'not json'], { env: { ...env, OPEN_HANDOFF_PLUGIN_DIR: undefined } })).stderr, /the argument is JSON/);
 });

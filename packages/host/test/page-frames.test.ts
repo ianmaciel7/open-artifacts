@@ -22,7 +22,7 @@ import { createServer, request, type IncomingHttpHeaders, type Server } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
-import { installedTypeCsp, linkSynced } from '@openartifactsai/protocol';
+import { installedTypeCsp, linkSynced } from '@openhandoff/protocol';
 import { archiveEntries, importArchive, writeZip } from '../../type-server/src/archive.ts';
 import { Catalog } from '../src/core/catalog/catalog.ts';
 import { parseConfig } from '../src/core/config.ts';
@@ -230,10 +230,10 @@ describe('page artifacts on the site', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-page-frames-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-page-frames-'));
     assets = join(dir, 'assets');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     client = join(dir, 'client');
     await mkdir(client, { recursive: true });
@@ -996,7 +996,7 @@ describe('page artifacts on the site', () => {
     // The owner: another artifact of theirs (not a page) by its id, its address and its Shell on this site.
     const named = { id: deck.id, type: 'slides', title: 'Deck' };
     assert.deepEqual((await resolve(user(ada), 'owner', deck.id)).result, { ...named, part: '' });
-    assert.deepEqual((await resolve(user(ada), 'owner', `open-artifacts://artifact/${deck.id}#slide-2`)).result, { ...named, part: '#slide-2' });
+    assert.deepEqual((await resolve(user(ada), 'owner', `open-handoff://artifact/${deck.id}#slide-2`)).result, { ...named, part: '#slide-2' });
     assert.deepEqual((await resolve(user(ada), 'owner', `${config.appOrigin}/a/${deck.id}/?toolbar=0#totals`)).result, { ...named, part: '#totals' });
     // Its address on another site or on a computer names nothing here; nor does the page itself, or the trash.
     for (const address of [`https://elsewhere.example/a/${deck.id}`, `http://127.0.0.1:4319/a/${deck.id}`]) {
@@ -1041,7 +1041,7 @@ describe('page artifacts on the site', () => {
 });
 
 test('an archive is taken as a page by its .artifact.json only when the caller runs pages', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-page-import-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-page-import-'));
   try {
     const src = join(dir, 'src');
     await mkdir(join(src, 'db', 'votes'), { recursive: true });
@@ -1070,7 +1070,7 @@ test('the site MCP lists the page type only where pages run', () => {
 });
 
 test('one domain for both with OA_SAME_SITE_PAGES runs pages on hosts of their own, and still no published types', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-page-one-domain-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-page-one-domain-'));
   try {
     await mkdir(join(dir, 'assets', 'editors'), { recursive: true });
     const config = parseConfig({ OA_APP_ORIGIN: 'http://app.oa.localhost:4900', OA_CONTENT_ORIGIN: 'http://{id}.oa.localhost:4900', OA_CONTENT_SAME_SITE: 'true', OA_SAME_SITE_PAGES: 'true', OA_TYPES_PUBLISH: 'admins', OA_SIGNING_KEYS: 'k'.repeat(40), OA_OWNER_KEY: 'o'.repeat(30) });
@@ -1113,7 +1113,7 @@ test('one domain for both with OA_SAME_SITE_PAGES runs pages on hosts of their o
 });
 
 test('one domain for both runs no pages by default: the hello does not offer them', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'open-artifacts-page-same-site-'));
+  const dir = await mkdtemp(join(tmpdir(), 'open-handoff-page-same-site-'));
   try {
     await mkdir(join(dir, 'assets', 'editors'), { recursive: true });
     const config = parseConfig({ OA_APP_ORIGIN: 'http://app.oa.localhost:4900', OA_CONTENT_ORIGIN: 'http://{id}.oa.localhost:4900', OA_CONTENT_SAME_SITE: 'true', OA_SIGNING_KEYS: 'k'.repeat(40), OA_OWNER_KEY: 'o'.repeat(30) });

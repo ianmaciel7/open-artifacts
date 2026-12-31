@@ -1,9 +1,9 @@
 /**
  * Resizable right-hand inspector panel hosting the Theme and Format tabs.
  */
-import { ChromeButton, ChromeMenuItem, PanelEdge, TipButton, ToolButton, usePanelWidth } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, ChromeMenuItem, PanelEdge, TipButton, ToolButton, usePanelWidth } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Palette, Redo2, Undo2, X } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
 import { useDocs } from '../app/store.ts';

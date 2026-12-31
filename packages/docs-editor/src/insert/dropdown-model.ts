@@ -2,8 +2,8 @@
  * Dropdown lists as the chip menus edit them. A dropdown chip names its option by position, so options keep their
  * places: order is a separate number, a retired option stays with `disabled: true`, and new ones go at the end.
  */
-import type { DocEnum, DocEnumOption } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DocEnum, DocEnumOption } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { uiSense } from '../i18n/sense.ts';
 import { type DropdownColor, colorNamed, optionColors } from './option-colors.ts';
 

@@ -37,8 +37,8 @@ import {
   type Background,
   type FitMode,
   type SlideNode,
-} from '@openartifactsai/slides-core';
-import { ChromeMenu, ChromeMenuItem } from '@openartifactsai/editor-kit/react';
+} from '@openhandoff/slides-core';
+import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
 import { useDeck } from '../../state/deck.ts';
 import { useView } from '../../state/view.ts';
 import { currentSlide, updateNodes } from '../../services/commands.ts';

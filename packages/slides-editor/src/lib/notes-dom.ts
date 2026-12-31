@@ -10,7 +10,7 @@ import {
   type NoteRow,
   type NoteRun,
   type NoteSpan,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 /** The part of a DOM node that reading needs. */
 export interface NoteNode<N> {

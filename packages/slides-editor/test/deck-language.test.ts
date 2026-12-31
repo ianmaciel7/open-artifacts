@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptySlide, type Slide, type SlideNode, type TextNode } from '@openartifactsai/slides-core';
+import { emptySlide, type Slide, type SlideNode, type TextNode } from '@openhandoff/slides-core';
 
 import { declaredLanguage, deckLanguage } from '../src/services/export/deck-language.ts';
 

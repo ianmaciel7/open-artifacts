@@ -42,7 +42,7 @@ import {
   type PageId,
   type PagePlace,
   type PlacedPage,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Camera } from '../lib/camera.ts';
 import { changeWholeBoard, onLocalChange, onOpenPageGone, setOpenPage, useBoard } from '../state/board.ts';
 import { useCamera } from '../state/camera.ts';

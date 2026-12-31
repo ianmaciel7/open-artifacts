@@ -12,7 +12,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { ARTICLE_PICTURE_SCHEME, ARTICLE_VIDEO_SCHEME, type SendNote } from '@openartifactsai/protocol';
+import { ARTICLE_PICTURE_SCHEME, ARTICLE_VIDEO_SCHEME, type SendNote } from '@openhandoff/protocol';
 import { SendFailure, type SendContext, type SendDescription, type SendJob, type SendOutcome, type SendProvider } from '../provider.ts';
 import { pause, UPLOAD_MS, type Answer } from './http.ts';
 import { examineSite } from './micropub-check.ts';

@@ -1,4 +1,4 @@
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { MEDIA_DROP_QUIET_MS, mediaDropNotice } from '../lib/media-drop.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

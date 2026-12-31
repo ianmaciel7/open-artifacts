@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type DocFont, drawnScale, imageInfo, MADE_PICTURE_MAX, type PictureCrop, type RenderedVisual, standaloneSvg } from '@openartifactsai/docs-core';
-import type { ArticlePictureLimits } from '@openartifactsai/protocol/send';
+import { type DocFont, drawnScale, imageInfo, MADE_PICTURE_MAX, type PictureCrop, type RenderedVisual, standaloneSvg } from '@openhandoff/docs-core';
+import type { ArticlePictureLimits } from '@openhandoff/protocol/send';
 import { findChrome, launchChrome, oneAtATime, type Page, within } from './chrome.ts';
 
 const SIPS_BIN = '/usr/bin/sips';
@@ -63,7 +63,7 @@ export function sipsSvgPng(drawing: RenderedVisual, { font, scale = 1 }: { font?
   const width = Math.ceil(drawing.width * scale);
   const height = Math.ceil(drawing.height * scale);
   if (!(width > 0 && height > 0 && width <= 8192 && height <= 8192 && width * height <= 17_000_000)) return null;
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-sips-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-sips-'));
   try {
     const input = join(dir, 'in.svg');
     const output = join(dir, 'out.png');
@@ -239,7 +239,7 @@ export function fitWithSips(picture: PictureSource, limits: ArticlePictureLimits
   if (process.platform !== 'darwin' || !existsSync(SIPS_BIN) || !picture.bytes.length) return null;
   const isSvg = picture.mime === 'image/svg+xml';
   if (isSvg && !(picture.w > 0 && picture.h > 0)) return null;
-  const dir = mkdtempSync(join(tmpdir(), 'open-artifacts-sips-'));
+  const dir = mkdtempSync(join(tmpdir(), 'open-handoff-sips-'));
   try {
     const ext = isSvg ? '.svg' : picture.mime === 'image/jpeg' ? '.jpg' : picture.mime === 'image/gif' ? '.gif' : picture.mime === 'image/webp' ? '.webp' : '.png';
     const rawFile = join(dir, `raw${ext}`);

@@ -1,4 +1,4 @@
-import { LOCAL_SITE, siteOrigin, type SiteView, type SitesView } from '@openartifactsai/protocol';
+import { LOCAL_SITE, siteOrigin, type SiteView, type SitesView } from '@openhandoff/protocol';
 /**
  * The sites of the daemon's `GET sites` (the same list as Settings → Sharing and the Share panel), as this process
  * uses them: which origins a site tab may load, and what "Open site" does for one site. Pure: the tests check it

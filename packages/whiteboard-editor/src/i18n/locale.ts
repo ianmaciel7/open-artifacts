@@ -3,8 +3,8 @@
 import {
   dictionaryFor as sharedDictionaryFor, formatLabel, languageDirection, languages as sharedLanguages, matchLanguage as sharedMatchLanguage,
   readEditorLanguage, type EditorLanguage, type LanguageRequest,
-} from '@openartifactsai/ui/language';
-export { formatLabel, languageDirection, type EditorLanguage as Dictionary, type LanguageRequest, type Messages } from '@openartifactsai/ui/language';
+} from '@openhandoff/ui/language';
+export { formatLabel, languageDirection, type EditorLanguage as Dictionary, type LanguageRequest, type Messages } from '@openhandoff/ui/language';
 
 /** The whiteboard ships Yoruba on top of the shared set. */
 export const languages = [...sharedLanguages, 'yo'] as const;
@@ -34,7 +34,7 @@ export function uiFormat(parts: TemplateStringsArray, ...values: unknown[]): str
 }
 
 export async function loadLanguage(): Promise<void> {
-  const host = (window as Window & { openArtifactsWhiteboardLanguage?: LanguageRequest['host'] }).openArtifactsWhiteboardLanguage;
+  const host = (window as Window & { openHandoffWhiteboardLanguage?: LanguageRequest['host'] }).openHandoffWhiteboardLanguage;
   current = await readEditorLanguage(host, languages);
   document.documentElement.lang = current.lang;
   document.documentElement.dir = languageDirection(current.lang);

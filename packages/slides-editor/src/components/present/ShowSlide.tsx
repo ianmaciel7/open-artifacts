@@ -1,8 +1,8 @@
 /** One slide of a show, scaled into its place: the stage's current and leaving slides, and the speaker views' previews. */
 
 import { memo, useEffectEvent, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openartifactsai/slides-core';
-import { CrashBoundary, cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, type Slide } from '@openhandoff/slides-core';
+import { CrashBoundary, cn } from '@openhandoff/ui';
 import type { SceneArrival } from '../../code-frames/arrival.ts';
 import { buildTransform } from '../../render/css.ts';
 import { SlideView, type RenderOptions } from '../../render/SlideView.tsx';
@@ -25,7 +25,7 @@ const NO_ROOM: BleedRoom = { x: 0, y: 0 };
 function buildTravel(root: HTMLElement, slide: Slide): BleedTravel[] {
   const travel: BleedTravel[] = [];
   slide.children.forEach((node, i) => {
-    const el = root.querySelector(`[data-open-artifacts-path="${i}"]`);
+    const el = root.querySelector(`[data-open-handoff-path="${i}"]`);
     if (!el) return;
     const builds = objectBuilds(node, ownAnimations(slide, node));
     for (const build of [builds.in, builds.out]) {
@@ -38,10 +38,10 @@ function buildTravel(root: HTMLElement, slide: Slide): BleedTravel[] {
 
 /** What a step brings in or takes away, as drawn: whole objects, lines and a box's children. */
 function movedBy(root: HTMLElement, { enter, exit, pieces = [] }: BuildStep): Element[] {
-  const drawn = (path: string): string => `[data-open-artifacts-path="${path}"]`;
+  const drawn = (path: string): string => `[data-open-handoff-path="${path}"]`;
   const selectors = [
     ...[...enter, ...exit].map((child) => drawn(`${child}`)),
-    ...pieces.map(([child, piece]) => `${drawn(`${child}.${piece}`)}, ${drawn(`${child}`)} [data-open-artifacts-piece="${piece}"]`),
+    ...pieces.map(([child, piece]) => `${drawn(`${child}.${piece}`)}, ${drawn(`${child}`)} [data-open-handoff-piece="${piece}"]`),
   ];
   return selectors.flatMap((selector) => [...root.querySelectorAll(selector)]);
 }
@@ -184,7 +184,7 @@ function DrawnSlide({
 
   const bleeds = room.x + room.y > 0;
   useLayoutEffect(() => {
-    const surface = box.current?.querySelector<HTMLElement>('.open-artifacts-slide');
+    const surface = box.current?.querySelector<HTMLElement>('.open-handoff-slide');
     if (!surface || !bleeds) return;
     return showBleed.apply(surface, room, buildTravel(surface, slide));
   }, [slide, bleeds, room.x, room.y]);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DEFAULT_STICKER_SIZE, TEXT_SIZE_STYLES, type BoardElement, type ImageElement, type ShapeElement } from '@openartifactsai/whiteboard-core';
+import { DEFAULT_STICKER_SIZE, TEXT_SIZE_STYLES, type BoardElement, type ImageElement, type ShapeElement } from '@openhandoff/whiteboard-core';
 import { SHAPE_MENU_KINDS, TOOL_SHORTCUTS, gridStep, verticalChoice, shownShapeKind } from '../src/lib/tools.ts';
 import { DEFAULT_PEN_PREFS, penPrefsText, readPenPrefs, withOwnInk } from '../src/lib/pen-prefs.ts';
 import { DEFAULT_INK_LABEL, inkSwatches } from '../src/lib/color-rows.ts';

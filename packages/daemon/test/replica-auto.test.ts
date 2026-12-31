@@ -3,7 +3,7 @@
 import { until } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { after, afterEach, before, beforeEach, test } from 'node:test';
-import type { ReplicaStatus } from '@openartifactsai/protocol';
+import type { ReplicaStatus } from '@openhandoff/protocol';
 import { FakeHost } from './fake-host.ts';
 import { Computer, type ComputerOptions } from './replica-rig.ts';
 

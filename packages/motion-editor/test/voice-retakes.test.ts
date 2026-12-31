@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { MAX_ASSETS, buildClock, decodeFilm, filmSeconds, parseRecutRecord, playSeconds, sceneClockParts } from '@openartifactsai/motion-core';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { MAX_ASSETS, buildClock, decodeFilm, filmSeconds, parseRecutRecord, playSeconds, sceneClockParts } from '@openhandoff/motion-core';
 import { recordingOptions } from '../src/host/recording-settings.ts';
 import { findNarrationCode } from '../src/voiceover/narration-code.ts';
 import { batchChanges, chooseBatch, rejectedWords, replayIfCurrent, type VoiceDraft } from '../src/voiceover/retake-request.ts';

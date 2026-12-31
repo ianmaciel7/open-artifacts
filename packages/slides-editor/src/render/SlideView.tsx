@@ -4,7 +4,7 @@
  * Layering follows the format: pinned children of the section are placed
  * against the section; all flow children paint as ONE layer (the flow root,
  * which carries the section's layout declarations) at the source position of
- * the first flow child. Every element carries `data-open-artifacts-path` (its path key),
+ * the first flow child. Every element carries `data-open-handoff-path` (its path key),
  * which is how the editor hit-tests and measures what it draws.
  *
  * The same component draws the editing stage, rail thumbnails, the presenter
@@ -86,7 +86,7 @@ import {
   type TimingEffect,
   type EmbedNode,
   type WordsLook,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { Video, Volume2 } from 'lucide-react';
 import { ChartDrawing, type ChartDrawingProps } from '../charts/ChartDrawing.tsx';
 import type { SceneArrival } from '../code-frames/arrival.ts';
@@ -355,11 +355,11 @@ function buildClass(phase: BuildPhase | undefined, builds: { in?: { effect: Timi
   switch (phase) {
     case 'before':
     case 'gone':
-      return 'open-artifacts-build-hidden';
+      return 'open-handoff-build-hidden';
     case 'entering':
-      return `open-artifacts-build-in open-artifacts-fx-${builds.in?.effect ?? 'fade'}`;
+      return `open-handoff-build-in open-handoff-fx-${builds.in?.effect ?? 'fade'}`;
     case 'exiting':
-      return `open-artifacts-build-out open-artifacts-fx-${builds.out?.effect ?? 'fade'}`;
+      return `open-handoff-build-out open-handoff-fx-${builds.out?.effect ?? 'fade'}`;
     default:
       return undefined;
   }
@@ -369,30 +369,30 @@ function partClass(state: BuildPhase | PartPhases | undefined, part: number): st
   return typeof state === 'object' ? buildClass(state.parts.get(part), { in: state }) : undefined;
 }
 
-type PartAttributes = (part: number) => { className?: string; 'data-open-artifacts-piece': number };
+type PartAttributes = (part: number) => { className?: string; 'data-open-handoff-piece': number };
 
 /** Attributes for each part of an object that comes in part by part; undefined when it comes in whole. */
 function partAttributes(node: SlideNode, path: NodePath, options: RenderOptions): PartAttributes | undefined {
   if (path.length !== 1 || !node.buildIn?.by) return undefined;
   const state = options.builds?.get(path[0]!);
-  return (part) => ({ className: partClass(state, part), 'data-open-artifacts-piece': part });
+  return (part) => ({ className: partClass(state, part), 'data-open-handoff-piece': part });
 }
 
 /** Common attributes of a rendered element. */
 interface NodeFrame {
   className?: string;
-  'data-open-artifacts-path': string;
-  'data-open-artifacts-kind': SlideNode['kind'];
+  'data-open-handoff-path': string;
+  'data-open-handoff-kind': SlideNode['kind'];
   'data-slide-anchor'?: string;
 }
 
 function frameOf(node: SlideNode, path: NodePath, className: string | undefined, phase?: BuildPhase | PartPhases): NodeFrame {
   // A box's children are its parts.
   const build = path.length === 1 ? buildClass(typeof phase === 'object' ? phase.whole : phase, objectBuilds(node)) : path.length === 2 ? partClass(phase, path[1]!) : undefined;
-  const layer = isUnder(node) ? 'open-artifacts-under' : undefined;
-  const host = node.kind === 'box' && node.children.some(isUnder) ? 'open-artifacts-over' : undefined;
+  const layer = isUnder(node) ? 'open-handoff-under' : undefined;
+  const host = node.kind === 'box' && node.children.some(isUnder) ? 'open-handoff-over' : undefined;
   const classes = [className, build, layer, host].filter(Boolean).join(' ');
-  return { className: classes || undefined, 'data-open-artifacts-path': pathKey(path), 'data-open-artifacts-kind': node.kind, 'data-slide-anchor': node.kind === 'connector' ? undefined : node.id };
+  return { className: classes || undefined, 'data-open-handoff-path': pathKey(path), 'data-open-handoff-kind': node.kind, 'data-slide-anchor': node.kind === 'connector' ? undefined : node.id };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -481,7 +481,7 @@ const hasOwnLines = (node: TextNode): boolean => Boolean(node.lineSpaces?.length
 /** The words of a paragraph whose lines carry their own look or room above, or come in one by one. `around` is the style of the text box it is in. */
 function ParagraphLines({ node, linkable, around, part }: { node: TextNode; linkable: boolean; around?: StyleMap; part?: PartAttributes }): ReactNode {
   return drawnLines(node.runs, node).map((line, idx) => (
-    <span key={idx} data-open-artifacts-line={idx} {...part?.(idx)} style={paragraphLineStyle(line, idx, { ...around, ...node.style })}>
+    <span key={idx} data-open-handoff-line={idx} {...part?.(idx)} style={paragraphLineStyle(line, idx, { ...around, ...node.style })}>
       {line.marker && line.look ? <span aria-hidden style={inlineMarkerStyle(line.look)}>{markerText(line.marker.type, line.marker.number)}</span> : null}
       <RunsView runs={line.runs} linkable={linkable} />
     </span>
@@ -490,7 +490,7 @@ function ParagraphLines({ node, linkable, around, part }: { node: TextNode; link
 
 /** Sample words nobody typed over yet, drawn faint on the canvas. */
 function StarterHint({ children }: { children: ReactNode }): ReactNode {
-  return <span data-open-artifacts-hint="">{children}</span>;
+  return <span data-open-handoff-hint="">{children}</span>;
 }
 
 function TextView({ node, path, label }: NodeProps<TextNode> & { label?: boolean }): ReactNode {
@@ -510,7 +510,7 @@ function TextView({ node, path, label }: NodeProps<TextNode> & { label?: boolean
   const hinted = !label && options.mode === 'edit' && starterLeft(node) === 'all';
   const hint = options.mode === 'edit' && !label ? emptyHint(node) : null;
   return (
-    <Tag ref={ref as RefObject<HTMLHeadingElement>} {...(label ? { className: 'open-artifacts-text' } : frameOf(node, path, 'open-artifacts-text', options.builds?.get(path[0]!)))} {...tabsAttribute(node.tabs)} lang={node.lang} dir={node.dir} style={style} data-empty-hint={hint?.words} data-hovered-empty-hint={hint?.onHover || undefined}>
+    <Tag ref={ref as RefObject<HTMLHeadingElement>} {...(label ? { className: 'open-handoff-text' } : frameOf(node, path, 'open-handoff-text', options.builds?.get(path[0]!)))} {...tabsAttribute(node.tabs)} lang={node.lang} dir={node.dir} style={style} data-empty-hint={hint?.words} data-hovered-empty-hint={hint?.onHover || undefined}>
       {hint ? null : hinted ? <StarterHint>{body}</StarterHint> : body}
     </Tag>
   );
@@ -529,7 +529,7 @@ function ListView({ node, path, inBox, label }: NodeProps<ListNode> & { inBox?: 
   const hints = left === 'all' ? node.items.map(() => true) : left;
   if (setsOwnBreaks(node)) style.textWrap = 'wrap';
   return (
-    <Tag ref={ref as RefObject<never>} {...(label ? { className: 'open-artifacts-list' } : frameOf(node, path, 'open-artifacts-list', options.builds?.get(path[0]!)))} {...tabsAttribute(node.tabs)} lang={node.lang} style={style} start={node.start} reversed={node.reversed}>
+    <Tag ref={ref as RefObject<never>} {...(label ? { className: 'open-handoff-list' } : frameOf(node, path, 'open-handoff-list', options.builds?.get(path[0]!)))} {...tabsAttribute(node.tabs)} lang={node.lang} style={style} start={node.start} reversed={node.reversed}>
       {listItems({ list: node, linkable: linksLive(options), offset: 0, around: node.style, hints, part: partAttributes(node, path, options) })}
     </Tag>
   );
@@ -582,12 +582,12 @@ function listLevel(drawing: ListDrawing, start: number, level: number, kind: Lis
     }
     const key = i;
     const look = list.lineLooks?.[key] ?? undefined;
-    const marker = color ? { '--open-artifacts-marker': color } as CSSProperties : undefined;
+    const marker = color ? { '--open-handoff-marker': color } as CSSProperties : undefined;
     const font = look?.font ? undefined : list.markerFonts?.[level];
     i++;
     const words = <RunsView runs={items[key]!.runs} linkable={linkable} listed />;
     nodes.push(
-      <li key={key} data-open-artifacts-item={offset + key} {...part?.(key)} data-open-artifacts-marker-font={look?.font || font ? '' : undefined} value={look?.start} style={{ ...marker, ...markerFontStyle(font), ...listItemStyle(look, lineSpaceAbove(list.lineSpaces, key)) }}>
+      <li key={key} data-open-handoff-item={offset + key} {...part?.(key)} data-open-handoff-marker-font={look?.font || font ? '' : undefined} value={look?.start} style={{ ...marker, ...markerFontStyle(font), ...listItemStyle(look, lineSpaceAbove(list.lineSpaces, key)) }}>
         {hints?.[key] ? <StarterHint>{words}</StarterHint> : words}
         {nested(look)}
       </li>,
@@ -602,7 +602,7 @@ function TextBoxView({ node, path }: NodeProps<TextBoxNode>): ReactNode {
   useTextFit(ref, fitOf(node), [node]);
   useTabStops(ref, [node]);
   const style = toReactStyle(node.style, { resolveUrl: options.resolveSrc }) as CSSProperties & Record<string, string | number>;
-  if (node.indent !== undefined) style['--open-artifacts-indent'] = `${node.indent}px`;
+  if (node.indent !== undefined) style['--open-handoff-indent'] = `${node.indent}px`;
   if (node.fit === 'grow') style.flexShrink = 0;
   const hint = options.mode === 'edit' ? emptyHint(node) : null;
   Object.assign(style, columnsStyle(node.columns), uprightSize(node.style, path.length === 1));
@@ -617,21 +617,21 @@ function TextBoxView({ node, path }: NodeProps<TextBoxNode>): ReactNode {
   const part = partAttributes(node, path, options);
   const firstPart = node.blocks.map((_, i) => node.blocks.slice(0, i).reduce((sum, block) => sum + (block.kind === 'list' ? block.items.length : 1), 0));
   return (
-    <div ref={ref} {...frameOf(node, path, 'open-artifacts-textbox', options.builds?.get(path[0]!))} {...tabsAttribute(node.tabs)} lang={node.lang} dir={node.dir} style={style} data-hovered-empty-hint={hint?.onHover || undefined}>
+    <div ref={ref} {...frameOf(node, path, 'open-handoff-textbox', options.builds?.get(path[0]!))} {...tabsAttribute(node.tabs)} lang={node.lang} dir={node.dir} style={style} data-hovered-empty-hint={hint?.onHover || undefined}>
       {boxBlocks(node).map(({ block, space }, i) => {
         const blockStyle = toReactStyle(block.style);
         if (space) blockStyle.marginTop = fitted(`${space}px`);
         if (block.kind === 'text') {
           const Tag = block.tag;
           return (
-            <Tag key={i} data-open-artifacts-block={i} {...part?.(firstPart[i]!)} style={blockStyle} data-empty-hint={i === 0 ? hint?.words : undefined}>
+            <Tag key={i} data-open-handoff-block={i} {...part?.(firstPart[i]!)} style={blockStyle} data-empty-hint={i === 0 ? hint?.words : undefined}>
               {hint && i === 0 ? null : hasOwnLines(block) ? <ParagraphLines node={block} linkable={linksLive(options)} around={node.style} /> : <RunsView runs={block.runs} linkable={linksLive(options)} />}
             </Tag>
           );
         }
         const Tag = block.tag;
         return (
-          <Tag key={i} data-open-artifacts-block={i} style={blockStyle}>
+          <Tag key={i} data-open-handoff-block={i} style={blockStyle}>
             {listItems({ list: block, linkable: linksLive(options), offset: firstItem[i]!, around: { ...node.style, ...block.style }, part: part && ((item) => part(firstPart[i]! + item)) })}
           </Tag>
         );
@@ -656,7 +656,7 @@ function BoxView({ node: box, path }: NodeProps<BoxNode>): ReactNode {
   const draw = (box: typeof node): ReactNode => <StyledWithin style={box.style}>{inPaintOrder(box.children).map(({ child, index }) => <NodeView key={index} node={child} path={[...path, index]} />)}</StyledWithin>;
   const card = node.artifact;
   return (
-    <div {...frameOf(node, path, node.group ? 'open-artifacts-box open-artifacts-group' : 'open-artifacts-box', options.builds?.get(path[0]!))} style={style}>
+    <div {...frameOf(node, path, node.group ? 'open-handoff-box open-handoff-group' : 'open-handoff-box', options.builds?.get(path[0]!))} style={style}>
       {card && (options.mode === 'edit' || options.mode === 'present') ? (
         <LinkedCard card={card} node={node} path={path} presenting={options.mode === 'present'} onScreen={!options.showPart} walked={options.walkedDeck && coversSlide(node) ? options.walkedDeck : undefined} allowFrame={live && path.length === 1 && node.style.position === 'absolute'} underlined={cardTitleUnderlined(node)} draw={draw} />
       ) : draw(node)}
@@ -699,7 +699,7 @@ function ImageView({ node, path }: NodeProps<ImageNode>): ReactNode {
   const options = useRenderOptions();
   const style = toReactStyle(node.style, { omit: new Set(['object-fit']), resolveUrl: options.resolveSrc });
   const sized = Boolean(node.style.height || node.style['aspect-ratio'] || node.style.flex || node.style['flex-grow'] || (node.style.top && node.style.bottom));
-  const frame = frameOf(node, path, 'open-artifacts-img', options.builds?.get(path[0]!));
+  const frame = frameOf(node, path, 'open-handoff-img', options.builds?.get(path[0]!));
   const picture = useDrawnPicture(node.src, node.src ? options.resolveSrc(node.src) : undefined, options.mode === 'export');
   const src = picture.src;
   const key = pathKey(path);
@@ -722,8 +722,8 @@ function ImageView({ node, path }: NodeProps<ImageNode>): ReactNode {
     media = <ClipView node={node} clipKey={key} poster={src} onPosterLoad={picture.onLoad} />;
   } else if (isAudio) {
     media = (
-      <span className="open-artifacts-clip-play" aria-hidden>
-        <span className="open-artifacts-clip-button" style={{ opacity: node.video?.hidden && options.mode === 'present' ? 0 : 1 }}>
+      <span className="open-handoff-clip-play" aria-hidden>
+        <span className="open-handoff-clip-button" style={{ opacity: node.video?.hidden && options.mode === 'present' ? 0 : 1 }}>
           <Volume2 />
         </span>
       </span>
@@ -751,7 +751,7 @@ function ImageView({ node, path }: NodeProps<ImageNode>): ReactNode {
 
 /** A visible stand-in for an empty picture or video frame while editing. */
 function MediaPlaceholder({ video }: { video?: boolean }): ReactNode {
-  return <span className="open-artifacts-media-empty">{video && <Video size={64} strokeWidth={1.5} />}</span>;
+  return <span className="open-handoff-media-empty">{video && <Video size={64} strokeWidth={1.5} />}</span>;
 }
 
 /**
@@ -837,7 +837,7 @@ function CellPictureView({ picture }: { picture: CellPicture }): ReactNode {
   const style = toReactStyle(picture.style, { omit: new Set(['object-fit']), resolveUrl: options.resolveSrc });
   const { width, height } = picture.style;
   // One without a size grows with the words, which the fit scales already.
-  const frame: CSSProperties = { display: 'flex', flex: 'none', maxWidth: '100%', pointerEvents: 'none', ...((width || height) && { zoom: 'var(--open-artifacts-fit, 1)' }) };
+  const frame: CSSProperties = { display: 'flex', flex: 'none', maxWidth: '100%', pointerEvents: 'none', ...((width || height) && { zoom: 'var(--open-handoff-fit, 1)' }) };
   let drawn: ReactNode;
   if (picture.kind === 'icon') {
     drawn = <div role="img" aria-label={picture.ariaLabel ?? picture.name} style={{ display: 'flex', width: '1em', height: '1em', ...style }}><IconGlyph name={picture.name} /></div>;
@@ -853,7 +853,7 @@ function CellPictureView({ picture }: { picture: CellPicture }): ReactNode {
     if (framed) drawn = <div style={{ position: 'relative', overflow: 'hidden', maxWidth: '100%', ...style }}>{image(pictureStyle(picture))}</div>;
     else drawn = image({ display: 'block', maxWidth: '100%', ...size, ...style, ...flip });
   }
-  return <div dir="ltr" data-open-artifacts-cell-picture="" style={frame}>{drawn}</div>;
+  return <div dir="ltr" data-open-handoff-cell-picture="" style={frame}>{drawn}</div>;
 }
 
 /** What a table cell holds: its words between the pictures before and after them. `words` stands in for the words while they are typed. */
@@ -877,7 +877,7 @@ export function CellBody({ cell, style, words }: { cell: TableCell; style: Style
   return (
     <div style={{ display: 'flex', gap: '0.3em', ...(stacked ? { flexDirection: 'column' } : { flexFlow: 'row var(--beside-wrap, nowrap)', alignItems: 'center', justifyContent }) }}>
       {row(before)}
-      {wordless ? null : <div data-open-artifacts-cell-words="" style={{ maxWidth: '100%', ...(!stacked && { minWidth: 'min-content', flexShrink: 1e9 }) }}>{text}</div>}
+      {wordless ? null : <div data-open-handoff-cell-words="" style={{ maxWidth: '100%', ...(!stacked && { minWidth: 'min-content', flexShrink: 1e9 }) }}>{text}</div>}
       {row(after)}
     </div>
   );
@@ -889,7 +889,7 @@ export function CellLines({ lines, side, rtl, linkable }: { lines: readonly Draw
   return (
     <List role={lines.some((line) => line.marker) ? undefined : 'none'} style={{ margin: 0, padding: 0 }}>
       {lines.map((line, i) => (
-        <li key={i} role={line.marker ? undefined : 'none'} value={line.marker?.number} data-open-artifacts-marker-font={line.look?.font ? '' : undefined} style={cellLineStyle(line, side, rtl)}>
+        <li key={i} role={line.marker ? undefined : 'none'} value={line.marker?.number} data-open-handoff-marker-font={line.look?.font ? '' : undefined} style={cellLineStyle(line, side, rtl)}>
           <RunsView runs={line.runs} linkable={linkable} />
         </li>
       ))}
@@ -907,8 +907,8 @@ function TableView({ node, path }: NodeProps<TableNode>): ReactNode {
   const style = toReactStyle(node.style, { resolveUrl: options.resolveSrc });
   if (node.fit === 'grow') style.flexShrink = 0;
   return (
-    <div ref={ref} {...frameOf(node, path, 'open-artifacts-tablebox', options.builds?.get(path[0]!))} style={style}>
-      <table className="open-artifacts-table" data-cells={node.ownCells ? '' : undefined}>
+    <div ref={ref} {...frameOf(node, path, 'open-handoff-tablebox', options.builds?.get(path[0]!))} style={style}>
+      <table className="open-handoff-table" data-cells={node.ownCells ? '' : undefined}>
         {node.colWidths?.length ? (
           <colgroup>
             {node.colWidths.map((w, i) => (
@@ -932,7 +932,7 @@ function TableView({ node, path }: NodeProps<TableNode>): ReactNode {
                       key={c}
                       colSpan={cell.colspan && cell.colspan > 1 ? cell.colspan : undefined}
                       rowSpan={cell.rowspan && cell.rowspan > 1 ? cell.rowspan : undefined}
-                      data-open-artifacts-cell={`${r}:${c}`}
+                      data-open-handoff-cell={`${r}:${c}`}
                       dir={reads === rtl ? undefined : 'rtl'}
                       style={cellBoxStyle(look, reads)}
                     >
@@ -951,16 +951,16 @@ function TableView({ node, path }: NodeProps<TableNode>): ReactNode {
 
 function SvgView({ node, path }: NodeProps<SvgNode>): ReactNode {
   const options = useRenderOptions();
-  const frame = frameOf(node, path, 'open-artifacts-svg', options.builds?.get(path[0]!));
+  const frame = frameOf(node, path, 'open-handoff-svg', options.builds?.get(path[0]!));
   const html = useMemo(() => {
     const anchor = node.id ? ` data-slide-anchor="${node.id}"` : '';
-    const attrs = `${anchor} data-open-artifacts-path="${frame['data-open-artifacts-path']}" data-open-artifacts-kind="svg"${frame.className ? ` class="${frame.className}"` : ''} style="${cssText(node.style).replace(/"/g, '&quot;')}"`;
+    const attrs = `${anchor} data-open-handoff-path="${frame['data-open-handoff-path']}" data-open-handoff-kind="svg"${frame.className ? ` class="${frame.className}"` : ''} style="${cssText(node.style).replace(/"/g, '&quot;')}"`;
     // SMIL plays only when presenting, with motion allowed and nothing flashing.
     const play = options.mode === 'present' && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const drawing = withSvgPictures(node.markup, options.resolveSrc);
     return guardSmil(drawing, play).replace(/^<svg/i, () => `<svg${attrs}${svgDescription(node, true)}`);
-  }, [node, frame['data-open-artifacts-path'], frame.className, options.mode, options.resolveSrc]);
-  return <span className="open-artifacts-contents" dangerouslySetInnerHTML={{ __html: html }} />;
+  }, [node, frame['data-open-handoff-path'], frame.className, options.mode, options.resolveSrc]);
+  return <span className="open-handoff-contents" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 const Backdrop = createContext<string | undefined>(undefined);
@@ -975,7 +975,7 @@ const INSETS: Partial<Record<ShapeNode['shape'], string>> = {
 
 function ShapeView({ node, path, editor }: NodeProps<ShapeNode> & { editor?: ReactNode }): ReactNode {
   const options = useRenderOptions();
-  const frame = frameOf(node, path, 'open-artifacts-shape', options.builds?.get(path[0]!));
+  const frame = frameOf(node, path, 'open-handoff-shape', options.builds?.get(path[0]!));
   const shape = node.shape;
   const background = useContext(Backdrop);
   const label = node.label;
@@ -1075,7 +1075,7 @@ function IconView({ node, path }: NodeProps<IconNode>): ReactNode {
   if (!node.style.width) style.width = 64;
   if (!node.style.height) style.height = 64;
   return (
-    <div {...frameOf(node, path, 'open-artifacts-icon', options.builds?.get(path[0]!))} role={node.ariaLabel ? 'img' : undefined} aria-label={node.ariaLabel} style={style}>
+    <div {...frameOf(node, path, 'open-handoff-icon', options.builds?.get(path[0]!))} role={node.ariaLabel ? 'img' : undefined} aria-label={node.ariaLabel} style={style}>
       <IconGlyph name={node.name} />
     </div>
   );
@@ -1099,7 +1099,7 @@ function ConnectorView({ node, path }: NodeProps<ConnectorNode>): ReactNode {
   const drawn = useDrawnConnector(ref, node, w, h);
   const geometry = w > 0 || h > 0 || pinned ? connectorGeometry(drawn, w, h) : null;
   return (
-    <svg ref={ref} {...frameOf(node, path, 'open-artifacts-connector', options.builds?.get(path[0]!))} style={style} viewBox={`0 0 ${Math.max(w, 1)} ${Math.max(h, 1)}`} preserveAspectRatio="none">
+    <svg ref={ref} {...frameOf(node, path, 'open-handoff-connector', options.builds?.get(path[0]!))} style={style} viewBox={`0 0 ${Math.max(w, 1)} ${Math.max(h, 1)}`} preserveAspectRatio="none">
       {geometry ? (
         <>
           <path d={connectorData(geometry)} fill="none" stroke="transparent" strokeWidth={Math.max(16, stroke + 12)} style={{ pointerEvents: options.mode === 'edit' ? 'stroke' : 'none' }} />
@@ -1165,7 +1165,7 @@ function ChartView({ node, path }: NodeProps<ChartNode>): ReactNode {
   };
   return (
     <div
-      {...frameOf(node, path, 'open-artifacts-chart', options.builds?.get(path[0]!))}
+      {...frameOf(node, path, 'open-handoff-chart', options.builds?.get(path[0]!))}
       style={{ position: 'relative', ...toReactStyle(node.style, { resolveUrl: options.resolveSrc }) }}
       role="img"
       aria-label={chartInWords(chart, chartKindName(chartDisplayKind(chart)), alt, options.lang)}
@@ -1188,7 +1188,7 @@ function EmbedPicture({ of }: { of: string | HTMLCanvasElement }): ReactNode {
 function EmbedView({ node, path }: NodeProps<EmbedNode>): ReactNode {
   const options = useRenderOptions();
   const storeSceneJs = useDeck((s) => s.sceneJs);
-  const frame = frameOf(node, path, 'open-artifacts-embed', options.builds?.get(path[0]!));
+  const frame = frameOf(node, path, 'open-handoff-embed', options.builds?.get(path[0]!));
   const style = toReactStyle(node.style);
   const holder = useRef<HTMLDivElement>(null);
   const picture = options.embedPictures?.get(pathKey(path));
@@ -1230,7 +1230,7 @@ function EmbedView({ node, path }: NodeProps<EmbedNode>): ReactNode {
     );
   }
   if (still) {
-    return <div ref={holder} {...frame} style={takesFocus ? { ...style, pointerEvents: 'none' } : style} className={`${frame.className ?? ''} open-artifacts-embed-still`} />;
+    return <div ref={holder} {...frame} style={takesFocus ? { ...style, pointerEvents: 'none' } : style} className={`${frame.className ?? ''} open-handoff-embed-still`} />;
   }
   return (
     <iframe
@@ -1248,7 +1248,7 @@ function EmbedView({ node, path }: NodeProps<EmbedNode>): ReactNode {
 
 function RuleView({ node, path }: NodeProps<Extract<SlideNode, { kind: 'rule' }>>): ReactNode {
   const options = useRenderOptions();
-  return <hr {...frameOf(node, path, 'open-artifacts-rule', options.builds?.get(path[0]!))} style={toReactStyle(node.style)} />;
+  return <hr {...frameOf(node, path, 'open-handoff-rule', options.builds?.get(path[0]!))} style={toReactStyle(node.style)} />;
 }
 
 /** Draws any node (or the editor's override of it). */
@@ -1331,7 +1331,7 @@ export const SlideView = memo(function SlideView({ slide, options: asked = DEFAU
       layers.push(<NodeView key={i} node={node} path={[i]} />);
     } else if (i === firstFlow) {
       layers.push(
-        <div key={FLOW_ROOT_KEY} className="open-artifacts-flow" data-open-artifacts-path={FLOW_ROOT_KEY} style={flowStyle}>
+        <div key={FLOW_ROOT_KEY} className="open-handoff-flow" data-open-handoff-path={FLOW_ROOT_KEY} style={flowStyle}>
           {flowChildren}
         </div>,
       );
@@ -1345,7 +1345,7 @@ export const SlideView = memo(function SlideView({ slide, options: asked = DEFAU
   return (
     <OptionsContext.Provider value={slideOptions}>
       <ClipCapacityContext.Provider value={capacity}>
-        <div ref={rootRef} className={[SLIDE_CLASS, className].filter(Boolean).join(' ')} data-open-artifacts-slide={slide.id} data-open-artifacts-mode={options.showPart === 'ahead' ? 'ahead' : options.mode} data-spills={options.spills ? '' : undefined} lang={slide.lang} dir={slide.dir} style={{ ...sectionStyle, ...style }}>
+        <div ref={rootRef} className={[SLIDE_CLASS, className].filter(Boolean).join(' ')} data-open-handoff-slide={slide.id} data-open-handoff-mode={options.showPart === 'ahead' ? 'ahead' : options.mode} data-spills={options.spills ? '' : undefined} lang={slide.lang} dir={slide.dir} style={{ ...sectionStyle, ...style }}>
           <LiveCards.Provider value={!options.showWindow && previewAllowed(slide)}>
             <RightToLeft.Provider value={slide.dir === 'rtl'}>
               <Backdrop.Provider value={slide.style.background}>

@@ -5,7 +5,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { isElementLocked, type ElementId } from '@openartifactsai/whiteboard-core';
+import { isElementLocked, type ElementId } from '@openhandoff/whiteboard-core';
 import { isEmbedPortOffer, readEmbedPortMessage } from '../elements/embed.ts';
 import { withConnection } from '../lib/link-connection.ts';
 import { useLinkConnections } from '../state/link-connections.ts';

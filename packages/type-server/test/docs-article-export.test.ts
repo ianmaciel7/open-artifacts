@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { test, type TestContext } from 'node:test';
-import { imageInfo } from '@openartifactsai/docs-core';
-import type { SendArticle, SendDocFacts } from '@openartifactsai/protocol';
+import { imageInfo } from '@openhandoff/docs-core';
+import type { SendArticle, SendDocFacts } from '@openhandoff/protocol';
 import { DOC_ACTIONS, runDocAction } from '../src/docs/actions.ts';
 import { putDocBlob } from '../src/docs/blobs.ts';
 import { birth, runCall } from '../src/docs/calls.ts';
@@ -46,7 +46,7 @@ const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'bas
 
 /** A doc with an upload, a crop of it, an SVG upload, a GIF and a chart. */
 async function example(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-article-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-article-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const made = birth(docDirOf(root), { name: 'Report', doc: { markdown: '# Report\n\nThe [first](https://example.com) words.\n' } }, owner);
   assert.equal(made.status, 200, JSON.stringify(made.body));
@@ -117,11 +117,11 @@ test('a picture over the size limit becomes a smaller JPEG', { skip: noChrome },
 
 test('without Chrome, what already fits goes along and the rest is left out and counted', async t => {
   const { root, out, photo } = await example(t);
-  const before = process.env.OPEN_ARTIFACTS_CHROME;
-  process.env.OPEN_ARTIFACTS_CHROME = join(root, 'no-browser');
+  const before = process.env.OPEN_HANDOFF_CHROME;
+  process.env.OPEN_HANDOFF_CHROME = join(root, 'no-browser');
   t.after(() => {
-    if (before === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-    else process.env.OPEN_ARTIFACTS_CHROME = before;
+    if (before === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+    else process.env.OPEN_HANDOFF_CHROME = before;
   });
   const args = { pictures: { types: ['image/png', 'image/jpeg'] } };
   const made = await article(root, out, args);
@@ -153,11 +153,11 @@ test('only the pictures that have to be made, by key, each made once', { skip: n
   assert.equal(existsSync(join(root, 'exports')), false, 'no article is written');
 
   // With no Chrome from here on, what is kept is still answered, and nothing else.
-  const before = process.env.OPEN_ARTIFACTS_CHROME;
-  process.env.OPEN_ARTIFACTS_CHROME = join(root, 'no-browser');
+  const before = process.env.OPEN_HANDOFF_CHROME;
+  process.env.OPEN_HANDOFF_CHROME = join(root, 'no-browser');
   t.after(() => {
-    if (before === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-    else process.env.OPEN_ARTIFACTS_CHROME = before;
+    if (before === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+    else process.env.OPEN_HANDOFF_CHROME = before;
   });
   assert.deepEqual(await ask(), first);
   rmSync(join(made, `${first[0]!.key}.png`));
@@ -278,11 +278,11 @@ test(
     const crashingChrome = join(root, 'aborting-chrome');
     writeFileSync(crashingChrome, '#!/bin/sh\nkill -ABRT $$\n');
     chmodSync(crashingChrome, 0o755);
-    const before = process.env.OPEN_ARTIFACTS_CHROME;
-    process.env.OPEN_ARTIFACTS_CHROME = crashingChrome;
+    const before = process.env.OPEN_HANDOFF_CHROME;
+    process.env.OPEN_HANDOFF_CHROME = crashingChrome;
     t.after(() => {
-      if (before === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-      else process.env.OPEN_ARTIFACTS_CHROME = before;
+      if (before === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+      else process.env.OPEN_HANDOFF_CHROME = before;
     });
     const made = await article(root, out, { pictures: { types: ['image/png', 'image/jpeg'], maxBytes: 1_000_000, maxWidth: 2160 } });
     assert.deepEqual(made.notes, []);

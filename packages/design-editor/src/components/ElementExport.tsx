@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
-import { mayExportHere } from '@openartifactsai/editor-kit';
-import { useExportAllowed } from '@openartifactsai/editor-kit/react';
+import { mayExportHere } from '@openhandoff/editor-kit';
+import { useExportAllowed } from '@openhandoff/editor-kit/react';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { exportElement, type ElementFormat } from '../services/export.ts';
 import { session } from '../services/session.ts';

@@ -1,6 +1,6 @@
 /** Draws a live block's source: CSV and Markdown at once, formulas and diagrams through renderers loaded on first use. */
-import { csvToHtml, markdownToHtml } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import { csvToHtml, markdownToHtml } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import type mermaidApi from 'mermaid/dist/mermaid.core.mjs';
 import { finishDiagram } from './diagram-finish.ts';
 import { type DiagramMode, type DiagramType, diagramConfig, diagramType } from './diagram-theme.ts';

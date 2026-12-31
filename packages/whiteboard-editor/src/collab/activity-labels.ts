@@ -8,7 +8,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { ElementType } from '@openartifactsai/whiteboard-core';
+import type { ElementType } from '@openhandoff/whiteboard-core';
 
 /** The gerund of the leading verb of a request, by verb. */
 export const ASK_VERB_GERUNDS: Readonly<Record<string, string>> = {

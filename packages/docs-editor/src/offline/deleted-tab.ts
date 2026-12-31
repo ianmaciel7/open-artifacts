@@ -3,9 +3,9 @@
  * where they were made. Else they are put in a new tab, and a note says so; they stay in the write-ahead log, so a tab
  * brought back later gets them too, and the new tab then goes, if it is as it was.
  */
-import { type Block, docFromDisk } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { type Block, docFromDisk } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { CallDenied, docClient, type LostTab, onLostTab } from '../app/doc-client.ts';
 import { session } from '../app/session.ts';
 import { showTab } from '../app/start.ts';

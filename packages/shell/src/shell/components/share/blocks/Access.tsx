@@ -8,10 +8,10 @@
  *   read-only here.
  */
 
-import type { GeneralAccess, ShareView } from '@openartifactsai/protocol';
+import type { GeneralAccess, ShareView } from '@openhandoff/protocol';
 import { Lock, Network } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { t } from '../../../../lib/i18n.ts';
 import { shownAddresses } from '../../../model.ts';
 import { accessWords } from '../../../../lib/share-targets.ts';

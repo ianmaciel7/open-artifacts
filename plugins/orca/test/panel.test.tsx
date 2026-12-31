@@ -6,7 +6,7 @@ const running = { daemon: { url: 'http://127.0.0.1:7766', version: '0.20.0' }, e
 const stopped = { daemon: null, error: null, cli: true, connected: [], sessions: 0, waiting: 0, outdated: false };
 const deck = {
   id: 'a1',
-  url: 'open-artifacts://artifact/a1',
+  url: 'open-handoff://artifact/a1',
   title: 'Launch deck',
   type: 'Slides',
   viewUrl: 'http://127.0.0.1:7766/a/a1',
@@ -57,7 +57,7 @@ test('opens a page in Orca, in the system browser, and asks an idle agent', asyn
   await view.unmount();
 });
 
-test('says why an agent was not asked, and that an old Open Artifacts needs an update', async () => {
+test('says why an agent was not asked, and that an old Open Handoff needs an update', async () => {
   const host = mockHost({
     requests: {
       'oa.status': { ...running, outdated: true },
@@ -84,8 +84,8 @@ test('no daemon: offers to start it, and how to install it', async () => {
     },
   });
   const view = await mount(panel, { host });
-  assert.ok(view.find({ text: 'npm i -g @openartifactsai/cli' }));
-  await view.press({ role: 'button', text: 'Start Open Artifacts' });
+  assert.ok(view.find({ text: 'npm i -g @openhandoff/cli' }));
+  await view.press({ role: 'button', text: 'Start Open Handoff' });
   assert.equal(started, 1);
   assert.deepEqual(view.errors, []);
   await view.unmount();
@@ -103,8 +103,8 @@ test('a workspace on another computer: says so, and links to how to set it up', 
   assert.ok(view.find({ text: /This workspace runs on another computer/ }));
   assert.ok(view.find({ text: /server-repo is on a paired Orca server/ }));
   assert.ok(view.find({ text: /come up here, in Orca’s browser/ }));
-  assert.equal(view.find({ text: 'Start Open Artifacts' }), null);
-  assert.equal(view.find({ text: 'npm i -g @openartifactsai/cli' }), null);
+  assert.equal(view.find({ text: 'Start Open Handoff' }), null);
+  assert.equal(view.find({ text: 'npm i -g @openhandoff/cli' }), null);
   await view.press({ role: 'button', text: 'How to set it up' });
   const calls = host.callsOf('shell.openExternal');
   assert.equal(calls.length, 1);

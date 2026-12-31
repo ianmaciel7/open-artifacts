@@ -5,11 +5,11 @@
  * agent, as a comment on the picture sent to it, so the same tool makes it again and nothing of the person's is spent
  * behind their back. An ordinary photo has no record and gets nothing new.
  */
-import { blobRef } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { MEDIA_MAX_PROMPT_CHARS, createMediaLookup, remakeRoute, remakeSource, type MediaLookup, type MediaProvenance, type MediaRemakeRoute } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { blobRef } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { MEDIA_MAX_PROMPT_CHARS, createMediaLookup, remakeRoute, remakeSource, type MediaLookup, type MediaProvenance, type MediaRemakeRoute } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { NodeSelection } from 'prosemirror-state';
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';

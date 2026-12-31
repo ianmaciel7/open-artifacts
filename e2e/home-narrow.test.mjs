@@ -2,7 +2,7 @@
 // Chrome: a real daemon (in this process, from source, in a temporary home) with the official marketplace on a
 // stand-in for GitHub and a third party's folder marketplace, a few artifacts and a folder. Nothing asks the network.
 //
-// The page lays itself out for the panel below 600 px of its own width: a bar (Open Artifacts, search, settings), New
+// The page lays itself out for the panel below 600 px of its own width: a bar (Open Handoff, search, settings), New
 // chips with More…, the official templates as rows with Use, and Recent with All artifacts ›. The whole library,
 // Templates and Settings open under a bar with back; the template dialogs and the start form take the whole panel.
 // Nothing spills sideways: the document is no wider than the window, no element sticks out of it, and nothing scrolls
@@ -25,9 +25,9 @@ import { fakeGitHub } from './lib/fake-github.mjs';
 import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 120000 };
-const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const BIN = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'template-start', 'talk-brief');
-const OFFICIAL_REPO = 'openartifactsai/open-artifacts-templates';
+const OFFICIAL_REPO = 'ianmaciel7/open-handoff';
 /** A 2×2 PNG: the official templates' pictures. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DAwMDAxMDAwMDAAAAOGAEFbB8mXgAAAABJRU5ErkJggg==', 'base64');
 const IGNORE = [/favicon\.ico/];
@@ -97,7 +97,7 @@ function writeTemplate(dir, manifest, skill) {
 
 /** A plain template on `base`, with a picture. */
 const plain = (slug, name, summary, base) => [
-  { slug, uid: randomUUID(), name, title: name, description: summary, summary, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name}.`, engines: { openArtifacts: '>=1' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
+  { slug, uid: randomUUID(), name, title: name, description: summary, summary, version: '1.0.0', skill: 'SKILL.md', base, intents: [slug], when: `The person asks for a ${name}.`, engines: { openHandoff: '>=1' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
   `---\nname: ${slug}\ndescription: >-\n  ${summary}\n---\n\n# ${name}\n\nA template on ${base}.\n`,
 ];
 
@@ -191,17 +191,17 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
     for (const dir of [ctx.home, ctx.workspace]) fs.mkdirSync(dir, { recursive: true });
     // The official marketplace: the talk brief on Docs (its start form, a picture), and three plain ones.
     const brief = JSON.parse(fs.readFileSync(path.join(FIXTURE, 'artifact-type.json'), 'utf8'));
-    delete brief.openArtifacts;
+    delete brief.openHandoff;
     writeTemplate(
       path.join(ctx.official, 'types', 'talk-brief'),
-      { ...brief, base: 'docs', license: 'MIT', author: { name: 'Open Artifacts' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
+      { ...brief, base: 'docs', license: 'MIT', author: { name: 'Open Handoff' }, gallery: { category: 'writing', preview: ['preview/1.png'] } },
       fs.readFileSync(path.join(FIXTURE, 'SKILL.md'), 'utf8'),
     );
     writeTemplate(path.join(ctx.official, 'types', 'tech-talk'), ...plain('tech-talk', 'Tech talk slides', 'Material, time and audience in; slides with speaker notes out, said plainly and with room for questions at the end.', 'slides'));
     writeTemplate(path.join(ctx.official, 'types', 'podcast-guide'), ...plain('podcast-guide', 'Podcast guide', 'A transcript or a link in; a guide that leads with what matters.', 'docs'));
     writeTemplate(path.join(ctx.official, 'types', 'book-cards'), ...plain('book-cards', 'Book cards', 'A book in; eight to twelve cards that tell it.', 'design'));
     writeTemplate(path.join(ctx.official, 'types', 'weekly'), ...plain('weekly', 'Weekly report', 'A week of notes in; a report out.', 'docs'));
-    writeMarketplace(ctx.official, { name: 'open-artifacts', title: 'Open Artifacts', entries: ['talk-brief', 'tech-talk', 'podcast-guide', 'book-cards', 'weekly'] });
+    writeMarketplace(ctx.official, { name: 'open-handoff', title: 'Open Handoff', entries: ['talk-brief', 'tech-talk', 'podcast-guide', 'book-cards', 'weekly'] });
     // A third party's: a memo on Slides.
     writeTemplate(path.join(ctx.team, 'types', 'memo'), ...plain('memo', 'Memo', 'Five slides from a memo.', 'slides'));
     writeMarketplace(ctx.team, { name: 'team', title: 'Team shelf with a long title', entries: ['memo'] });
@@ -209,22 +209,22 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
       path.join(ctx.home, 'settings.json'),
       JSON.stringify({
         homeWorkspace: path.join(tmp, 'home-workspace'),
-        marketplaces: { 'open-artifacts': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
+        marketplaces: { 'open-handoff': { source: { source: 'github', repo: OFFICIAL_REPO, ref: 'main' } }, team: { source: { source: 'directory', path: ctx.team } } },
       }),
     );
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'CLAUDECODE']) delete process.env[name];
     ctx.github = fakeGitHub();
     const github = await ctx.github.listen();
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: ctx.installed,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
-      OPEN_ARTIFACTS_GITHUB_API: `${github}/api`,
-      OPEN_ARTIFACTS_GITHUB_RAW: `${github}/raw`,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: ctx.installed,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: `http://127.0.0.1:${await freePort()}`,
+      OPEN_HANDOFF_GITHUB_API: `${github}/api`,
+      OPEN_HANDOFF_GITHUB_RAW: `${github}/raw`,
     });
     ctx.env = { ...process.env };
     for (const name of ['NODE_TEST_CONTEXT', 'NODE_OPTIONS']) delete ctx.env[name];
@@ -240,7 +240,7 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
     try {
       ctx.made = await page.evaluate(`(async () => {
         const call = async (name, body) => {
-          const response = await fetch('/api/open-artifacts.' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+          const response = await fetch('/api/open-handoff.' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
           if (!response.ok) throw new Error(name + ': ' + response.status + ' ' + await response.text());
           return response.json();
         };
@@ -267,9 +267,9 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
   it('at 420 px: a bar, New chips, the official templates as rows, and Recent', T, async () => {
     const page = await home(ctx.browser, 420);
     try {
-      assert.equal(await page.evaluate("document.querySelector('[data-testid=open-artifacts-page]').dataset.narrow"), 'true');
+      assert.equal(await page.evaluate("document.querySelector('[data-testid=open-handoff-page]').dataset.narrow"), 'true');
       // The bar: the title, search and settings; no tabs, no tiles, no wide row of templates.
-      assert.equal(await text(page, '[data-testid=narrow-bar] h1'), 'Open Artifacts');
+      assert.equal(await text(page, '[data-testid=narrow-bar] h1'), 'Open Handoff');
       assert.ok(await page.evaluate("!!document.querySelector('[data-testid=narrow-bar] [data-testid=narrow-search]') && !!document.querySelector('[data-testid=narrow-bar] [data-testid=narrow-settings]')"), 'no search or settings in the bar');
       assert.equal(await page.evaluate("document.querySelectorAll('.oa-tabbar, [data-testid=tab-artifacts], [data-testid=home-templates]').length"), 0);
       const bar = await page.evaluate(boxOf('[data-testid=narrow-bar]'));
@@ -586,8 +586,8 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
   it("follows the page's own width: 600 px is wide, 599 px narrow, and back", T, async () => {
     const page = await home(ctx.browser, 420);
     try {
-      const narrow = "document.querySelector('[data-testid=open-artifacts-page]').dataset.narrow === 'true'";
-      const wide = "!document.querySelector('[data-testid=open-artifacts-page]').dataset.narrow && !!document.querySelector('[data-testid=tab-artifacts]') && !document.querySelector('[data-testid=narrow-bar]')";
+      const narrow = "document.querySelector('[data-testid=open-handoff-page]').dataset.narrow === 'true'";
+      const wide = "!document.querySelector('[data-testid=open-handoff-page]').dataset.narrow && !!document.querySelector('[data-testid=tab-artifacts]') && !document.querySelector('[data-testid=narrow-bar]')";
       await panel(page, 1024);
       assert.ok(await page.waitFor(`${wide} && !!document.querySelector('[data-testid=home-templates]')`, 5000), 'not the wide page at 1024 px');
       await panel(page, 600);
@@ -614,7 +614,7 @@ describe("the daemon's home page in a narrow panel", { skip: skip() }, () => {
     const browser = await launch({ width: 420, height: 860, args: ['--lang=zh-CN', '--accept-lang=zh-CN'] });
     const page = await home(browser, 420);
     try {
-      assert.equal(await text(page, '[data-testid=narrow-bar] h1'), 'Open Artifacts');
+      assert.equal(await text(page, '[data-testid=narrow-bar] h1'), 'Open Handoff');
       assert.equal(await text(page, '[data-testid=narrow-new] .oa-nsection-title'), '新建');
       assert.equal(await text(page, '[data-testid=narrow-new-more]'), '更多…');
       assert.equal(await text(page, '[data-testid=narrow-templates] .oa-nsection-title'), '模板');

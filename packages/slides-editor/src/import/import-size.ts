@@ -1,4 +1,4 @@
-import { MAX_SLIDE_ASPECT, SLIDE_SIZE_PRESETS, slideDimensions, type DeckSize } from '@openartifactsai/slides-core';
+import { MAX_SLIDE_ASPECT, SLIDE_SIZE_PRESETS, slideDimensions, type DeckSize } from '@openhandoff/slides-core';
 
 export function importSize(width: number, height: number) {
   const ratio = width / height;

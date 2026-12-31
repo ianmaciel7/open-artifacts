@@ -1,9 +1,9 @@
 /**
  * Frame Runtime of frame-host. Loaded first in an original page's <head>, on
- * the page's own origin. It defines `window.openArtifacts` (and `window.claude` and the older `window.openArtifact`,
+ * the page's own origin. It defines `window.openHandoff` (and `window.claude` and the older `window.openHandoff`,
  * the same object): `use(name)` and the granted capabilities. Every call is a `__frame_cap` postMessage to the inner
  * shell (the parent frame, whose origin the server wrote into
- * `window.__OPEN_ARTIFACTS_FRAME`); the shell carries it to the local backend and
+ * `window.__OPEN_HANDOFF_FRAME`); the shell carries it to the local backend and
  * answers. Nothing here talks to the network by itself.
  *
  * Follows the frame runtime where a page can tell: the call envelope
@@ -17,7 +17,7 @@
  * imports, or from source the server joins them (`clientScriptFromSource`).
  */
 
-import type { CommentPlace } from '@openartifactsai/protocol';
+import type { CommentPlace } from '@openhandoff/protocol';
 import type { FrameComments, FrameAnchorCallbacks, PageAnchorDraft, PageElementAnchor, PagePoint, PageThreadPin, PageCommentListener, PageCommentSend, PageCommentThread, PageAnchorController } from '../page-comments.ts';
 import type {
   FrameServices, PageArtifactInfo, PageFileWrite, PagePermissionState, PagePerson,
@@ -33,7 +33,7 @@ import type {
   FramePageRuntime, PageCapabilities, PageEmbed, PageEmbedState, PageEmbedStatus, PageEmbedView, PageHot, PageHotHandoff,
   PageHotOrigin, PageHotRestart, PageHotUpdate, PageNamespace,
 } from '../page-api.ts';
-import type { SampleFunction, SampleLimits } from '@openartifactsai/protocol/sample';
+import type { SampleFunction, SampleLimits } from '@openhandoff/protocol/sample';
 import type { SampleHost, SampleModule } from './sample.ts';
 import type { McpPageHost, McpPageModule } from './mcp.ts';
 import type { RunningApp } from './mcp-app.ts';
@@ -50,17 +50,17 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
 (() => {
   'use strict';
   const w = window as Window & {
-    __OPEN_ARTIFACTS_FRAME?: FrameBoot;
+    __OPEN_HANDOFF_FRAME?: FrameBoot;
     /** What init said that the page module (client/page.ts) uses: it may start after init came. */
-    __openArtifactsShellInit?: Record<string, unknown>;
-    openArtifacts?: FramePageRuntime & { __openArtifactsFrame?: boolean };
+    __openHandoffShellInit?: Record<string, unknown>;
+    openHandoff?: FramePageRuntime & { __openHandoffFrame?: boolean };
   };
   function isRecord(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object';
   }
-  if (w.openArtifacts && w.openArtifacts.__openArtifactsFrame) return;
+  if (w.openHandoff && w.openHandoff.__openHandoffFrame) return;
 
-  const boot: Partial<FrameBoot> = w.__OPEN_ARTIFACTS_FRAME || {};
+  const boot: Partial<FrameBoot> = w.__OPEN_HANDOFF_FRAME || {};
   const SHELL = boot.shellOrigin || '';
   const parentWin = window.parent;
   const framed = !!SHELL && !!parentWin && parentWin !== window;
@@ -72,10 +72,10 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
   const BUDGET_MAX_MS = 600_000;
   const REWIRED_MESSAGE = 'may not have run: the artifact was updated before this call was answered';
   /** The page side of `sample` (client/sample.ts), on this page's origin. */
-  const SAMPLE_SRC = '/_runtime/open-artifacts-sample.js';
+  const SAMPLE_SRC = '/_runtime/open-handoff-sample.js';
   const SAMPLE_LOAD_MS = 15_000;
-  const MCP_SRC = '/_runtime/open-artifacts-mcp.js';
-  const PAGE_SRC = '/_runtime/open-artifacts-page.js';
+  const MCP_SRC = '/_runtime/open-handoff-mcp.js';
+  const PAGE_SRC = '/_runtime/open-handoff-page.js';
   const BEHAVIOR_WAIT_MS = 1000;
   const MAX_BEHAVIOR_TRIES = 4;
   /** The protocol's SAMPLE_MAX_QUEUED_BEFORE_START (a plain script: no values imported; a test holds them equal). */
@@ -169,7 +169,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
     if (packet) {
       if (typeof packet.brokerGen === 'number') brokerGen = packet.brokerGen;
       const { hostKeys, hostVisible, hostShown, inFront, asked } = packet;
-      w.__openArtifactsShellInit = { hostKeys, hostVisible, hostShown, inFront, asked };
+      w.__openHandoffShellInit = { hostKeys, hostVisible, hostShown, inFront, asked };
       const grants = new Set<string>();
       if (isRecord(packet.capabilities)) {
         for (const [name, grant] of Object.entries(packet.capabilities)) {
@@ -236,7 +236,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
         reject: (reason: unknown) => {
           const e = isRecord(reason) ? reason : undefined;
           if (p.timer) clearTimeout(p.timer);
-          if (boot.debug) post({ __open_artifacts_console: true, level: 'warn', text: `${cap}.${method} → ${(e && e.code) || 'error'}: ${(e && e.message) || ''}` });
+          if (boot.debug) post({ __open_handoff_console: true, level: 'warn', text: `${cap}.${method} → ${(e && e.code) || 'error'}: ${(e && e.message) || ''}` });
           reject(frameError(e && e.code, e && e.message, e, errorName));
         },
         timer: null,
@@ -341,7 +341,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
     if (d.__frame_embed_event === true) return onOverlayEvent(d);
     if (d.__frame_hot_capture === true) return onHotCapture(d);
     if (d.__frame_hot_update === true) return onHotUpdate(d);
-    if (d.__open_artifacts_comments === true) onCommentsEvent(d);
+    if (d.__open_handoff_comments === true) onCommentsEvent(d);
     if (d.__frame_comments === true) commentsOffered = d.available === true;
   });
 
@@ -777,7 +777,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 60_000);
-        if (typeof o.request === 'string') post({ __open_artifacts_export_done: true, request: o.request });
+        if (typeof o.request === 'string') post({ __open_handoff_export_done: true, request: o.request });
         return Promise.resolve({ status: 'saved' });
       } catch (e) {
         return Promise.reject(frameError('unavailable', String((e as Error)?.message || e)));
@@ -1071,7 +1071,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
 
   // ---- comments ------------------------------------------------------------------------------------------------------
   // Here: the composer, cards and list are the inner shell's; the page talks to them through `comments.*` calls and
-  // `__open_artifacts_comments` events rather than a side channel.
+  // `__open_handoff_comments` events rather than a side channel.
 
   function cssPath(start: Element | null): string {
     const parts: string[] = [];
@@ -1094,7 +1094,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
     const box = el.getBoundingClientRect();
     if (el !== document.body && el !== document.documentElement) return box;
     const separate = document.scrollingElement !== el;
-    const padding = getComputedStyle(el).getPropertyValue('--open-artifacts-comment-tail').trim();
+    const padding = getComputedStyle(el).getPropertyValue('--open-handoff-comment-tail').trim();
     const tail = /^\d+(?:\.\d+)?px$/.test(padding) ? parseFloat(padding) : 0;
     const across = el.scrollWidth - el.clientWidth > 1;
     const down = el.scrollHeight - el.clientHeight > 1;
@@ -1309,7 +1309,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       if (fallbackDraft) map.composer = fallbackPoint(fallbackDraft);
       markOpenAnchor();
     }
-    post({ __open_artifacts_comments_placed: true, map, registration: anchors?.registration });
+    post({ __open_handoff_comments_placed: true, map, registration: anchors?.registration });
   }
   /** A report soon: after the current task (a microtask), or on the next frame (scroll, resize, DOM changes). */
   function queuePlaced(frame = false): void {
@@ -1360,7 +1360,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       try {
         const result = await listener(payload);
         if (result?.handled === true) {
-          post({ __open_artifacts_comments_sent: true, ticket, handled: true, reply: commentResponseText(result.reply, 500) });
+          post({ __open_handoff_comments_sent: true, ticket, handled: true, reply: commentResponseText(result.reply, 500) });
           return;
         }
         reply ??= commentResponseText(result?.reply, 500);
@@ -1368,7 +1368,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
         // Other listeners and the person's original send can still proceed.
       }
     }
-    post({ __open_artifacts_comments_sent: true, ticket, handled: false, reply });
+    post({ __open_handoff_comments_sent: true, ticket, handled: false, reply });
   }
   let fallbackOn = false;
   let commentColor: unknown;
@@ -1425,7 +1425,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
   /** The box a person draws, and the area of the comment that is being written or is open. */
   let areaBox: HTMLDivElement | null = null;
   let drawing = false;
-  const QUOTE_HIGHLIGHT = 'open-artifacts-comment';
+  const QUOTE_HIGHLIGHT = 'open-handoff-comment';
   function showArea(box: Box | null): void {
     if (!box) return void (areaBox && (areaBox.style.display = 'none'));
     if (!areaBox) {
@@ -1725,7 +1725,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       // The person sent a comment to the agent from the shell: a page that handles it itself says so (and, while its
       // listeners work, that it is on it, so the shell waits).
       if (typeof d.ticket !== 'string' || !isRecord(d.payload)) return;
-      if (sendListeners.size) post({ __open_artifacts_comments_sent: true, ticket: d.ticket, pending: true });
+      if (sendListeners.size) post({ __open_handoff_comments_sent: true, ticket: d.ticket, pending: true });
       void answerCommentSend(d.ticket, d.payload);
     }
   }
@@ -1751,7 +1751,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
 
   /** A pin dropped at a viewport point: the page's `move` callback names the anchor there (within two seconds). */
   async function answerMove(cb: FrameAnchorCallbacks | null, d: Record<string, unknown>): Promise<void> {
-    const refuse = (): void => post({ __open_artifacts_comments_moved: true, n: d.n, refused: true });
+    const refuse = (): void => post({ __open_handoff_comments_moved: true, n: d.n, refused: true });
     if (!cb || typeof cb.move !== 'function' || typeof d.x !== 'number' || !Number.isFinite(d.x) || typeof d.y !== 'number' || !Number.isFinite(d.y)) return refuse();
     try {
       const answer = await Promise.race([
@@ -1760,7 +1760,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       ]);
       if (!answer || typeof answer !== 'object' || typeof answer.anchor !== 'string') return refuse();
       post({
-        __open_artifacts_comments_moved: true,
+        __open_handoff_comments_moved: true,
         n: d.n,
         anchor: answer.anchor,
         ...withPlace(placeOf(elementAt({ x: d.x, y: d.y }))),
@@ -1901,7 +1901,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
     if (sampleModule) return Promise.resolve(sampleModule);
     if (sampleLoading) return sampleLoading;
     sampleLoading = new Promise((resolve) => {
-      const slot = '__openArtifactsSample';
+      const slot = '__openHandoffSample';
       let over = false;
       const done = (): void => {
         if (over) return;
@@ -1958,7 +1958,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       },
     );
   };
-  /** `openArtifacts.sample` and what `use("sample")` resolves with: a function, with `json` and `limits` on it. */
+  /** `openHandoff.sample` and what `use("sample")` resolves with: a function, with `json` and `limits` on it. */
   const sample = Object.freeze(
     Object.assign(sampleCall(false), {
       json: sampleCall(true),
@@ -1995,7 +1995,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
     if (mcpModule) return Promise.resolve(mcpModule);
     if (mcpLoading) return mcpLoading;
     mcpLoading = new Promise((resolve) => {
-      const slot = '__openArtifactsMcp';
+      const slot = '__openHandoffMcp';
       let over = false;
       const done = (): void => {
         if (over) return;
@@ -2034,7 +2034,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
       },
       () => 'unavailable' as const,
     );
-  /** `openArtifacts.mcp`, there from the start: each method waits for client/mcp.ts the first time. */
+  /** `openHandoff.mcp`, there from the start: each method waits for client/mcp.ts the first time. */
   const mcp: Record<string, unknown> = Object.freeze({
     callTool: viaMcp('callTool'),
     listTools: viaMcp('listTools'),
@@ -2096,7 +2096,7 @@ import { markOf, readMark, wordFinder } from './runtime/words.ts';
   const EMBED_MIN_LAYOUT = 200;
   const EMBED_LINGER_MS = 5_000;
   /** The tab's storage for the size each embed last had, by its link: a page that loads again starts at those. */
-  const EMBED_SIZES = 'open-artifacts:embed-sizes';
+  const EMBED_SIZES = 'open-handoff:embed-sizes';
   /** The frame's height before (or without) a reported one, and the range a reported one is held to, px. */
   const EMBED_HEIGHT = 480;
   const EMBED_HEIGHT_MIN = 40;
@@ -2171,7 +2171,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
     try {
       fn(...args);
     } catch (e) {
-      console.error(`openArtifacts.embed ${what} listener threw:`, e);
+      console.error(`openHandoff.embed ${what} listener threw:`, e);
     }
   }
 
@@ -2254,7 +2254,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
         window.addEventListener('resize', onSized);
       }
       // A part shown alone changed, or its size did (client/page/shown-part.ts).
-      document.addEventListener('open-artifacts:part', queueHeight);
+      document.addEventListener('open-handoff:part', queueHeight);
       if (document.readyState === 'complete') queueHeight();
       else if (!sizeOnLoad) {
         sizeOnLoad = true;
@@ -2264,7 +2264,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
     }
     sizeObserver?.disconnect();
     window.removeEventListener('resize', onSized);
-    document.removeEventListener('open-artifacts:part', queueHeight);
+    document.removeEventListener('open-handoff:part', queueHeight);
     if (typeof sizeSent === 'number' || sizeSent === 'fills') {
       sizeSent = null;
       post({ __frame_embed_size: true, height: null });
@@ -3122,17 +3122,17 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
   }
 
   /** To the framed Shell, at the frame's origin only, under both envelope keys. */
-  function toEmbed(e: Embed, message: Record<string, unknown> & { openArtifacts: string }): void {
+  function toEmbed(e: Embed, message: Record<string, unknown> & { openHandoff: string }): void {
     const win = e.frame?.contentWindow;
     if (!win || !e.target) return;
     try {
-      win.postMessage({ ...message, openArtifact: message.openArtifacts }, e.target.origin);
+      win.postMessage(message, e.target.origin);
     } catch {
       // the frame went away
     }
   }
-  const sayHello = (e: Embed): void => toEmbed(e, { openArtifacts: 'host_hello', protocol: 1, caps: {}, theme: { scheme: e.scheme } });
-  const sendInput = (e: Embed): void => toEmbed(e, { openArtifacts: 'embed_input', input: e.shown ? e.shown.input : null });
+  const sayHello = (e: Embed): void => toEmbed(e, { openHandoff: 'host_hello', protocol: 1, caps: {}, theme: { scheme: e.scheme } });
+  const sendInput = (e: Embed): void => toEmbed(e, { openHandoff: 'embed_input', input: e.shown ? e.shown.input : null });
 
   function onEmbedMessage(ev: MessageEvent<unknown>): void {
     if (!ev.source) return;
@@ -3141,7 +3141,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
       if (ev.origin !== e.target.origin) return;
       const d = ev.data;
       if (!isRecord(d)) return;
-      const kind = typeof d.openArtifacts === 'string' ? d.openArtifacts : d.openArtifact;
+      const kind = d.openHandoff;
       if (kind === 'shell_hello') {
         // Each load of the Shell says hello: it hears the theme and the input again.
         stopHelloWait(e);
@@ -3174,7 +3174,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
       try {
         raw = await (asked as () => unknown)();
       } catch (error) {
-        console.error('openArtifacts.embed: the function that gives the call threw:', error);
+        console.error('openHandoff.embed: the function that gives the call threw:', error);
         raw = null;
       }
       if (gen !== e.gen) return;
@@ -3277,7 +3277,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
       open: openInTab,
       failed: (error) => {
         const code = isRecord(error) && typeof error.code === 'string' ? error.code : '';
-        console.warn(`openArtifacts.embed: ${tool} of ${server}:`, error);
+        console.warn(`openHandoff.embed: ${tool} of ${server}:`, error);
         if (EMBED_APP_REFUSED.includes(code)) settle(e, 'blocked', 'needs_allow');
         else settle(e, 'fallback', code.startsWith('capability_') ? 'unsupported' : 'failed');
       },
@@ -3412,7 +3412,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
     },
   };
 
-  // ---- stubs, use(), window.openArtifacts -----------------------------------------------------------------------------------
+  // ---- stubs, use(), window.openHandoff -----------------------------------------------------------------------------------
 
   /**
    * `mcp` where this host serves no connectors (a hosted site): the shape of {@link mcp}, every call answering the
@@ -3436,7 +3436,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
           try {
             (handler as McpMethod)({ type: 'error', error });
           } catch (e) {
-            console.error('openArtifacts.mcp.watchTool handler threw:', e);
+            console.error('openHandoff.mcp.watchTool handler threw:', e);
           }
         });
         return () => {
@@ -3580,11 +3580,11 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
   const hotKey = ((): string => {
     try {
       const tab: unknown = JSON.parse(window.name)?.tab;
-      if (typeof tab === 'string' && /^[0-9a-z]{1,32}$/.test(tab)) return `open-artifacts:hot:${tab}`;
+      if (typeof tab === 'string' && /^[0-9a-z]{1,32}$/.test(tab)) return `open-handoff:hot:${tab}`;
     } catch {
       // not a name the shell gave
     }
-    return 'open-artifacts:hot';
+    return 'open-handoff:hot';
   })();
   /** This page within the artifact: its path under `/_f/<ver>/`, `index.html` left off. */
   const hotPath = (/^\/_f\/[^/]{1,128}\/(.*)$/.exec(location.pathname)?.[1] ?? location.pathname).replace(/(^|\/)index\.html$/, '$1');
@@ -3858,36 +3858,31 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
         if (got.capWants && got.usable.includes(key)) return want(key);
         return null;
       });
-      if (boot.debug) slot.then((ns) => ns || post({ __open_artifacts_console: true, level: 'warn', text: `use(${name}) → null` }));
+      if (boot.debug) slot.then((ns) => ns || post({ __open_handoff_console: true, level: 'warn', text: `use(${name}) → null` }));
       slots.set(key, slot);
     }
     return slot;
   }
 
-  const openArtifacts: Record<string, unknown> = { __openArtifactsFrame: true, contract: boot.contract, use };
+  const openHandoff: Record<string, unknown> = { __openHandoffFrame: true, contract: boot.contract, use };
   // Here: the declared capabilities are also direct properties from the start (the original pages read
   
   for (const g of grants) {
     const ns = namespaceOf(g);
-    if (ns) openArtifacts[g] = ns;
+    if (ns) openHandoff[g] = ns;
   }
-  if (grants.indexOf('artifact') >= 0) openArtifacts.self = namespaceOf('artifact');
-  openArtifacts.hot = hot;
-  for (const s of stubs) openArtifacts[s] = namespaceOf(s);
-  Object.defineProperty(window, 'openArtifacts', { value: Object.freeze(openArtifacts), configurable: false, writable: false, enumerable: false });
+  if (grants.indexOf('artifact') >= 0) openHandoff.self = namespaceOf('artifact');
+  openHandoff.hot = hot;
+  for (const s of stubs) openHandoff[s] = namespaceOf(s);
+  Object.defineProperty(window, 'openHandoff', { value: Object.freeze(openHandoff), configurable: false, writable: false, enumerable: false });
   // `window.claude`: the same frozen object, for pages written against that name. Not writable, but configurable, so a
   // classic script's top-level `const claude = window.claude` (or a `let`/`function`/`class claude`) still runs; a page
   // that redefines it changes only its own realm. A page that defined its own `window.claude` before this script keeps it.
   if (!Object.prototype.hasOwnProperty.call(window, 'claude')) {
-    Object.defineProperty(window, 'claude', { value: w.openArtifacts, configurable: true, writable: false, enumerable: false });
-  }
-  // `window.openArtifact`: the name before the rename, kept as the same object so pages written then still run.
-  // Configurable as `claude` is, so a new page may declare its own `openArtifact`.
-  if (!Object.prototype.hasOwnProperty.call(window, 'openArtifact')) {
-    Object.defineProperty(window, 'openArtifact', { value: w.openArtifacts, configurable: true, writable: false, enumerable: false });
+    Object.defineProperty(window, 'claude', { value: w.openHandoff, configurable: true, writable: false, enumerable: false });
   }
 
-  // OPEN_ARTIFACTS_FRAME_DEBUG: the page's errors and warnings also go to the inner shell's console (a page on its own origin is
+  // OPEN_HANDOFF_FRAME_DEBUG: the page's errors and warnings also go to the inner shell's console (a page on its own origin is
   // often out of reach of a developer tool attached to the top frame).
   if (boot.debug && framed) {
     const relay = (level: string, args: ArrayLike<unknown>): void => {
@@ -3903,7 +3898,7 @@ iframe { display: block; flex: 1 1 auto; min-height: 0; width: 100%; border: 0; 
         })
         .join(' ')
         .slice(0, 4000);
-      post({ __open_artifacts_console: true, level, text });
+      post({ __open_handoff_console: true, level, text });
     };
     for (const level of ['error', 'warn'] as const) {
       const orig = console[level];

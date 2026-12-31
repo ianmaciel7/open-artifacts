@@ -45,7 +45,7 @@ import {
   type Box,
   type PlacedArrowLabel,
   type StrokeElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { arrowPathData, elementInkColor, labelInkColor } from '../export/look.ts';
 import { WetStrokePaint } from './WetStrokePaint.tsx';
 import { isRightToLeftText } from '../export/text-layout.ts';

@@ -1,6 +1,6 @@
 /**
  * Drawing on the design in comment mode: the Design surface of the shared annotation tools
- * (`@openartifactsai/editor-kit`, annotate/surface.ts), and the place every Design comment records for the agent.
+ * (`@openhandoff/editor-kit`, annotate/surface.ts), and the place every Design comment records for the agent.
  *
  * Two spaces, picked by where the first mark of a comment starts:
  *
@@ -16,10 +16,10 @@
  * by {@link chooseSpaceAt}, which the comment layer calls on each press while no marks wait.
  */
 
-import { attributeValue, elementKind, elementLabel, elementPath, elementsFor, formatAddress, type TemplateModel } from '@openartifactsai/dc';
-import type { BoardEntry, CanvasNote, Rect } from '@openartifactsai/design-core';
-import { blobToDataUrl, foreignObjectSvg, pageImage, rasterize } from '@openartifactsai/export-kit';
-import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openartifactsai/editor-kit';
+import { attributeValue, elementKind, elementLabel, elementPath, elementsFor, formatAddress, type TemplateModel } from '@openhandoff/dc';
+import type { BoardEntry, CanvasNote, Rect } from '@openhandoff/design-core';
+import { blobToDataUrl, foreignObjectSvg, pageImage, rasterize } from '@openhandoff/export-kit';
+import type { AnnotateSurface, AnnotationBox, AnnotationSpace, AnnotationTarget, CommentPlace } from '@openhandoff/editor-kit';
 import { artboardAt, CANVAS_PLACE as CANVAS, placeOfSpace as placeOf, sameDesignSpace, spaceOfPlace, type MarksPlace as Place } from '../lib/annotate-space.ts';
 import { boardAnchor, boardName, noteName, type DesignAnchor } from '../lib/comment-anchors.ts';
 import { noteHtml } from '../lib/note-html.ts';

@@ -3,7 +3,7 @@
  * framed artboard of the page in reading order and bring it into view.
  */
 
-import type { Rect } from '@openartifactsai/design-core';
+import type { Rect } from '@openhandoff/design-core';
 import { artboardStep, stepEndMessage, steppableArtboards } from '../lib/artboard-steps.ts';
 import { selectedBoardsOf, selectionFrom, type Selection } from '../lib/selection.ts';
 import { useDocument } from '../state/document.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { PdfPage } from '@openartifactsai/wasm-export';
+import type { PdfPage } from '@openhandoff/wasm-export';
 import { jumpTitle, linkedPage, onThumbnail, pageSize, settleLinks } from '../src/services/export/pdf-page.ts';
 
 const blank: PdfPage = { jpeg: new Uint8Array(), pixelWidth: 1, pixelHeight: 1, width: 960, height: 540, text: [] };

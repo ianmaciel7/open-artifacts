@@ -55,8 +55,8 @@ test('origins and retargeting', () => {
   assert.equal(localTypeOrigin('sheets', ''), 'http://sheets.type.localhost');
   assert.equal(localArtifactOrigin('art_1', '4801'), 'http://art_1.frame.localhost:4801');
   assert.equal(
-    retargetLocalName('http://sheets.type.localhost:4800/sheets/tok/?open_artifacts_shell=http%3A%2F%2F127.0.0.1%3A4800', '4801'),
-    'http://sheets.type.localhost:4801/sheets/tok/?open_artifacts_shell=http%3A%2F%2F127.0.0.1%3A4800',
+    retargetLocalName('http://sheets.type.localhost:4800/sheets/tok/?open_handoff_shell=http%3A%2F%2F127.0.0.1%3A4800', '4801'),
+    'http://sheets.type.localhost:4801/sheets/tok/?open_handoff_shell=http%3A%2F%2F127.0.0.1%3A4800',
   );
   assert.equal(retargetLocalName('http://art_1.frame.localhost:4800/', '80'), 'http://art_1.frame.localhost/');
   assert.equal(retargetLocalName('http://127.0.0.1:39119/sheets/tok/', '4801'), 'http://127.0.0.1:39119/sheets/tok/');

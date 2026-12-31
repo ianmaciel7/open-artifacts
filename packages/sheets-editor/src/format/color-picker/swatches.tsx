@@ -1,5 +1,5 @@
 import { Tooltip, TooltipGroup } from '../../kit/tooltip.tsx';
-import type { Color } from '@openartifactsai/sheets-core';
+import type { Color } from '@openhandoff/sheets-core';
 import * as React from 'react';
 import { InFormatMenuContext } from '../../ui/toolbar-tooltip.tsx';
 import { NO_COLOR, GRAYSCALE_COLORS, STANDARD_HUE_COLORS, colorsEqual } from '../../model/colors.ts';

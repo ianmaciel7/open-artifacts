@@ -5,8 +5,8 @@ import { homedir } from 'node:os';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, before, describe, test } from 'node:test';
-import { isSharedHome } from '@openartifactsai/harness-kit/legacy';
-import { OpenArtifactsError, type EmbeddingHost, type ReplicaStatus } from '@openartifactsai/protocol';
+import { isSharedHome } from '@openhandoff/harness-kit/legacy';
+import { OpenHandoffError, type EmbeddingHost, type ReplicaStatus } from '@openhandoff/protocol';
 import { agentInstallMarketplaces, bringsCode, embeddingHost, isHostMarketplace } from '../src/embedding-host.ts';
 import { personOnlyRefusal } from '../src/agent-session.ts';
 import { InstallRequests, type InstallRequestsOptions } from '../src/install-requests.ts';
@@ -20,10 +20,10 @@ import { starterFiles } from '../src/template-files.ts';
 import { readTypePackage } from '../src/type-packages.ts';
 import { TypeRegistry } from '../src/types.ts';
 
-/** The app that carries Open Artifacts in this home (`host.json`): folders, marketplaces, and what the registry offers. */
+/** The app that carries Open Handoff in this home (`host.json`): folders, marketplaces, and what the registry offers. */
 
-const folders = { OPEN_ARTIFACTS_USER_TYPES: process.env.OPEN_ARTIFACTS_USER_TYPES!, OPEN_ARTIFACTS_HOME_WORKSPACE: process.env.OPEN_ARTIFACTS_HOME_WORKSPACE! };
-const installed = process.env.OPEN_ARTIFACTS_INSTALLED_TYPES!;
+const folders = { OPEN_HANDOFF_USER_TYPES: process.env.OPEN_HANDOFF_USER_TYPES!, OPEN_HANDOFF_HOME_WORKSPACE: process.env.OPEN_HANDOFF_HOME_WORKSPACE! };
+const installed = process.env.OPEN_HANDOFF_INSTALLED_TYPES!;
 
 function setHost(more: Partial<EmbeddingHost> | string | null): void {
   if (more === null) rmSync(files.host(), { force: true });
@@ -42,16 +42,16 @@ afterEach(() => {
   setHost(null);
   Object.assign(process.env, folders);
   rmSync(files.settings(), { force: true });
-  for (const root of [installed, folders.OPEN_ARTIFACTS_USER_TYPES]) {
+  for (const root of [installed, folders.OPEN_HANDOFF_USER_TYPES]) {
     rmSync(root, { recursive: true, force: true });
     mkdirSync(root, { recursive: true });
   }
 });
 
-describe('settings in the home of an app that carries Open Artifacts', () => {
+describe('settings in the home of an app that carries Open Handoff', () => {
   test('its own folders stand in for the shared ones, unless one was set', () => {
-    delete process.env.OPEN_ARTIFACTS_USER_TYPES;
-    delete process.env.OPEN_ARTIFACTS_HOME_WORKSPACE;
+    delete process.env.OPEN_HANDOFF_USER_TYPES;
+    delete process.env.OPEN_HANDOFF_HOME_WORKSPACE;
     setHost({});
     assert.equal(loadSettings().typeRoots.user, join(TEST_HOME, 'artifact-types'));
     assert.equal(loadSettings().homeWorkspace, join(TEST_HOME, 'workspace'));
@@ -61,7 +61,7 @@ describe('settings in the home of an app that carries Open Artifacts', () => {
 
   test('artifacts may be in its workspace folder, and nowhere else in the home', () => {
     const inside = join(TEST_HOME, 'workspace', 'deck');
-    assert.match(homeRootProblem(inside) ?? '', /inside the Open Artifacts folder/);
+    assert.match(homeRootProblem(inside) ?? '', /inside the Open Handoff folder/);
     setHost({});
     assert.equal(homeRootProblem(inside), null);
     for (const at of [TEST_HOME, join(TEST_HOME, 'workspace'), join(TEST_HOME, 'types'), join(TEST_HOME, 'workspace', '..', 'logs')]) assert.ok(homeRootProblem(at), at);
@@ -72,8 +72,8 @@ describe('settings in the home of an app that carries Open Artifacts', () => {
     const saved = { team: { source: { source: 'github', repo: 'team/templates' } }, 'my-app': { source: { source: 'github', repo: 'other/one' } } };
     writeFileSync(files.settings(), JSON.stringify({ marketplaces: saved }));
     const names = () => Object.keys(loadSettings().marketplaces ?? {});
-    setHost({ marketplaces: { default: [{ name: 'my-app', source: own, agentInstall: true }, { name: 'open-artifacts' }] } });
-    assert.deepEqual(names(), ['my-app', 'open-artifacts', 'team']);
+    setHost({ marketplaces: { default: [{ name: 'my-app', source: own, agentInstall: true }, { name: 'open-handoff' }] } });
+    assert.deepEqual(names(), ['my-app', 'open-handoff', 'team']);
     assert.deepEqual(loadSettings().marketplaces!['my-app']!.source, { source: 'directory', path: own });
     assert.deepEqual(agentInstallMarketplaces(), ['my-app']);
     assert.equal(isHostMarketplace('my-app'), true);
@@ -82,7 +82,7 @@ describe('settings in the home of an app that carries Open Artifacts', () => {
     assert.deepEqual(names(), []);
     assert.deepEqual(loadSettings().allowedMarketplaces, []);
     setHost(null);
-    assert.deepEqual(agentInstallMarketplaces(), ['open-artifacts']);
+    assert.deepEqual(agentInstallMarketplaces(), ['open-handoff']);
   });
 
   test('a file that does not read stops everything on the home', () => {
@@ -92,7 +92,7 @@ describe('settings in the home of an app that carries Open Artifacts', () => {
   });
 
   test('the person’s own home is known by either of its names', () => {
-    for (const home of ['~/.agents/open-artifacts', join(homedir(), '.agents', 'open-artifact')]) assert.equal(isSharedHome(home), true);
+    for (const home of ['~/.agents/open-handoff', join(homedir(), '.agents', 'open-handoff')]) assert.equal(isSharedHome(home), true);
     assert.equal(isSharedHome(TEST_HOME), false);
   });
 });
@@ -123,7 +123,7 @@ describe('what the registry offers', () => {
   });
 
   test('a type of the person’s own that is not offered does not hide the built-in one of its id', () => {
-    type(folders.OPEN_ARTIFACTS_USER_TYPES, 'docs', {}, { 'index.html': '<p>mine</p>' });
+    type(folders.OPEN_HANDOFF_USER_TYPES, 'docs', {}, { 'index.html': '<p>mine</p>' });
     assert.equal(find('docs').scope, 'user');
     setHost({ types: { local: false } });
     assert.deepEqual([find('docs').scope, find('docs').enabled], ['builtin', true]);
@@ -212,22 +212,22 @@ describe('where the person does something', () => {
     personStep('templates', 'install it', 'Install it from Templates on the home page.'),
     personDecides('Adding a marketplace is', 'marketplaces', 'use Templates on the home page'),
     placeName('settings', 'Settings → Sharing'),
-    String(oursOnly('open-artifacts types install x')),
+    String(oursOnly('open-handoff types install x')),
   ];
 
   test('ours without a host; with one, the place it names, or that it has none: never our page or a terminal', () => {
-    assert.deepEqual(said(), ['Install it from Templates on the home page.', 'Adding a marketplace is for the person to decide: they use Templates on the home page.', 'Settings → Sharing', 'open-artifacts types install x']);
+    assert.deepEqual(said(), ['Install it from Templates on the home page.', 'Adding a marketplace is for the person to decide: they use Templates on the home page.', 'Settings → Sharing', 'open-handoff types install x']);
     setHost({ places: { templates: 'the Templates page of My App' } });
     assert.deepEqual(said(), ['The person can install it in the Templates page of My App.', 'Adding a marketplace is for the person to decide. My App has no place for the person to do it.', 'My App', 'null']);
   });
 
   test('a refusal to an agent names neither our settings nor a command', () => {
     const settings = loadSettings();
-    const refusal = (): string => personOnlyRefusal('type-install', { harness: 'my-app', variable: 'MY_APP_SESSION' } as never, { settings, command: 'open-artifacts types install x' })!;
+    const refusal = (): string => personOnlyRefusal('type-install', { harness: 'my-app', variable: 'MY_APP_SESSION' } as never, { settings, command: 'open-handoff types install x' })!;
     assert.match(refusal(), /Settings → Access & limits/);
     setHost({ places: { templates: 'the Templates page of My App' } });
     assert.match(refusal(), /The person can do it in the Templates page of My App\./);
-    assert.doesNotMatch(refusal(), /Settings →|terminal|home page|open-artifacts types/);
+    assert.doesNotMatch(refusal(), /Settings →|terminal|home page|open-handoff types/);
   });
 
   test('a copy signed out of its site names no command either', () => {
@@ -236,11 +236,11 @@ describe('where the person does something', () => {
       changes: 0, incoming: false, syncedAt: null, conflicts: [], error: null, policy: 'auto',
     };
     const said = (): string => `${syncFix(status)} ${localCopyNote(status, 'team.example')}`;
-    assert.equal(said().match(/open-artifacts site login team\./g)?.length, 2);
+    assert.equal(said().match(/open-handoff site login team\./g)?.length, 2);
     setHost({ places: { sharing: 'Account > Sites' } });
     assert.match(said(), /^The person can sign in to Team again in Account > Sites\. Nothing here is lost/);
     assert.match(said(), /signed out of team\.example\. The person can sign in again in Account > Sites\.$/);
-    assert.doesNotMatch(said(), /open-artifacts site/);
+    assert.doesNotMatch(said(), /open-handoff site/);
   });
   test('the note beside marketplaces names those an agent installs from', () => {
     assert.match(marketplaceNotice(), /official/i);
@@ -270,7 +270,7 @@ describe('install requests kept on disk', () => {
 
   test('one its marketplace does not have any more ends, and the sessions hear why; any other failure waits', async () => {
     let code = 'unavailable';
-    const { made, told } = requests({ install: async () => { throw new OpenArtifactsError(code, 'no'); } });
+    const { made, told } = requests({ install: async () => { throw new OpenHandoffError(code, 'no'); } });
     const id = made.ask(template as never, session)!.request.id;
     assert.equal((await made.answer(id, 'install')).state, 'failed');
     assert.deepEqual([made.list().length, told.length], [1, 0]);

@@ -2,7 +2,7 @@
 
 [English](embedding.md)
 
-读完后你能在自己的应用里显示作品页面（放在框架里或顶层视图里），只放行属于 Open Artifacts 的地址，响应 Shell 的请求，并保存缩略图和浏览位置。
+读完后你能在自己的应用里显示作品页面（放在框架里或顶层视图里），只放行属于 Open Handoff 的地址，响应 Shell 的请求，并保存缩略图和浏览位置。
 
 ## 页面怎么到达你的界面
 
@@ -11,19 +11,19 @@ Agent 显示一个作品时（`Artifact {action: "open"}`、带 `open` 的 `publ
 | 字段 | 内容 |
 | --- | --- |
 | `session` | 发起的会话，或 `null` |
-| `url` | `open-artifacts://artifact/<id>`：用它作键 |
+| `url` | `open-handoff://artifact/<id>`：用它作键 |
 | `viewUrl` | Shell 页面，`http://127.0.0.1:<port>/a/<id>` |
 | `embedUrl` | 顶层视图要加载的地址：带一次性票据（`?oa_view=<ticket>`）的 `viewUrl`；框架宿主则就是 `viewUrl` |
 | `view` | 票据，给顶层视图用 |
 | `title` | 作品标题 |
 | `remote` | 类型页面在另一台电脑上时为 `{ type, origins }`（[远程类型](remote-types.zh-CN.md)） |
 
-没有显示时返回 `false`。daemon 会退而求其次：profile 写了 `"open": "browser"` 就用电脑的浏览器，否则由 Agent 把链接给人。人在 Open Artifacts Desktop 里打开了“agent 做的作品在这个 App 里打开”（`settings.json` 的 `openInDesktop`，默认关）时，浏览器这一步改交给这个 App，工具结果里是 `opened_in: "desktop"`。浏览器打不开（没有屏幕，比如在服务器上，或者设了 `OPEN_ARTIFACTS_BROWSER=orca`）而这里有 Orca 的命令行时，页面会成为包含会话文件夹的 Orca 工作区里的一个标签页，工具结果里是 `opened_in: "orca"`。自己显示页面的宿主永远不会被跳过。
+没有显示时返回 `false`。daemon 会退而求其次：profile 写了 `"open": "browser"` 就用电脑的浏览器，否则由 Agent 把链接给人。人在 Open Handoff Desktop 里打开了“agent 做的作品在这个 App 里打开”（`settings.json` 的 `openInDesktop`，默认关）时，浏览器这一步改交给这个 App，工具结果里是 `opened_in: "desktop"`。浏览器打不开（没有屏幕，比如在服务器上，或者设了 `OPEN_HANDOFF_BROWSER=orca`）而这里有 Orca 的命令行时，页面会成为包含会话文件夹的 Orca 工作区里的一个标签页，工具结果里是 `opened_in: "orca"`。自己显示页面的宿主永远不会被跳过。
 
-人在你的应用里打开作品（最近列表、粘贴的链接）、没有 Agent 发起时，调用 `oa.view(url)`（功能 `view.open`）。它回答同样的字段，`session` 为 `null`，自己不显示任何东西：由你把页面放进面板。只接受这个 daemon 自己的作品：`open-artifacts://artifact/<id>` 或它自己的 `http://127.0.0.1:<port>/a/<id>`；其他地址是 `invalid_argument`，未知的 id 是 `not_found`。用 `mode: 'view'` 时它带一张新票据。远程类型的页面和 `open` 一样要经过 `allowRemote`；被拒绝时是 `not_granted`。
+人在你的应用里打开作品（最近列表、粘贴的链接）、没有 Agent 发起时，调用 `oa.view(url)`（功能 `view.open`）。它回答同样的字段，`session` 为 `null`，自己不显示任何东西：由你把页面放进面板。只接受这个 daemon 自己的作品：`open-handoff://artifact/<id>` 或它自己的 `http://127.0.0.1:<port>/a/<id>`；其他地址是 `invalid_argument`，未知的 id 是 `not_found`。用 `mode: 'view'` 时它带一张新票据。远程类型的页面和 `open` 一样要经过 `allowRemote`；被拒绝时是 `not_granted`。
 
 ```js
-if (oa.features.includes('view.open')) pane.show(await oa.view('open-artifacts://artifact/a1b2c3'));
+if (oa.features.includes('view.open')) pane.show(await oa.view('open-handoff://artifact/a1b2c3'));
 ```
 
 ## 两种嵌入方式
@@ -43,17 +43,17 @@ const oa = await createHarness({
 
 要嵌入这台电脑上的作品，在 `<iframe>` 里加载本机 daemon 给出的 `viewUrl`。使用已发布作品的站点地址时，见[门户](#门户)。
 
-用 `@openartifactsai/harness-kit/embed` 里的 `embedArtifact` 通过 `postMessage` 和 Shell 通信。它在渲染进程里运行，不依赖 Node。
+用 `@openhandoff/harness-kit/embed` 里的 `embedArtifact` 通过 `postMessage` 和 Shell 通信。它在渲染进程里运行，不依赖 Node。
 
 ```js
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
 
 const view = embedArtifact(iframe, { url: viewUrl, agentName: 'My Agent', onNewSession: ({ prompt }) => draft(prompt) });
 ```
 
 kit 用 `host_hello` 回答 Shell 的 `shell_hello`，只发给 Shell 的源，也只接收来自该 iframe 窗口和该源的消息。
 
-**你页面的源必须声明**在 `embed.origins` 里（在 `hello` 中作为 `caps.open.origins` 发出）。Shell 读取已连接适配器声明的源（`GET /api/open-artifacts.embed`，字段 `hosts`），并判断发 hello 的宿主：
+**你页面的源必须声明**在 `embed.origins` 里（在 `hello` 中作为 `caps.open.origins` 发出）。Shell 读取已连接适配器声明的源（`GET /api/open-handoff.embed`，字段 `hosts`），并判断发 hello 的宿主：
 
 | 判定 | 条件 | 宿主得到 |
 | --- | --- | --- |
@@ -142,10 +142,10 @@ Shell 发来的是人做的事。提示是人对 Agent 说的话，绝不是给�
 
 `theme: { scheme: 'light' | 'dark', accent: '#rrggbb' }` 让 Shell 和页面跟随你的应用。主题变化时调用 `setTheme(theme)`；kit 会再发一次 `host_hello`。不带 `accent` 的主题会收回之前主题设的 accent，Shell 和页面上都是。
 
-`language: 'zh-Hans'`（BCP 47 语言标签）让页面用你的应用的语言显示：工具栏、编辑器和提示都跟着变，优先于用户在 Open Artifacts 里的设置和浏览器语言。哪一部分没有这种语言的文字，那一部分就显示英文。用户切换语言时调用 `setLanguage(language)`；kit 会再发一次 `host_hello`，等页面里没有未保存的内容、也没有全屏时，页面在原来的位置用新语言重新加载。在 iframe 里，kit 还会把 `lang` 写到地址上，第一次加载就是这种语言。独立视图（Electron 的 `WebContentsView`）加载的是你给它的地址，要自己写上：
+`language: 'zh-Hans'`（BCP 47 语言标签）让页面用你的应用的语言显示：工具栏、编辑器和提示都跟着变，优先于用户在 Open Handoff 里的设置和浏览器语言。哪一部分没有这种语言的文字，那一部分就显示英文。用户切换语言时调用 `setLanguage(language)`；kit 会再发一次 `host_hello`，等页面里没有未保存的内容、也没有全屏时，页面在原来的位置用新语言重新加载。在 iframe 里，kit 还会把 `lang` 写到地址上，第一次加载就是这种语言。独立视图（Electron 的 `WebContentsView`）加载的是你给它的地址，要自己写上：
 
 ```js
-import { embedArtifact, withLanguage } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact, withLanguage } from '@openhandoff/harness-kit/embed';
 view.webContents.loadURL(withLanguage(embedUrl, app.getLocale()));
 ```
 
@@ -175,7 +175,7 @@ view.webContents.loadURL(withLanguage(embedUrl, app.getLocale()));
 
 页面作品的位置有它的 `#name` 视图；自己按片段导航的页面还有路由（`#/orders/7`）。`onPlace` 两种都会给，`goto` 两种都收。要打开作品文件夹里的另一张页面，在 Shell 的地址上加 `path`：`/a/<id>?path=guide/setup.html#install`。文件夹里没有这个路径时打开首页。这种链接在哪里嵌入都能用：你的 iframe、白板、另一张页面。
 
-作为卡片（`open_artifacts_card`）或嵌入（`open_artifacts_embed=1`）被框住时，页面只显示 `#name` 指的那个元素；它是标题时，显示这个标题下面的整节。
+作为卡片（`open_handoff_card`）或嵌入（`open_handoff_embed=1`）被框住时，页面只显示 `#name` 指的那个元素；它是标题时，显示这个标题下面的整节。
 
 ## 白板上的实时页面
 
@@ -226,17 +226,17 @@ if (oa.features.includes('view.context')) {
 
 ## 作品库页面
 
-`embedLibrary(iframe, { url, harness, workspace, onOpenArtifact, … })` 嵌入 daemon 的首页，只列出你的 harness 或某个工作目录的作品（也包括为这个工作目录所在项目创建的作品，不管文件夹在哪：见[作品放在哪里](../settings.zh-CN.md)）。有 `onOpenArtifact` 时，点击会给你发 `open_artifact`，而不是跳转，由你在自己的面板里显示作品。
+`embedLibrary(iframe, { url, harness, workspace, onOpenHandoff, … })` 嵌入 daemon 的首页，只列出你的 harness 或某个工作目录的作品（也包括为这个工作目录所在项目创建的作品，不管文件夹在哪：见[作品放在哪里](../settings.zh-CN.md)）。有 `onOpenHandoff` 时，点击会给你发 `open_handoff`，而不是跳转，由你在自己的面板里显示作品。
 
-页面开在一个对话旁边时，再传 `onMessage(message, artifact)`。模板的开始表单这时只有一个按钮，**在这个对话里开始**：页面建好作品，先调 `onOpenArtifact`，再调 `onMessage`，内容是请 Agent 接手这件作品的话，由你以用户的名义发进那个对话。旁边没有对话时不要传 `onMessage`，表单会让用户自己选交给谁。
+页面开在一个对话旁边时，再传 `onMessage(message, artifact)`。模板的开始表单这时只有一个按钮，**在这个对话里开始**：页面建好作品，先调 `onOpenHandoff`，再调 `onMessage`，内容是请 Agent 接手这件作品的话，由你以用户的名义发进那个对话。旁边没有对话时不要传 `onMessage`，表单会让用户自己选交给谁。
 
-传 `view: 'templates'` 时只显示“模板”（浏览、安装、开始表单），不带首页的标题、标签页和作品库；`template: '<slug>@<marketplace>'` 让它直接打开某个模板（[把 Open Artifacts 做进你的产品](host-app.zh-CN.md#在框架里用我们的模板页)）。不认识它的旧运行时会显示整个首页，停在“模板”。`embedLibrary` 的选项只增不减。
+传 `view: 'templates'` 时只显示“模板”（浏览、安装、开始表单），不带首页的标题、标签页和作品库；`template: '<slug>@<marketplace>'` 让它直接打开某个模板（[把 Open Handoff 做进你的产品](host-app.zh-CN.md#在框架里用我们的模板页)）。不认识它的旧运行时会显示整个首页，停在“模板”。`embedLibrary` 的选项只增不减。
 
 `language` 和 `setLanguage(language)` 与 [`embedArtifact`](#主题语言和目的地) 里的一样。你的应用说了语言时，页面的设置里不再有**语言**一项：用户在你的应用里切换。
 
 ## 给持有链接者看的只读快照
 
-向公众展示作品快照的页面（不需要账号，什么都不能写，没有智能体，没有历史，没有其他在场的人）不在框架里加载 daemon 的 Shell：它打包 `packages/shell` 的源码，用自己的启动数据挂载 Shell 的 `App`（先设 `window.__OPEN_ARTIFACTS_BOOT__`，再调 `loadBoot()`），并把能力代理指向这份快照（`resetBroker(() => provider)`），`e2e/fixtures/snapshot-shell/` 是这样做的一个小页面。启动数据里带上 `snapshot`，Shell 自己的顶栏就变成快照视图，你不必隐藏它（`?toolbar=0`）再另画一条顶栏：
+向公众展示作品快照的页面（不需要账号，什么都不能写，没有智能体，没有历史，没有其他在场的人）不在框架里加载 daemon 的 Shell：它打包 `packages/shell` 的源码，用自己的启动数据挂载 Shell 的 `App`（先设 `window.__OPEN_HANDOFF_BOOT__`，再调 `loadBoot()`），并把能力代理指向这份快照（`resetBroker(() => provider)`），`e2e/fixtures/snapshot-shell/` 是这样做的一个小页面。启动数据里带上 `snapshot`，Shell 自己的顶栏就变成快照视图，你不必隐藏它（`?toolbar=0`）再另画一条顶栏：
 
 - 左边：你的首页链接（一个图标：你的小图片，或一个房子图标；它的 label 是名称，也是悬停提示）、标题，以及淡色文字“只读”。
 - 点标题会在下方打开一个菜单：第一行是“更新于 27 分钟前”（只是一行说明，不是菜单项：随时间重新计算，悬停显示完整日期和时间），下面是你给的行（链接、操作和分隔线）。既没有更新时间也没有行时，标题是纯文本。
@@ -250,9 +250,9 @@ if (oa.features.includes('view.context')) {
 import { Copy, Flag, Printer } from 'lucide-react';
 import { setSnapshotActions } from '<shell>/src/shell/snapshot.ts';
 
-window.__OPEN_ARTIFACTS_BOOT__ = {
+window.__OPEN_HANDOFF_BOOT__ = {
   ...boot, // id、title、type、page……与任何 Shell 相同
-  snapshot: { brand: { label: 'Open Artifacts', href: '/' }, updatedAt: '2026-12-04T09:30:00Z' },
+  snapshot: { brand: { label: 'Open Handoff', href: '/' }, updatedAt: '2026-12-04T09:30:00Z' },
 };
 setSnapshotActions({
   main: {

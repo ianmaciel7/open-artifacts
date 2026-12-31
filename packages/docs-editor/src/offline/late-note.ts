@@ -1,7 +1,7 @@
 /** The note on others' offline edits that came late: whose they are, from when, and the version that holds them. */
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { getDocs } from '../app/store.ts';
 import { openVersion } from '../history/data.ts';
 import { dateLocale } from '../i18n/dates.ts';

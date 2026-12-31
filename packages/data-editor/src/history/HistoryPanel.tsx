@@ -9,8 +9,8 @@
 import { uiFormat } from '../i18n/locale.ts';
 import { Bookmark, Bot, ChevronRight, LoaderCircle, MoreHorizontal, NotebookPen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { announce } from '@openartifactsai/editor-kit';
-import type { HistoryFileDiff, HistoryVersion } from '@openartifactsai/runtime';
+import { announce } from '@openhandoff/editor-kit';
+import type { HistoryFileDiff, HistoryVersion } from '@openhandoff/runtime';
 import {
   Button,
   ConfirmDialog,
@@ -27,7 +27,7 @@ import {
   toast,
   useRenameField,
   type DiffHunk,
-} from '@openartifactsai/ui';
+} from '@openhandoff/ui';
 import { AutoPublishItem } from '../drafts/AutoPublish.tsx';
 import { usePersonName } from '../drafts/people.ts';
 import { discardFromHistory, restoreSharedDraft, seeShared, useSharedDraft } from '../drafts/shared-flow.ts';
@@ -42,7 +42,7 @@ import {
   discardedDraftTitle,
   restoreDraftLabel,
 } from '../drafts/words.ts';
-import { isDraftForArtifact, planSharedPublish, type PastDraftHead } from '@openartifactsai/data-core';
+import { isDraftForArtifact, planSharedPublish, type PastDraftHead } from '@openhandoff/data-core';
 import {
   ADD_NOTE_LABEL,
   CANCEL_NOTE_LABEL,

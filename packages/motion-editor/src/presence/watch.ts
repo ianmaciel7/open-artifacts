@@ -4,7 +4,7 @@
  * of the picture before it to one after it. Nothing here draws.
  */
 
-import { joinSplitModules, playSeconds } from '@openartifactsai/motion-core';
+import { joinSplitModules, playSeconds } from '@openhandoff/motion-core';
 import { filmEngine } from '../engine/engine-context.ts';
 import type { FilmEngine } from '../engine/film-engine.ts';
 import { rasterHost } from '../engine/snapshot-pixels.ts';

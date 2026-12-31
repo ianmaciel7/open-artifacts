@@ -6,7 +6,7 @@
  * from them, exactly as the page does on its next save.
  */
 
-import { generateSystemFiles, isAuthoredTokenFile, stripUsageBlock } from '@openartifactsai/design-system-core';
+import { generateSystemFiles, isAuthoredTokenFile, stripUsageBlock } from '@openhandoff/design-system-core';
 import { EARLIEST, HIGHEST, IDS, LATEST, ONE, mapOf, type Shape } from './fields.ts';
 import { decode, encode, isObject, own, ownText, parseObject, same, sameBytes, type JsonObject } from './json.ts';
 import { SIDES, writeIndented, type Plan, type Side } from './plan.ts';

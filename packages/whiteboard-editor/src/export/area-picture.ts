@@ -4,7 +4,7 @@
  * comment tools draw the marks on it.
  */
 
-import { type BoardElement, type Box, type ColorScheme, type ElementMeasures, type PageId } from '@openartifactsai/whiteboard-core';
+import { type BoardElement, type Box, type ColorScheme, type ElementMeasures, type PageId } from '@openhandoff/whiteboard-core';
 import { itemsInArea } from './area-items.ts';
 import type { ExportFrame } from './frame.ts';
 import { loadPictureAssets } from './images.ts';

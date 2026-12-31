@@ -100,7 +100,7 @@ export function openPostgres(settings: PostgresSettings, options: PostgresOption
     // A token is asked for at each connection: it outlives none of them, and an open connection needs no new one.
     password: tokens ? () => tokens(AZURE_POSTGRES) : settings.password,
     ssl: settings.tls,
-    application_name: 'open-artifacts-host',
+    application_name: 'open-handoff-host',
     connectionTimeoutMillis: CONNECT_MS,
     keepAlive: true,
     types,

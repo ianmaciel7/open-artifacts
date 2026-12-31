@@ -1,5 +1,5 @@
 /**
- * The Link API on the app origin (`/api/open-artifacts.link.*`, `protocol/src/link.ts`): how a local daemon publishes
+ * The Link API on the app origin (`/api/open-handoff.link.*`, `protocol/src/link.ts`): how a local daemon publishes
  * artifacts to the host, keeps their files in step, hears wakes and people's edits, and runs actions on them.
  *
  * Every route but `device` and `token` (see `device.ts`) takes `Authorization: Bearer <access token>` only (a
@@ -41,7 +41,7 @@
  * same scope, and `hello` says `features.folders`.
  */
 
-import { ARCHIVE_CONTENT_TYPE, ARTIFACT_ID, ASK_REPLY_MAX_BYTES, HISTORY_ACTIONS, LINK_AGENT_NAME_MAX, LINK_API_PREFIX, LINK_ROUTES, REQUEST_STATES, STORE_ACTIONS, currentActionName, serverWrittenPath, shellPath, withLegacyMarker, type ArtifactRequest, type LinkArtifact, type RequestState, type LinkArtifactSummary, type LinkArtifactsResult, type LinkFile, type LinkHello, type LinkFilesResult, type LinkManifest, type LinkWrite, type ShareRole } from '@openartifactsai/protocol';
+import { ARCHIVE_CONTENT_TYPE, ARTIFACT_ID, ASK_REPLY_MAX_BYTES, HISTORY_ACTIONS, LINK_AGENT_NAME_MAX, LINK_API_PREFIX, LINK_ROUTES, REQUEST_STATES, STORE_ACTIONS, serverWrittenPath, shellPath, type ArtifactRequest, type LinkArtifact, type RequestState, type LinkArtifactSummary, type LinkArtifactsResult, type LinkFile, type LinkHello, type LinkFilesResult, type LinkManifest, type LinkWrite, type ShareRole } from '@openhandoff/protocol';
 import type { ArtifactAgent } from '../catalog/catalog.ts';
 import { fileInDefaultFolder } from '../default-filing.ts';
 import { renameArtifact } from '../titles.ts';
@@ -100,7 +100,7 @@ export async function linkAgentOf(request: Request, ctx: BaseCtx): Promise<Agent
   const auth = await authenticate(request, ctx, { agents: true });
   if (auth.principal.kind !== 'agent') return bearerRefused();
   if (!auth.principal.scopes.includes(LINK_SCOPE)) {
-    throw httpError('not_granted', 'This token is not a Link token (it lacks the "link" scope).', { status: 403, fix: 'Sign in with open-artifacts link.' });
+    throw httpError('not_granted', 'This token is not a Link token (it lacks the "link" scope).', { status: 403, fix: 'Sign in with open-handoff link.' });
   }
   return auth.principal;
 }
@@ -178,7 +178,7 @@ async function writeAsEditor(ctx: BaseCtx, services: LinkServices, agent: AgentP
   const person = { id: agent.user.id, name: agent.user.name };
   const byPerson = new Set(writes.filter((write) => write.by === 'person').map((write) => write.path));
   const stored = writes.filter((write) => serverWrittenPath(write.path));
-  // A connection's name ("Open Artifacts daemon") does not say whose agent it is.
+  // A connection's name ("Open Handoff daemon") does not say whose agent it is.
   const agentName = `${agent.label} (${person.name})`;
   // A version of a doc has the person's id also when their agent made it, as one made on their page does.
   const by = stored.every((write) => byPerson.has(write.path)) ? person : { id: person.id, name: agentName, agent: true as const };
@@ -254,7 +254,7 @@ export function linkApiRoutes<C extends BaseCtx>(router: Router<C>, services: Li
       };
       const capabilities = await accountCapsOf(ctx, agent);
       const hello: LinkHello = {
-        openArtifacts: 1,
+        openHandoff: 1,
         version: services.version,
         site: { name: siteNameOf(ctx.config) },
         user: linkUserOf(agent.user),
@@ -264,8 +264,8 @@ export function linkApiRoutes<C extends BaseCtx>(router: Router<C>, services: Li
         ...(capabilities ? { capabilities } : {}),
         scopes: [...agent.scopes],
       };
-      // Both markers: a daemon from before the rename checks `openArtifact === 1`.
-      return json(withLegacyMarker(hello));
+      // Both markers: a daemon from before the rename checks `openHandoff === 1`.
+      return json(hello);
     }),
   );
 
@@ -467,8 +467,8 @@ export function linkApiRoutes<C extends BaseCtx>(router: Router<C>, services: Li
     withAgent<C>(async (request, ctx, agent) => {
       const body = await bodyWithId(request, LINK_MAX_BODY_BYTES);
       const artifact = await ownedArtifact(ctx, agent, body.id);
-      // A daemon from before the rename names the reserved actions the older way (`open-artifact.db.read`).
-      const action = typeof body.action === 'string' ? currentActionName(body.action) : body.action;
+      // A daemon from before the rename names the reserved actions the older way (`open-handoff.db.read`).
+      const action = typeof body.action === 'string' ? body.action : body.action;
       if (typeof action !== 'string' || !ACTION_NAME.test(action)) throw invalid('action is the name of an action.');
       if (LINK_REFUSED_ACTIONS.has(action)) throw httpError('unsupported', `${action} is not available on a hosted server; run it on the working copy.`, { status: 400 });
       if (SITE_ACTIONS.has(action)) throw invalid(`${action} is the site's own.`);

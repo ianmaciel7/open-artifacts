@@ -4,12 +4,12 @@
  *
  * DSH takes an agent's messages out of its inbox (`agent/inbox/claimed`) right before it reads the agent's tools and
  * system prompt for the step. Both decisions are made there, so what a message needs is in the same request (the rules
- * every adapter keeps are in `@openartifactsai/protocol`'s `on-demand.ts`):
+ * every adapter keeps are in `@openhandoff/protocol`'s `on-demand.ts`):
  *
  * - An agent's first message: the tools are held back (`tools.restrict` on the agent's own scope) unless the message
  *   needs them or the session had them before. By then the app's own tool filter is on: an agent that has no `Artifact`
  *   tool is left as it is, with nothing to offer it.
- * - Any later message that needs them gives them back: a comment or a request from a page, `/open-artifacts`, or the
+ * - Any later message that needs them gives them back: a comment or a request from a page, `/open-handoff`, or the
  *   address of an artifact or a type. So does the agent itself, with {@link ENTRY_TOOL}.
  *
  * Where the model calls tools from programs (the `ptc` preset), nothing is held back: DSH writes every tool of the app
@@ -20,7 +20,7 @@
  * Given back, they stay: taking them away again would change the request's start, which the model has cached, and leave
  * it with a history of tools it does not have. A session that is resumed or forked keeps them for the same reason.
  */
-import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, needsArtifactTools, WAKE_SOURCE_KIND } from '@openartifactsai/protocol';
+import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, needsArtifactTools, WAKE_SOURCE_KIND } from '@openhandoff/protocol';
 import type { DshAgent, DshInboxMessage, DshSession, DshToolDefinition, DshTools } from './dsh.ts';
 
 /** What the plugin tells {@link OnDemand}. */
@@ -31,7 +31,7 @@ export interface OnDemandHost {
   has(agent: object, tool: string): boolean;
   /** Whether the agent's model calls the tools from programs, not one by one. */
   programs(agent: object): boolean;
-  /** The tools in their lean form (`lean-tools.ts` in `@openartifactsai/protocol`), for an agent that has them from its start. */
+  /** The tools in their lean form (`lean-tools.ts` in `@openhandoff/protocol`), for an agent that has them from its start. */
   lean(): DshToolDefinition[];
   warn(message: string): void;
 }

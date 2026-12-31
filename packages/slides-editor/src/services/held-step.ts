@@ -4,7 +4,7 @@
  * an element around them.
  */
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
-import { DRAG_ENDS, endsDrag } from '@openartifactsai/ui';
+import { DRAG_ENDS, endsDrag } from '@openhandoff/ui';
 import { holdStep } from '../state/deck.ts';
 
 /** The keys a slider moves by. */

@@ -7,7 +7,7 @@
 
 import { create } from 'zustand';
 
-const KEY = 'open-artifacts:design:single-keys';
+const KEY = 'open-handoff:design:single-keys';
 
 function read(): boolean {
   try {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { LIVE_MESSAGES } from '@openartifactsai/whiteboard-core';
+import { LIVE_MESSAGES } from '@openhandoff/whiteboard-core';
 import { SAVE_WAIT_OVERDUE_MS, SAVE_WAIT_WORDS, createSaveWait, shellSaved } from '../src/services/save-state.ts';
 
 describe('the save badge the board reports to the Shell', () => {

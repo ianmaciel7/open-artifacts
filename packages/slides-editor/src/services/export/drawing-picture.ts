@@ -1,7 +1,7 @@
 /** An SVG file as PowerPoint takes it: a sharp picture, with the drawing beside it where PowerPoint can draw that. */
 
-import { STILL_CSS, stillSvgText } from '@openartifactsai/editor-kit';
-import { canvasBlob, decodePicture, drawScaled } from '@openartifactsai/export-kit';
+import { STILL_CSS, stillSvgText } from '@openhandoff/editor-kit';
+import { canvasBlob, decodePicture, drawScaled } from '@openhandoff/export-kit';
 import type { OfficePicture } from './assets.ts';
 import { pictureScale } from './pptx-shapes.ts';
 import { plainSvg } from './svg-vector.ts';

@@ -1,6 +1,6 @@
 /** Reads the types of uploads before slides that crop them are drawn: a crop is not for an SVG. */
 
-import type { Slide } from '@openartifactsai/slides-core';
+import type { Slide } from '@openhandoff/slides-core';
 import { svgPicture } from '../../lib/svg-files.ts';
 import type { AssetCache } from './assets.ts';
 import { forEachNode } from './job.ts';

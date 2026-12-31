@@ -33,7 +33,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import {
   ANNOTATION_DIR,
-  OpenArtifactsError,
+  OpenHandoffError,
   STORE_MEMORY_BYTES,
   artifactUrl,
   docFileMemory,
@@ -48,7 +48,7 @@ import {
   type LinkManifest,
   type LinkWrite,
   type StoreSplitResult,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { etagNow, etagOf, type FolderEtags } from '../link-files.ts';
 import type { LinkHub } from '../link.ts';
 import { inside, writeFileAtomic } from '../paths.ts';
@@ -74,23 +74,23 @@ type Published = ArtifactRecord & { remote: ArtifactRemote };
 export class SyncStopped extends Error {}
 
 /** Files here hold half of what a program is writing: nothing was sent, and the sync is for later. */
-export class HalfWritten extends OpenArtifactsError {
+export class HalfWritten extends OpenHandoffError {
   constructor(paths: readonly string[]) {
     super('error', `${paths.join(', ')}: not valid JSON, as when a program stopped half way through writing it. Nothing of the artifact is sent until ${paths.length > 1 ? 'they are' : 'it is'} whole again.`);
   }
 }
 
 /** The site takes nothing of the copy until something changes, here or there: trying again soon is no use. */
-export class NotTaken extends OpenArtifactsError {}
+export class NotTaken extends OpenHandoffError {}
 
 /** What a site answers to a doc or a workbook it does not take (`LinkFilesRequest.atomic`). */
 const REFUSED = new Set([400, 413, 422, 423]);
 
-const noStores = (site: string): OpenArtifactsError =>
+const noStores = (site: string): OpenHandoffError =>
   new NotTaken('unsupported', `${site} does not take Docs and Sheets that are edited on a computer: it needs an update. The copy stays here with your changes, and they are sent once it does.`, { status: 400 });
 
 /** Why the site did not take a doc or a workbook, in words for the person. `partly`: some requests of a large doc went through before. */
-async function notTaken(error: OpenArtifactsError, o: SyncOptions, record: Published, partly = false): Promise<OpenArtifactsError> {
+async function notTaken(error: OpenHandoffError, o: SyncOptions, record: Published, partly = false): Promise<OpenHandoffError> {
   const site = o.siteName(record.remote);
   const what = record.type === 'sheets' ? 'workbook' : 'doc';
   const rest = partly ? 'A part of your changes is there already, and the rest stays here.' : 'Nothing was sent, and your changes stay here.';
@@ -232,7 +232,7 @@ export function keptOf(record: ArtifactRecord, type: TypeInfo | null): Set<strin
 }
 
 /** A folder or a site that keeps changing: the sync is given up and tried again later. */
-const unsettled = (what: string): OpenArtifactsError => new OpenArtifactsError('error', `${what} kept changing while it synced. It is tried again.`);
+const unsettled = (what: string): OpenHandoffError => new OpenHandoffError('error', `${what} kept changing while it synced. It is tried again.`);
 
 export async function syncCopy(copy: SyncedCopy, o: SyncOptions, done: SyncDone): Promise<void> {
   const { id } = copy;
@@ -306,7 +306,7 @@ export async function syncCopy(copy: SyncedCopy, o: SyncOptions, done: SyncDone)
 async function aboutTheirs(copy: SyncedCopy, o: SyncOptions, done: SyncDone, current: () => Published, step: (name: string) => Promise<void>): Promise<LinkManifest> {
   const { remote } = current();
   const manifest = await o.about(copy.id, copy.state.look ? undefined : remote.change).catch(async (error: unknown) => {
-    if ((error as OpenArtifactsError).status !== 404) throw error;
+    if ((error as OpenHandoffError).status !== 404) throw error;
     return endCopy(o, done, current);
   });
   await step('asked');
@@ -350,12 +350,12 @@ function folder(record: Published, copy: SyncedCopy, { typeOf }: Pick<SyncOption
   } catch {
     /* not there */
   }
-  if (!there) throw new OpenArtifactsError('error', `Its folder ${record.root} is not there. Put it back, or take the artifact off this computer.`);
+  if (!there) throw new OpenHandoffError('error', `Its folder ${record.root} is not there. Put it back, or take the artifact off this computer.`);
   const paths = pathsOf(typeOf(record));
   const local = carriedIn(copy.etags, record.root, paths);
   const counts = (path: string): boolean => !isBlob(path) && !paths.isTheirs(path);
   if ([...baseOf(record.remote, paths).keys()].some(counts) && ![...local.keys()].some(counts)) {
-    throw new OpenArtifactsError('error', `Its folder ${record.root} has none of its files any more: nothing was deleted on the site. Put them back, or take the artifact off this computer.`);
+    throw new OpenHandoffError('error', `Its folder ${record.root} has none of its files any more: nothing was deleted on the site. Put them back, or take the artifact off this computer.`);
   }
   return local;
 }
@@ -371,7 +371,7 @@ interface Exchange {
   /** Someone else's artifact: the site did not take the comments as its page would send them ({@link commentsAsTheirs}). */
   strict?: true;
   /** It refused a write, and says yet that the person may edit. */
-  forbidden?: OpenArtifactsError;
+  forbidden?: OpenHandoffError;
   /** Paths it said only the owner may change. */
   owners?: Set<string>;
   /**
@@ -405,7 +405,7 @@ async function exchange(copy: SyncedCopy, o: SyncOptions, done: SyncDone, x: Exc
       return await exchangeOnce(copy, o, done, x);
     } catch (error) {
       if (!(error instanceof Moved)) {
-        if ((error as OpenArtifactsError).status !== 403 || error instanceof NotTaken || mayEdit(x.current())) throw error;
+        if ((error as OpenHandoffError).status !== 403 || error instanceof NotTaken || mayEdit(x.current())) throw error;
         // They may see it, but its owner lets nobody who only views it download it: nothing comes, and that is no failure.
         copy.state.noDownload = true;
         x.save();
@@ -427,7 +427,7 @@ async function exchangeOnce(copy: SyncedCopy, o: SyncOptions, done: SyncDone, x:
   const type = o.typeOf(current());
   const { isStore, isTheirs, isCarried } = pathsOf(type);
   if (!type && [...local.keys(), ...base.keys()].some(serverWrittenPath)) {
-    throw new OpenArtifactsError('type_missing', `The type ${current().type} is not installed here, and only it can join what both sides changed.`, { status: 400 });
+    throw new OpenHandoffError('type_missing', `The type ${current().type} is not installed here, and only it can join what both sides changed.`, { status: 400 });
   }
   if (hasServerStore(type) && !(x.numbers && (await o.hub.takesStores(remote.name, HELLO_MS)))) throw noStores(o.siteName(remote));
 
@@ -503,7 +503,7 @@ async function exchangeOnce(copy: SyncedCopy, o: SyncOptions, done: SyncDone, x:
     };
     const join = (merged: MergeOutput, isIts: (path: string) => boolean): void => {
       for (const [path, bytes] of merged.files) {
-        if (!isCarried(path) || isBlob(path) || !isIts(path)) throw new OpenArtifactsError('error', `The merge of ${artifactUrl(id)} made ${path}, which no sync carries.`);
+        if (!isCarried(path) || isBlob(path) || !isIts(path)) throw new OpenHandoffError('error', `The merge of ${artifactUrl(id)} made ${path}, which no sync carries.`);
         next.set(path, contents.add(bytes));
       }
       conflicts.push(...merged.conflicts.filter((conflict) => !conflicts.some((one) => one.path === conflict.path)));
@@ -608,7 +608,7 @@ async function exchangeOnce(copy: SyncedCopy, o: SyncOptions, done: SyncDone, x:
       goal.title = siteTitle;
       done.sent.add(ABOUT_PATH);
     } catch (error) {
-      const { code, status } = error as OpenArtifactsError;
+      const { code, status } = error as OpenHandoffError;
       if (code === 'conflict' || status === 409) throw new Moved('site');
       if (code !== 'not_found' && status !== 404) throw error;
       // An older site renames only on its own pages.
@@ -758,7 +758,7 @@ async function manifestOf(client: LinkClient, id: string, o: SyncOptions, done: 
   try {
     return await client.manifest(id);
   } catch (error) {
-    if ((error as OpenArtifactsError).status !== 404) throw error;
+    if ((error as OpenHandoffError).status !== 404) throw error;
     if (isSomeoneElses(current())) return endCopy(o, done, current);
     if ((await client.artifacts()).some((artifact) => artifact.id === id)) throw error;
     o.hub.removedThere(current());
@@ -852,7 +852,7 @@ async function picturesOfNobody(contents: Contents, all: readonly string[], { ba
  * The site refused what the person sends of someone else's artifact, and wrote nothing. A role that was lowered since is
  * read again, with the comments it did not take made ones it does.
  */
-function refusedTheirs(error: OpenArtifactsError, o: SyncOptions, x: Exchange, sent: readonly string[]): void {
+function refusedTheirs(error: OpenHandoffError, o: SyncOptions, x: Exchange, sent: readonly string[]): void {
   const record = x.current();
   const path = error.status === 400 ? refusedPath(error.message, sent) : undefined;
   if (path) {
@@ -931,7 +931,7 @@ class Contents {
     if (have) return have;
     for (const [path, local] of this.sides.local) if (local === etag) return this.here(path, etag);
     const kept = this.kept.get(this.id, etag);
-    if (!kept) throw new OpenArtifactsError('error', `A content of ${artifactUrl(this.id)} is not here: ${etag}.`);
+    if (!kept) throw new OpenHandoffError('error', `A content of ${artifactUrl(this.id)} is not here: ${etag}.`);
     this.bytes.set(etag, kept);
     return kept;
   }
@@ -1121,14 +1121,14 @@ async function send(
   copy: SyncedCopy,
   o: SyncOptions,
   { local, numbers, step, save, current }: Exchange,
-  s: { client: LinkClient; contents: Contents; next: Etags; site: Map<string, string>; before: Etags; writes: readonly string[]; isStore: (path: string) => boolean; isDoc: boolean; took: (answer: LinkFilesResult) => void; taken: (paths: readonly string[]) => void; refused?: (error: OpenArtifactsError, sent: readonly string[]) => void },
+  s: { client: LinkClient; contents: Contents; next: Etags; site: Map<string, string>; before: Etags; writes: readonly string[]; isStore: (path: string) => boolean; isDoc: boolean; took: (answer: LinkFilesResult) => void; taken: (paths: readonly string[]) => void; refused?: (error: OpenHandoffError, sent: readonly string[]) => void },
 ): Promise<void> {
   const { id, state } = copy;
   const { client, contents, next, site, before, writes } = s;
   const { limits } = await o.hub.hello(current().remote.name, LIMITS_MS);
   const maxBody = limits?.maxBodyBytes > 0 ? limits.maxBodyBytes : 50 << 20;
   const maxFile = limits?.maxFileBytes > 0 ? limits.maxFileBytes : maxBody;
-  const tooLarge = (what: string): OpenArtifactsError => new NotTaken('too_large', `${what} than ${client.host} takes. Nothing of the change was sent.`, { status: 413 });
+  const tooLarge = (what: string): OpenHandoffError => new NotTaken('too_large', `${what} than ${client.host} takes. Nothing of the change was sent.`, { status: 413 });
 
   const sized = (path: string): number => {
     const etag = at(next, path);
@@ -1215,12 +1215,12 @@ async function send(
   };
   /** What a refusal is for the person. The site wrote nothing of this request. */
   const refusal = async (error: unknown): Promise<never> => {
-    const status = (error as OpenArtifactsError).status ?? 0;
+    const status = (error as OpenHandoffError).status ?? 0;
     const stores = writes.some(s.isStore) && REFUSED.has(status);
     if (!stores && !(s.refused && status >= 400 && status < 500)) throw error;
     forget();
-    s.refused?.(error as OpenArtifactsError, writes);
-    throw stores ? await notTaken(error as OpenArtifactsError, o, current(), landed > 0) : error;
+    s.refused?.(error as OpenHandoffError, writes);
+    throw stores ? await notTaken(error as OpenHandoffError, o, current(), landed > 0) : error;
   };
   if (!numbers) {
     await remember();
@@ -1310,7 +1310,7 @@ async function send(
   let requests: StoreSplitResult['requests'] | null = null;
   await together(rest, async (error) => {
     // A site from before it said what it takes: Cloudflare's, which takes as much and counts otherwise.
-    if (s.isDoc && inStore.length && memory === undefined && (error as OpenArtifactsError).status === 413) requests = await parted({ memory: STORE_MEMORY_BYTES, before: true });
+    if (s.isDoc && inStore.length && memory === undefined && (error as OpenHandoffError).status === 413) requests = await parted({ memory: STORE_MEMORY_BYTES, before: true });
     if (requests && requests.length > 1) throw new Parted();
     return refusal(error);
   }, 'answered').catch((error: unknown) => {

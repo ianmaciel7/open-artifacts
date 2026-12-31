@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { ClockPart, Film, FilmClock, FilmProblem, PlaySeconds, ScenesFile } from '@openartifactsai/motion-core';
-import type { Chapter, ConsoleLevel, ErrorPhase, SceneReport, StageMeta } from '@openartifactsai/motion-stage';
+import type { ClockPart, Film, FilmClock, FilmProblem, PlaySeconds, ScenesFile } from '@openhandoff/motion-core';
+import type { Chapter, ConsoleLevel, ErrorPhase, SceneReport, StageMeta } from '@openhandoff/motion-stage';
 import type { LoadedFilmFaces } from '../engine/film-faces.ts';
 import { NO_RECORDS, type FilmRecords } from '../engine/records.ts';
 

@@ -33,7 +33,7 @@ const root = document.createElement('div'); document.body.append(root); createRo
   const logs: string[] = [];
   const child = spawn(process.execPath, [join(repo, 'scripts/dev-desktop.mjs'), '--home', profile.oaHome, '--port', String(port), '--test-mode', '--devtools-port', String(debug), '--locale', 'en'], {
     cwd: repo,
-    env: cleanEnv(profile, port, { OPEN_ARTIFACTS_BUILTIN_TYPES: '/not-this-checkout', OPEN_ARTIFACTS_DAEMON_BIN: '/not-this-checkout' }),
+    env: cleanEnv(profile, port, { OPEN_HANDOFF_BUILTIN_TYPES: '/not-this-checkout', OPEN_HANDOFF_DAEMON_BIN: '/not-this-checkout' }),
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   child.stdout.on('data', (data: Buffer) => logs.push(String(data)));
@@ -143,7 +143,7 @@ const root = document.createElement('div'); document.body.append(root); createRo
     rmSync(mainProbe, { force: true });
     rmSync(typeProbe, { force: true });
     // Later plugin and desktop packaging must not carry the runtime fixture the test built.
-    for (const runtime of [join(repo, 'skills/open-artifacts'), join(repo, 'plugins/dsh'), RUNTIME])
+    for (const runtime of [join(repo, 'skills/open-handoff'), join(repo, 'plugins/dsh'), RUNTIME])
       rmSync(join(runtime, 'vendor/artifact-types/docs/reference', basename(typeProbe)), { force: true });
     rmSync(profile.root, { recursive: true, force: true });
   }

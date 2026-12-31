@@ -5,7 +5,7 @@
  */
 
 import { writtenDrawingHrefs } from './still-drawings.ts';
-import { escapeAttribute, escapeText, parseHtml, RAW_TEXT_ELEMENTS, VOID_ELEMENTS, type HtmlNode } from '@openartifactsai/dc';
+import { escapeAttribute, escapeText, parseHtml, RAW_TEXT_ELEMENTS, VOID_ELEMENTS, type HtmlNode } from '@openhandoff/dc';
 
 /** Removed with their content. */
 const DROPPED = new Set([

@@ -25,7 +25,7 @@ import {
   type ImageElement,
   type ShapeElement,
   type ShapeKind,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { TABLE_LINE_COLORS, TABLE_RADIUS, tableHeadColors } from '../export/look.ts';
 import { FACE_STICKER_SIZE } from '../lib/votes.ts';
 import { pictureCopySize, pictureShownSrc } from '../lib/sticker-pictures.ts';

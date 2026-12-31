@@ -1,4 +1,4 @@
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { CellsChanged, CellsChangedInSheet, CellsOfComment, CommentOnPage, DropdownOpen, PageState, PeopleList } from './initial-state.ts';
 import type { EditingMode, PageTransition } from './transitions.ts';

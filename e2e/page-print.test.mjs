@@ -381,10 +381,10 @@ describe('printing from the Shell', { skip: noShell }, () => {
   /** Shows `html` in the Shell, in a tab of its own, with a print dialog that only counts how often it opened. */
   async function show(html, { opens = true } = {}) {
     await ctx.tab?.close();
-    const { url } = await tool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Report', open: 'never' });
+    const { url } = await tool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Report', open: 'never' });
     await tool({ action: 'publish', url, files: { 'index.html': html } });
     const { id } = ctx.daemon.store.require(url);
-    ctx.tab = await ctx.browser.load(`${ctx.daemon.origin}/a/${id}`, { ready: `(${IN_PAGE}) && document.readyState === 'complete'`, ignore: [/favicon\.ico/, /open-artifacts\.artifact\.share/] });
+    ctx.tab = await ctx.browser.load(`${ctx.daemon.origin}/a/${id}`, { ready: `(${IN_PAGE}) && document.readyState === 'complete'`, ignore: [/favicon\.ico/, /open-handoff\.artifact\.share/] });
     await until(inShell, "document.readyState === 'complete'", 'the shell did not load');
     await inShell(`(window.prints = 0, window.print = () => { prints++; ${opens ? "dispatchEvent(new Event('beforeprint'));" : ''} }, true)`);
     await inPage("(window.pressed = 0, addEventListener('keydown', e => { setTimeout(() => { if (e.key === 'p' && !e.defaultPrevented) pressed++; }); }), true)");
@@ -392,7 +392,7 @@ describe('printing from the Shell', { skip: noShell }, () => {
   /** Closes the print dialog. */
   const closeDialog = () => inShell("(dispatchEvent(new Event('afterprint')), true)");
   const focusPage = async () => {
-    const [x, y] = await ctx.tab.evaluate("(r => [r.x + r.width - 60, r.y + 60])(document.querySelector('iframe[name=open-artifacts-shell]').getBoundingClientRect())");
+    const [x, y] = await ctx.tab.evaluate("(r => [r.x + r.width - 60, r.y + 60])(document.querySelector('iframe[name=open-handoff-shell]').getBoundingClientRect())");
     await ctx.tab.click(x, y);
     await until(inPage, 'document.hasFocus()', 'the page has no focus');
   };
@@ -401,11 +401,11 @@ describe('printing from the Shell', { skip: noShell }, () => {
     const tmp = tmpDir('page-print');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });

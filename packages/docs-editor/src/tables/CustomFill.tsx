@@ -1,6 +1,6 @@
 /** The Custom tab of the cell colour menus: a fill of one's own, and whether the cell's text still reads on it. */
-import { ChromePopover } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromePopover } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorView } from 'prosemirror-view';
 import type { ReactNode } from 'react';
 import { CustomColor } from '../selbar/CustomColor.tsx';

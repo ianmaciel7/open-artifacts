@@ -7,10 +7,10 @@
  * Pure apart from the engine, which only works on the versions given: it reads and writes no file. What belongs to one
  * copy alone ({@link isOwnFile}: the lock) is not part of a join.
  */
-import type { ConflictAnswer } from '@openartifactsai/protocol';
-import { joinFields, sameValue } from '@openartifactsai/docs-core';
-import { type Engine, engineOf, isObject } from '@openartifactsai/sheets-core';
-import { sheetsEngine } from '@openartifactsai/wasm-sheets/node';
+import type { ConflictAnswer } from '@openhandoff/protocol';
+import { joinFields, sameValue } from '@openhandoff/docs-core';
+import { type Engine, engineOf, isObject } from '@openhandoff/sheets-core';
+import { sheetsEngine } from '@openhandoff/wasm-sheets/node';
 import { bytesOf, FilesJoin, jsonOf, sameBytes, type StoreFiles, type StoreMerge } from '../store-merge.ts';
 import { IMPORTS_DIR } from './files.ts';
 import { type Asked, identityOf, joinLogs, logReplaced } from './merge-log.ts';

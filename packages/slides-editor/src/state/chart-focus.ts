@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import { pathKey, samePath, type ChartSpec, type NodePath } from '@openartifactsai/slides-core';
+import { pathKey, samePath, type ChartSpec, type NodePath } from '@openhandoff/slides-core';
 import type { ChartPart } from '../lib/chart-parts.ts';
 import { useView } from './view.ts';
 

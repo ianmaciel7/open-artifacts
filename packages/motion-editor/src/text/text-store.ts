@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { TWEAKS_SETTINGS, fieldlessTextBoxes, withoutCopyNodes, type EditableWord, type RetypedLine, type ShownText, type TextBox } from '@openartifactsai/motion-core';
+import { TWEAKS_SETTINGS, fieldlessTextBoxes, withoutCopyNodes, type EditableWord, type RetypedLine, type ShownText, type TextBox } from '@openhandoff/motion-core';
 import { selectParts, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { partIndexAt } from '../layers/stretch.ts';

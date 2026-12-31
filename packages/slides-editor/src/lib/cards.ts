@@ -1,13 +1,13 @@
 import {
   SLIDE_HEIGHT, SLIDE_WIDTH, cardLink, countSlideEmbeds, isUnderlined, nodeAt, pinNode,
   type ArtifactCard, type BoxNode, type NodePath, type Rect, type Slide, type SlideNode, type TextNode,
-} from '@openartifactsai/slides-core';
-import { linkedFrame, type CardHost } from '@openartifactsai/editor-kit/linked-frame';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
+} from '@openhandoff/slides-core';
+import { linkedFrame, type CardHost } from '@openhandoff/editor-kit/linked-frame';
+import type { LinkedArtifact } from '@openhandoff/runtime';
 import { CARD_SIZE, isStandardFace, reshapeCard } from './card-face.ts';
 import { FRAME_SIZES, fillsSlide } from './card-place.ts';
 
-export { showsLive, type CardHost } from '@openartifactsai/editor-kit/linked-frame';
+export { showsLive, type CardHost } from '@openhandoff/editor-kit/linked-frame';
 
 /** A host-resolved link can be opened in its own window. A live preview
  * points back to that host, carries only a validated place and starts read-only. */

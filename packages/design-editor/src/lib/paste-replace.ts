@@ -21,7 +21,7 @@ import {
   type HtmlElement,
   type HtmlNode,
   type TemplateModel,
-} from '@openartifactsai/dc';
+} from '@openhandoff/dc';
 import { pastedImageAlt } from './replace-picture.ts';
 import { replaceGrid } from './paste-table.ts';
 import { isElementLocked, lockMark } from './locks.ts';

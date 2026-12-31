@@ -10,7 +10,7 @@
  * and core.ts, never local.ts.
  */
 
-import type { MediaOffers, MediaProvenanceResponse, RequestState, SampleLimits, ShareRole, TypeApiMediaRequest, TypeApiSampleLimitsQuery, TypeApiSampleRequest, TypeApiSampleToolRequest } from '@openartifactsai/protocol';
+import type { MediaOffers, MediaProvenanceResponse, RequestState, SampleLimits, ShareRole, TypeApiMediaRequest, TypeApiSampleLimitsQuery, TypeApiSampleRequest, TypeApiSampleToolRequest } from '@openhandoff/protocol';
 import type { FrameMcpService } from './mcp-relay.ts';
 import type { AgentHook } from '../serve.ts';
 import type { TypeApi } from '../daemon.ts';
@@ -129,7 +129,7 @@ export interface FrameOrigins {
   frameSrc: string;
   /**
    * The outer Shells (origins) the inner shell may speak the chrome protocol with besides a loopback one, when the
-   * `open_artifacts_shell` parameter names one of them (a site: its app origin). Absent: loopback only.
+   * `open_handoff_shell` parameter names one of them (a site: its app origin). Absent: loopback only.
    */
   outer?: readonly string[];
 }
@@ -222,7 +222,7 @@ export interface FrameEmbedTarget {
  */
 export interface FrameEmbeds {
   /**
-   * The artifact `link` names (its `open-artifacts://artifact/` address, its page on this computer or its Shell on the
+   * The artifact `link` names (its `open-handoff://artifact/` address, its page on this computer or its Shell on the
    * site, its address on a remote host or its folder; never with a `#…` part), or null when it names none here. `req`
    * is the capability call's request, whose viewer a site looks the artifact up for (placed on `peer`); this computer,
    * where one person is every viewer, does not read it. Absent (a call made some other way), a site names nothing.
@@ -330,7 +330,7 @@ export interface FrameEnv {
    * workspace-confined daemon, the artifact's workspace; checks a path and returns it (or throws). None: anywhere.
    */
   imports?: { resolve(path: string): string } | undefined;
-  /** Whether pages relay their console errors (`OPEN_ARTIFACTS_FRAME_DEBUG` locally). */
+  /** Whether pages relay their console errors (`OPEN_HANDOFF_FRAME_DEBUG` locally). */
   debug(): boolean;
   /** The daemon (this computer), or null. */
   daemon: FrameDaemon | null;

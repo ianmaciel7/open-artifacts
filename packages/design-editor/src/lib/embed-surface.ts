@@ -7,14 +7,14 @@ export type EmbedSurface = 'full' | 'view' | 'edit';
 
 /**
  * The surface for a page at `search`. It is shown by another page when the address says so: in a card
- * (`open_artifacts_card`) or inside a page artifact (`open_artifacts_embed=1`). Being framed is not enough, as a host
+ * (`open_handoff_card`) or inside a page artifact (`open_handoff_embed=1`). Being framed is not enough, as a host
  * frames the editor's own page too.
  */
 export function embedSurface(framed: boolean, search: string, canEdit: boolean): EmbedSurface {
   if (!framed) return 'full';
   const params = new URLSearchParams(search);
-  const card = params.get('open_artifacts_card');
-  if (card !== 'read' && card !== 'edit' && params.get('open_artifacts_embed') !== '1') return 'full';
+  const card = params.get('open_handoff_card');
+  if (card !== 'read' && card !== 'edit' && params.get('open_handoff_embed') !== '1') return 'full';
   return card !== 'read' && canEdit ? 'edit' : 'view';
 }
 

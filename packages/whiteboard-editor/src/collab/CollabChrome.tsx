@@ -9,8 +9,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useMemo } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
-import { boardPages } from '@openartifactsai/whiteboard-core';
+import { cn } from '@openhandoff/ui';
+import { boardPages } from '@openhandoff/whiteboard-core';
 import { useAgent } from '../services/agent.ts';
 import { avatarInk } from '../lib/avatar.ts';
 import { maybeSession } from '../services/session.ts';
@@ -21,7 +21,7 @@ import { FollowTab, useBarsShift } from '../ui/FollowTab.tsx';
 import { AskPanel } from './AskPanel.tsx';
 import { askStatusLabel, isAskPending } from './ask-status.ts';
 import { useAsks, type LocalAsk } from './asks.ts';
-import { AllComments, Notice, NoticeBanner, type CommentPages } from '@openartifactsai/editor-kit/react';
+import { AllComments, Notice, NoticeBanner, type CommentPages } from '@openhandoff/editor-kit/react';
 import { useAgentBadge } from './CommentPins.tsx';
 import { boardComments, commentPage, type BoardAnchor } from './comments.ts';
 import { EmptyBoard } from './EmptyBoard.tsx';
@@ -79,7 +79,7 @@ function useCommentPages(): CommentPages<BoardAnchor> | null {
   }, [content, open]);
 }
 
-/** The "All comments" panel: the shared one (`@openartifactsai/editor-kit`), under the board's top bar. */
+/** The "All comments" panel: the shared one (`@openhandoff/editor-kit`), under the board's top bar. */
 function CommentsPanel() {
   const agent = useAgentBadge();
   const pages = useCommentPages();

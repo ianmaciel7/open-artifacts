@@ -1,4 +1,4 @@
-import { usePanelWidth } from '@openartifactsai/editor-kit/react';
+import { usePanelWidth } from '@openhandoff/editor-kit/react';
 import { createContext, type CSSProperties, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { inCard } from '../app/embedded.ts';
 import { NARROW_QUERY, PHONE_QUERY, useMedia } from '../app/media.ts';

@@ -1,6 +1,6 @@
 /**
  * The embedding host of this home (`<home>/host.json`, `packages/protocol/src/embedding-host.ts`): what the app that
- * carries Open Artifacts offers in its product. The daemon, the command line and the agent tools all go by it, through
+ * carries Open Handoff offers in its product. The daemon, the command line and the agent tools all go by it, through
  * `loadSettings` (folders, marketplaces) and the type registry (what is offered).
  *
  * A process keeps the file it read first; the daemon reads it again when it starts. The kit restarts the daemon when
@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { isSharedHome } from '@openartifactsai/harness-kit/legacy';
+import { isSharedHome } from '@openhandoff/harness-kit/legacy';
 import {
   EMBEDDING_HOST_DIRS,
   hostBases,
@@ -20,7 +20,7 @@ import {
   hostTemplate,
   marketplaceSourceText,
   OFFICIAL_MARKETPLACE,
-  OpenArtifactsError,
+  OpenHandoffError,
   parseMarketplaceSource,
   readEmbeddingHost,
   starterFolderOf,
@@ -31,10 +31,10 @@ import {
   type HostRefusal,
   type MarketplaceSetting,
   type MarketplaceSource,
-  type OpenArtifactsSettings,
-} from '@openartifactsai/protocol';
+  type OpenHandoffSettings,
+} from '@openhandoff/protocol';
 import { packagedTypes } from './builtin-types.ts';
-import { expandHome, files, openArtifactsHome } from './paths.ts';
+import { expandHome, files, openHandoffHome } from './paths.ts';
 
 /** The host in effect, and the sha256 of the file it was read from (`DaemonState.host`). */
 export interface LoadedHost {
@@ -52,7 +52,7 @@ export function embeddingHost(o: { fresh?: boolean } = {}): LoadedHost | null {
   const file = files.host();
   const known = loaded.get(file);
   if (known !== undefined && !o.fresh) return known;
-  const value = isSharedHome(openArtifactsHome()) ? null : readHostFile(file);
+  const value = isSharedHome(openHandoffHome()) ? null : readHostFile(file);
   loaded.set(file, value);
   return value;
 }
@@ -74,8 +74,8 @@ export const templateHere = <T extends Parameters<typeof hostTemplate>[1]>(type:
 
 /** What the daemon's log says of a `host.json` that is not read. */
 export function hostWarning(): string | null {
-  return isSharedHome(openArtifactsHome()) && existsSync(files.host())
-    ? `${files.host()} is not read: this is the person's own Open Artifacts folder, and an app that carries Open Artifacts needs a folder of its own.`
+  return isSharedHome(openHandoffHome()) && existsSync(files.host())
+    ? `${files.host()} is not read: this is the person's own Open Handoff folder, and an app that carries Open Handoff needs a folder of its own.`
     : null;
 }
 
@@ -85,15 +85,15 @@ export function hostWarning(): string | null {
  */
 export function packagedNotes(types = packagedTypes()): string[] {
   if (!types) return [];
-  const home = openArtifactsHome();
+  const home = openHandoffHome();
   if (isSharedHome(home))
-    throw new OpenArtifactsError('unsupported', `This copy of Open Artifacts was packaged with ${types.join(', ')} only, for one app: it does not start in ${home}, which the agent apps on this computer share.`, {
-      fix: 'The app that carries it uses a folder of its own (OPEN_ARTIFACTS_HOME, `home` in createHarness), or carries the whole package.',
+    throw new OpenHandoffError('unsupported', `This copy of Open Handoff was packaged with ${types.join(', ')} only, for one app: it does not start in ${home}, which the agent apps on this computer share.`, {
+      fix: 'The app that carries it uses a folder of its own (OPEN_HANDOFF_HOME, `home` in createHarness), or carries the whole package.',
     });
   const missing = (currentHost()?.types?.builtins ?? []).filter((id) => !types.includes(id));
   return [
-    `this copy of Open Artifacts was packaged with ${types.join(', ')}`,
-    ...(missing.length ? [`${files.host()} offers ${missing.join(', ')}, which this copy does not have: add ${missing.length > 1 ? 'them' : 'it'} with open-artifacts runtime pack`] : []),
+    `this copy of Open Handoff was packaged with ${types.join(', ')}`,
+    ...(missing.length ? [`${files.host()} offers ${missing.join(', ')}, which this copy does not have: add ${missing.length > 1 ? 'them' : 'it'} with open-handoff runtime pack`] : []),
   ];
 }
 
@@ -118,9 +118,9 @@ function readHostFile(file: string): LoadedHost | null {
   return { host, digest: createHash('sha256').update(bytes).digest('hex') };
 }
 
-const invalid = (file: string, problems: readonly string[]): OpenArtifactsError =>
-  new OpenArtifactsError('invalid_host', `${file} cannot be used, so Open Artifacts does not start here:\n${problems.map((p) => `- ${p}`).join('\n')}`, {
-    fix: 'The app that carries Open Artifacts writes this file: correct what it passes as host.',
+const invalid = (file: string, problems: readonly string[]): OpenHandoffError =>
+  new OpenHandoffError('invalid_host', `${file} cannot be used, so Open Handoff does not start here:\n${problems.map((p) => `- ${p}`).join('\n')}`, {
+    fix: 'The app that carries Open Handoff writes this file: correct what it passes as host.',
   });
 
 /** The host's own marketplaces as settings, in its order. */
@@ -160,13 +160,13 @@ export function agentInstallMarketplaces(): string[] {
  * `settings` as they are in the host's home: its own folders where the person set none, its marketplaces before the
  * person's, and only those when the person may not add any. `saved` is what `settings.json` holds.
  */
-export function withHost(settings: OpenArtifactsSettings, saved: Partial<OpenArtifactsSettings>, env: NodeJS.ProcessEnv = process.env): OpenArtifactsSettings {
+export function withHost(settings: OpenHandoffSettings, saved: Partial<OpenHandoffSettings>, env: NodeJS.ProcessEnv = process.env): OpenHandoffSettings {
   const host = currentHost();
   if (!host) return settings;
-  const home = openArtifactsHome();
-  const out: OpenArtifactsSettings = { ...settings, typeRoots: { ...settings.typeRoots } };
-  if (!saved.typeRoots?.user && !env.OPEN_ARTIFACTS_USER_TYPES) out.typeRoots.user = join(home, EMBEDDING_HOST_DIRS.userTypes);
-  if (typeof saved.homeWorkspace !== 'string' && !env.OPEN_ARTIFACTS_HOME_WORKSPACE) out.homeWorkspace = join(home, EMBEDDING_HOST_DIRS.homeWorkspace);
+  const home = openHandoffHome();
+  const out: OpenHandoffSettings = { ...settings, typeRoots: { ...settings.typeRoots } };
+  if (!saved.typeRoots?.user && !env.OPEN_HANDOFF_USER_TYPES) out.typeRoots.user = join(home, EMBEDDING_HOST_DIRS.userTypes);
+  if (typeof saved.homeWorkspace !== 'string' && !env.OPEN_HANDOFF_HOME_WORKSPACE) out.homeWorkspace = join(home, EMBEDDING_HOST_DIRS.homeWorkspace);
 
   const own = marketplacesOf(host);
   const adds = host.marketplaces?.userAdded !== false;

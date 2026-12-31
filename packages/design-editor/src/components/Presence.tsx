@@ -1,6 +1,6 @@
 /**
  * Other people (and the agent) on the design: the shared presence views
- * (`@openartifactsai/editor-kit`, PresenceViews.tsx) fed with the design's world boxes: peers'
+ * (`@openhandoff/editor-kit`, PresenceViews.tsx) fed with the design's world boxes: peers'
  * selected artboards, notes and elements, the artboard each is editing,
  * the artboards the agent just changed, and the lines peers type in cursor
  * chat beside their pointers.
@@ -9,9 +9,9 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useOthersCursors } from '../services/others-cursors.ts';
 import { useMemo, type ReactNode } from 'react';
-import { PeerBoxes, PeerCursors, PresenceAvatars as SharedAvatars, type PeerBox } from '@openartifactsai/editor-kit/react';
-import { readableCaption } from '@openartifactsai/design-core';
-import { AGENT_COLOR } from '@openartifactsai/editor-kit';
+import { PeerBoxes, PeerCursors, PresenceAvatars as SharedAvatars, type PeerBox } from '@openhandoff/editor-kit/react';
+import { readableCaption } from '@openhandoff/design-core';
+import { AGENT_COLOR } from '@openhandoff/editor-kit';
 import { noteRect } from '../lib/scene.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
@@ -19,7 +19,7 @@ import { liveElementRect } from '../services/comments.ts';
 import { useLiveCamera } from '../services/camera-frame.ts';
 import { usePresence, type DesignPeer } from '../services/presence.ts';
 import { useAgent } from '../services/agent.ts';
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { Tip } from '@openhandoff/editor-kit/react';
 
 const NONE: string[] = [];
 

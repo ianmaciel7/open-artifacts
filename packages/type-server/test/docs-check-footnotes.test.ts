@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { applyOps, isAtom, parseMarkdown, type DocState, type Session } from '@openartifactsai/docs-core';
+import { applyOps, isAtom, parseMarkdown, type DocState, type Session } from '@openhandoff/docs-core';
 import { DocStore, docDirOf } from '../src/docs/store.ts';
 import { checkDoc, readDocFiles } from '../src/docs/type.ts';
 

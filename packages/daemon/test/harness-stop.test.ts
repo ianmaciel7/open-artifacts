@@ -11,14 +11,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { createHarness, readDaemon, type Harness } from '@openartifactsai/harness-kit';
+import { createHarness, readDaemon, type Harness } from '@openhandoff/harness-kit';
 
-const BIN = fileURLToPath(new URL('../src/bin/open-artifacts.ts', import.meta.url));
+const BIN = fileURLToPath(new URL('../src/bin/open-handoff.ts', import.meta.url));
 
 function setup(): { home: string; env: NodeJS.ProcessEnv } {
-  const home = tempDir('open-artifacts-stop-home-');
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(home, 'user'), OPEN_ARTIFACTS_HOME: home, OPEN_ARTIFACTS_PORT: '0' };
-  delete env.OPEN_ARTIFACTS_DAEMON_BIN;
+  const home = tempDir('open-handoff-stop-home-');
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: join(home, 'user'), OPEN_HANDOFF_HOME: home, OPEN_HANDOFF_PORT: '0' };
+  delete env.OPEN_HANDOFF_DAEMON_BIN;
   return { home, env };
 }
 

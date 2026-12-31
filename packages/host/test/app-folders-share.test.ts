@@ -7,14 +7,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FolderMovePreview, FolderShareView, FolderView, HomeBoot } from '@openartifactsai/protocol';
+import type { FolderMovePreview, FolderShareView, FolderView, HomeBoot } from '@openhandoff/protocol';
 import { SIGN_IN_PATH } from '../src/core/auth/routes.ts';
 import { bootOf, makeApp, type TestApp } from './app-fixture.ts';
 
 type Answer = { status: number; body: Record<string, unknown> };
 
 async function call(app: TestApp, route: string, cookie: string | undefined, body?: unknown): Promise<Answer> {
-  const response = await app.fetch(`/api/open-artifacts.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
+  const response = await app.fetch(`/api/open-handoff.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -41,7 +41,7 @@ const tokenOf = (url: string | undefined): string => {
 };
 
 async function opens(app: TestApp, cookie: string, id: string): Promise<boolean> {
-  return (await app.fetch(`/api/open-artifacts.artifact?id=${id}`, { cookie })).status === 200;
+  return (await app.fetch(`/api/open-handoff.artifact?id=${id}`, { cookie })).status === 200;
 }
 
 test('sharing a folder with a plugin group grants access to its subfolders only for that provider and group', async () => {
@@ -153,7 +153,7 @@ test('folder.share: an address invited before someone proved it keeps its grant;
     expect(await share(app, ann.cookie, team.id), 200);
 
     // An artifact filed in the folder lists the folder's row the same way.
-    const view = (await (await app.fetch(`/api/open-artifacts.artifact.share?id=${board.id}`, { cookie: ada.cookie })).json()) as { cloud: { inherited?: { members: { id: string; label: string; pending?: boolean }[] }[] } };
+    const view = (await (await app.fetch(`/api/open-handoff.artifact.share?id=${board.id}`, { cookie: ada.cookie })).json()) as { cloud: { inherited?: { members: { id: string; label: string; pending?: boolean }[] }[] } };
     const above = view.cloud.inherited?.[0]?.members.find((m) => m.id === 'email:ann@example.com');
     assert.equal(above?.label, 'Ann');
     assert.equal(above?.pending, undefined);
@@ -275,7 +275,7 @@ test("a folder's page /f/<id>: the home page in that folder for whoever has a ro
     const page = await app.fetch(`/f/${box.id}`, { cookie: ada.cookie });
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-type') ?? '', /text\/html/);
-    const boot = bootOf(await page.text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+    const boot = bootOf(await page.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot;
     assert.deepEqual(boot.folderPage, { id: box.id });
     assert.equal(boot.cloud?.user?.id, ada.user.id);
     assert.match(boot.cloud?.signInUrl ?? '', new RegExp(encodeURIComponent(`/f/${box.id}`)));
@@ -296,7 +296,7 @@ test("a folder's page /f/<id>: the home page in that folder for whoever has a ro
     await change(app, ada.cookie, box.id, { members: { [`user:${bob.user.id}`]: 'viewer' } });
     const shared = await app.fetch(`/f/${box.id}`, { cookie: bob.cookie });
     assert.equal(shared.status, 200);
-    assert.deepEqual((bootOf(await shared.text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot).folderPage, { id: box.id });
+    assert.deepEqual((bootOf(await shared.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot).folderPage, { id: box.id });
   } finally {
     await app.close();
   }

@@ -1,5 +1,5 @@
 /**
- * How model use is said in words: moved to the library page's settings logic (`@openartifactsai/library-page/settings`),
+ * How model use is said in words: moved to the library page's settings logic (`@openhandoff/library-page/settings`),
  * which the settings view and the Shell share. Re-exported here so the Shell's imports stay as they were.
  */
 
@@ -45,7 +45,7 @@ export {
   type TokenAccuracy,
   type UsageRow,
   type UsageSort,
-} from '@openartifactsai/library-page/settings';
+} from '@openhandoff/library-page/settings';
 
 /** The Shell's `t`, or `translate` bound to a locale in tests: any of its keys, numbers too. It passes for the settings' `Say`. */
 export type Say = (key: MessageKey, vars?: Record<string, string | number>) => string;

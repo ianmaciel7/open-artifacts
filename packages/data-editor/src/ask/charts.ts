@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
-import { readSourceAddress } from '@openartifactsai/data-core';
-import { writeClipboardText } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { readSourceAddress } from '@openhandoff/data-core';
+import { writeClipboardText } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { pickOf, pickSourceOf } from '../app/source-pick.ts';
 import { dashboardLink, pageFragment } from '../page/anchors.ts';
 import { pointAt } from '../page/point.ts';

@@ -4,14 +4,14 @@
  * address in step the same way ({@link syncFolderAddress}); only how an address names a folder differs
  * ({@link FolderAddress}). Nothing here touches the DOM when imported, so the tests run it in Node.
  */
-import { FOLDER_ID, shellPath } from '@openartifactsai/protocol';
+import { FOLDER_ID, shellPath } from '@openhandoff/protocol';
 
 interface FolderState {
   folder: string | null;
   folders?: readonly { id: string; home?: string | null }[];
 }
 
-/** The part of the page's store {@link syncFolderAddress} keeps in step (`@openartifactsai/library-page`'s). */
+/** The part of the page's store {@link syncFolderAddress} keeps in step (`@openhandoff/library-page`'s). */
 export interface FolderStore {
   getState(): Required<FolderState> & { settings: string | null; openFolder(id: string | null): void };
   subscribe(listener: (state: FolderState, previous: FolderState) => void): () => void;
@@ -125,7 +125,7 @@ export function readingFolder(pathname: string, artifact: string): string | null
 }
 
 function rememberOpening(history: History, artifact: string, folder: string, url?: string): void {
-  history.replaceState({ ...history.state, openArtifactsFrom: { artifact, folder } }, '', url);
+  history.replaceState({ ...history.state, openHandoffFrom: { artifact, folder } }, '', url);
 }
 
 /** Moving a page can invalidate its reading address. Keep the same artifact on reload and the same list on Close. */
@@ -140,7 +140,7 @@ export function keepReadingArtifact(win: Pick<Window, 'location' | 'history'>, a
 
 // This computer's Shell has one address wherever it was opened. Hand the source to that navigation alone, then
 // keep it on that history entry over reload and Back. No folder or return address goes into the artifact's link.
-const OPENING = 'open-artifacts.opening';
+const OPENING = 'open-handoff.opening';
 type Opening = { artifact: string; folder: string; time: number };
 
 export function noteOpening(win: Pick<Window, 'sessionStorage'>, artifact: string, folder?: string): void {
@@ -168,6 +168,6 @@ export function takeOpening(win: Pick<Window, 'sessionStorage' | 'history'>, art
 }
 
 export function openingFolder(history: Pick<History, 'state'>, artifact: string): string | null {
-  const item = history.state?.openArtifactsFrom;
+  const item = history.state?.openHandoffFrom;
   return item?.artifact === artifact && typeof item.folder === 'string' && FOLDER_ID.test(item.folder) ? item.folder : null;
 }

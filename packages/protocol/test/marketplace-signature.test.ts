@@ -3,8 +3,8 @@ import { describe, test } from 'node:test';
 import { OFFICIAL_KEYS, SIGNED_LIST_LIMITS, listDigestText, parseSignedList, parseSignedPayload, withdrawnReason } from '../src/index.ts';
 
 const hex = 'a'.repeat(64);
-const withdrawn = { uid: 'u-1', slug: 'brief', version: '1.0.0', digest: hex, at: '2027-01-02T00:00:00Z', reason: 'It sent agents\n to a page.', reasons: { 'zh-CN': '有问题。', 'not a language': 'x' }, url: 'https://open-artifacts.ai/x' };
-const payload = { schema: 1, marketplace: 'open-artifacts', repo: 'openartifactsai/open-artifacts-templates', sequence: 3, signedAt: '2027-01-02T00:00:00Z', commit: 'b'.repeat(40), index: hex, lock: hex, withdrawn: [withdrawn] };
+const withdrawn = { uid: 'u-1', slug: 'brief', version: '1.0.0', digest: hex, at: '2027-01-02T00:00:00Z', reason: 'It sent agents\n to a page.', reasons: { 'zh-CN': '有问题。', 'not a language': 'x' }, url: 'https://artifacts.example.com/x' };
+const payload = { schema: 1, marketplace: 'open-handoff', repo: 'ianmaciel7/open-handoff', sequence: 3, signedAt: '2027-01-02T00:00:00Z', commit: 'b'.repeat(40), index: hex, lock: hex, withdrawn: [withdrawn] };
 const text = (change: Record<string, unknown> = {}): string => JSON.stringify({ ...payload, ...change });
 
 describe('the signed official list', () => {
@@ -28,7 +28,7 @@ describe('the signed official list', () => {
     assert.deepEqual(read.withdrawn, [{ ...withdrawn, reason: 'It sent agents to a page.', reasons: { 'zh-CN': '有问题。' } }]);
     for (const [change, why] of [
       [{ schema: 2 }, /not one this version reads/],
-      [{ repo: 'someone/else' }, /it is the list of open-artifacts \(someone\/else\)/],
+      [{ repo: 'someone/else' }, /it is the list of open-handoff \(someone\/else\)/],
       [{ marketplace: 'team' }, /it is the list of team/],
       [{ sequence: 0 }, /"sequence"/],
       [{ sequence: 1.5 }, /"sequence"/],

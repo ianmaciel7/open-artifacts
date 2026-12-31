@@ -3,10 +3,10 @@
  * smaller with the buttons, the keys, ⌘ or Ctrl and the wheel, or a pinch, and moved by dragging it.
  */
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { announce, watchTrackpadZoom } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton, ChromeDivider, Tip, TipButton, TipGroup } from '@openartifactsai/editor-kit/react';
-import { onApplePlatform, usePopupBackRef } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce, watchTrackpadZoom } from '@openhandoff/editor-kit';
+import { Card, ChromeButton, ChromeDivider, Tip, TipButton, TipGroup } from '@openhandoff/editor-kit/react';
+import { onApplePlatform, usePopupBackRef } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Maximize, Minus, Plus, X } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type PinchStart, type Place, type Point, type Size, fitted, isFitted, pinchStart, pinched, resized, settled, steppedZoom, toggledAt, viewerKeyOf, zoomLimits, zoomedAt } from './diagram-zoom.ts';

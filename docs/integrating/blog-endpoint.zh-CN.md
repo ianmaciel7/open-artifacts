@@ -5,9 +5,9 @@
 [文档](../types/docs.zh-CN.md)可以从页面直接发到你自己的博客或网站（见[把文档发到博客或网站](../send.zh-CN.md#博客或网站)）。为此网站要有一个小接口：
 几个请求，能收文件，能收文章。这一页讲的就是这个接口，可以原样交给你的编程 Agent：
 
-> 读这一页，给我的网站加上它描述的接口，做到“建议”这一级。做好以后告诉我，在 Open Artifacts 里要填什么，怎么检查。
+> 读这一页，给我的网站加上它描述的接口，做到“建议”这一级。做好以后告诉我，在 Open Handoff 里要填什么，怎么检查。
 
-这个接口就是 [Micropub](https://www.w3.org/TR/micropub/)，W3C 的正式推荐标准，所以别的 Micropub 应用也能往同一个接口发文章。Open Artifacts
+这个接口就是 [Micropub](https://www.w3.org/TR/micropub/)，W3C 的正式推荐标准，所以别的 Micropub 应用也能往同一个接口发文章。Open Handoff
 只多加了一样东西，而且可以不写：一段[网站的说明](#网站的说明)，写明你的网站收什么。有些网站本来就支持 Micropub（见[后文](#本来就支持-micropub-的网站)）。
 
 网站要有能回答请求的服务端。只由静态文件组成的网站（Hugo、Hexo、没有服务端的 Astro）没有，可以改用[自己电脑上的一个程序](send-program.zh-CN.md)，
@@ -23,7 +23,7 @@
 5  GET  <接口>?q=source&url=…      记下文章现在的样子，下次更新前拿来比较
 ```
 
-所有请求都从用户自己的电脑发出，带着你给的令牌，不经过 Open Artifacts 的服务器。请求不是网页发的，所以接口不需要 CORS 响应头。
+所有请求都从用户自己的电脑发出，带着你给的令牌，不经过 Open Handoff 的服务器。请求不是网页发的，所以接口不需要 CORS 响应头。
 
 ## 三个级别
 
@@ -63,7 +63,7 @@ export async function micropub(request, site) {
     return Response.json({
       'media-endpoint': `${site.url}/micropub/media`,
       // 它收到就公开，不能更新，也不收视频，所以照实写明。
-      'open-artifacts': { v: 1, properties: [], update: 'none', videos: false },
+      'open-handoff': { v: 1, properties: [], update: 'none', videos: false },
     });
   }
   if (pathname.endsWith('/media')) {
@@ -102,12 +102,12 @@ Content-Type: application/json
 {"media-endpoint": "https://example.com/micropub/media"}
 ```
 
-`media-endpoint` 要写完整地址，同样必须是 `https`。它可以在另一个域名上，那个域名会收到同一个令牌：测试连接时，Open Artifacts 会把这个域名显示给用户，
+`media-endpoint` 要写完整地址，同样必须是 `https`。它可以在另一个域名上，那个域名会收到同一个令牌：测试连接时，Open Handoff 会把这个域名显示给用户，
 以后域名变了就停下来。不写 `media-endpoint`，带图片的文档就发不了，视频只留下名字。
 
 这个请求也要检查令牌。测试连接只发这一个请求，你在这里拒绝错误的令牌，用户才能在测试时发现填错了。
 
-只回答 `{}` 也可以。旁边还可以放你自己的其他内容，其中两项 Open Artifacts 会用到：
+只回答 `{}` 也可以。旁边还可以放你自己的其他内容，其中两项 Open Handoff 会用到：
 
 - `post-types`：`article` 的 `properties` 里有 `post-status`，说明网站支持[草稿](#草稿)。
 - `"destination": [{"uid": "https://example.com/en", "name": "English"}, …]`：多于一个时，表单里会多一项，让用户选发到哪个博客，
@@ -213,7 +213,7 @@ Content-Type: application/json
 }
 ```
 
-Open Artifacts 在发送完成后问一次，下次更新前再问一次。`name`、`summary`、`content` 或 `updated` 和上次不一样，就说明有人在网站上改过这篇文章，
+Open Handoff 在发送完成后问一次，下次更新前再问一次。`name`、`summary`、`content` 或 `updated` 和上次不一样，就说明有人在网站上改过这篇文章，
 替换之前会先问用户。所以：
 
 - 回答**现在存着的内容**，在网站后台改过的也要算进去；
@@ -243,8 +243,8 @@ HTTP/1.1 204 No Content
 ```
 
 - `replace` 用新的值换掉这个属性原来的值。`delete` 是数组时，去掉整个属性。没提到的属性保持不变。
-- 规范里还有 `add`，以及对象形式的 `delete`（`{"category": ["写作"]}` 表示去掉一个标签）。Open Artifacts 不发这两种，要兼容别的应用就一起做上。
-- **地址不要变。**别处已经有链接指向这篇文章，标题改了，链接也应该还能打开。有些网站会按新标题重新起地址，所以标题变了的时候，Open Artifacts 会用 `mp-slug`
+- 规范里还有 `add`，以及对象形式的 `delete`（`{"category": ["写作"]}` 表示去掉一个标签）。Open Handoff 不发这两种，要兼容别的应用就一起做上。
+- **地址不要变。**别处已经有链接指向这篇文章，标题改了，链接也应该还能打开。有些网站会按新标题重新起地址，所以标题变了的时候，Open Handoff 会用 `mp-slug`
   带上原来的短名。地址非变不可时，回 `201`，把新地址写进 `Location`。
 - 更新里从不带 `post-status`：文章公不公开，在网站上决定。
 
@@ -261,12 +261,12 @@ HTTP/1.1 204 No Content
 
 ## 网站的说明
 
-放在 `q=config` 的回答里，键名是 `open-artifacts`。别的 Micropub 应用会忽略它。除了 `v`，都可以不写。哪一项写错了，就当没写那一项，其余的照常有效。
+放在 `q=config` 的回答里，键名是 `open-handoff`。别的 Micropub 应用会忽略它。除了 `v`，都可以不写。哪一项写错了，就当没写那一项，其余的照常有效。
 
 ```json
 {
   "media-endpoint": "https://example.com/micropub/media",
-  "open-artifacts": {
+  "open-handoff": {
     "v": 1,
     "label": "我的博客",
     "body": "markdown",
@@ -303,7 +303,7 @@ HTTP/1.1 204 No Content
 
 说明只决定表单长什么样、内容怎么转换，要不到别的东西。它会保留 10 分钟，点**测试**会重新读一次。
 
-## Open Artifacts 发什么
+## Open Handoff 发什么
 
 | 属性 | 内容 | 什么时候有 |
 | --- | --- | --- |
@@ -354,7 +354,7 @@ Markdown 没有视频语法，写成一个链接：`[▶ its name](https://examp
 
 ## 你的回答对用户意味着什么
 
-| 你的回答 | Open Artifacts 怎么做 |
+| 你的回答 | Open Handoff 怎么做 |
 | --- | --- |
 | 新建回 `201` 或 `202`，有 `Location` | 完成，给出文章链接。`202` 会说明网站还要一点时间 |
 | 新建回了成功却没有 `Location`，或者回答看不懂 | 提示文章可能已经建好，先去看一眼再重发 |
@@ -387,11 +387,11 @@ Markdown 没有视频语法，写成一个链接：`[▶ its name](https://examp
 
 ## 安全
 
-- **清理 HTML。**存下来或显示之前，用现成的清理库过一遍，就像对待读者的评论。这份 HTML 是人或 Agent 在别处写的，能证明它来自你的只有令牌。允许[上面列出的标签](#open-artifacts-发什么)、
+- **清理 HTML。**存下来或显示之前，用现成的清理库过一遍，就像对待读者的评论。这份 HTML 是人或 Agent 在别处写的，能证明它来自你的只有令牌。允许[上面列出的标签](#open-handoff-发什么)、
   `src` 指向你自己媒体地址的 `video`、禁用的复选框，以及 `class="language-…"`。也可以不用 HTML，从 Markdown 生成页面，并关掉其中的原始 HTML。
 - **令牌**要随机、够长（`openssl rand -hex 32`），只给这一个用途，不改密码也能单独作废。放在环境变量或托管平台的密钥设置里，不要写进代码仓库。
   比较时用固定时间的比较函数。只从请求头里读，不要写进日志。
-- **按文件开头的字节判断类型**，不要相信文件名和 `Content-Type`。只收图片和视频。SVG 和 HTML 文件在主域名下打开时可以运行脚本，两种都要拒绝，Open Artifacts 也从不发它们。
+- **按文件开头的字节判断类型**，不要相信文件名和 `Content-Type`。只收图片和视频。SVG 和 HTML 文件在主域名下打开时可以运行脚本，两种都要拒绝，Open Handoff 也从不发它们。
   文件名自己起，用随机的。返回文件时带上 `X-Content-Type-Options: nosniff`，有条件就放在单独的域名上。
 - **外面来的名字不能直接当路径用**，包括 `mp-slug`、标题和文件名。
 - **限制大小**，在读完整个请求之前就检查。两份正文加起来最多 8 MB。
@@ -400,12 +400,12 @@ Markdown 没有视频语法，写成一个链接：`[▶ its name](https://examp
 
 ## 试一试
 
-把网站设成一个发送目标。在 Open Artifacts 里打开**设置 → 发送目标 → 添加目标**，选**博客或网站**，填上接口地址和令牌。也可以在终端里：
+把网站设成一个发送目标。在 Open Handoff 里打开**设置 → 发送目标 → 添加目标**，选**博客或网站**，填上接口地址和令牌。也可以在终端里：
 
 ```bash
-open-artifacts send targets add my-blog --provider micropub --set endpoint=https://example.com/micropub --secret-env BLOG_TOKEN
-open-artifacts send targets test my-blog
-open-artifacts send targets check my-blog
+open-handoff send targets add my-blog --provider micropub --set endpoint=https://example.com/micropub --secret-env BLOG_TOKEN
+open-handoff send targets test my-blog
+open-handoff send targets check my-blog
 ```
 
 `--secret-env` 只保存变量的名字，每次用时由 daemon 从自己的环境变量里读。用 `--secret-stdin` 则从标准输入读取令牌，存进这台电脑的密钥库。目标要由用户本人来设置：
@@ -428,7 +428,7 @@ open-artifacts send targets check my-blog
 | `address` | 标题变了，地址是不是还一样 |
 | `missing` | 查一篇不存在的文章时怎么回答 |
 
-都通过之后，发一篇真的文档：`open-artifacts send <作品> --to my-blog`。
+都通过之后，发一篇真的文档：`open-handoff send <作品> --to my-blog`。
 
 ## 示例服务端
 
@@ -441,7 +441,7 @@ BLOG_TOKEN=$(openssl rand -hex 32) node examples/blog-endpoint/server.mjs
 
 ## 本来就支持 Micropub 的网站
 
-这些网站不用写代码。下面的内容是 2026 年 12 月从它们的源码或文档里读到的，还没有用 Open Artifacts 实际连过。
+这些网站不用写代码。下面的内容是 2026 年 12 月从它们的源码或文档里读到的，还没有用 Open Handoff 实际连过。
 
 | 网站 | 接口和令牌 | 要知道的 |
 | --- | --- | --- |

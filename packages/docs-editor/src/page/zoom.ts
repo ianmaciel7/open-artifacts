@@ -1,6 +1,6 @@
 /** How big the page is drawn: a step from the zoom menu, or "fit" (the text as wide as the space beside the panels). */
 import { create } from 'zustand';
-import { watchTrackpadZoom } from '@openartifactsai/editor-kit';
+import { watchTrackpadZoom } from '@openhandoff/editor-kit';
 
 export type Zoom = number | 'fit';
 
@@ -18,7 +18,7 @@ interface ZoomState {
   keysLeft: boolean;
 }
 
-const KEYS_LEFT = 'open-artifacts.docs.zoom-keys-left';
+const KEYS_LEFT = 'open-handoff.docs.zoom-keys-left';
 
 function rememberedKeysLeft(): boolean {
   try {

@@ -47,7 +47,7 @@ test('a page that does not know the computer offers the usual address there, but
     it.top = framed ? {} : it;
     return it;
   };
-  assert.equal(usualWayHere(view(false), 'art_1', '#slide-2'), 'http://127.0.0.1:4800/a/art_1?open_artifacts_work=local#slide-2');
+  assert.equal(usualWayHere(view(false), 'art_1', '#slide-2'), 'http://127.0.0.1:4800/a/art_1?open_handoff_work=local#slide-2');
   assert.equal(usualWayHere(view(true), 'art_1'), null, 'no daemon runs on a phone');
   assert.equal(usualWayHere(view(false, true), 'art_1'), null, 'another page shows this one');
 });

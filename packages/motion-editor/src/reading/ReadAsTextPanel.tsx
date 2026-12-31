@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { Download } from 'lucide-react';
-import { assertMayExport, saveFile } from '@openartifactsai/editor-kit';
-import { subripText } from '@openartifactsai/motion-core';
-import { captionsFile } from '@openartifactsai/motion-export';
-import { ChromeButton, useExportAllowed } from '@openartifactsai/editor-kit/react';
-import { toast } from '@openartifactsai/ui';
+import { assertMayExport, saveFile } from '@openhandoff/editor-kit';
+import { subripText } from '@openhandoff/motion-core';
+import { captionsFile } from '@openhandoff/motion-export';
+import { ChromeButton, useExportAllowed } from '@openhandoff/editor-kit/react';
+import { toast } from '@openhandoff/ui';
 import { goTo, pause } from '../engine/actions.ts';
 import { maybeSession } from '../host/session.ts';
 import { useFilm } from '../stores/film.ts';

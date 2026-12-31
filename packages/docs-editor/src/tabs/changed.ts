@@ -1,5 +1,5 @@
 /** Tabs the agent wrote to while the person was on another one: marked in the tab list until they are opened. */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import { getDocs, useDocs } from '../app/store.ts';
 

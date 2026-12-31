@@ -1,4 +1,4 @@
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import type { RuntimeView } from '../src/runtime.ts';
 import type { TestApp as DesktopTestApp } from './lib/app.ts';
 import { present } from './lib/assertions.ts';
@@ -48,7 +48,7 @@ function on(app: DesktopTestApp) {
     /** Clicks a button of the update panel at the top of the library by its words. */
     updateButton: (words: string[]) =>
       run<boolean>(
-        `(() => { const b = [...document.querySelectorAll('[data-testid=open-artifacts-update] .oa-btn')].find((b) => ${js(words)}.includes(b.textContent.trim())); if (!b) return false; b.click(); return true; })()`,
+        `(() => { const b = [...document.querySelectorAll('[data-testid=open-handoff-update] .oa-btn')].find((b) => ${js(words)}.includes(b.textContent.trim())); if (!b) return false; b.click(); return true; })()`,
       ),
     runtime: () => run<RuntimeView>('desktop.runtime.get()'),
   };
@@ -67,7 +67,7 @@ describe('runtime updates offered, downloaded and finished with a restart', () =
     port = await freePort();
     registry = await startRegistry([{ version: NEWER, tarball: runtimeTarballOf(NEWER, profile.tmp) }]);
     // Updates as the person has them: not off for the computer (the fake registry, no machine policy file).
-    app = await launchApp(profile, port, { env: { OPEN_ARTIFACTS_RUNTIME_UPDATE: undefined, OPEN_ARTIFACTS_REGISTRY: registry.url } });
+    app = await launchApp(profile, port, { env: { OPEN_HANDOFF_RUNTIME_UPDATE: undefined, OPEN_HANDOFF_REGISTRY: registry.url } });
     await app.line(/\[desktop\] ready /);
     await app.connect();
     ui = on(app);
@@ -94,10 +94,10 @@ describe('runtime updates offered, downloaded and finished with a restart', () =
     assert.deepEqual(rt.policy, { update: 'prompt', source: 'adapter' });
     assert.equal(rt.available, null);
     assert.equal(rt.toggle, 'on');
-    assert.equal(await ui.exists('open-artifacts-update'), false);
+    assert.equal(await ui.exists('open-handoff-update'), false);
     // The library says which runtime runs, beside its title, with the notes the app carries.
-    assert.ok(await ui.waitFor(`document.querySelector('[data-testid=open-artifacts-version]')?.textContent === ${js(`v${CARRIED}`)}`), await ui.run<string>('document.body.innerText'));
-    assert.equal(await ui.run<string | null>(`document.querySelector('[data-testid=open-artifacts-version]').dataset.update`), 'false');
+    assert.ok(await ui.waitFor(`document.querySelector('[data-testid=open-handoff-version]')?.textContent === ${js(`v${CARRIED}`)}`), await ui.run<string>('document.body.innerText'));
+    assert.equal(await ui.run<string | null>(`document.querySelector('[data-testid=open-handoff-version]').dataset.update`), 'false');
     assert.equal(await ui.click('service-status'), true);
     assert.ok(await ui.waitFor(`!!document.querySelector('[data-testid=runtime-check]')`));
     assert.match(await ui.text('runtime-line'), /Not checked|还没检查|未检查/);
@@ -107,40 +107,40 @@ describe('runtime updates offered, downloaded and finished with a restart', () =
     assert.equal(await ui.click('runtime-check'), true);
     assert.ok(await until(async () => (await ui.runtime()).available === NEWER, 60_000), js(await ui.runtime()));
     assert.ok(
-      present(registry).requests.some((r) => r.path === '/@openartifactsai%2fcli'),
+      present(registry).requests.some((r) => r.path === '/@openhandoff%2fcli'),
       js(present(registry).requests.map((r) => r.path)),
     );
     assert.ok(await ui.waitFor(`document.querySelector('[data-testid=runtime-line]')?.textContent.includes(${js(NEWER)})`));
     // Close the panel: the offer is at the top of the library.
     await ui.run<boolean>(`document.querySelector('[data-testid=service-panel] .icon-button').click(), true`);
     assert.ok(
-      await ui.waitFor(`document.querySelector('[data-testid=open-artifacts-update]')?.dataset.phase === 'idle'`),
+      await ui.waitFor(`document.querySelector('[data-testid=open-handoff-update]')?.dataset.phase === 'idle'`),
       await ui.run<string>('document.body.innerText'),
     );
-    const offer = await ui.text('open-artifacts-update');
+    const offer = await ui.text('open-handoff-update');
     assert.ok(offer.includes(NEWER) && offer.includes(CARRIED), offer);
-    // No notes for the offered runtime: the tests ask the web for none (OPEN_ARTIFACTS_RELEASE_NOTES=off).
-    assert.equal(await ui.run<number>(`document.querySelectorAll('[data-testid=open-artifacts-update] a').length`), 0);
+    // No notes for the offered runtime: the tests ask the web for none (OPEN_HANDOFF_RELEASE_NOTES=off).
+    assert.equal(await ui.run<number>(`document.querySelectorAll('[data-testid=open-handoff-update] a').length`), 0);
     // The version beside the title says an update is on offer.
-    assert.equal(await ui.run<string | null>(`document.querySelector('[data-testid=open-artifacts-version]')?.dataset.update ?? null`), 'true');
+    assert.equal(await ui.run<string | null>(`document.querySelector('[data-testid=open-handoff-version]')?.dataset.update ?? null`), 'true');
   });
 
   it('Update downloads it and says a restart finishes it; Restart now asks in the service panel, then the newer runtime runs', T, async () => {
     const was = daemonState(profile);
-    assert.equal(await ui.updateButton(['Update', '更新']), true, await ui.text('open-artifacts-update'));
+    assert.equal(await ui.updateButton(['Update', '更新']), true, await ui.text('open-handoff-update'));
     assert.ok(
-      await ui.waitFor(`document.querySelector('[data-testid=open-artifacts-update]')?.dataset.phase === 'done'`, 120_000),
-      await ui.text('open-artifacts-update'),
+      await ui.waitFor(`document.querySelector('[data-testid=open-handoff-update]')?.dataset.phase === 'done'`, 120_000),
+      await ui.text('open-handoff-update'),
     );
     assert.ok(present(registry).requests.some((r) => r.path === `/tarballs/${NEWER}.tgz`));
-    assert.match(await ui.text('open-artifacts-update'), /takes effect when the service restarts|重启服务后生效/);
+    assert.match(await ui.text('open-handoff-update'), /takes effect when the service restarts|重启服务后生效/);
     const rt = await ui.runtime();
     assert.equal(rt.pending, NEWER, js(rt));
     // It waits: the same daemon still runs the carried runtime.
     assert.equal(present(daemonState(profile)).pid, present(was).pid);
     assert.equal(present(daemonState(profile)).version, CARRIED);
 
-    assert.equal(await ui.updateButton(['Restart now', '现在重启以生效']), true, await ui.text('open-artifacts-update'));
+    assert.equal(await ui.updateButton(['Restart now', '现在重启以生效']), true, await ui.text('open-handoff-update'));
     assert.ok(
       await ui.waitFor(`!!document.querySelector('[data-testid=service-panel] [data-testid=confirm-restart]')`),
       await ui.run<string>('document.body.innerText'),
@@ -158,12 +158,12 @@ describe('runtime updates offered, downloaded and finished with a restart', () =
     assert.match(await ui.text('service-version'), /shared|共用/);
     // The library's version follows the runtime that runs now.
     assert.ok(
-      await ui.waitFor(`document.querySelector('[data-testid=open-artifacts-version]')?.textContent === ${js(`v${NEWER}`)}`, 30_000),
-      await ui.text('open-artifacts-version'),
+      await ui.waitFor(`document.querySelector('[data-testid=open-handoff-version]')?.textContent === ${js(`v${NEWER}`)}`, 30_000),
+      await ui.text('open-handoff-version'),
     );
     // The tab came back on the new daemon, and the offer is gone.
     assert.ok(await until(async () => (await app.state()).tabs.find((t) => t.id === doc.id)?.status === 'ready', 30_000));
-    assert.equal(await ui.exists('open-artifacts-update'), false);
+    assert.equal(await ui.exists('open-handoff-update'), false);
   });
 
   it('a check that cannot reach the registry says it failed', T, async () => {
@@ -175,7 +175,7 @@ describe('runtime updates offered, downloaded and finished with a restart', () =
       await ui.waitFor(`/failed|失败|没有/.test(document.querySelector('[data-testid=runtime-line]')?.textContent ?? '')`),
       await ui.text('runtime-line'),
     );
-    assert.equal(await ui.exists('open-artifacts-update'), false);
+    assert.equal(await ui.exists('open-handoff-update'), false);
     await ui.run<boolean>(`document.querySelector('[data-testid=service-panel] .icon-button').click(), true`);
   });
 
@@ -214,7 +214,7 @@ describe('runtime updates off for the computer', () => {
   before(async () => {
     profile = makeProfile('oa-desktop-update-off-');
     port = await freePort();
-    // cleanEnv's OPEN_ARTIFACTS_RUNTIME_UPDATE=off: the computer's switch.
+    // cleanEnv's OPEN_HANDOFF_RUNTIME_UPDATE=off: the computer's switch.
     app = await launchApp(profile, port);
     await app.line(/\[desktop\] ready /);
     await app.connect();
@@ -240,7 +240,7 @@ describe('runtime updates off for the computer', () => {
     assert.match(await ui.text('runtime-line'), /computer|这台电脑/);
     assert.equal(await ui.exists('runtime-check'), false);
     await ui.run<boolean>(`document.querySelector('[data-testid=service-panel] .icon-button').click(), true`);
-    assert.equal(await ui.exists('open-artifacts-update'), false);
+    assert.equal(await ui.exists('open-handoff-update'), false);
     assert.ok(await ui.settingsAt('service'), 'Settings → Service & updates did not open');
     assert.ok(await ui.waitFor(`document.querySelector('[data-testid=auto-check]')?.dataset.fixed === 'true'`));
     assert.equal(await ui.exists('auto-check-switch'), false);

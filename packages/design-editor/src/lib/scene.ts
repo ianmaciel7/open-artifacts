@@ -1,5 +1,5 @@
 /**
- * The canvas as the WebGL2 engine draws it (`@openartifactsai/canvas-engine`):
+ * The canvas as the WebGL2 engine draws it (`@openhandoff/canvas-engine`):
  * artboards and notes turned into engine items, and engine ids and cameras
  * mapped back. Pure.
  *
@@ -8,8 +8,8 @@
  * bodies here; their text stays in the DOM (`NoteView` with `bare`).
  */
 
-import { parseColor, type CameraState, type CanvasItem, type Color } from '@openartifactsai/canvas-engine';
-import { boardRadiusCorners, boardsOnPage, intersects, type BoardEntry, type Canvas, type CanvasNote, type Rect } from '@openartifactsai/design-core';
+import { parseColor, type CameraState, type CanvasItem, type Color } from '@openhandoff/canvas-engine';
+import { boardRadiusCorners, boardsOnPage, intersects, type BoardEntry, type Canvas, type CanvasNote, type Rect } from '@openhandoff/design-core';
 import { shapeRatioLocked } from './keep-ratio.ts';
 import type { Camera } from '../state/view.ts';
 import { IMAGE_PLACEHOLDER, imageLook, noteOpacity, shapeLook } from './note-look.ts';

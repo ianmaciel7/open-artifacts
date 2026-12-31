@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FILM_PLACE_FRAGMENT, MOMENT_FRAGMENT } from '@openartifactsai/protocol';
+import { FILM_PLACE_FRAGMENT, MOMENT_FRAGMENT } from '@openhandoff/protocol';
 import { readWatchPlace, rememberWatchPlace } from '../src/review/watch-place.ts';
 import { editingShown } from '../src/stores/working.ts';
 

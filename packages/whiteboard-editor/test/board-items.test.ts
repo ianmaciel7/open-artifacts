@@ -26,7 +26,7 @@ import {
   type ShapeElement,
   type TableElement,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { SKETCH_WORD_ITEMS_LIMIT, boardFileItems, fileBox, fileCellText, fileText, portableHref, sketchesKeepingWords, type BoardItemsContext } from '../src/export/board-items.ts';
 import { paperTextColor, tableHeadColors, textInkColor } from '../src/export/look.ts';
 
@@ -222,7 +222,7 @@ describe('board file items', () => {
       { id: 'h1', type: 'html', x: 0, y: 200, w: 200, h: 100, html: '<title>Chart</title><p>x</p>' },
       { id: 'h2', type: 'html', x: 0, y: 400, w: 200, h: 100, html: '<p>x</p>' },
       { id: 'l1', type: 'link', x: 0, y: 600, href: 'https://example.org/doc?sk=abc#top', title: 'The doc', kind: 'web' },
-      { id: 'l2', type: 'link', x: 0, y: 700, href: 'open-artifacts://artifact/art_0123456789', kind: 'slides' },
+      { id: 'l2', type: 'link', x: 0, y: 700, href: 'open-handoff://artifact/art_0123456789', kind: 'slides' },
     ];
     const items = itemsOf(elements);
     const timer = only(items, 'tm', 'shape');

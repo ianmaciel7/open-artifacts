@@ -83,7 +83,7 @@ describe('one screen of a canvas on a phone, from a site', { skip: skip() }, () 
     const home = await ctx.browser.load(signIn(), { ready: "document.getElementById('key')?.value.length > 0", ignore: IGNORE });
     await clickOn(home, "document.querySelector('form[action=\"/auth/owner-key\"] button[type=submit]')", 'Sign in');
     assert.ok(await home.waitFor(`location.href === ${J(`${ctx.app}/`)}`, 20000), 'did not land on the home page');
-    const shared = await home.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${J(J({ id: ctx.id, access: 'link', links: { viewer: true, commenter: true } }))} }).then(r => r.json())`);
+    const shared = await home.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${J(J({ id: ctx.id, access: 'link', links: { viewer: true, commenter: true } }))} }).then(r => r.json())`);
     ctx.links = { viewer: shared.links?.viewer?.url, commenter: shared.links?.commenter?.url };
     assert.ok(ctx.links.viewer?.startsWith(`${ctx.app}/s/`) && ctx.links.commenter?.startsWith(`${ctx.app}/s/`), J(shared));
     await home.close();

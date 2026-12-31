@@ -2,10 +2,10 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { RotateCcw } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
-import { getDesignSystemName, parseDashboardLook, type DashboardLook, type LookTheme } from '@openartifactsai/data-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, NumberInput, SelectInput } from '@openartifactsai/ui';
-import { numberLimitMessage } from '@openartifactsai/ui/number-entry';
+import { getDesignSystemName, parseDashboardLook, type DashboardLook, type LookTheme } from '@openhandoff/data-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, NumberInput, SelectInput } from '@openhandoff/ui';
+import { numberLimitMessage } from '@openhandoff/ui/number-entry';
 import {
   BASE_TEXT_SIZES,
   CHART_PALETTES,

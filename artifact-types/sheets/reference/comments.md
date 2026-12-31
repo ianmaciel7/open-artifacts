@@ -26,4 +26,4 @@ By default, a pinch over the toolbar or the comments zooms just the cells.
   (`--reopen` opens it again).
 - Under a host a comment sent to you reaches your session by itself, as a message naming the Sheet by its
   `url`.
-  Standalone, you wait for one with `open-artifacts wait`: `reference/cli.md`, Comments and waiting.
+  Standalone, you wait for one with `open-handoff wait`: `reference/cli.md`, Comments and waiting.

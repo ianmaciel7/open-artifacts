@@ -5,7 +5,7 @@
  * undo step.
  */
 
-import { attributeValue, resolveElement, styleMap, type HtmlElement } from '@openartifactsai/dc';
+import { attributeValue, resolveElement, styleMap, type HtmlElement } from '@openhandoff/dc';
 import { alignedLookEdit, alignEdit, alignmentName, FOCUS_STYLE_ATTRIBUTE, type AlignContext, type AlignEdit, type BorderAlignment, type BorderLook } from '../lib/border-align.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

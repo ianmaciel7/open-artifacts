@@ -5,7 +5,7 @@
  * in a small card only a save that goes wrong does.
  */
 
-import { watchPagePresence } from '@openartifactsai/editor-kit';
+import { watchPagePresence } from '@openhandoff/editor-kit';
 import { editorInCard, isSmallCard, savingInTrouble } from '../lib/inline-view.ts';
 import { isDirty, useDeck } from '../state/deck.ts';
 import { useView } from '../state/view.ts';

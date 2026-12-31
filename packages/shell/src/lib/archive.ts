@@ -10,7 +10,7 @@ export interface ArchiveSummary {
 }
 
 export function archiveSummary(headers: Headers): ArchiveSummary | null {
-  const match = /^(\d{1,5}),(\d{1,10}),(\d{1,10})$/.exec(headers.get('X-Open-Artifacts-Zip') ?? '');
+  const match = /^(\d{1,5}),(\d{1,10}),(\d{1,10})$/.exec(headers.get('X-Open-Handoff-Zip') ?? '');
   if (!match) return null;
   const files = Number(match[1]);
   const bound = Number(match[2]);

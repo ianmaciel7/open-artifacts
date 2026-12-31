@@ -9,7 +9,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { WritingBoard } from './WritingBoard.tsx';
-import { writingBoard, type BoardBoot, type BoardEvent, type BoardMode } from '@openartifactsai/dc';
+import { writingBoard, type BoardBoot, type BoardEvent, type BoardMode } from '@openhandoff/dc';
 import { frameDocument } from '../lib/frame.ts';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
@@ -21,11 +21,11 @@ import { watchTyping } from '../services/resume-typing.ts';
 import { textEditEvent } from '../services/text-edit.ts';
 import { artifactPath, session } from '../services/session.ts';
 import { handleFrameKey, handleZoomKey } from '../keyboard.ts';
-import { isTextField } from '@openartifactsai/editor-kit';
+import { isTextField } from '@openhandoff/editor-kit';
 import { watchBoardGestures, type BoardGestures } from '../services/board-gestures.ts';
 import { liveAll } from '../services/live.ts';
 import { noteMediaDrop } from '../services/media-drop.ts';
-import { watchPrint } from '@openartifactsai/export-kit';
+import { watchPrint } from '@openhandoff/export-kit';
 import { watchSwipes } from '../services/swipe.ts';
 import type { SwipeStep } from '../lib/swipe.ts';
 

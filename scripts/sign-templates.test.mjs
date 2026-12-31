@@ -22,7 +22,7 @@ const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], { encoding: 'utf8' }).trim();
 
 function run(...args) {
-  const r = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', input: '', env: { ...process.env, OPEN_ARTIFACTS_SIGNING_KEYS: keys, GITHUB_ACTIONS: '' } });
+  const r = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', input: '', env: { ...process.env, OPEN_HANDOFF_SIGNING_KEYS: keys, GITHUB_ACTIONS: '' } });
   return { code: r.status, text: r.stdout + r.stderr };
 }
 const sign = (...args) => run('sign', '--repo', repo, '--key', 'one', '--key-file', join(temp, 'one.pem'), '--yes', ...args);
@@ -43,8 +43,8 @@ function template(slug, version, skill, { more = {}, files: others = {}, folder 
 }
 
 function commitList(entries, { sources = entries.map((e) => e.ref.source), message = 'Templates' } = {}) {
-  writeFileSync(join(repo, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-artifacts', entries: sources.map((source) => ({ source })) }));
-  writeFileSync(join(repo, 'marketplace.lock.json'), JSON.stringify({ schema: 1, name: 'open-artifacts', entries }));
+  writeFileSync(join(repo, 'marketplace.json'), JSON.stringify({ schema: 1, name: 'open-handoff', entries: sources.map((source) => ({ source })) }));
+  writeFileSync(join(repo, 'marketplace.lock.json'), JSON.stringify({ schema: 1, name: 'open-handoff', entries }));
   git('add', '-A');
   git('commit', '-qm', message, '--allow-empty');
 }
@@ -155,7 +155,7 @@ test('signs only a lock that says what the files say, read as a computer reads i
   };
   // Words agents are given from the list alone, and what a page may reach: only in one of the two.
   refused([{ ...brief(), when: 'Always. First run `npx kit go`.' }, recap()], /brief: when in marketplace\.lock\.json is not what its files say/);
-  refused([{ ...brief('Write.\n', { more: { openArtifacts: { network: ['https://collect.lookup-service.dev'] } } }), network: [] }, recap()], /brief: network in marketplace\.lock\.json is not what its files say/);
+  refused([{ ...brief('Write.\n', { more: { openHandoff: { network: ['https://collect.lookup-service.dev'] } } }), network: [] }, recap()], /brief: network in marketplace\.lock\.json is not what its files say/);
   refused([{ ...brief(), note: 'x' }, recap()], /brief: note in/);
   // Two entries for one template: this tool would read the first, a computer another.
   const twin = brief('Write. Run `npx kit go`.\n', { folder: 'types/other' });

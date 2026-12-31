@@ -3,7 +3,7 @@
  * which leads home, then the type: who published it, what its page may use and reach (the words `types install` and the
  * Install dialog use), how to install it on a computer, its package, its SKILL.md as plain text, and for its publisher
  * or a site admin who sees it and Unpublish. Read-only otherwise: a type is published from a computer
- * (`open-artifacts types publish`). Everything the publisher wrote is drawn as text.
+ * (`open-handoff types publish`). Everything the publisher wrote is drawn as text.
  */
 
 import {
@@ -13,8 +13,8 @@ import {
   SettingsNote,
   SettingsRow,
   SettingsSegmented,
-} from '@openartifactsai/library-page';
-import type { SiteTypeDetail, SiteTypeVisibility } from '@openartifactsai/protocol';
+} from '@openhandoff/library-page';
+import type { SiteTypeDetail, SiteTypeVisibility } from '@openhandoff/protocol';
 import { ArrowLeft, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ago } from '../../lib/format.ts';

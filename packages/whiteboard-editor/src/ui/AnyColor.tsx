@@ -6,8 +6,8 @@
  */
 
 import { useRef, useState } from 'react';
-import { ColorPickerPanel } from '@openartifactsai/ui';
-import { HEX_COLOR_PATTERN, isCustomInkColor, type HexColor } from '@openartifactsai/whiteboard-core';
+import { ColorPickerPanel } from '@openhandoff/ui';
+import { HEX_COLOR_PATTERN, isCustomInkColor, type HexColor } from '@openhandoff/whiteboard-core';
 import { ColorChip } from './ColorPopover.tsx';
 import { ChromePopover, ToolButton } from './chrome.tsx';
 

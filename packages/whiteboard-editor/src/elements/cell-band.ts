@@ -1,4 +1,4 @@
-import { shapeFillForColor, type FillColor } from '@openartifactsai/whiteboard-core';
+import { shapeFillForColor, type FillColor } from '@openhandoff/whiteboard-core';
 
 /**
  * The band along a tinted cell's top in forced colors, where backgrounds

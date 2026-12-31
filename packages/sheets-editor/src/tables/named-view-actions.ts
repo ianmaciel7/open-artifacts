@@ -1,4 +1,4 @@
-import type { NamedView } from '@openartifactsai/sheets-core';
+import type { NamedView } from '@openhandoff/sheets-core';
 import { refreshStaleOwnFilters, ownFilterByKey, applyOwnFilter, isOwnFilterSortable, sortOwnFilter, withNamedViewInHand, ownFiltersOfSheet, filterTableOfCellTable } from './own-filters.ts';
 import { namedViewsOfOwnFilter, namedViewOnTable, namedViewAskedKey, namedViewSettingsOf, namedViewInHandAfter, isNamedViewAsAsked } from './named-view-model.ts';
 import { namedViewsOpeningTables } from './rows-from-words.ts';

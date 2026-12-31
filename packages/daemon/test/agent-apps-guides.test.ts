@@ -23,7 +23,7 @@ import { yamlList, yamlScalar } from '../src/agent-apps/yaml.ts';
 import { assemblePlugin } from '../src/agent-apps/files.ts';
 import { doubaoZipProblems } from '../src/doubao-package.ts';
 import { GROK_BOT_ZIP_NAME, grokBotZipProblems } from '../src/grok-bot-package.ts';
-import { readZip, zipEntries } from '@openartifactsai/server-sdk/zip';
+import { readZip, zipEntries } from '@openhandoff/server-sdk/zip';
 import type { World } from './agent-apps-helpers.ts';
 
 const SKIP_LINKS = !canSymlink && 'symbolic links need privileges here';
@@ -49,8 +49,8 @@ const withApps = (w: World, ...names: string[]): AgentsContext => ({
 // ---- the line readers
 
 test('yamlScalar and yamlList read what Hermes keeps, and say null for anything else', () => {
-  assert.equal(yamlScalar('name: open-artifacts\nversion: 0.25.0\n', 'version'), '0.25.0');
-  assert.equal(yamlScalar('name: "open-artifacts" # the plugin\r\nversion: \'0.25.0\'\r\n', 'name'), 'open-artifacts');
+  assert.equal(yamlScalar('name: open-handoff\nversion: 0.25.0\n', 'version'), '0.25.0');
+  assert.equal(yamlScalar('name: "open-handoff" # the plugin\r\nversion: \'0.25.0\'\r\n', 'name'), 'open-handoff');
   assert.equal(yamlScalar('description: |\n  text\n', 'description'), null, 'a block scalar is not a scalar here');
   assert.equal(yamlScalar('  version: 1\n', 'version'), null, 'only the top level');
   assert.equal(yamlScalar('', 'name'), null);
@@ -81,7 +81,7 @@ test('hermes: not found without its command line or folder; found by either', as
   const missing = await statusOf(none, 'hermes');
   assert.equal(missing.app.found, false);
   assert.deepEqual(missing.actions, ['guide']);
-  assert.deepEqual(missing.plugin, { state: 'absent', version: null, path: null, source: null, legacy: null });
+  assert.deepEqual(missing.plugin, { state: 'absent', version: null, path: null, source: null });
 
   const cli = world({ programs: ['hermes'] });
   const found = await statusOf(cli, 'hermes');
@@ -102,10 +102,10 @@ test('hermes: a link into the managed folder is managed (current, outdated); upd
   const w = world({ programs: ['hermes', 'node'] });
   w.plant('hermes/enabled');
   assert.equal((await runAgentAction(w.ctx, 'hermes', 'prepare')).ok, true);
-  link(join(w.market, 'hermes'), join(w.userHome, '.hermes', 'plugins', 'open-artifacts'));
+  link(join(w.market, 'hermes'), join(w.userHome, '.hermes', 'plugins', 'open-handoff'));
 
   const current = await statusOf(w, 'hermes');
-  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'hermes'), source: 'managed', legacy: null });
+  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: join(w.market, 'hermes'), source: 'managed' });
   assert.deepEqual(current.actions, ['uninstall', 'repair', 'guide']);
   assert.ok(!codes(current).includes('disabled'));
   assert.ok(!codes(current).includes('dev-link'));
@@ -126,8 +126,8 @@ test('hermes: a link to another folder is dev and never changed; a folder copied
   const w = world({ programs: ['hermes'] });
   const checkout = join(w.other, 'hermes');
   mkdirSync(checkout, { recursive: true });
-  writeFileSync(join(checkout, 'plugin.yaml'), 'name: open-artifacts\nversion: 0.26.0\n');
-  link(checkout, join(w.userHome, '.hermes', 'plugins', 'open-artifacts'));
+  writeFileSync(join(checkout, 'plugin.yaml'), 'name: open-handoff\nversion: 0.26.0\n');
+  link(checkout, join(w.userHome, '.hermes', 'plugins', 'open-handoff'));
   const dev = await statusOf(w, 'hermes');
   assert.equal(dev.plugin.state, 'dev');
   assert.equal(dev.plugin.version, '0.26.0');
@@ -138,9 +138,9 @@ test('hermes: a link to another folder is dev and never changed; a folder copied
   assert.deepEqual((await guideFor(w.ctx, 'hermes')).steps.map((step) => step.code), ['guide-dev-link']);
 
   const copy = world({ programs: ['hermes'] });
-  const dir = join(copy.userHome, '.hermes', 'plugins', 'open-artifacts');
+  const dir = join(copy.userHome, '.hermes', 'plugins', 'open-handoff');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'plugin.yaml'), 'name: open-artifacts\nversion: 0.24.0\n');
+  writeFileSync(join(dir, 'plugin.yaml'), 'name: open-handoff\nversion: 0.24.0\n');
   const copied = await statusOf(copy, 'hermes');
   assert.equal(copied.plugin.state, 'outdated');
   assert.equal(copied.plugin.source, 'copy');
@@ -148,39 +148,20 @@ test('hermes: a link to another folder is dev and never changed; a folder copied
 });
 
 test('hermes: the old name, a link to nowhere, a manifest that is not ours or not readable', { skip: SKIP_LINKS }, async () => {
-  const w = world({ programs: ['hermes'] });
-  const plugins = join(w.userHome, '.hermes', 'plugins');
-  const old = join(w.other, 'old-hermes');
-  mkdirSync(old, { recursive: true });
-  writeFileSync(join(old, 'plugin.yaml'), 'name: open-artifact\nversion: 0.21.0\n');
-  link(old, join(plugins, 'open-artifact'));
-  const legacy = await statusOf(w, 'hermes');
-  assert.equal(legacy.plugin.state, 'dev', 'a link to a checkout under the old name');
-
-  const copy = world({ programs: ['hermes'] });
-  const dir = join(copy.userHome, '.hermes', 'plugins', 'open-artifact');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'plugin.yaml'), 'name: open-artifact\nversion: 0.21.0\n');
-  const only = await statusOf(copy, 'hermes');
-  assert.equal(only.plugin.state, 'legacy');
-  assert.equal(only.plugin.version, '0.21.0');
-  assert.deepEqual(only.actions, ['migrate', 'remove-legacy', 'guide', 'prepare']);
-  assert.deepEqual(stepCodes(await guideFor(copy.ctx, 'hermes')).slice(0, 3), ['guide-use-install', 'guide-prepare', 'guide-run']);
-
   const dangling = world({ programs: ['hermes'] });
-  link(join(dangling.market, 'hermes'), join(dangling.userHome, '.hermes', 'plugins', 'open-artifacts'));
+  link(join(dangling.market, 'hermes'), join(dangling.userHome, '.hermes', 'plugins', 'open-handoff'));
   const gone = await statusOf(dangling, 'hermes');
   assert.equal(gone.plugin.state, 'broken');
   assert.ok(codes(gone).includes('broken-folder-missing'));
 
   const foreign = world({ programs: ['hermes'] });
-  mkdirSync(join(foreign.userHome, '.hermes', 'plugins', 'open-artifacts'), { recursive: true });
-  writeFileSync(join(foreign.userHome, '.hermes', 'plugins', 'open-artifacts', 'plugin.yaml'), 'name: something-else\nversion: 1.0.0\n');
+  mkdirSync(join(foreign.userHome, '.hermes', 'plugins', 'open-handoff'), { recursive: true });
+  writeFileSync(join(foreign.userHome, '.hermes', 'plugins', 'open-handoff', 'plugin.yaml'), 'name: something-else\nversion: 1.0.0\n');
   assert.ok(codes(await statusOf(foreign, 'hermes')).includes('foreign-folder'));
 
   const mangled = world({ programs: ['hermes'] });
-  mkdirSync(join(mangled.userHome, '.hermes', 'plugins', 'open-artifacts'), { recursive: true });
-  writeFileSync(join(mangled.userHome, '.hermes', 'plugins', 'open-artifacts', 'plugin.yaml'), '\u0000: [[[\n  - :\n');
+  mkdirSync(join(mangled.userHome, '.hermes', 'plugins', 'open-handoff'), { recursive: true });
+  writeFileSync(join(mangled.userHome, '.hermes', 'plugins', 'open-handoff', 'plugin.yaml'), '\u0000: [[[\n  - :\n');
   const broken = await statusOf(mangled, 'hermes');
   assert.equal(broken.plugin.state, 'broken');
   assert.ok(codes(broken).includes('broken-manifest-unreadable'));
@@ -188,9 +169,9 @@ test('hermes: the old name, a link to nowhere, a manifest that is not ours or no
 
 test('hermes: plugins.enabled says whether it is turned on; a config it cannot read says nothing', async () => {
   const folder = (w: World): string => {
-    const dir = join(w.userHome, '.hermes', 'plugins', 'open-artifacts');
+    const dir = join(w.userHome, '.hermes', 'plugins', 'open-handoff');
     mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, 'plugin.yaml'), 'name: open-artifacts\nversion: 0.25.0\n');
+    writeFileSync(join(dir, 'plugin.yaml'), 'name: open-handoff\nversion: 0.25.0\n');
     return dir;
   };
   const on = world({ programs: ['hermes'] });
@@ -214,10 +195,10 @@ test('hermes: the guide offers the install, then prepares, links, enables, rende
   const w = world({ programs: ['hermes'] });
   const before = await guideFor(w.ctx, 'hermes');
   assert.deepEqual(stepCodes(before), ['guide-use-install', 'guide-prepare', 'guide-run', 'guide-run', 'guide-run', 'guide-run', 'guide-restart-app']);
-  assert.deepEqual(before.steps[0], { code: 'guide-use-install', args: { command: 'open-artifacts agents install hermes' }, command: 'open-artifacts agents install hermes' });
-  assert.equal(agentText(before.steps[0]!), 'Or let Open Artifacts do it: open-artifacts agents install hermes');
-  assert.deepEqual(before.steps[1], { code: 'guide-prepare', args: { command: 'open-artifacts agents prepare hermes' }, command: 'open-artifacts agents prepare hermes', path: join(w.market, 'hermes') });
-  assert.match(agentText(before.steps[1]!), /^Prepare the plugin folder: open-artifacts agents prepare hermes$/);
+  assert.deepEqual(before.steps[0], { code: 'guide-use-install', args: { command: 'open-handoff agents install hermes' }, command: 'open-handoff agents install hermes' });
+  assert.equal(agentText(before.steps[0]!), 'Or let Open Handoff do it: open-handoff agents install hermes');
+  assert.deepEqual(before.steps[1], { code: 'guide-prepare', args: { command: 'open-handoff agents prepare hermes' }, command: 'open-handoff agents prepare hermes', path: join(w.market, 'hermes') });
+  assert.match(agentText(before.steps[1]!), /^Prepare the plugin folder: open-handoff agents prepare hermes$/);
   assert.equal(before.steps.at(-1)!.args?.title, 'Hermes Agent');
   assert.ok(existsSync(join(w.market, 'hermes')) === false, 'the guide prepares nothing');
 
@@ -225,39 +206,29 @@ test('hermes: the guide offers the install, then prepares, links, enables, rende
   const after = await guideFor(w.ctx, 'hermes');
   assert.ok(!stepCodes(after).includes('guide-prepare'));
   const [engine, ...lines] = commands(after);
-  assert.equal(engine, 'open-artifacts agents install hermes');
+  assert.equal(engine, 'open-handoff agents install hermes');
   assert.equal(lines.length, 4);
   assert.match(lines[0]!, /^(ln -sfn|mklink \/J)/);
   assert.ok(lines[0]!.includes(join(w.market, 'hermes')));
-  assert.ok(lines[0]!.includes(join('.hermes', 'plugins', 'open-artifacts')));
-  assert.equal(lines[1], 'hermes plugins enable open-artifacts');
-  assert.equal(lines[2], 'hermes config set plugins.entries.open-artifacts.allow_gateway_injection true');
+  assert.ok(lines[0]!.includes(join('.hermes', 'plugins', 'open-handoff')));
+  assert.equal(lines[1], 'hermes plugins enable open-handoff');
+  assert.equal(lines[2], 'hermes config set plugins.entries.open-handoff.allow_gateway_injection true');
   const hermesHome = join(w.userHome, '.hermes');
-  const launcher = shellWord(join(hermesHome, 'plugins', 'open-artifacts', 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs'));
+  const launcher = shellWord(join(hermesHome, 'plugins', 'open-handoff', 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs'));
   const skillsDir = shellWord(join(hermesHome, 'skills'));
-  assert.equal(lines[3], `node ${launcher} skill install --command open-artifacts --dir ${skillsDir} --harness hermes --form entry`);
+  assert.equal(lines[3], `node ${launcher} skill install --command open-handoff --dir ${skillsDir} --harness hermes --form entry`);
   assert.equal(after.steps[1]!.path, join(w.market, 'hermes'));
-  assert.ok(!existsSync(join(w.userHome, '.hermes', 'plugins', 'open-artifacts')), 'the guide links nothing');
+  assert.ok(!existsSync(join(w.userHome, '.hermes', 'plugins', 'open-handoff')), 'the guide links nothing');
 
   // Linked and enabled: only the skill and the restart are left; turned off: enable again.
-  link(join(w.market, 'hermes'), join(w.userHome, '.hermes', 'plugins', 'open-artifacts'));
+  link(join(w.market, 'hermes'), join(w.userHome, '.hermes', 'plugins', 'open-handoff'));
   w.plant('hermes/enabled');
   const done = await guideFor(w.ctx, 'hermes');
   assert.deepEqual(stepCodes(done), ['guide-run', 'guide-restart-app']);
   w.plant('hermes/not-enabled');
-  assert.deepEqual(commands(await guideFor(w.ctx, 'hermes')).slice(0, 2), ['hermes plugins enable open-artifacts', 'hermes config set plugins.entries.open-artifacts.allow_gateway_injection true']);
+  assert.deepEqual(commands(await guideFor(w.ctx, 'hermes')).slice(0, 2), ['hermes plugins enable open-handoff', 'hermes config set plugins.entries.open-handoff.allow_gateway_injection true']);
 });
 
-test('hermes: the guide removes the old name when it is there', async () => {
-  const w = world({ programs: ['hermes'] });
-  await runAgentAction(w.ctx, 'hermes', 'prepare');
-  const dir = join(w.userHome, '.hermes', 'plugins', 'open-artifact');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'plugin.yaml'), 'name: open-artifact\nversion: 0.21.0\n');
-  const lines = commands(await guideFor(w.ctx, 'hermes'));
-  assert.ok(lines.includes('hermes plugins disable open-artifact'));
-  assert.ok(lines.some((line) => line.startsWith('rm ') || line.startsWith('rmdir')));
-});
 
 // ---- prepare
 
@@ -267,13 +238,13 @@ test('prepare: assembles <home>/agent-plugins/<app> from this runtime, records i
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(result.steps.map((step) => step.label), ['step-assemble']);
   const folder = join(w.market, 'hermes');
-  assert.deepEqual(filesUnder(folder).filter((file) => !file.startsWith('skills/open-artifacts/') || file.endsWith('runtime.json')), ['README.md', 'plugin.yaml', 'skills/open-artifacts/vendor/runtime.json']);
-  assert.equal(readFileSync(join(folder, 'plugin.yaml'), 'utf8'), 'name: open-artifacts\nversion: 0.25.0\nkind: standalone\n');
+  assert.deepEqual(filesUnder(folder).filter((file) => !file.startsWith('skills/open-handoff/') || file.endsWith('runtime.json')), ['README.md', 'plugin.yaml', 'skills/open-handoff/vendor/runtime.json']);
+  assert.equal(readFileSync(join(folder, 'plugin.yaml'), 'utf8'), 'name: open-handoff\nversion: 0.25.0\nkind: standalone\n');
   assert.deepEqual(readLedger(w.ctx).apps.hermes?.path, folder);
   assert.equal(readLedger(w.ctx).apps.hermes?.version, '0.25.0');
   assert.equal(readLedger(w.ctx).apps.hermes?.method, 'guide');
-  assert.deepEqual(result.next, [{ code: 'prepared-follow-guide', args: { path: folder, command: 'open-artifacts agents guide hermes' } }]);
-  assert.match(agentText(result.next[0]!), /ready at .*follow the steps \(open-artifacts agents guide hermes\)/);
+  assert.deepEqual(result.next, [{ code: 'prepared-follow-guide', args: { path: folder, command: 'open-handoff agents guide hermes' } }]);
+  assert.match(agentText(result.next[0]!), /ready at .*follow the steps \(open-handoff agents guide hermes\)/);
   assert.deepEqual(result.app?.actions, ['install', 'guide'], 'nothing left to prepare');
   assert.deepEqual(w.calls, [], 'no command line runs');
   assert.deepEqual(readdirNames(w.market).sort(), ['hermes', 'installs.json']);
@@ -312,7 +283,7 @@ test('prepare: older folders are offered, a newer one is left alone', async () =
   assert.deepEqual((await statusOf(w, 'hermes', w.withVersion('0.25.1'))).actions, ['install', 'guide', 'prepare']);
   assert.deepEqual((await statusOf(w, 'hermes', w.withVersion('0.24.0'))).actions, ['install', 'guide']);
   // A folder whose manifest and runtime disagree is broken: offered.
-  writeFileSync(join(w.market, 'hermes', 'skills', 'open-artifacts', 'vendor', 'runtime.json'), '{"version":"0.20.0"}');
+  writeFileSync(join(w.market, 'hermes', 'skills', 'open-handoff', 'vendor', 'runtime.json'), '{"version":"0.20.0"}');
   assert.deepEqual((await statusOf(w, 'hermes')).actions, ['install', 'guide', 'prepare']);
   const fixed = await runAgentAction(w.ctx, 'hermes', 'prepare');
   assert.equal(fixed.ok, true, JSON.stringify(fixed.error));
@@ -345,11 +316,11 @@ test('prepare: a copy that fails leaves the folder as it was; the daemon in it n
   assert.deepEqual(readdirNames(w.market).sort(), ['hermes', 'installs.json'], 'no half-built folder is left');
   assert.equal(readLedger(w.ctx).apps.hermes?.version, '0.25.0', 'the ledger is not changed');
 
-  const skill = join(w.market, 'hermes', 'skills', 'open-artifacts');
+  const skill = join(w.market, 'hermes', 'skills', 'open-handoff');
   w.daemon.alive = { pid: process.pid, version: '0.25.0', startedAt: '2026-12-05T10:00:00.000Z' };
-  w.daemon.line = `/usr/local/bin/node ${join(skill, 'vendor', 'open-artifacts.mjs')} daemon run`;
+  w.daemon.line = `/usr/local/bin/node ${join(skill, 'vendor', 'open-handoff.mjs')} daemon run`;
   mkdirSync(join(skill, 'vendor'), { recursive: true });
-  writeFileSync(join(skill, 'vendor', 'open-artifacts.mjs'), '');
+  writeFileSync(join(skill, 'vendor', 'open-handoff.mjs'), '');
   writeJsonAt(join(w.home, 'runtimes.json'), { runtimes: [{ dir: skill, version: '0.25.0', harness: 'daemon', seenAt: '2026-12-05T10:00:01.000Z' }] });
   const listed = await statusOf(w, 'hermes', later);
   assert.ok(codes(listed).includes('daemon-in-use'));
@@ -380,7 +351,7 @@ test('prepare: the person’s alone, guide and list are anyone’s; update --all
   assert.equal(await run('list', '--json'), 0);
   assert.deepEqual(asked, []);
   await assert.rejects(run('prepare', 'hermes', '--restart-daemon'), /refused/);
-  assert.deepEqual(asked, [['agent-plugin', 'open-artifacts agents prepare hermes --restart-daemon']]);
+  assert.deepEqual(asked, [['agent-plugin', 'open-handoff agents prepare hermes --restart-daemon']]);
   assert.equal(existsSync(w.market), false, 'nothing was assembled');
 
   const out: unknown[] = [];
@@ -421,7 +392,7 @@ test('devin: the guide offers the install, signs in, prepares the folder, instal
   const folder = join(w.market, 'devin');
   const before = await guideFor(w.ctx, 'devin');
   assert.deepEqual(stepCodes(before), ['guide-use-install', 'guide-devin-login', 'guide-prepare', 'guide-run', 'guide-devin-trust']);
-  assert.equal(before.steps[0]!.command, 'open-artifacts agents install devin');
+  assert.equal(before.steps[0]!.command, 'open-handoff agents install devin');
   assert.equal(before.steps[1]!.command, 'devin auth login');
   assert.equal(before.steps[2]!.path, folder);
   assert.equal(before.steps[3]!.command, `devin plugins install --local ${shellWord(folder)}`);
@@ -445,41 +416,26 @@ test('pi: found by its command line or folder; installed current, outdated, old 
   const w = world({ programs: ['pi'] });
   w.plant('pi/installed');
   const current = await statusOf(w, 'pi');
-  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: join(w.userHome, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-artifacts'), source: 'npm', legacy: null });
+  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: join(w.userHome, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-handoff'), source: 'npm' });
   assert.equal((await statusOf(w, 'pi', w.withVersion('0.25.1'))).plugin.state, 'outdated');
   assert.equal((await statusOf(w, 'pi', w.withVersion('0.24.0'))).plugin.state, 'newer');
 
-  const legacy = world({ programs: ['pi'] });
-  legacy.plant('pi/legacy');
-  const old = await statusOf(legacy, 'pi');
-  assert.equal(old.plugin.state, 'legacy');
-  assert.equal(old.plugin.version, '0.21.0');
-
-  const both = world({ programs: ['pi'] });
-  both.plant('pi/installed');
-  both.plant('pi/legacy');
-  writeJsonAt(join(both.userHome, '.pi', 'agent', 'settings.json'), { packages: ['npm:pi-open-artifact@0.21.0', 'npm:pi-open-artifacts'] });
-  const twice = await statusOf(both, 'pi');
-  assert.equal(twice.plugin.state, 'current');
-  assert.deepEqual(twice.plugin.legacy, { version: '0.21.0', path: join(both.userHome, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-artifact') });
-  assert.ok(codes(twice).includes('legacy-also-installed'));
-
   const local = world({ programs: ['pi'] });
   const checkout = join(local.other, 'pi');
-  writeJsonAt(join(checkout, 'package.json'), { name: 'pi-open-artifacts', version: '0.26.0' });
+  writeJsonAt(join(checkout, 'package.json'), { name: 'pi-open-handoff', version: '0.26.0' });
   writeJsonAt(join(local.userHome, '.pi', 'agent', 'settings.json'), { packages: [{ source: checkout, extensions: ['x'] }] });
   const dev = await statusOf(local, 'pi');
   assert.equal(dev.plugin.state, 'dev');
   assert.equal(dev.plugin.path, checkout);
   const relative = world({ programs: ['pi'] });
-  writeJsonAt(join(relative.userHome, '.pi', 'agent', 'plugins-here', 'package.json'), { name: 'pi-open-artifacts', version: '0.26.0' });
+  writeJsonAt(join(relative.userHome, '.pi', 'agent', 'plugins-here', 'package.json'), { name: 'pi-open-handoff', version: '0.26.0' });
   writeJsonAt(join(relative.userHome, '.pi', 'agent', 'settings.json'), { packages: ['./plugins-here'] });
   assert.equal((await statusOf(relative, 'pi')).plugin.state, 'dev', 'a relative path is from the settings file');
 });
 
 test('pi: a listed package whose folder is gone is broken; settings it cannot read say nothing; $PI_CODING_AGENT_DIR moves it', async () => {
   const w = world({ programs: ['pi'] });
-  writeJsonAt(join(w.userHome, '.pi', 'agent', 'settings.json'), { packages: ['npm:pi-open-artifacts'] });
+  writeJsonAt(join(w.userHome, '.pi', 'agent', 'settings.json'), { packages: ['npm:pi-open-handoff'] });
   const broken = await statusOf(w, 'pi');
   assert.equal(broken.plugin.state, 'broken');
   assert.ok(codes(broken).includes('broken-folder-missing'));
@@ -496,25 +452,22 @@ test('pi: a listed package whose folder is gone is broken; settings it cannot re
   const target = join(moved.userHome, 'pi-agent');
   const ctx = { ...moved.ctx, env: { ...moved.ctx.env, PI_CODING_AGENT_DIR: target } };
   assert.equal((await statusOf(moved, 'pi', ctx)).plugin.state, 'absent');
-  writeJsonAt(join(target, 'settings.json'), { packages: ['npm:pi-open-artifacts'] });
-  writeJsonAt(join(target, 'npm', 'node_modules', 'pi-open-artifacts', 'package.json'), { name: 'pi-open-artifacts', version: '0.25.0' });
+  writeJsonAt(join(target, 'settings.json'), { packages: ['npm:pi-open-handoff'] });
+  writeJsonAt(join(target, 'npm', 'node_modules', 'pi-open-handoff', 'package.json'), { name: 'pi-open-handoff', version: '0.25.0' });
   assert.equal((await statusOf(moved, 'pi', ctx)).plugin.state, 'current');
 });
 
 test('pi: the guide installs this version (also over an older one), then removes the old name', async () => {
   const absent = world({ programs: ['pi'] });
   absent.plant('pi/no-packages');
-  assert.deepEqual(commands(await guideFor(absent.ctx, 'pi')), ['open-artifacts agents install pi', 'pi install npm:pi-open-artifacts@0.25.0']);
+  assert.deepEqual(commands(await guideFor(absent.ctx, 'pi')), ['open-handoff agents install pi', 'pi install npm:pi-open-handoff@0.25.0']);
   assert.deepEqual(stepCodes(await guideFor(absent.ctx, 'pi')), ['guide-use-install', 'guide-run', 'guide-restart-app']);
 
   const w = world({ programs: ['pi'] });
   w.plant('pi/installed');
   assert.deepEqual(commands(await guideFor(w.ctx, 'pi')), [], 'current: only the restart');
-  assert.deepEqual(commands(await guideFor(w.withVersion('0.25.1'), 'pi')), ['open-artifacts agents update pi', 'pi install npm:pi-open-artifacts@0.25.1']);
+  assert.deepEqual(commands(await guideFor(w.withVersion('0.25.1'), 'pi')), ['open-handoff agents update pi', 'pi install npm:pi-open-handoff@0.25.1']);
 
-  const legacy = world({ programs: ['pi'] });
-  legacy.plant('pi/legacy');
-  assert.deepEqual(commands(await guideFor(legacy.ctx, 'pi')), ['open-artifacts agents migrate pi', 'pi install npm:pi-open-artifacts@0.25.0', 'pi remove npm:pi-open-artifact']);
 });
 
 // ---- OpenCode
@@ -533,9 +486,8 @@ test('opencode: found by its command line or folder; installed (a JSONC config),
   assert.deepEqual(current.plugin, {
     state: 'current',
     version: '0.25.0',
-    path: join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-artifacts@0.25.0', '1796870587751', 'node_modules', 'opencode-open-artifacts'),
+    path: join(w.userHome, '.cache', 'opencode', 'npm', 'opencode-open-handoff@0.25.0', '1796870587751', 'node_modules', 'opencode-open-handoff'),
     source: 'npm',
-    legacy: null,
   });
   assert.deepEqual(current.actions, ['uninstall', 'repair', 'guide']);
   assert.equal((await statusOf(w, 'opencode', w.withVersion('0.25.1'))).plugin.state, 'outdated');
@@ -543,38 +495,38 @@ test('opencode: found by its command line or folder; installed (a JSONC config),
 
   // The cache not there yet (OpenCode installs in the background): the spec says the version.
   const fresh = world({ programs: ['opencode'] });
-  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: [{ package: 'opencode-open-artifacts@0.24.0', options: {} }] });
+  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: [{ package: 'opencode-open-handoff@0.24.0', options: {} }] });
   assert.deepEqual([(await statusOf(fresh, 'opencode')).plugin.state, (await statusOf(fresh, 'opencode')).plugin.version], ['outdated', '0.24.0']);
   // A bare name has no version to read until the cache says: broken.
-  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-artifacts'] });
+  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: ['opencode-open-handoff'] });
   const bare = await statusOf(fresh, 'opencode');
   assert.deepEqual([bare.plugin.state, bare.actions], ['broken', ['repair', 'uninstall', 'guide']]);
   assert.ok(codes(bare).includes('broken-folder-missing'));
   // Another package of a similar name, and entries that are not specs, say nothing.
-  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: [null, 4, {}, 'opencode-open-artifacts-x@1.0.0', 'github:someone/open-artifacts', '@scope/opencode-open-artifacts@1.0.0'] });
+  writeJsonAt(join(fresh.userHome, '.config', 'opencode', 'opencode.json'), { plugins: [null, 4, {}, 'opencode-open-handoff-x@1.0.0', 'github:someone/open-handoff', '@scope/opencode-open-handoff@1.0.0'] });
   assert.equal((await statusOf(fresh, 'opencode')).plugin.state, 'absent');
 
   const local = world({ programs: ['opencode'] });
   local.plant('opencode/dev');
   const dev = await statusOf(local, 'opencode');
   assert.deepEqual([dev.plugin.state, dev.plugin.version, dev.plugin.source, dev.actions], ['dev', '0.26.0', 'directory', ['guide']]);
-  assert.equal(dev.plugin.path, join(local.userHome, '.config', 'opencode', 'local', 'opencode-open-artifacts'));
+  assert.equal(dev.plugin.path, join(local.userHome, '.config', 'opencode', 'local', 'opencode-open-handoff'));
 });
 
 test('opencode: the config folder is $OPENCODE_CONFIG_DIR, else $XDG_CONFIG_HOME/opencode; the cache $XDG_CACHE_HOME/opencode; the first config file is the one', async () => {
   const w = world({ programs: ['opencode'] });
   const target = join(w.userHome, 'elsewhere');
-  writeJsonAt(join(target, 'opencode.json'), { plugins: ['opencode-open-artifacts@0.25.0'] });
+  writeJsonAt(join(target, 'opencode.json'), { plugins: ['opencode-open-handoff@0.25.0'] });
   const moved: AgentsContext = { ...w.ctx, env: { ...w.ctx.env, OPENCODE_CONFIG_DIR: target } };
   assert.equal((await statusOf(w, 'opencode', moved)).plugin.version, '0.25.0');
   assert.equal((await statusOf(w, 'opencode')).plugin.state, 'absent');
 
   const xdg = join(w.userHome, 'xdg');
-  writeJsonAt(join(xdg, 'config', 'opencode', 'opencode.jsonc'), { plugins: ['opencode-open-artifacts@0.25.0'] });
-  writeJsonAt(join(xdg, 'cache', 'opencode', 'npm', 'opencode-open-artifacts@0.25.0', '2', 'node_modules', 'opencode-open-artifacts', 'package.json'), { name: 'opencode-open-artifacts', version: '0.25.0' });
+  writeJsonAt(join(xdg, 'config', 'opencode', 'opencode.jsonc'), { plugins: ['opencode-open-handoff@0.25.0'] });
+  writeJsonAt(join(xdg, 'cache', 'opencode', 'npm', 'opencode-open-handoff@0.25.0', '2', 'node_modules', 'opencode-open-handoff', 'package.json'), { name: 'opencode-open-handoff', version: '0.25.0' });
   const split: AgentsContext = { ...w.ctx, env: { ...w.ctx.env, XDG_CONFIG_HOME: join(xdg, 'config'), XDG_CACHE_HOME: join(xdg, 'cache') } };
   const status = await statusOf(w, 'opencode', split);
-  assert.deepEqual([status.plugin.state, status.plugin.path], ['current', join(xdg, 'cache', 'opencode', 'npm', 'opencode-open-artifacts@0.25.0', '2', 'node_modules', 'opencode-open-artifacts')]);
+  assert.deepEqual([status.plugin.state, status.plugin.path], ['current', join(xdg, 'cache', 'opencode', 'npm', 'opencode-open-handoff@0.25.0', '2', 'node_modules', 'opencode-open-handoff')]);
 
   // `opencode.json` is read before `opencode.jsonc`, as `opencode plugin add` and `remove` do.
   writeJsonAt(join(xdg, 'config', 'opencode', 'opencode.json'), { plugins: [] });
@@ -632,16 +584,16 @@ test('opencode: a development build of OpenCode 2 is offered an install; one of 
 test('opencode: the guide adds this version, takes an older entry out first', async () => {
   const absent = world({ programs: ['opencode'] });
   absent.plant('opencode/no-plugins');
-  assert.deepEqual(commands(await guideFor(absent.ctx, 'opencode')), ['open-artifacts agents install opencode', 'opencode plugin add opencode-open-artifacts@0.25.0']);
+  assert.deepEqual(commands(await guideFor(absent.ctx, 'opencode')), ['open-handoff agents install opencode', 'opencode plugin add opencode-open-handoff@0.25.0']);
   assert.deepEqual(stepCodes(await guideFor(absent.ctx, 'opencode')), ['guide-use-install', 'guide-run', 'opencode-reload']);
 
   const w = world({ programs: ['opencode'] });
   w.plant('opencode/installed');
   assert.deepEqual(commands(await guideFor(w.ctx, 'opencode')), [], 'current: only what to do after');
   assert.deepEqual(commands(await guideFor(w.withVersion('0.25.1'), 'opencode')), [
-    'open-artifacts agents update opencode',
-    'opencode plugin remove opencode-open-artifacts@0.25.0',
-    'opencode plugin add opencode-open-artifacts@0.25.1',
+    'open-handoff agents update opencode',
+    'opencode plugin remove opencode-open-handoff@0.25.0',
+    'opencode plugin add opencode-open-handoff@0.25.1',
   ]);
 });
 
@@ -658,27 +610,21 @@ test('omp: not found; installed (inferred layout) outdated, linked, old name', a
   assert.equal(outdated.plugin.version, '0.24.2');
   assert.equal(outdated.plugin.source, 'npm');
   assert.deepEqual(outdated.actions, ['update', 'uninstall', 'repair', 'guide']);
-  assert.deepEqual(commands(await guideFor(w.ctx, 'omp')), ['open-artifacts agents update omp', 'omp plugin install omp-open-artifacts@0.25.0']);
+  assert.deepEqual(commands(await guideFor(w.ctx, 'omp')), ['open-handoff agents update omp', 'omp plugin install omp-open-handoff@0.25.0']);
 
   const linked = world({ programs: ['omp'] });
   const checkout = join(linked.other, 'omp');
-  writeJsonAt(join(checkout, 'package.json'), { name: 'omp-open-artifacts', version: '0.25.0' });
-  writeJsonAt(join(linked.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-artifacts': `file:${checkout}` } });
+  writeJsonAt(join(checkout, 'package.json'), { name: 'omp-open-handoff', version: '0.25.0' });
+  writeJsonAt(join(linked.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-handoff': `file:${checkout}` } });
   const dev = await statusOf(linked, 'omp');
   assert.equal(dev.plugin.state, 'dev');
   assert.equal(dev.plugin.version, '0.25.0');
   assert.deepEqual(stepCodes(await guideFor(linked.ctx, 'omp')), ['guide-dev-link']);
 
-  const old = world({ programs: ['omp'] });
-  writeJsonAt(join(old.userHome, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-artifact': '^0.21.0' } });
-  writeJsonAt(join(old.userHome, '.omp', 'plugins', 'node_modules', 'omp-open-artifact', 'package.json'), { name: 'omp-open-artifact', version: '0.21.0' });
-  assert.equal((await statusOf(old, 'omp')).plugin.state, 'legacy');
-  assert.deepEqual(commands(await guideFor(old.ctx, 'omp')), ['open-artifacts agents migrate omp', 'omp plugin install omp-open-artifacts@0.25.0', 'omp plugin uninstall omp-open-artifact']);
-
   const empty = world({ programs: ['omp'] });
   mkdirSync(join(empty.userHome, '.omp', 'plugins'), { recursive: true });
   assert.equal((await statusOf(empty, 'omp')).plugin.state, 'absent');
-  assert.deepEqual(commands(await guideFor(empty.ctx, 'omp')), ['open-artifacts agents install omp', 'omp plugin install omp-open-artifacts@0.25.0']);
+  assert.deepEqual(commands(await guideFor(empty.ctx, 'omp')), ['open-handoff agents install omp', 'omp plugin install omp-open-handoff@0.25.0']);
   writeFileSync(join(empty.userHome, '.omp', 'plugins', 'package.json'), '[1,');
   assert.equal((await statusOf(empty, 'omp')).plugin.state, 'absent');
 });
@@ -689,28 +635,17 @@ test('orca: macOS only, found by its .app; the lock file says what is installed'
   const none = world();
   assert.equal((await statusOf(none, 'orca', withApps(none))).app.found, false);
 
-  const legacy = world();
-  legacy.plant('orca/legacy');
-  const ctx = withApps(legacy, 'Orca.app');
-  const old = await statusOf(legacy, 'orca', ctx);
-  assert.equal(old.app.by, 'bundle');
-  assert.equal(old.plugin.state, 'legacy');
-  assert.equal(old.plugin.version, '0.20.0');
-  assert.equal(old.plugin.source, 'git');
-  assert.deepEqual(old.actions, ['guide'], 'its command line is not in this .app');
-  assert.ok(codes(old).includes('cli-not-found'));
-
   const installed = world();
   installed.plant('orca/installed');
   const current = await statusOf(installed, 'orca', withApps(installed, 'Orca.app'));
   assert.equal(current.plugin.state, 'current');
   assert.equal(current.plugin.version, '0.25.0');
-  assert.ok(current.plugin.path?.endsWith(join('someone.open-artifacts', 'fedcba9876543210'.repeat(4))));
+  assert.ok(current.plugin.path?.endsWith(join('someone.open-handoff', 'fedcba9876543210'.repeat(4))));
   assert.equal((await statusOf(installed, 'orca', { ...withApps(installed, 'Orca.app'), version: '0.26.0' })).plugin.state, 'outdated');
 
   // Another system: its folder is not known here, so the plugin is not looked for and the app is not found.
-  const linux = { ...ctx, platform: 'linux' as const };
-  const elsewhere = await statusOf(legacy, 'orca', linux);
+  const linux = { ...withApps(installed, 'Orca.app'), platform: 'linux' as const };
+  const elsewhere = await statusOf(installed, 'orca', linux);
   assert.equal(elsewhere.app.found, false);
   assert.equal(elsewhere.plugin.state, 'absent');
 });
@@ -719,9 +654,9 @@ test('orca: a plugin whose folder or manifest is gone, a version that disagrees,
   const w = world();
   w.plant('orca/installed');
   const ctx = withApps(w, 'Orca.app');
-  const plugin = join(w.userHome, 'Library', 'Application Support', 'orca', 'plugins', 'someone.open-artifacts');
+  const plugin = join(w.userHome, 'Library', 'Application Support', 'orca', 'plugins', 'someone.open-handoff');
   const hash = 'fedcba9876543210'.repeat(4);
-  writeFileSync(join(plugin, hash, 'orca-plugin.json'), '{"id":"open-artifacts","version":"0.24.0"}');
+  writeFileSync(join(plugin, hash, 'orca-plugin.json'), '{"id":"open-handoff","version":"0.24.0"}');
   const mismatch = await statusOf(w, 'orca', ctx);
   assert.equal(mismatch.plugin.state, 'broken');
   assert.ok(codes(mismatch).includes('broken-version-mismatch'));
@@ -731,7 +666,7 @@ test('orca: a plugin whose folder or manifest is gone, a version that disagrees,
   assert.ok(codes(await statusOf(w, 'orca', ctx)).includes('broken-folder-missing'));
   writeFileSync(join(plugin, '..', 'plugins.lock.json'), '{ "plugins": ');
   assert.equal((await statusOf(w, 'orca', ctx)).plugin.state, 'absent');
-  writeFileSync(join(plugin, '..', 'plugins.lock.json'), JSON.stringify({ plugins: { 'x.open-artifacts': 5, 'y.other': { version: '1.0.0' } } }));
+  writeFileSync(join(plugin, '..', 'plugins.lock.json'), JSON.stringify({ plugins: { 'x.open-handoff': 5, 'y.other': { version: '1.0.0' } } }));
   assert.equal((await statusOf(w, 'orca', ctx)).plugin.state, 'absent');
 });
 
@@ -741,21 +676,14 @@ test('orca: the guide adds it in Settings or with the pinned command line and ap
   const ctx = withApps(absent, 'Orca.app');
   const added = await guideFor(ctx, 'orca');
   assert.deepEqual(stepCodes(added), ['guide-orca-add-plugin', 'guide-orca-running', 'guide-run', 'guide-orca-approve']);
-  assert.equal(added.steps[0]!.args?.source, 'openartifactsai/open-artifacts-orca');
-  assert.deepEqual(commands(added), ['orca plugin install openartifactsai/open-artifacts-orca@v0.25.0']);
-
-  const legacy = world();
-  legacy.plant('orca/legacy');
-  const migrate = await guideFor(withApps(legacy, 'Orca.app'), 'orca');
-  assert.deepEqual(stepCodes(migrate), ['guide-orca-add-plugin', 'guide-orca-running', 'guide-run', 'guide-orca-approve', 'guide-orca-remove-legacy']);
-  assert.equal(migrate.steps.at(-1)!.command, 'orca plugin uninstall someone.open-artifact');
-  assert.match(agentText(migrate.steps.at(-1)!), /Remove someone\.open-artifact \(the old name\).*orca plugin uninstall someone\.open-artifact/);
+  assert.equal(added.steps[0]!.args?.source, 'ianmaciel7/open-handoff');
+  assert.deepEqual(commands(added), ['orca plugin install ianmaciel7/open-handoff@v0.25.0']);
 
   const installed = world();
   installed.plant('orca/installed');
   const update = await guideFor({ ...withApps(installed, 'Orca.app'), version: '0.26.0' }, 'orca');
   assert.deepEqual(stepCodes(update), ['guide-orca-update-plugin', 'guide-orca-running', 'guide-run', 'guide-orca-approve']);
-  assert.deepEqual(commands(update), ['orca plugin install openartifactsai/open-artifacts-orca@v0.26.0'], 'the pinned release installs over an older one');
+  assert.deepEqual(commands(update), ['orca plugin install ianmaciel7/open-handoff@v0.26.0'], 'the pinned release installs over an older one');
 });
 
 // ---- ZCode
@@ -784,16 +712,16 @@ test('zcode: found by its folder or .app; the plugin is never reported; the guid
 
 // ---- Doubao Work
 
-const DOUBAO_ZIP = 'open-artifacts-doubao.zip';
+const DOUBAO_ZIP = 'open-handoff-doubao.zip';
 /** A context on macOS (the only system Doubao Work's files are looked for on), with `DoubaoWork.app` when `app`. */
 const onMac = (w: World, app = false, ctx: AgentsContext = w.ctx): AgentsContext => (app ? { ...withApps(w, 'DoubaoWork.app'), version: ctx.version, runtimeDir: ctx.runtimeDir } : { ...ctx, platform: 'darwin' });
 const doubaoConfig = (w: World): string => join(w.userHome, 'Library', 'Application Support', 'DoubaoWork');
 /** The SKILL.md front matter Doubao keeps for the plugin's skill, rendered by `version` (none: no `generated-by`). */
 const doubaoFront = (version: string | null): string =>
-  ['name: open-artifacts', 'description: "做幻灯片。Slides."', 'metadata:', '  display_name: Open Artifacts', '  display_description: "幻灯片"', ...(version ? [`  generated-by: open-artifacts ${version}`] : [])].join('\n');
+  ['name: open-handoff', 'description: "做幻灯片。Slides."', 'metadata:', '  display_name: Open Handoff', '  display_description: "幻灯片"', ...(version ? [`  generated-by: open-handoff ${version}`] : [])].join('\n');
 /** The skill Doubao Work copies from an uploaded plugin, in the profile folder `profile`. */
 function doubaoSkill(w: World, profile: string, version: string | null): string {
-  const dir = join(doubaoConfig(w), profile, '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-artifacts');
+  const dir = join(doubaoConfig(w), profile, '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-handoff');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'SKILL.md'), `---\n${doubaoFront(version)}\n---\n\n# Make an artifact\n`);
   return dir;
@@ -822,7 +750,7 @@ test('doubao: found by DoubaoWork.app or its folder on macOS; the plugin is the 
 
   const skill = doubaoSkill(w, 'Default', '0.25.0');
   const current = await statusOf(w, 'doubao', onMac(w));
-  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: skill, source: 'copy', legacy: null });
+  assert.deepEqual(current.plugin, { state: 'current', version: '0.25.0', path: skill, source: 'copy' });
   assert.deepEqual(codes(current), ['cli-not-found'], 'nothing here replaces it: no note says so');
   assert.deepEqual(current.actions, ['guide', 'prepare'], 'installed at this version, and still a ZIP to make: it is only something to upload');
 
@@ -861,16 +789,16 @@ test('doubao: prepare writes the ZIP Doubao takes, from the plugin carried here 
   const result = await runAgentAction(ctx, 'doubao', 'prepare');
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(result.steps.map((step) => step.label), ['step-zip']);
-  assert.deepEqual(result.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-artifacts agents guide doubao' } }]);
-  assert.match(agentText(result.next[0]!), /^The plugin ZIP is ready at .*open-artifacts-doubao\.zip: follow the steps/);
+  assert.deepEqual(result.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-handoff agents guide doubao' } }]);
+  assert.match(agentText(result.next[0]!), /^The plugin ZIP is ready at .*open-handoff-doubao\.zip: follow the steps/);
   assert.deepEqual(filesUnder(join(w.market, 'doubao')), [DOUBAO_ZIP], 'the folder holds the ZIP alone');
   const bytes = readFileSync(zip);
   assert.deepEqual(doubaoZipProblems(bytes), []);
   assert.deepEqual(zipEntries(bytes).entries.map((entry) => entry.name).sort(), [
     'com.doubao/assets/plugin-icon.png',
     'plugin.json',
-    'skills/open-artifacts/SKILL.md',
-    'skills/open-artifacts/scripts/open-artifacts.mjs',
+    'skills/open-handoff/SKILL.md',
+    'skills/open-handoff/scripts/open-handoff.mjs',
   ]);
   assert.ok(statSync(zip).size < 10_000, `${statSync(zip).size} bytes`);
   assert.deepEqual(readLedger(ctx).apps.doubao, { version: '0.25.0', method: 'guide', path: zip, at: readLedger(ctx).apps.doubao!.at });
@@ -897,11 +825,11 @@ test('doubao: a plugin Doubao would refuse is not zipped, and nothing is left', 
   const w = world();
   const ctx = onMac(w, true);
   const manifest = join(w.runtimeDir, 'vendor', 'agent-plugins', 'doubao', 'plugin.json');
-  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), name: 'Open Artifacts' }));
+  writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), name: 'Open Handoff' }));
   const result = await runAgentAction(ctx, 'doubao', 'prepare');
   assert.equal(result.ok, false);
   assert.equal(result.error?.code, 'step_failed');
-  assert.match(result.error!.message, /Zip the plugin\..*plugin\.json: name "Open Artifacts"/s);
+  assert.match(result.error!.message, /Zip the plugin\..*plugin\.json: name "Open Handoff"/s);
   assert.equal(existsSync(join(w.market, 'doubao')), false);
   assert.equal(readLedger(ctx).apps.doubao, undefined);
 });
@@ -912,7 +840,7 @@ test('doubao: the guide: a prompt for its agent, make the ZIP and upload it, the
   const zip = join(w.market, 'doubao', DOUBAO_ZIP);
   const first = await guideFor(ctx, 'doubao');
   assert.deepEqual(stepCodes(first), ['guide-doubao-prompt', 'guide-prepare-zip', 'guide-doubao-upload', 'guide-doubao-use', 'guide-doubao-runtime', 'guide-doubao-comments']);
-  assert.deepEqual(first.steps[1], { code: 'guide-prepare-zip', args: { command: 'open-artifacts agents prepare doubao' }, command: 'open-artifacts agents prepare doubao', path: zip });
+  assert.deepEqual(first.steps[1], { code: 'guide-prepare-zip', args: { command: 'open-handoff agents prepare doubao' }, command: 'open-handoff agents prepare doubao', path: zip });
   assert.deepEqual(first.steps[2], { code: 'guide-doubao-upload', args: { path: zip }, path: zip });
   assert.equal(agentText(first.steps[2]!), `In Doubao Work, open 插件 · 技能 (Plugins · Skills) in the sidebar, the 插件 tab, then + 添加 (Add) at the top right → 上传插件 (Upload plugin), and choose ${zip} without extracting it.`);
   assert.match(agentText(first.steps[4]!), /if no compatible version is installed/);
@@ -948,12 +876,12 @@ test('grok-bot: found by its folder or .app; whether a Bot has the skill is neve
   assert.equal((await statusOf(bundle, 'grok-bot', withApps(bundle, 'Grok Bot.app'))).app.by, 'bundle');
   assert.equal((await statusOf(bundle, 'grok', withApps(bundle, 'Grok Bot.app'))).app.found, false, 'Grok Build is another app');
 
-  // The Open Artifacts home of a test world is not in its home folder, which is all a Bot copies from: the ZIP is attached.
+  // The Open Handoff home of a test world is not in its home folder, which is all a Bot copies from: the ZIP is attached.
   const steps = ['guide-grok-bot-attach', 'guide-grok-bot-prompt', 'guide-grok-bot-computer', 'guide-grok-bot-use', 'guide-grok-bot-comments', 'guide-grok-bot-update', 'guide-grok-bot-remove'];
   const before = await guideFor(w.ctx, 'grok-bot');
   assert.deepEqual(stepCodes(before), ['guide-prepare-zip', ...steps]);
-  assert.deepEqual([before.steps[0]!.command, before.steps[1]!.path, before.steps[2]!.command], ['open-artifacts agents prepare grok-bot', zip, GROK_BOT_PROMPT]);
-  assert.match(agentText(before.steps[1]!), /attach .*open-artifacts-grok-bot\.zip to a message, without extracting it\.$/);
+  assert.deepEqual([before.steps[0]!.command, before.steps[1]!.path, before.steps[2]!.command], ['open-handoff agents prepare grok-bot', zip, GROK_BOT_PROMPT]);
+  assert.match(agentText(before.steps[1]!), /attach .*open-handoff-grok-bot\.zip to a message, without extracting it\.$/);
   await runAgentAction(w.ctx, 'grok-bot', 'prepare');
   assert.deepEqual(stepCodes(await guideFor(w.ctx, 'grok-bot')), steps);
   assert.match(agentText(before.steps.at(-1)!), /Private skills, and choose Delete skill/);
@@ -962,7 +890,7 @@ test('grok-bot: found by its folder or .app; whether a Bot has the skill is neve
 test('grok-bot: with the ZIP under the home folder, the guide first gives a message that names its path; not when a link leads out', async () => {
   const w = world();
   mkdirSync(join(w.userHome, '.grokbot'));
-  const home = join(w.userHome, '.agents', 'open-artifacts');
+  const home = join(w.userHome, '.agents', 'open-handoff');
   const zip = join(home, 'agent-plugins', 'grok-bot', GROK_BOT_ZIP_NAME);
   const ctx = { ...w.ctx, home };
   // Before the ZIP (or any folder of its) is there, and after.
@@ -1000,10 +928,10 @@ test('grok-bot: prepare writes the ZIP a Bot is given, from the plugin carried h
   const result = await runAgentAction(w.ctx, 'grok-bot', 'prepare');
   assert.equal(result.ok, true, JSON.stringify(result.error));
   assert.deepEqual(result.steps.map((step) => step.label), ['step-zip']);
-  assert.deepEqual(result.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-artifacts agents guide grok-bot' } }]);
+  assert.deepEqual(result.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-handoff agents guide grok-bot' } }]);
   assert.deepEqual(filesUnder(join(w.market, 'grok-bot')), [GROK_BOT_ZIP_NAME], 'the folder holds the ZIP alone');
   assert.deepEqual(grokBotZipProblems(readFileSync(zip)), []);
-  assert.deepEqual(zipEntries(readFileSync(zip)).entries.map((entry) => entry.name), ['plugin.json', 'skills/open-artifacts/SKILL.md', 'skills/open-artifacts/reference/new-type.md']);
+  assert.deepEqual(zipEntries(readFileSync(zip)).entries.map((entry) => entry.name), ['plugin.json', 'skills/open-handoff/SKILL.md', 'skills/open-handoff/reference/new-type.md']);
   const after = await statusOf(w, 'grok-bot');
   assert.deepEqual([after.actions, after.prepared?.state, after.plugin.state], [['guide'], 'current', 'absent'], 'a ZIP is not an install');
 
@@ -1012,9 +940,9 @@ test('grok-bot: prepare writes the ZIP a Bot is given, from the plugin carried h
   assert.deepEqual((await statusOf(w, 'grok-bot', newer)).actions, ['guide', 'prepare']);
   const manifest = join(newer.runtimeDir!, 'vendor', 'agent-plugins', 'grok-bot', 'plugin.json');
   const good = readFileSync(manifest, 'utf8');
-  writeFileSync(manifest, good.replace('"open-artifacts"', '"other"'));
+  writeFileSync(manifest, good.replace('"open-handoff"', '"other"'));
   const refused = await runAgentAction(newer, 'grok-bot', 'prepare');
-  assert.match(refused.error?.message ?? '', /Zip the plugin\..*plugin\.json: name is not open-artifacts/s);
+  assert.match(refused.error?.message ?? '', /Zip the plugin\..*plugin\.json: name is not open-handoff/s);
   assert.equal((await statusOf(w, 'grok-bot')).prepared?.version, '0.25.0', 'the one before stays');
   writeFileSync(manifest, good);
   assert.equal((await runAgentAction(newer, 'grok-bot', 'prepare')).ok, true);
@@ -1055,7 +983,7 @@ test('the list carries every app in order and reads only; the steps by hand come
   assert.deepEqual(actions.pi, ['install', 'guide']);
   for (const id of ['workbuddy', 'omp', 'opencode', 'dsh', 'orca', 'zcode', 'doubao', 'kimi', 'gemini', 'grok-bot']) assert.deepEqual(actions[id], ['guide'], `${id} is not here: only its steps`);
   assert.deepEqual(report.apps.filter((app) => app.actions.includes('prepare')).map((app) => app.id), ['hermes', 'devin']);
-  assert.equal(existsSync(w.home), false, 'the Open Artifacts home is not made');
+  assert.equal(existsSync(w.home), false, 'the Open Handoff home is not made');
   assert.deepEqual(w.calls, []);
   assert.deepEqual(report.apps.filter((app) => codes(app).includes('guide-only')).map((app) => app.id), ['zcode', 'grok-bot'], 'only these are set up by hand alone');
 });

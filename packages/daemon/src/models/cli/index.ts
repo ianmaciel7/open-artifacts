@@ -4,8 +4,8 @@
  * each can run on this computer, and makes the source.
  */
 
-import type { ModelProvider } from '@openartifactsai/model-gateway';
-import type { HarnessGenerate, HarnessGenerateIsolation, HarnessModelChoice, HarnessNoteCode, HarnessProfile, TierModels } from '@openartifactsai/protocol';
+import type { ModelProvider } from '@openhandoff/model-gateway';
+import type { HarnessGenerate, HarnessGenerateIsolation, HarnessModelChoice, HarnessNoteCode, HarnessProfile, TierModels } from '@openhandoff/protocol';
 import { harnessProfile, listProfiles, validGenerate } from '../../harness-profiles.ts';
 import { cliAvailable, createCliProvider, type CliProviderOptions } from './provider.ts';
 

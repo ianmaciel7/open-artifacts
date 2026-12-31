@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeApp } from './app-fixture.ts';
 
-const LOOKUP = '/api/open-artifacts.admin.users.lookup';
-const REVOKE = '/api/open-artifacts.admin.sessions.revoke';
+const LOOKUP = '/api/open-handoff.admin.users.lookup';
+const REVOKE = '/api/open-handoff.admin.sessions.revoke';
 
 test('a site admin can find a member by exact address or id and end their sessions and agent tokens', async () => {
   const app = await makeApp();
@@ -31,7 +31,7 @@ test('a site admin can find a member by exact address or id and end their sessio
     assert.equal(answer.status, 200, await answer.clone().text());
     assert.equal(answer.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await answer.json(), { sessions: 2, tokens: 2 });
-    assert.equal((await app.fetch('/api/open-artifacts.auth.sessions', { cookie: member.cookie })).status, 401);
+    assert.equal((await app.fetch('/api/open-handoff.auth.sessions', { cookie: member.cookie })).status, 401);
     assert.equal((await app.catalog.listSessions(id)).length, 0);
     for (const { accessToken, refreshToken } of [link, mcp]) {
       assert.equal(await app.catalog.findAgentTokenByAccess(accessToken), undefined);

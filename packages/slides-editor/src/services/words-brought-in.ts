@@ -9,8 +9,8 @@
 import {
   altIsFileName, buildTableSpanGrid, nodeText, runsText, slideTitle,
   type CellPicture, type ChartNode, type Slide, type SlideNode, type TableCell, type TableNode, type TextBoxNode, type TextBlock,
-} from '@openartifactsai/slides-core';
-import { uiLocale } from '@openartifactsai/ui/language';
+} from '@openhandoff/slides-core';
+import { uiLocale } from '@openhandoff/ui/language';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { pagerText } from '../lib/inline-view.ts';
 import { buildPhases, hiddenFragments, type BuildStep } from './present.ts';

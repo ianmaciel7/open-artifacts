@@ -2,8 +2,8 @@
 
 [English](library.md)
 
-作品库页面是列出你所有作品的地方：Open Artifacts 的首页（`open-artifacts open`，或者守护进程的地址
-`http://127.0.0.1:<port>/`）、Open Artifacts Desktop 的首页标签、DeepSeek Harness 里的作品库，以及你运行的[站点](hosting.zh-CN.md)的首页，是同一个页面。这篇讲
+作品库页面是列出你所有作品的地方：Open Handoff 的首页（`open-handoff open`，或者守护进程的地址
+`http://127.0.0.1:<port>/`）、Open Handoff Desktop 的首页标签、DeepSeek Harness 里的作品库，以及你运行的[站点](hosting.zh-CN.md)的首页，是同一个页面。这篇讲
 **文件夹**：作品多了以后，用它分门别类；先讲在你电脑上，再讲[在站点上](#在站点上的文件夹)，那里的文件夹还能共享给别人。页面上的**设置**标签见[设置](settings.zh-CN.md#首页上的设置)；**模板库**标签和作品上方的那一行模板见[首页上的模板库](custom-types.zh-CN.md#首页上的模板库)。在窄的侧边面板里，页面换一种布局，见[在侧边面板里](#在侧边面板里)。
 
 在浏览器里，作品库、设置和作品外层的工具栏跟随浏览器语言。葡萄牙语（`pt`，包括 `pt-BR` 和 `pt-PT`）显示巴西葡语，
@@ -11,7 +11,7 @@
 带中文、葡萄牙语等三十多种语言；设计系统带简体中文、繁体中文、葡萄牙语等十二种语言。文档带简体中文、韩文和巴西葡语，表格带简体中文和韩文。
 
 不想跟随浏览器语言，就在**设置 → 语言**里选：English、简体中文、巴西葡语或韩文，首页、工具栏和编辑器一起生效。在自己电脑上
-也可以用 `open-artifacts config set language zh-CN`（`config unset language` 恢复跟随浏览器）；在站点上由浏览器记住这个
+也可以用 `open-handoff config set language zh-CN`（`config unset language` 恢复跟随浏览器）；在站点上由浏览器记住这个
 选择。只想让某个作品换成编辑器带的某种语言，在作品地址上加 `?lang=ja-JP`：外层的工具栏也跟着换，没有这种语言的文字时显示英文。
 作品内容保持原文。
 
@@ -24,7 +24,7 @@
 
 - 把作品放进文件夹、挪来挪去、删掉文件夹，都不会移动、改名或删除任何文件。作品的文件还在原来创建的地方（见[新作品放在哪](settings.zh-CN.md#新作品放在哪)），agent 手里的路径照样有效。
 - 一个作品在一个文件夹里，或者不在任何文件夹里。文件夹里可以再放文件夹。
-- 文件夹记在你的 Open Artifacts 主目录（`~/.agents/open-artifacts/`，或 `$OPEN_ARTIFACTS_HOME`）下的
+- 文件夹记在你的 Open Handoff 主目录（`~/.agents/open-handoff/`，或 `$OPEN_HANDOFF_HOME`）下的
   `folders.json` 里；每个作品自己的记录写着它在哪个文件夹。两者都不在作品的文件夹里，所以导出或复制作品，都不会带上文件夹。（在站点上，文件夹由站点保存：见[在站点上的文件夹](#在站点上的文件夹)。）
 
 文档别处说的「作品的文件夹」指磁盘上的文件夹。这一篇把作品库页面里建的叫**库文件夹**（或者直接叫文件夹）。
@@ -51,7 +51,7 @@
 
 作品还没有缩略图时，卡片显示它所属类型的示意图。
 
-- **第一张缩略图自动拍**，拍的是作品打开时的第一屏：第一页幻灯片、第一个画板、影片的第一帧、文档或网页的开头。Open Artifacts Desktop 和 DeepSeek Harness 应用会在后台拍，不用打开作品；作品大约一分钟没有改动后才拍。浏览器里的作品库页面不拍。
+- **第一张缩略图自动拍**，拍的是作品打开时的第一屏：第一页幻灯片、第一个画板、影片的第一帧、文档或网页的开头。Open Handoff Desktop 和 DeepSeek Harness 应用会在后台拍，不用打开作品；作品大约一分钟没有改动后才拍。浏览器里的作品库页面不拍。
 - **空作品不拍**，打不开的作品、只有一两行字的网页也不拍，等有内容可拍时再拍。以前的版本拍下的空白图，按没有缩略图处理。
 - **拍好以后不再变**。之后修改作品，缩略图保持原样。
 - **想换就自己换**：打开作品，在标题菜单里选**编辑缩略图**（见[标题和缩略图](sharing.zh-CN.md#标题和缩略图)）。在设计里，画板菜单的**设为缩略图**，以及影片里**更多 (⋯)** 下的同名命令，也会重新拍一张。
@@ -64,7 +64,7 @@
 
 打开首页，最上面就能看到你的作品。能新建的东西都在**新建**菜单里，两者之间是一行模板。
 
-- **新建**在标签页那一行的右边，列出内置类型（Open Artifacts Desktop 按开始方式分成两组：先是自己动手写的，再是交给
+- **新建**在标签页那一行的右边，列出内置类型（Open Handoff Desktop 按开始方式分成两组：先是自己动手写的，再是交给
   Agent 做的）。鼠标停在类型上会说明它做什么。类型下面的**模板**会展开你装的和自己做的模板，最近用过的在前，最后一项是
   **浏览模板…**（一个都没装时，菜单里直接就是**浏览模板…**）；再下面是**新建文件夹**和**从链接导入…**。在文件夹里点
   **新建**，做出来的就放在那个文件夹里。
@@ -97,9 +97,9 @@
 **左边是这个模板**：它的图（鼠标在图上左右移动会翻页）、能做成的类型、版本（有新版时旁边有**更新到 <版本>**，见[更新](custom-types.zh-CN.md#更新)）和许可证、**给它**（要带来什么）、**得到**（做出来是什么），
 以及**模板详情**（打开详情，表单随之关上，填过的内容不保留）。
 再往下是**在对话里也能直接用**：一行话，粘贴到任何 agent 的对话里，就不用填表单了，比如
-`/open-artifacts podcast-digest@open-artifacts <链接>`。它跟着表单里填的内容变。这一行带不走文件，要在对话里另外附上。
+`/open-handoff podcast-digest@open-handoff <链接>`。它跟着表单里填的内容变。这一行带不走文件，要在对话里另外附上。
 
-**右边是开始需要的几项**：你带来的材料（贴网址或文字，也可以加 PDF 之类的文件：拖进来、直接粘贴或点选）、模板有几种做法时的**做什么**（默认**自动**，由智能体自行判断，选定才加约束）、**语言**，以及用自己的话补充的**还有什么要求**。其余可选项收在**更多选项**里（默认**自动**，收起时那一行显示已选的具体值；能做成不止一种作品的模板，**做成**也在这里），里面也提供可记住的**在元信息中注明 Open Artifacts 模板与开源链接**勾选框（与**设置 → 类型**及 `settings.json` 的 `templateAttribution` 同步；取消勾选后会记住，对后续所有模板和对话生效，并在复制的提示词里注明不添加）。**交给智能体的要求**默认收起，只写入你填写或选定的约束——保持**自动**的项不刻意提起，交给模型自行判断；边填边变，agent 拿到的就是这段原文。
+**右边是开始需要的几项**：你带来的材料（贴网址或文字，也可以加 PDF 之类的文件：拖进来、直接粘贴或点选）、模板有几种做法时的**做什么**（默认**自动**，由智能体自行判断，选定才加约束）、**语言**，以及用自己的话补充的**还有什么要求**。其余可选项收在**更多选项**里（默认**自动**，收起时那一行显示已选的具体值；能做成不止一种作品的模板，**做成**也在这里），里面也提供可记住的**在元信息中注明 Open Handoff 模板与开源链接**勾选框（与**设置 → 类型**及 `settings.json` 的 `templateAttribution` 同步；取消勾选后会记住，对后续所有模板和对话生效，并在复制的提示词里注明不添加）。**交给智能体的要求**默认收起，只写入你填写或选定的约束——保持**自动**的项不刻意提起，交给模型自行判断；边填边变，agent 拿到的就是这段原文。
 
 **开始**旁边的**复制提示词**，复制的就是这段原文，由你粘贴给任何 agent。它不建作品，也不安装，必填项没填也能复制：提示词会让
 agent 来问你缺的那几项。文件带不走，要在对话里另外附上。
@@ -110,13 +110,13 @@ agent 来问你缺的那几项。文件带不走，要在对话里另外附上�
 | --- | --- |
 | **已经开着的对话** | 什么都不用做。点**开始**它就接手；正在忙的，忙完手上的事再接手。 |
 | **新对话，自动开始** | 什么都不用做。能列出模型的应用，旁边可以选模型和推理强度。 |
-| **新对话，内容已填好** | 到那边按一次回车。Open Artifacts 会打开那个应用，并把要说的话填好：Claude Desktop、终端里的 Claude Code 和 Codex，这台电脑上装了哪个就列哪个。 |
+| **新对话，内容已填好** | 到那边按一次回车。Open Handoff 会打开那个应用，并把要说的话填好：Claude Desktop、终端里的 Claude Code 和 Codex，这台电脑上装了哪个就列哪个。 |
 | **其他应用**（**复制提示词**） | 粘贴到任何 agent 的对话里。这时按钮变成**复制**。 |
 
 不管选哪个，作品都会先建好：文件放进它的 `sources/` 文件夹，这段提示词成为它的第一句请求，填过的内容不会丢。下一张表单会停在
 你上次的选择上。已经开着的对话从不替你选中，因为它可能正在做别的事。
 
-要到那边按回车的应用，得装了 Open Artifacts 插件才能接手。看起来没装的，菜单里会写**要先装插件**，并给出怎么装的链接。你仍然可以选它，
+要到那边按回车的应用，得装了 Open Handoff 插件才能接手。看起来没装的，菜单里会写**要先装插件**，并给出怎么装的链接。你仍然可以选它，
 只是表单不会替你选中。
 
 打开应用、填好内容以后，作品页面会等着它，agent 一接手，页面自己就变。在那之前，页面上可以再打开一次、换一个 agent 来做，
@@ -125,7 +125,7 @@ agent 来问你缺的那几项。文件带不走，要在对话里另外附上�
 **旁边就是对话时**（页面开在 agent 应用的侧边面板里）不用选：点**在这个对话里开始**，就交给正在和你对话的 agent。应用没有
 接收这条消息时，面板会显示要复制的话。
 
-Open Artifacts Desktop 和 DeepSeek Harness 里没有**交给**，是两个按钮。**复制提示词**只复制，不建作品；必填项没填也能复制，提示词会让
+Open Handoff Desktop 和 DeepSeek Harness 里没有**交给**，是两个按钮。**复制提示词**只复制，不建作品；必填项没填也能复制，提示词会让
 agent 来问你缺的那几项。**开始**会建好作品：Desktop 打开它，你在作品页面上交给 agent；DeepSeek Harness 为它新开一个会话。
 
 **语言**管的是整份作品和 agent 的回复。**自动**就是你平时和 agent 交流的语言；选了别的，浏览器会记住，下一个模板也用它。
@@ -164,7 +164,7 @@ agent 来问你缺的那几项。**开始**会建好作品：Desktop 打开它�
 
 页面窄于 600 像素时（比如在 agent 应用的侧边面板里），它会换成适合面板的布局。看的是页面自己的宽度，变宽了就换回来。
 
-- **顶栏**：**Open Artifacts**、搜索和设置，没有标签页。Desktop 的顶栏没有搜索按钮（搜索在它的侧边栏里），站点的首页保留它
+- **顶栏**：**Open Handoff**、搜索和设置，没有标签页。Desktop 的顶栏没有搜索按钮（搜索在它的侧边栏里），站点的首页保留它
   自己的按钮。
 - **新建**：四个内置类型做成的小按钮（你做得最多的四个，按平常的顺序；一开始是文档、幻灯片、表格和设计），和**更多…**，
   点它打开完整的**新建**菜单：所有类型和你装的模板，以及这个页面的新建菜单里另有的项（文件夹、从链接导入）。
@@ -272,7 +272,7 @@ agent 来问你缺的那几项。**开始**会建好作品：Desktop 打开它�
 
 ## 哪里能用
 
-- 浏览器里的**守护进程首页**、**Open Artifacts Desktop** 和 **DeepSeek Harness** 显示的是同一个页面、同样的文件夹：它们读的是同一个 `folders.json`。
+- 浏览器里的**守护进程首页**、**Open Handoff Desktop** 和 **DeepSeek Harness** 显示的是同一个页面、同样的文件夹：它们读的是同一个 `folders.json`。
 - 在文件夹页面点**新建**做出来的东西，会放进这个文件夹。守护进程首页和 Desktop 由应用自己创建作品；DeepSeek Harness 由 agent 创建，给它的提示词里会写明文件夹。
 - 在 Desktop 里，作品卡片和侧栏行菜单里原来的**移动到…**移动的是作品在磁盘上的文件，现在改叫**移动文件到…**；作品库里的**移动到**才是把作品放进文件夹。
 - **站点的首页**在站点自己的文件夹上显示同一个页面，并带[共享](#在站点上的文件夹)。它没有模板库标签：市场在你自己的电脑上读取、安装。
@@ -289,12 +289,12 @@ agent 来问你缺的那几项。**开始**会建好作品：Desktop 打开它�
 - **跟随**（follow）：来源的新作品怎么办。`suggest`（默认）推荐它们；`auto` 自动把每个新作品放进文件夹（新作品还不在任何文件夹时，放进第一个跟随它来源的文件夹）；`off` 两样都不做。Agent 需要[完整访问权限](settings.zh-CN.md#agent-权限)才能设置 `auto`。
 
 ```bash
-open-artifacts folder create "Q3 复盘" --description "数据和幻灯片" --project .   # 这个项目的作品
-open-artifacts folder create "试验" --session <id> --harness claude-code --follow auto
-open-artifacts folder describe <id> "它是做什么的"      # 文字为空就清掉简介
-open-artifacts folder home <id> <artifact>              # 或者：none
-open-artifacts folder follow <id> off|suggest|auto
-open-artifacts folder suggestions <id>                   # folder dismiss <id> <artifact>… 跳过它们
+open-handoff folder create "Q3 复盘" --description "数据和幻灯片" --project .   # 这个项目的作品
+open-handoff folder create "试验" --session <id> --harness claude-code --follow auto
+open-handoff folder describe <id> "它是做什么的"      # 文字为空就清掉简介
+open-handoff folder home <id> <artifact>              # 或者：none
+open-handoff folder follow <id> off|suggest|auto
+open-handoff folder suggestions <id>                   # folder dismiss <id> <artifact>… 跳过它们
 ```
 
 在作品库页面上：
@@ -325,21 +325,21 @@ agent 做设计或幻灯片时会向作品库要设计系统，用标为默认�
 不接收文件夹的站点会这么说（`folders_unsupported`），什么都不发送。你可以要求有[允许分享或完整访问权限](settings.zh-CN.md#agent-权限)的 Agent 分享文件夹、更新或停止分享。
 
 ```bash
-open-artifacts folder share <id> --site <site>             # 先说明会发送什么，再问你；--yes 跳过提问
-open-artifacts folder share <id> --site <site> --sync live --access link --role viewer
-open-artifacts folder share <id> --update                   # 发送之后改了的部分
-open-artifacts folder share <id> --auto on|off              # 自动更新
-open-artifacts folder share <id> --exclude <artifact|folder>… [--site <site>]   # 这里保留，那边不放
-open-artifacts folder share <id> --include <artifact|folder>…
-open-artifacts folder share <id> --status [--fresh]
-open-artifacts folder share <id> --stop --site <site>
+open-handoff folder share <id> --site <site>             # 先说明会发送什么，再问你；--yes 跳过提问
+open-handoff folder share <id> --site <site> --sync live --access link --role viewer
+open-handoff folder share <id> --update                   # 发送之后改了的部分
+open-handoff folder share <id> --auto on|off              # 自动更新
+open-handoff folder share <id> --exclude <artifact|folder>… [--site <site>]   # 这里保留，那边不放
+open-handoff folder share <id> --include <artifact|folder>…
+open-handoff folder share <id> --status [--fresh]
+open-handoff folder share <id> --stop --site <site>
 ```
 
 - **改了什么。** 文件夹的名字、简介、主页、结构或里面某个作品在发送后改了，共享的文件夹就**落后**了；`folder show` 会说明，并说有几个作品**还没发送**。`--update` 把这些都发出去。开着**自动更新**时，你停下修改大约 30 秒后会自动发送。
 - **agent 做的要等你。** agent 放进（或在里面新建的）共享文件夹的作品不会被发送：它等到你发送文件夹。例外是用 `auto` 跟随来源的文件夹：它自动归档的作品会随下一次自动更新发出。
 - **共享文件夹里的文件夹**跟着它共享。它也可以单独再分享：这样它里面的每个作品同时在两个链接里，停止其中一个不影响另一个。
 - **不放某样东西。** `--exclude` 让一个作品或子文件夹留在这里的文件夹中，但从下一次发送起不放进那个站点上的共享。
-- **作品自己的分享面板**会列出它所在的共享文件夹（“在文件夹「…」里”，点它在这里打开那个文件夹），它的**复制链接**复制的是它自己的链接。停止它的分享（**全部停止**，或 `open-artifacts share <id> --stop`）会在那个站点上全部停止：此后那里的文件夹共享都不再放它。见[共享文件夹里的作品](sharing.zh-CN.md#共享文件夹里的作品)。
+- **作品自己的分享面板**会列出它所在的共享文件夹（“在文件夹「…」里”，点它在这里打开那个文件夹），它的**复制链接**复制的是它自己的链接。停止它的分享（**全部停止**，或 `open-handoff share <id> --stop`）会在那个站点上全部停止：此后那里的文件夹共享都不再放它。见[共享文件夹里的作品](sharing.zh-CN.md#共享文件夹里的作品)。
 - **被分享服务下架**的作品，那边文件夹的快照共享不再放它；恢复时文件还在的，它会回到文件夹里，随文件夹一起发送。见[分享被服务下架时](sharing.zh-CN.md#分享被服务下架时)。
 - **停止**快照文件夹会撤下它的链接；只通过它分享的作品随之结束，你单独分享过的作品继续分享。在实时站点上，文件夹又只归你一个人，仍留在你在那里的作品库里。
 
@@ -358,27 +358,27 @@ open-artifacts folder share <id> --stop --site <site>
 把作品或文件夹移进共享文件夹就是分享它，移出就是撤下它。所以一次会进入或离开共享文件夹的移动要先问：它列出涉及的站点，并说明在每个站点上它是进入还是离开那里的文件夹。命令行上：
 
 ```bash
-open-artifacts folder move <artifact|folder> <folder>|top            # 在终端里问
-open-artifacts folder move <artifact|folder> <folder> --yes           # 移动，进入的部分立刻发送
+open-handoff folder move <artifact|folder> <folder>|top            # 在终端里问
+open-handoff folder move <artifact|folder> <folder> --yes           # 移动，进入的部分立刻发送
 ```
 
 - 离开共享文件夹的东西会立刻从它的站点撤下（只通过它分享的作品在那里就结束了；你单独分享过的继续分享）。
 - 进入共享文件夹的东西随移动一起发送：共享文件夹里的内容都是分享的。（以前用来要求立刻发送的 `--publish` 仍然接受。）
 - 不进入也不离开任何共享文件夹的移动直接完成。agent 会话发起的移动从不提问、也从不发送：只移动，进入的东西等你处理。
 - 放进**回收站**的作品会从所有共享副本中移除，恢复后会加回去。如果移动或恢复作品时文件夹正在发送，发送完成后会再同步这次变动。
-- 已共享的文件夹、或里面有已共享文件夹的文件夹不能删除（`folder_shared`）：先停止分享（`open-artifacts folder share <id> --stop --site <site>`）。
+- 已共享的文件夹、或里面有已共享文件夹的文件夹不能删除（`folder_shared`）：先停止分享（`open-handoff folder share <id> --stop --site <site>`）。
 
 在作品库页面上，提问是一个对话框：**移动并分享**移动并立刻发送，**取消**什么都不动。删除共享的文件夹时，**删除**会说明它已分享，并改为打开它的分享。
 
 ## 命令行
 
 ```bash
-open-artifacts folder list                                # 所有文件夹，按树排列
-open-artifacts folder show <id>                           # 它的作品、子文件夹、分享和推荐
-open-artifacts folder create <name> [--in <folder>] [<artifact>…]
-open-artifacts folder rename <id> <name>
-open-artifacts folder move <artifact|folder> <folder>|top
-open-artifacts folder delete <id> [--up]                  # --up：里面的东西上移一层
+open-handoff folder list                                # 所有文件夹，按树排列
+open-handoff folder show <id>                           # 它的作品、子文件夹、分享和推荐
+open-handoff folder create <name> [--in <folder>] [<artifact>…]
+open-handoff folder rename <id> <name>
+open-handoff folder move <artifact|folder> <folder>|top
+open-handoff folder delete <id> [--up]                  # --up：里面的东西上移一层
 ```
 
 每个命令都接受 `--json`。
@@ -468,4 +468,4 @@ open-artifacts folder delete <id> [--up]                  # --up：里面的东�
 
 ## Agent
 
-文件夹由你来整理：除非你要求，agent 不会把作品放进文件夹。`Artifact {action: "list"}` 给出每个作品的 `library_folder`（它的 id 和由名字组成的路径），`{action: "list", scope: "folders"}` 列出你的文件夹。agent 用 `Artifact {action: "move", url, library_folder}` 归档作品（文件夹 id `fld_…`，或 `top`；带 `from` 时只在作品还在 agent 以为的位置时才移），用 `Artifact {action: "publish", type_url, title, library_folder}` 在你指定的文件夹里、或你在它的页面里新建作品。这不是文件放的位置（那是 `folder`），文件夹不存在时会被拒绝，什么都不会建、不会移。站点上同样的调用也能用，限制见上。整理（新建、移动、重命名文件夹，写简介）通过 `open-artifacts folder …` 或守护进程的 Library API（`folders`、`folders.create`、`folders.update`、`folders.delete`、`folders.move`、`folders.suggestions`，以及 `artifacts.create` 的 `folderId`）。Agent 需要允许分享或完整访问权限才能改变文件夹的分享状态，包括从分享中排除作品。`follow auto` 需要完整访问权限。Agent 移进共享文件夹的作品仍要等下次明确发送。见 [Agent 如何使用 Open Artifacts](agent-guide.zh-CN.md) 和 [Harness API](spec/harness-api.zh-CN.md#库文件夹)。
+文件夹由你来整理：除非你要求，agent 不会把作品放进文件夹。`Artifact {action: "list"}` 给出每个作品的 `library_folder`（它的 id 和由名字组成的路径），`{action: "list", scope: "folders"}` 列出你的文件夹。agent 用 `Artifact {action: "move", url, library_folder}` 归档作品（文件夹 id `fld_…`，或 `top`；带 `from` 时只在作品还在 agent 以为的位置时才移），用 `Artifact {action: "publish", type_url, title, library_folder}` 在你指定的文件夹里、或你在它的页面里新建作品。这不是文件放的位置（那是 `folder`），文件夹不存在时会被拒绝，什么都不会建、不会移。站点上同样的调用也能用，限制见上。整理（新建、移动、重命名文件夹，写简介）通过 `open-handoff folder …` 或守护进程的 Library API（`folders`、`folders.create`、`folders.update`、`folders.delete`、`folders.move`、`folders.suggestions`，以及 `artifacts.create` 的 `folderId`）。Agent 需要允许分享或完整访问权限才能改变文件夹的分享状态，包括从分享中排除作品。`follow auto` 需要完整访问权限。Agent 移进共享文件夹的作品仍要等下次明确发送。见 [Agent 如何使用 Open Handoff](agent-guide.zh-CN.md) 和 [Harness API](spec/harness-api.zh-CN.md#库文件夹)。

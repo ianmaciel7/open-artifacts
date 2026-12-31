@@ -2,7 +2,7 @@
  * Toggles: bullets that show their first line and fold the rest away. Which ones are open is the reader's own, kept by
  * the item's id for the page's life; a toggle the reader makes starts open, every other one closed.
  */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from 'prosemirror-state';
 import { NodeRange } from 'prosemirror-model';
@@ -11,7 +11,7 @@ import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { inTable, listAround, outdent, selectedListItems, splitKeepingStyles, toggleList } from './commands.ts';
 import { schema } from './schema.ts';
 import { suggesting } from './style-keys.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const { nodes } = schema;
 

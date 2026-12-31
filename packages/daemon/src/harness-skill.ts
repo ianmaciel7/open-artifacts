@@ -2,7 +2,7 @@
  * `skill.get` and `commands.list`: the skill rendered for a harness, and one command entry per installed type or
  * template.
  *
- * The skill is `@openartifactsai/protocol`'s template (`skill.ts`, whose default rendering is `SKILL.md`), filled in from
+ * The skill is `@openhandoff/protocol`'s template (`skill.ts`, whose default rendering is `SKILL.md`), filled in from
  * the harness's profile and its adapter's `caps`: its command, its agent's name, how its agent calls the tools, how it
  * shows pages, its rules and what it asks the person first. `quickstart`'s `steps` come from the same options
  * ({@link harnessSkillOptions}), so the skill and `quickstart` say the same thing.
@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
-  OpenArtifactsError,
+  OpenHandoffError,
   SKILL_ARGUMENT_HINT,
   SKILL_COMMAND,
   SKILL_COMMAND_NAME,
@@ -33,7 +33,7 @@ import {
   type SkillParams,
   type SkillResult,
   type TypeSummary,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import pkg from '../package.json' with { type: 'json' };
 import { builtinsHere } from './embedding-host.ts';
 import { harnessProfile } from './harness-profiles.ts';
@@ -73,19 +73,19 @@ const MAX_TEMPLATES = 8;
 const MAX_PROMPT = 1000;
 
 /**
- * The command line this runtime answers to: the skill's launcher (`<skill>/scripts/open-artifacts.mjs`, which says who
- * calls) when this runtime is a skill's vendored daemon or a checkout's source, else `open-artifacts` on the PATH.
+ * The command line this runtime answers to: the skill's launcher (`<skill>/scripts/open-handoff.mjs`, which says who
+ * calls) when this runtime is a skill's vendored daemon or a checkout's source, else `open-handoff` on the PATH.
  */
 export function runtimeCli(script = process.argv[1] ?? ''): string {
   const bin = resolve(script);
   const candidates = [
-    // <skill>/vendor/open-artifacts.mjs → <skill>/scripts/open-artifacts.mjs
-    join(dirname(dirname(bin)), 'scripts', 'open-artifacts.mjs'),
-    // <repo>/packages/daemon/src/bin/open-artifacts.ts → <repo>/skills/open-artifacts/scripts/open-artifacts.mjs
-    join(dirname(bin), '..', '..', '..', '..', 'skills', 'open-artifacts', 'scripts', 'open-artifacts.mjs'),
+    // <skill>/vendor/open-handoff.mjs → <skill>/scripts/open-handoff.mjs
+    join(dirname(dirname(bin)), 'scripts', 'open-handoff.mjs'),
+    // <repo>/packages/daemon/src/bin/open-handoff.ts → <repo>/skills/open-handoff/scripts/open-handoff.mjs
+    join(dirname(bin), '..', '..', '..', '..', 'skills', 'open-handoff', 'scripts', 'open-handoff.mjs'),
   ];
-  const launcher = /open-artifacts\.(m?js|ts)$/.test(bin) ? candidates.map((file) => resolve(file)).find((file) => existsSync(file)) : undefined;
-  if (!launcher) return 'open-artifacts';
+  const launcher = /open-handoff\.(m?js|ts)$/.test(bin) ? candidates.map((file) => resolve(file)).find((file) => existsSync(file)) : undefined;
+  if (!launcher) return 'open-handoff';
   return `${scriptRunner()} ${shellWord(launcher)}`;
 }
 
@@ -109,18 +109,18 @@ export const showsCards = (harness: string, caps?: AdapterCaps): boolean => caps
 
 /**
  * The built-in types offered here, for the texts an agent gets (`offeredText`): those that are on and can run, of the
- * ones the app that carries Open Artifacts offers and packaged. Undefined: all of them.
+ * ones the app that carries Open Handoff offers and packaged. Undefined: all of them.
  */
 export function builtinsOf(types: readonly ListedType[]): string[] | undefined {
   if (builtinsHere()?.length === 0) return [];
   return offeredBuiltins(types.filter((type) => type.enabled && type.runnable));
 }
 
-/** The command a harness's skill answers to: the one asked for, else the harness's first, else `open-artifacts`. */
+/** The command a harness's skill answers to: the one asked for, else the harness's first, else `open-handoff`. */
 export function commandOf(profile: HarnessProfile, caps: AdapterCaps, asked?: unknown): string {
   if (asked !== undefined && asked !== null && asked !== '') {
     if (typeof asked !== 'string' || !SKILL_COMMAND_NAME.test(asked)) {
-      throw new OpenArtifactsError('invalid_argument', 'command: a command name, lowercase letters, digits, - and _ (at most 32), without the slash.');
+      throw new OpenHandoffError('invalid_argument', 'command: a command name, lowercase letters, digits, - and _ (at most 32), without the slash.');
     }
     return asked;
   }
@@ -195,7 +195,7 @@ export function etagOf(parts: unknown): string {
 /** `skill.get`: the skill for this harness, the installed types after it. */
 export function skillFor(params: Partial<SkillParams>, context: SkillCallContext): SkillResult {
   const form = params.form ?? 'full';
-  if (form !== 'full' && form !== 'entry') throw new OpenArtifactsError('invalid_argument', 'form: "entry" or "full".');
+  if (form !== 'full' && form !== 'entry') throw new OpenHandoffError('invalid_argument', 'form: "entry" or "full".');
   const catalog = catalogOf(context);
   const options: SkillOptions = {
     ...harnessSkillOptions(context.harness, context.caps, params),
@@ -230,7 +230,7 @@ const menuGroup = (type: ListedType): number => (type.base.length ? 2 : type.sco
 /**
  * `commands.list`: `/<command> <type> ` per installed type, with its title, description and starting prompts. The
  * templates come after the types and say what they make (`base`), so `slides` is not lost among the templates built on
- * it. One installed from a marketplace is named by its entry (`translate@open-artifacts`), as everywhere a line is
+ * it. One installed from a marketplace is named by its entry (`translate@open-handoff`), as everywhere a line is
  * given to a person.
  */
 export function commandsFor(params: { command?: unknown; locale?: unknown }, context: SkillCallContext): { commands: CommandEntry[] } {
@@ -265,5 +265,5 @@ export function commandsFor(params: { command?: unknown; locale?: unknown }, con
 export async function handleSkillCall(method: (typeof SKILL_METHODS)[number], params: Record<string, unknown>, context: SkillCallContext): Promise<unknown> {
   if (method === 'skill.get') return skillFor(params as Partial<SkillParams>, context);
   if (method === 'commands.list') return commandsFor(params, context);
-  throw new OpenArtifactsError('method_not_found', `${String(method)} is not available in this version of the daemon.`);
+  throw new OpenHandoffError('method_not_found', `${String(method)} is not available in this version of the daemon.`);
 }

@@ -13,7 +13,7 @@ import type {
   DeleteFolderResult,
   FolderView,
   SitesView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { objectOf } from './errors.ts';
 export interface RemoteRecord {
   name: string;
@@ -92,20 +92,20 @@ export const editedOn = (record: Pick<ArtifactView, 'remote'> | null | undefined
 /**
  * The home page's calls, answered here: the daemon's Library API with its token, which never leaves this process.
  *
- * The answers are made into the page's shapes with `@openartifactsai/library-page/library` (the same functions the DSH
+ * The answers are made into the page's shapes with `@openhandoff/library-page/library` (the same functions the DSH
  * plugin's routes use). What would let the window's page reach the daemon by itself is kept here: the token, the
  * thumbnail's daemon address (the page gets an `oa-thumbnail:` address this process answers, `thumbnails.ts`), and a
  * type's preview page (the page gets an opaque name; the picture is taken here). The Shell's own address (`viewUrl`,
  * the link "Copy link" copies) carries nothing secret and is passed on as it is. The page's settings view reaches the
  * routes of its table (`SETTINGS_ROUTES`) the same way, by name, never `runtime.update`.
  */
-import { artifactList, deleteAnswer, FOLDER_ROUTES, folderList, folderRouteOf, importedView, pageView, SETTINGS_ROUTES, settingsRouteOf, startedCreateBody, startFileUploads, type FolderRoute, type PageFolder, type SettingsRoute } from '@openartifactsai/library-page/library';
-import { FOLDER_ERRORS, FOLDER_ID, LIBRARY_ROUTES, START_FILE_LIMITS, TEMPLATE_LIMITS, artifactAddress, builtinStartOf, importLinkKind, REPLICA_EVENT, REPLICA_ROUTES, type FolderFollow, type FolderProgressEvent, type FolderSource, type ReplicaMode, type ReplicaStatus, type ReplicaSyncResult, type StartFileResult } from '@openartifactsai/protocol';
+import { artifactList, deleteAnswer, FOLDER_ROUTES, folderList, folderRouteOf, importedView, pageView, SETTINGS_ROUTES, settingsRouteOf, startedCreateBody, startFileUploads, type FolderRoute, type PageFolder, type SettingsRoute } from '@openhandoff/library-page/library';
+import { FOLDER_ERRORS, FOLDER_ID, LIBRARY_ROUTES, START_FILE_LIMITS, TEMPLATE_LIMITS, artifactAddress, builtinStartOf, importLinkKind, REPLICA_EVENT, REPLICA_ROUTES, type FolderFollow, type FolderProgressEvent, type FolderSource, type ReplicaMode, type ReplicaStatus, type ReplicaSyncResult, type StartFileResult } from '@openhandoff/protocol';
 import type { CopyEvent, SendTargetsEvent } from './contracts.ts';
 import { artifactIdOf } from './navigation.ts';
 
 /** The harness this app is to the daemon: an artifact a session of it owns would be its own (it attaches none). */
-export const HARNESS = 'open-artifacts-desktop';
+export const HARNESS = 'open-handoff-desktop';
 /** The longest title the page may set. */
 const TITLE_MAX = 300;
 /** A trash entry's name: what `artifacts.delete` answers (`deleted`), the id or a folder name. */
@@ -414,8 +414,8 @@ export const startsBlank = (type: string) => builtinStartOf(type) === 'blank';
 export function libraryClient({ state, fetchImpl = fetch }: { state: () => { url: string; token: string } | null; fetchImpl?: typeof fetch }) {
   const send = async (name: string, { query, body, method, contentType, signal }: SendOptions = {}) => {
     const s = state();
-    if (!s?.url || !s?.token) throw new LibraryError('not connected to Open Artifacts');
-    const url = new URL(`/api/open-artifacts.${name}`, s.url);
+    if (!s?.url || !s?.token) throw new LibraryError('not connected to Open Handoff');
+    const url = new URL(`/api/open-handoff.${name}`, s.url);
     for (const [key, value] of Object.entries(query ?? {})) if (value != null && value !== '') url.searchParams.set(key, String(value));
     const headers: Record<string, string> = { Authorization: `Bearer ${s.token}` };
     if (body !== undefined) headers['Content-Type'] = contentType ?? 'application/json';

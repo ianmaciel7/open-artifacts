@@ -4,7 +4,7 @@ import {
   DATASETS_COLLECTION, STORED_BLOB_PATH_PATTERN, detectCsvSeparator, getDocumentId, getSavedRowsShape,
   isPlainObject, isSavedRowsPath, isSnapshotOptedOut, isValidDatasetId, normalizeColumnNames, parseDatasetSource,
   parseDelimitedRows, parseFileJson, parseSafeDecimal, sanitizeSingleLine, type DataFileFormat,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import type { DbHost } from './db-host.ts';
 import type { ArtifactStore } from './store.ts';
 

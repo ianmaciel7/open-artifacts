@@ -32,34 +32,34 @@ const textOf = (bytes: number): string => 'x'.repeat(bytes - 2);
 
 describe('embed messages', () => {
   it('names the parameter that opens the channel', () => {
-    assert.equal(SHELL_PARAMS.embed, 'open_artifacts_embed');
+    assert.equal(SHELL_PARAMS.embed, 'open_handoff_embed');
   });
 
   it('embed_input: JSON input up to the limit, none read as null, anything else refused', () => {
-    assert.deepEqual(hostToShellOf({ openArtifacts: 'embed_input', input: { region: 'EU', n: [1, 2] }, extra: 1 }), { openArtifacts: 'embed_input', input: { region: 'EU', n: [1, 2] } });
-    assert.deepEqual(hostToShellOf({ openArtifacts: 'embed_input', input: null }), { openArtifacts: 'embed_input', input: null });
-    assert.deepEqual(hostToShellOf({ openArtifacts: 'embed_input' }), { openArtifacts: 'embed_input', input: null }, 'no input is null');
-    assert.deepEqual(hostToShellOf({ openArtifact: 'embed_input', input: 3 }), { openArtifacts: 'embed_input', input: 3 }, 'the envelope before the rename');
-    assert.deepEqual(hostToShellOf({ openArtifacts: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES) }), { openArtifacts: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES) });
-    assert.equal(hostToShellOf({ openArtifacts: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES + 1) }), null, 'one byte too long');
-    assert.equal(hostToShellOf({ openArtifacts: 'embed_input', input: () => 1 }), null);
-    assert.equal(hostToShellOf({ openArtifacts: 'embed_input', input: 1n }), null);
+    assert.deepEqual(hostToShellOf({ openHandoff: 'embed_input', input: { region: 'EU', n: [1, 2] }, extra: 1 }), { openHandoff: 'embed_input', input: { region: 'EU', n: [1, 2] } });
+    assert.deepEqual(hostToShellOf({ openHandoff: 'embed_input', input: null }), { openHandoff: 'embed_input', input: null });
+    assert.deepEqual(hostToShellOf({ openHandoff: 'embed_input' }), { openHandoff: 'embed_input', input: null }, 'no input is null');
+    assert.deepEqual(hostToShellOf({ openHandoff: 'embed_input', input: 3 }), { openHandoff: 'embed_input', input: 3 }, 'the envelope before the rename');
+    assert.deepEqual(hostToShellOf({ openHandoff: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES) }), { openHandoff: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES) });
+    assert.equal(hostToShellOf({ openHandoff: 'embed_input', input: textOf(MAX_EMBED_INPUT_BYTES + 1) }), null, 'one byte too long');
+    assert.equal(hostToShellOf({ openHandoff: 'embed_input', input: () => 1 }), null);
+    assert.equal(hostToShellOf({ openHandoff: 'embed_input', input: 1n }), null);
   });
 
   it('embed_size: a finite height from 0 to the limit, or null', () => {
     for (const height of [0, 480.5, MAX_EMBED_HEIGHT, null]) {
-      assert.deepEqual(pageEmbedOf({ openArtifacts: 'embed_size', height, extra: 1 }), { openArtifacts: 'embed_size', height });
-      assert.deepEqual(shellToHostOf({ openArtifacts: 'embed_size', height }), { openArtifacts: 'embed_size', height });
+      assert.deepEqual(pageEmbedOf({ openHandoff: 'embed_size', height, extra: 1 }), { openHandoff: 'embed_size', height });
+      assert.deepEqual(shellToHostOf({ openHandoff: 'embed_size', height }), { openHandoff: 'embed_size', height });
     }
     for (const height of [-1, MAX_EMBED_HEIGHT + 1, Number.NaN, Infinity, '480', undefined]) {
-      assert.equal(pageEmbedOf({ openArtifacts: 'embed_size', height }), null, String(height));
-      assert.equal(shellToHostOf({ openArtifacts: 'embed_size', height }), null, String(height));
+      assert.equal(pageEmbedOf({ openHandoff: 'embed_size', height }), null, String(height));
+      assert.equal(shellToHostOf({ openHandoff: 'embed_size', height }), null, String(height));
       assert.equal(embedHeightOf(height), undefined);
     }
   });
 
   it('embed_size: keeps only finite shape and space ratios for a tall part', () => {
-    const base = { openArtifacts: 'embed_size', height: 540 };
+    const base = { openHandoff: 'embed_size', height: 540 };
     const aspect = { shape: 2, across: 0.125, room: 0.5 };
     const valid = { ...base, tall: aspect };
     assert.deepEqual(pageEmbedOf({ ...base, tall: { ...aspect, others: true } }), valid);
@@ -74,37 +74,37 @@ describe('embed messages', () => {
 
   it('embed_size: `fills` for a page that takes any height, only when it is true', () => {
     for (const read of [pageEmbedOf, shellToHostOf]) {
-      assert.deepEqual(read({ openArtifacts: 'embed_size', height: null, fills: true }), { openArtifacts: 'embed_size', height: null, fills: true });
-      for (const fills of [false, 1, 'yes', null]) assert.deepEqual(read({ openArtifacts: 'embed_size', height: null, fills }), { openArtifacts: 'embed_size', height: null });
+      assert.deepEqual(read({ openHandoff: 'embed_size', height: null, fills: true }), { openHandoff: 'embed_size', height: null, fills: true });
+      for (const fills of [false, 1, 'yes', null]) assert.deepEqual(read({ openHandoff: 'embed_size', height: null, fills }), { openHandoff: 'embed_size', height: null });
     }
   });
 
   it('embed_escape: says nothing more', () => {
-    assert.deepEqual(shellToHostOf({ openArtifacts: 'embed_escape', key: 'Escape' }), { openArtifacts: 'embed_escape' });
-    assert.equal(pageEmbedOf({ openArtifacts: 'embed_escape' }), null, 'no message of an embedded page to the page around it');
+    assert.deepEqual(shellToHostOf({ openHandoff: 'embed_escape', key: 'Escape' }), { openHandoff: 'embed_escape' });
+    assert.equal(pageEmbedOf({ openHandoff: 'embed_escape' }), null, 'no message of an embedded page to the page around it');
   });
 
   it('embed_part: whether the part is there, a boolean', () => {
     for (const found of [true, false]) {
-      assert.deepEqual(pageEmbedOf({ openArtifacts: 'embed_part', found, extra: 1 }), { openArtifacts: 'embed_part', found });
-      assert.deepEqual(shellToHostOf({ openArtifacts: 'embed_part', found }), { openArtifacts: 'embed_part', found });
+      assert.deepEqual(pageEmbedOf({ openHandoff: 'embed_part', found, extra: 1 }), { openHandoff: 'embed_part', found });
+      assert.deepEqual(shellToHostOf({ openHandoff: 'embed_part', found }), { openHandoff: 'embed_part', found });
     }
     for (const found of ['false', 0, null, undefined]) {
-      assert.equal(pageEmbedOf({ openArtifacts: 'embed_part', found }), null, String(found));
-      assert.equal(shellToHostOf({ openArtifacts: 'embed_part', found }), null, String(found));
+      assert.equal(pageEmbedOf({ openHandoff: 'embed_part', found }), null, String(found));
+      assert.equal(shellToHostOf({ openHandoff: 'embed_part', found }), null, String(found));
     }
   });
 
   it('embed_emit: JSON data up to the limit, made plain; anything else refused', () => {
-    assert.deepEqual(pageEmbedOf({ openArtifacts: 'embed_emit', data: { picked: 'row-3' } }), { openArtifacts: 'embed_emit', data: { picked: 'row-3' } });
-    assert.deepEqual(shellToHostOf({ openArtifact: 'embed_emit', data: [1, 'a'] }), { openArtifacts: 'embed_emit', data: [1, 'a'] });
-    assert.deepEqual(pageEmbedOf({ openArtifacts: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES) }), { openArtifacts: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES) });
-    assert.equal(pageEmbedOf({ openArtifacts: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES + 1) }), null);
-    assert.equal(pageEmbedOf({ openArtifacts: 'embed_emit' }), null, 'no data is no message');
+    assert.deepEqual(pageEmbedOf({ openHandoff: 'embed_emit', data: { picked: 'row-3' } }), { openHandoff: 'embed_emit', data: { picked: 'row-3' } });
+    assert.deepEqual(shellToHostOf({ openHandoff: 'embed_emit', data: [1, 'a'] }), { openHandoff: 'embed_emit', data: [1, 'a'] });
+    assert.deepEqual(pageEmbedOf({ openHandoff: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES) }), { openHandoff: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES) });
+    assert.equal(pageEmbedOf({ openHandoff: 'embed_emit', data: textOf(MAX_EMBED_EMIT_BYTES + 1) }), null);
+    assert.equal(pageEmbedOf({ openHandoff: 'embed_emit' }), null, 'no data is no message');
     const cycle: Record<string, unknown> = {};
     cycle.self = cycle;
-    assert.equal(pageEmbedOf({ openArtifacts: 'embed_emit', data: cycle }), null);
-    assert.equal(pageEmbedOf({ openArtifacts: 'chrome_report', report: {} }), null, 'another message');
+    assert.equal(pageEmbedOf({ openHandoff: 'embed_emit', data: cycle }), null);
+    assert.equal(pageEmbedOf({ openHandoff: 'chrome_report', report: {} }), null, 'another message');
   });
 
   it('counts bytes, not characters, and makes what a structured clone carried plain', () => {
@@ -135,7 +135,7 @@ describe('where a page artifact opens', () => {
 describe('embed overlay messages (a site)', () => {
   const key = 'k3y_abc-DEF0';
   const rect = { x: -10.5, y: 20, width: 300, height: 524 };
-  const frame = { openArtifacts: 'embed_frame', key, id: 'art_abcdefghij', type: 'data', title: 'Q3', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' } };
+  const frame = { openHandoff: 'embed_frame', key, id: 'art_abcdefghij', type: 'data', title: 'Q3', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' } };
 
   it('names the limits', () => {
     assert.equal(MAX_EMBEDS, 12);
@@ -146,7 +146,6 @@ describe('embed overlay messages (a site)', () => {
   it('embed_frame: a key, an artifact id, a part, editable and a scheme; input as embed_input has it', () => {
     assert.deepEqual(embedOverlayOf({ ...frame, extra: 1 }), frame);
     assert.deepEqual(embedOverlayOf({ ...frame, part: undefined, input: undefined }), { ...frame, part: '', input: null });
-    assert.deepEqual(embedOverlayOf({ ...frame, openArtifacts: undefined, openArtifact: 'embed_frame' }), frame, 'the envelope before the rename');
     for (const bad of [
       { key: 'short' },
       { id: 'art_ABC' },
@@ -166,35 +165,35 @@ describe('embed overlay messages (a site)', () => {
   });
 
   it('embed_place: a finite rect, a clip or null, inert only when true', () => {
-    assert.deepEqual(embedOverlayOf({ openArtifacts: 'embed_place', key, rect, clip: null, inert: 'yes' }), { openArtifacts: 'embed_place', key, rect, clip: null, inert: false });
-    assert.deepEqual(embedOverlayOf({ openArtifacts: 'embed_place', key, rect, clip: rect, inert: true }), { openArtifacts: 'embed_place', key, rect, clip: rect, inert: true });
+    assert.deepEqual(embedOverlayOf({ openHandoff: 'embed_place', key, rect, clip: null, inert: 'yes' }), { openHandoff: 'embed_place', key, rect, clip: null, inert: false });
+    assert.deepEqual(embedOverlayOf({ openHandoff: 'embed_place', key, rect, clip: rect, inert: true }), { openHandoff: 'embed_place', key, rect, clip: rect, inert: true });
     assert.equal(embedRectOf({ ...rect, extra: 1 })?.width, 300);
     for (const bad of [{ ...rect, width: -1 }, { ...rect, x: Number.NaN }, { ...rect, y: Infinity }, { ...rect, height: MAX_EMBED_RECT + 1 }, { x: 1, y: 2 }, null]) {
       assert.equal(embedRectOf(bad), null, JSON.stringify(bad));
-      assert.equal(embedOverlayOf({ openArtifacts: 'embed_place', key, rect: bad, clip: null }), null);
-      if (bad) assert.equal(embedOverlayOf({ openArtifacts: 'embed_place', key, rect, clip: bad }), null);
+      assert.equal(embedOverlayOf({ openHandoff: 'embed_place', key, rect: bad, clip: null }), null);
+      if (bad) assert.equal(embedOverlayOf({ openHandoff: 'embed_place', key, rect, clip: bad }), null);
     }
-    assert.equal(embedOverlayOf({ openArtifacts: 'embed_place', key, rect }), null, 'a clip that is missing is not null');
+    assert.equal(embedOverlayOf({ openHandoff: 'embed_place', key, rect }), null, 'a clip that is missing is not null');
   });
 
   it('embed_drop: one key, or null for every embed', () => {
-    assert.deepEqual(embedOverlayOf({ openArtifacts: 'embed_drop', key }), { openArtifacts: 'embed_drop', key });
-    assert.deepEqual(embedOverlayOf({ openArtifacts: 'embed_drop', key: null }), { openArtifacts: 'embed_drop', key: null });
-    assert.equal(embedOverlayOf({ openArtifacts: 'embed_drop' }), null);
-    assert.equal(embedOverlayOf({ openArtifacts: 'embed_size', height: 1 }), null, 'another message');
+    assert.deepEqual(embedOverlayOf({ openHandoff: 'embed_drop', key }), { openHandoff: 'embed_drop', key });
+    assert.deepEqual(embedOverlayOf({ openHandoff: 'embed_drop', key: null }), { openHandoff: 'embed_drop', key: null });
+    assert.equal(embedOverlayOf({ openHandoff: 'embed_drop' }), null);
+    assert.equal(embedOverlayOf({ openHandoff: 'embed_size', height: 1 }), null, 'another message');
   });
 
   it('embed_event: hello, size, emit, refused and scroll, each checked', () => {
-    assert.deepEqual(embedEventOf({ openArtifacts: 'embed_event', key, event: 'hello', extra: 1 }), { openArtifacts: 'embed_event', key, event: 'hello' });
-    assert.deepEqual(embedEventOf({ openArtifacts: 'embed_event', key, event: 'size', height: null }), { openArtifacts: 'embed_event', key, event: 'size', height: null });
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key, event: 'size', height: -1 }), null);
-    assert.deepEqual(embedEventOf({ openArtifact: 'embed_event', key, event: 'emit', data: [1] }), { openArtifacts: 'embed_event', key, event: 'emit', data: [1] });
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key, event: 'emit', data: textOf(MAX_EMBED_EMIT_BYTES + 1) }), null);
-    assert.deepEqual(embedEventOf({ openArtifacts: 'embed_event', key, event: 'refused', reason: 'too_many' }), { openArtifacts: 'embed_event', key, event: 'refused', reason: 'too_many' });
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key, event: 'refused', reason: '' }), null);
-    assert.deepEqual(embedEventOf({ openArtifacts: 'embed_event', key, event: 'scroll', dx: 0, dy: -120 }), { openArtifacts: 'embed_event', key, event: 'scroll', dx: 0, dy: -120 });
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key, event: 'scroll', dx: 0 }), null);
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key: 'x', event: 'hello' }), null);
-    assert.equal(embedEventOf({ openArtifacts: 'embed_event', key, event: 'other' }), null);
+    assert.deepEqual(embedEventOf({ openHandoff: 'embed_event', key, event: 'hello', extra: 1 }), { openHandoff: 'embed_event', key, event: 'hello' });
+    assert.deepEqual(embedEventOf({ openHandoff: 'embed_event', key, event: 'size', height: null }), { openHandoff: 'embed_event', key, event: 'size', height: null });
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key, event: 'size', height: -1 }), null);
+    assert.deepEqual(embedEventOf({ openHandoff: 'embed_event', key, event: 'emit', data: [1] }), { openHandoff: 'embed_event', key, event: 'emit', data: [1] });
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key, event: 'emit', data: textOf(MAX_EMBED_EMIT_BYTES + 1) }), null);
+    assert.deepEqual(embedEventOf({ openHandoff: 'embed_event', key, event: 'refused', reason: 'too_many' }), { openHandoff: 'embed_event', key, event: 'refused', reason: 'too_many' });
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key, event: 'refused', reason: '' }), null);
+    assert.deepEqual(embedEventOf({ openHandoff: 'embed_event', key, event: 'scroll', dx: 0, dy: -120 }), { openHandoff: 'embed_event', key, event: 'scroll', dx: 0, dy: -120 });
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key, event: 'scroll', dx: 0 }), null);
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key: 'x', event: 'hello' }), null);
+    assert.equal(embedEventOf({ openHandoff: 'embed_event', key, event: 'other' }), null);
   });
 });

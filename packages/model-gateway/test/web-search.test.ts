@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { DEFAULT_MODEL_BASE_URLS, SAMPLE_MAX_WEB_SEARCHES, type SampleSource, type SampleUsageRecord, type SampleWireOptions } from '@openartifactsai/protocol';
+import { DEFAULT_MODEL_BASE_URLS, SAMPLE_MAX_WEB_SEARCHES, type SampleSource, type SampleUsageRecord, type SampleWireOptions } from '@openhandoff/protocol';
 import { compactUsage, createKeyProvider, framingPrompt, ModelGateway, sampleCacheKey, SampleFailure, startOfDay, UsageBook, type GatewayCall, type KeySourceOptions, type ModelProvider, type RoundRequest } from '../src/index.ts';
 import { startFakeModel, type FakeModelServer } from '../testing/fake-model.ts';
 

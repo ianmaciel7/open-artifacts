@@ -1,5 +1,5 @@
-import { lighterScreen, recordingSlices, type RecordedFile, type RecordingSettings } from '@openartifactsai/motion-core';
-import { VideoPartError, convertVideoPart, readVideoFile } from '@openartifactsai/motion-export';
+import { lighterScreen, recordingSlices, type RecordedFile, type RecordingSettings } from '@openhandoff/motion-core';
+import { VideoPartError, convertVideoPart, readVideoFile } from '@openhandoff/motion-export';
 import type { CapturedTake } from './capture.ts';
 
 export interface MadeFile extends RecordedFile {

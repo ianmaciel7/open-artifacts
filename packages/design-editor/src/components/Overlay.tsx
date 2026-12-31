@@ -12,10 +12,10 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { Lock } from 'lucide-react';
-import { expandNotesToGroups, groupItems, isLockedObject, unionRect, type Canvas as CanvasDoc, type Rect } from '@openartifactsai/design-core';
+import { expandNotesToGroups, groupItems, isLockedObject, unionRect, type Canvas as CanvasDoc, type Rect } from '@openhandoff/design-core';
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { parseDcDocument, tweakEntries, type BoardRect } from '@openartifactsai/dc';
-import { cn, isComposingKey } from '@openartifactsai/ui';
+import { parseDcDocument, tweakEntries, type BoardRect } from '@openhandoff/dc';
+import { cn, isComposingKey } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { useView, type Camera, type HoverObject } from '../state/view.ts';
 import { boardApi } from '../services/frames.ts';

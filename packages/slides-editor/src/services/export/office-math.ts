@@ -1,6 +1,6 @@
 /** Writes an equation as Office Math, which PowerPoint shows and edits as an equation of its own. */
 
-import { LONGEST_EQUATION, parseUnicodeMath, type MathNode } from '@openartifactsai/slides-core';
+import { LONGEST_EQUATION, parseUnicodeMath, type MathNode } from '@openhandoff/slides-core';
 
 import { xml } from './xml-text.ts';
 

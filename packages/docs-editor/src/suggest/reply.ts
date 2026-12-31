@@ -1,5 +1,5 @@
 /** Reply on a suggestion's card: the comments feature answers it (it opens a thread on the suggestion's words). */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 import type { TalkGone } from '../comments/anchor.ts';
 

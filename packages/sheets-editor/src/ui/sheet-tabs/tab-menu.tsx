@@ -3,7 +3,7 @@ import { askAgentOrEditLabel } from '../../i18n/find-labels.ts';
 import type { ListedSheet, ViewOnlyBecause } from '../../view/page-view.ts';
 import type { SheetController } from '../../state/controller.ts';
 import * as React from 'react';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import { InFormatMenuContext, watchCompositionAfterFocus } from '../toolbar-tooltip.tsx';
 import { disabledByViewOnly } from '../why-not.tsx';
 import { sheetMessages } from '../../i18n/sheet-messages.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { proposalIds } from '@openartifactsai/docs-core';
+import { proposalIds } from '@openhandoff/docs-core';
 import { EditorState } from 'prosemirror-state';
 import { pmDocOf } from '../src/editor/binding.ts';
 import { takenOut } from '../src/suggest/plugin.ts';

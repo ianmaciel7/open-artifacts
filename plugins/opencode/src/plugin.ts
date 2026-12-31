@@ -1,18 +1,18 @@
 /**
- * Open Artifacts in OpenCode 2: an L3 adapter over the Harness API, through `@openartifactsai/harness-kit`.
+ * Open Handoff in OpenCode 2: an L3 adapter over the Harness API, through `@openhandoff/harness-kit`.
  *
  * - The Artifact, ArtifactData and ArtifactComments tools, given to the model directly (not through Code Mode) with
  *   the daemon's own schemas. A call names its session (`caller`: the OpenCode session and its folder), so the
  *   artifacts it makes belong to that session. A daemon error fails the call, with the whole answer as its text; the
  *   person's stop ends the wait.
- * - On demand, unless the `loading` option or `OPEN_ARTIFACTS_LOADING` says `always`: a session starts with a short text
- *   and one small tool, `open_artifacts`, and gets those three when it first needs them (`on-demand.ts`).
+ * - On demand, unless the `loading` option or `OPEN_HANDOFF_LOADING` says `always`: a session starts with a short text
+ *   and one small tool, `open_handoff`, and gets those three when it first needs them (`on-demand.ts`).
  * - Comments and edit requests from artifact pages wake the session that owns the artifact: the owner's words become a
  *   user message, anyone else's (a collaborator's, the system's) a synthetic message the model reads but never takes
  *   for the person's words. Either starts a turn when the session is idle and goes into the running turn otherwise.
  *   What waited in the session's inbox comes the same way when the session attaches.
- * - The always-on Open Artifacts prompt at the end of the system prompt (`session.hook('context')`); the
- *   `open-artifacts` skill, rendered for OpenCode; `/open-artifacts <type or template> <what to make>`, which sends
+ * - The always-on Open Handoff prompt at the end of the system prompt (`session.hook('context')`); the
+ *   `open-handoff` skill, rendered for OpenCode; `/open-handoff <type or template> <what to make>`, which sends
  *   the request with the skill.
  * - The sessions' state (`running` / `idle`), titles and ends, from OpenCode's events, and the files OpenCode's own
  *   `write`, `edit` and `patch` wrote (`agent.wrote`), so open pages follow at once.
@@ -27,37 +27,36 @@
  * server for cards, which can start the daemon during discovery. When a daemon already runs, the plugin connects when
  * it loads, so comments reach the sessions.
  */
-import { adoptLegacyEnv, pluginOff, runtimeInfo, toolLoading } from '@openartifactsai/harness-kit';
-import { sessionPrompt, type ToolDefinition } from '@openartifactsai/protocol';
-import { COMMAND, HARNESS, Hub, type HubLocation, type OpenArtifactsOpenCodeOptions } from './hub.ts';
+import { pluginOff, runtimeInfo, toolLoading } from '@openhandoff/harness-kit';
+import { sessionPrompt, type ToolDefinition } from '@openhandoff/protocol';
+import { COMMAND, HARNESS, Hub, type HubLocation, type OpenHandoffOpenCodeOptions } from './hub.ts';
 import { findNode, NO_NODE_MESSAGE } from './node.ts';
 import { registerOpenRpc } from './open.ts';
 import type { OpenCodeCleanup, OpenCodeContext, OpenCodePlugin, OpenCodeRegistration, OpenCodeTool } from './opencode.ts';
 import { hostRuntime } from './runtime.ts';
 
-export { absolutePath, AGENT_NAME, COMMAND, EVENT_TYPES, HARNESS, Hub, HUB_KEY, modelChoices, modelId, patchPaths, PROFILE, SKILL, SYNTHETIC_LABEL, VERSION, writtenPaths, type HubOptions, type OpenArtifactsOpenCodeOptions } from './hub.ts';
+export { absolutePath, AGENT_NAME, COMMAND, EVENT_TYPES, HARNESS, Hub, HUB_KEY, modelChoices, modelId, patchPaths, PROFILE, SKILL, SYNTHETIC_LABEL, VERSION, writtenPaths, type HubOptions, type OpenHandoffOpenCodeOptions } from './hub.ts';
 
 /** The plugin's id in OpenCode. */
-export const PLUGIN_ID = 'open-artifacts';
+export const PLUGIN_ID = 'open-handoff';
 
-/** What `/open-artifacts` says it does in OpenCode's command list. */
-export const COMMAND_DESCRIPTION = 'Make an Open Artifacts: /open-artifacts <type or template> <what to make>';
+/** What `/open-handoff` says it does in OpenCode's command list. */
+export const COMMAND_DESCRIPTION = 'Make an Open Handoff: /open-handoff <type or template> <what to make>';
 
 /** How many times an instance registers its skill again to come after a skill file of the same id. */
 export const SKILL_MOVES = 5;
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** The plugin: `export default openArtifacts()` is what OpenCode loads. */
-export function openArtifacts(options: OpenArtifactsOpenCodeOptions = {}): OpenCodePlugin {
+/** The plugin: `export default openHandoff()` is what OpenCode loads. */
+export function openHandoff(options: OpenHandoffOpenCodeOptions = {}): OpenCodePlugin {
   return { id: PLUGIN_ID, setup: (ctx) => setup(ctx, options) };
 }
 
 /** Sets up one location's instance; the cleanup it returns takes it out of the hub. */
-export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCodeOptions = {}): Promise<OpenCodeCleanup> {
-  // Our variables' names from before 0.23 (`OPEN_ARTIFACT_*`) count, as their new ones.
-  adoptLegacyEnv();
-  // Off in this session (`OPEN_ARTIFACTS_PLUGIN=off`): an app that runs OpenCode brings Open Artifacts itself.
+export async function setup(ctx: OpenCodeContext, options: OpenHandoffOpenCodeOptions = {}): Promise<OpenCodeCleanup> {
+  // Our variables' names from before 0.23 (`OPEN_HANDOFF_*`) count, as their new ones.
+  // Off in this session (`OPEN_HANDOFF_PLUGIN=off`): an app that runs OpenCode brings Open Handoff itself.
   if (pluginOff()) return async () => undefined;
   /** The instance went away: nothing registers any more. */
   let gone = false;
@@ -81,13 +80,13 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
             try {
               editor.add(toolOf(definition));
             } catch (error) {
-              hub.log(`open-artifacts tool ${definition.name}: ${messageOf(error)}`);
+              hub.log(`open-handoff tool ${definition.name}: ${messageOf(error)}`);
             }
           }
           if (onDemand) editor.add(hub.later.tool(() => definitions.map((d) => d.name)));
         });
       })
-      .catch((error: unknown) => hub.log(`open-artifacts tools: ${messageOf(error)}`)));
+      .catch((error: unknown) => hub.log(`open-handoff tools: ${messageOf(error)}`)));
 
   const toolOf = (definition: ToolDefinition): OpenCodeTool => ({
     name: definition.name,
@@ -114,9 +113,9 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
   };
 
   /**
-   * Sees that OpenCode offers this plugin's skill as `open-artifacts`. OpenCode reads `~/.agents/skills`,
+   * Sees that OpenCode offers this plugin's skill as `open-handoff`. OpenCode reads `~/.agents/skills`,
    * `~/.claude/skills` and the project's own skill folders through transforms of its own, which may register after
-   * this plugin's (they read the folders first); an `open-artifacts` skill another app installed there for its command
+   * this plugin's (they read the folders first); an `open-handoff` skill another app installed there for its command
    * line would then win. Registering again puts this plugin's last, a few times at most per instance.
    */
   const keepSkill = (): Promise<void> =>
@@ -126,10 +125,10 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
         const offered = (await ctx.skill.list()).data.find((entry) => entry.id === COMMAND);
         if (offered?.path === hub.skill.path || skillMoves >= SKILL_MOVES) return;
         skillMoves++;
-        hub.log(`open-artifacts skill: OpenCode offers ${offered?.path ?? 'no skill'} as ${COMMAND}; registering the plugin's again`);
+        hub.log(`open-handoff skill: OpenCode offers ${offered?.path ?? 'no skill'} as ${COMMAND}; registering the plugin's again`);
         await registerSkill();
       })
-      .catch((error: unknown) => hub.log(`open-artifacts skill: ${messageOf(error)}`)));
+      .catch((error: unknown) => hub.log(`open-handoff skill: ${messageOf(error)}`)));
 
   const location: HubLocation = {
     ctx,
@@ -141,7 +140,7 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
     skillsUpdated: () => keepSkill(),
   };
   const hub = Hub.join(location, options);
-  const onDemand = toolLoading(options.loading ?? ctx.options?.loading, { warn: (message) => hub.log(`open-artifacts: ${message}`) }) === 'on-demand';
+  const onDemand = toolLoading(options.loading ?? ctx.options?.loading, { warn: (message) => hub.log(`open-handoff: ${message}`) }) === 'on-demand';
   if (onDemand) hub.useShortTools();
 
   await registerTools(hub.definitions);
@@ -151,22 +150,22 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
     try {
       const runtime = options.runtime === undefined ? hostRuntime() : options.runtime;
       const bin = runtime && runtimeInfo(runtime.dir)?.bin;
-      if (!bin) throw new Error('The plugin has no Open Artifacts runtime for preview cards.');
+      if (!bin) throw new Error('The plugin has no Open Handoff runtime for preview cards.');
       const node = findNode();
       if (!node) throw new Error(NO_NODE_MESSAGE);
       registrations.push(
         await ctx.mcp.transform((editor) => {
-          if (editor.get('open_artifacts')) return;
-          editor.set('open_artifacts', {
+          if (editor.get('open_handoff')) return;
+          editor.set('open_handoff', {
             type: 'local',
             command: [node, bin, 'mcp', '--harness', HARNESS],
-            environment: { OPEN_ARTIFACTS_MCP_PREVIEW_ONLY: '1', ...(options.home ? { OPEN_ARTIFACTS_HOME: options.home } : {}) },
+            environment: { OPEN_HANDOFF_MCP_PREVIEW_ONLY: '1', ...(options.home ? { OPEN_HANDOFF_HOME: options.home } : {}) },
             codemode: false,
           });
         }),
       );
     } catch (error) {
-      hub.log(`open-artifacts preview: ${messageOf(error)}`);
+      hub.log(`open-handoff preview: ${messageOf(error)}`);
     }
   }
 
@@ -211,13 +210,13 @@ export async function setup(ctx: OpenCodeContext, options: OpenArtifactsOpenCode
 
   // The skill is registered once setup has returned: OpenCode's own skill loading (from `~/.agents/skills`,
   // `~/.claude/skills`, …) comes after the plugins' setup, so a skill registered during setup would lose to a file
-  // there with the same id (an `open-artifacts` skill another app installed for its command line). `keepSkill` then
+  // there with the same id (an `open-handoff` skill another app installed for its command line). `keepSkill` then
   // checks it won, now and once OpenCode has read its folders (its `skill.updated` events, and a last look later).
   let later: ReturnType<typeof setTimeout> | undefined;
   const timer = setTimeout(() => {
     skillChain = hub.skillReady
       .then(registerSkill)
-      .catch((error: unknown) => hub.log(`open-artifacts skill: ${messageOf(error)}`));
+      .catch((error: unknown) => hub.log(`open-handoff skill: ${messageOf(error)}`));
     void keepSkill();
     later = setTimeout(() => void keepSkill(), 3000);
     later.unref?.();

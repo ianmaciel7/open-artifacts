@@ -10,10 +10,10 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { usePopupBackRef } from '@openartifactsai/ui';
+import { usePopupBackRef } from '@openhandoff/ui';
 import { followPress } from '../lib/pointer-end.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
-import { elementTurn, exceedsTableCellLimit, tableColumnIds, tableRowIds, type TableAxis, type TableElement } from '@openartifactsai/whiteboard-core';
+import { elementTurn, exceedsTableCellLimit, tableColumnIds, tableRowIds, type TableAxis, type TableElement } from '@openhandoff/whiteboard-core';
 import {
   TABLE_LINE_HANDLE,
   TABLE_LINE_WORDS,

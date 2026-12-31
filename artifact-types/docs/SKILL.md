@@ -20,7 +20,7 @@ description: >-
 A doc is a live document: a title, one or more **tabs**, and in each tab a tree of **blocks** (headings,
 paragraphs, lists, tables, code, quotes, rules, pictures) whose text can carry chips (a date, a person, a
 dropdown, a link to another tab). A doc is a folder, `<root>`; the doc itself is in `<root>/doc/`, and you write it
-only through this skill's script, never by hand. The local page (started by `open-artifacts open`) shows the doc,
+only through this skill's script, never by hand. The local page (started by `open-handoff open`) shows the doc,
 lets people edit it, and what they type lands in the same folder. `SKILL.md`, `reference/` and `scripts/` are the
 type's own files: leave them as they are.
 
@@ -30,30 +30,30 @@ ids or folders.
 This file holds what every doc needs. The rest is in `reference/`, one file per kind of work (The references, at
 the end): read a file when you reach the work it names, and not before.
 
-**With the Artifact tool** (an Open Artifacts host runs this type for you): create a doc with `Artifact {action:
-"quickstart", intent: "document"}`, then `Artifact {action: "publish", type_url: "open-artifacts://type/docs",
-title}`; its result gives the doc's `url` (`open-artifacts://artifact/<id>`), its `root` and how the commands below
+**With the Artifact tool** (an Open Handoff host runs this type for you): create a doc with `Artifact {action:
+"quickstart", intent: "document"}`, then `Artifact {action: "publish", type_url: "open-handoff://type/docs",
+title}`; its result gives the doc's `url` (`open-handoff://artifact/<id>`), its `root` and how the commands below
 map onto the tool. There, each doc command is `Artifact {action: "call", url, name, args}`: `create`, `read`,
 `update`, `batch` and `delete` take `args: {call: <the same JSON as below>}` (a tab's read or update as `{ref:
-{object: "node", id: "<tab>"}, payload: {…}}`), `open-artifacts upload` is `{action: "call", url, name: "upload",
+{object: "node", id: "<tab>"}, payload: {…}}`), `open-handoff upload` is `{action: "call", url, name: "upload",
 args: {file: "<absolute path>"}}`. Never write the doc's files with publish. The page is shown as the create result
 says (its `view_url` in your app's built-in browser when you have one, else `Artifact {action: "open", url}`).
-Comments are **ArtifactComments**. Never run `open-artifacts open`, `serve`, `share`, `wait` or `stop` under a host.
+Comments are **ArtifactComments**. Never run `open-handoff open`, `serve`, `share`, `wait` or `stop` under a host.
 
 **Standalone** (no Artifact tool), the type's own command line does the same work: read `reference/cli.md` before
-anything else. `open-artifacts <command>` below is a command of it; under a host, read it as the call of that name.
+anything else. `open-handoff <command>` below is a command of it; under a host, read it as the call of that name.
 
 ## The calls
 
 | Command | Does |
 |---|---|
-| `open-artifacts create <root> <birth>` | Makes the doc: `{name, doc: {markdown, blocks?}, batch?}`. See Making a doc. |
-| `open-artifacts read <root>` | The doc: its `name`, its tabs (`files`, with their ids) and its dropdown lists (`enums`). |
-| `open-artifacts read <root> <tab>` | A tab's outline: each top-level block with its id and hash, text cut at 200 characters, containers folded. |
-| `open-artifacts update <root> <call>` | Ops on one tab: `{"tab": "<tab>", "ops": [...]}`, optionally with `ifRev`, or `"suggest": true` to propose them (Suggesting). All or nothing. |
-| `open-artifacts batch <root> <call>` | Several members in one go, all or nothing: new tabs, their content, renames, dropdown lists (`reference/tabs.md`). |
-| `open-artifacts upload <root> <file>…` | Stores an image or a video for the doc; prints its `/_blob/<id>` url first. See Pictures. |
-| `open-artifacts check <root>` | Reads `doc/doc.json` and every tab the way the page does (also warns on empty or orphaned footnotes); one line per finding, exit 1 on errors. |
+| `open-handoff create <root> <birth>` | Makes the doc: `{name, doc: {markdown, blocks?}, batch?}`. See Making a doc. |
+| `open-handoff read <root>` | The doc: its `name`, its tabs (`files`, with their ids) and its dropdown lists (`enums`). |
+| `open-handoff read <root> <tab>` | A tab's outline: each top-level block with its id and hash, text cut at 200 characters, containers folded. |
+| `open-handoff update <root> <call>` | Ops on one tab: `{"tab": "<tab>", "ops": [...]}`, optionally with `ifRev`, or `"suggest": true` to propose them (Suggesting). All or nothing. |
+| `open-handoff batch <root> <call>` | Several members in one go, all or nothing: new tabs, their content, renames, dropdown lists (`reference/tabs.md`). |
+| `open-handoff upload <root> <file>…` | Stores an image or a video for the doc; prints its `/_blob/<id>` url first. See Pictures. |
+| `open-handoff check <root>` | Reads `doc/doc.json` and every tab the way the page does (also warns on empty or orphaned footnotes); one line per finding, exit 1 on errors. |
 
 Reading a tab or a block in full, searching, deleting a tab, and the forms a `read` takes under a host:
 `reference/revising.md`. The other commands are in `reference/cli.md`.
@@ -66,7 +66,7 @@ Reading a tab or a block in full, searching, deleting a tab, and the forms a `re
 ## Making a doc
 
 Make the doc first, as a skeleton, before researching or writing: the title, a byline, and each section's heading
-with a **pending** block under it that says what the section will hold. Open it for the person (`open-artifacts
+with a **pending** block under it that says what the section will hold. Open it for the person (`open-handoff
 open <root> --type docs --json`, then give them its `url` once, and open it in your built-in browser or preview
 pane if you have one), then fill the sections one `update` at a time, each replacing its pending block; the person
 watches it fill. Tell them in a short line what you are on (outline up; now Budget), and put what you find in the

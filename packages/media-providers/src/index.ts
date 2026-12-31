@@ -1,10 +1,10 @@
 /**
- * `@openartifactsai/media-providers`: a command source for the daemon's media gateway, for the vendors it knows
+ * `@openhandoff/media-providers`: a command source for the daemon's media gateway, for the vendors it knows
  * (OpenAI, ElevenLabs, Google Gemini, Volcengine Ark, and many more speech vendors through Speech SDK). The daemon
  * starts `bin.ts` once a request; this module is the same thing to import.
  */
 
-import type { MediaProviderInfo } from '@openartifactsai/protocol';
+import type { MediaProviderInfo } from '@openhandoff/protocol';
 import { providerCatalog } from './providers/index.ts';
 
 export { describeSource, keyOf, runRequest } from './run.ts';

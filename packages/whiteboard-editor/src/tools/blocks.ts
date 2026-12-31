@@ -28,7 +28,7 @@ import {
   type ElementId,
   type TableElement,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import type { Point } from '../lib/camera.ts';
 import { addedMessage, announce } from '../services/announce.ts';
 import { editContent } from '../services/actions.ts';

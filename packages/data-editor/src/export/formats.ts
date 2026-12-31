@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/locale.ts';
-import type { ChromeReport } from '@openartifactsai/runtime';
+import type { ChromeReport } from '@openhandoff/runtime';
 
 export type ChromeFormat = NonNullable<ChromeReport['formats']>[number];
 

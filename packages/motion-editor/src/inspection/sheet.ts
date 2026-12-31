@@ -1,5 +1,5 @@
 import { uiText } from '../i18n/labels.ts';
-import { PICTURE_TAG } from '@openartifactsai/motion-core';
+import { PICTURE_TAG } from '@openhandoff/motion-core';
 export interface Tile {
   image: ImageBitmap;
   caption: string;

@@ -28,8 +28,8 @@ const detail = {
   skill: '# Poll',
   manages: false,
   pageUrl: 'https://oa.example/t/poll-kit',
-  packageUrl: 'https://oa.example/api/open-artifacts.types.package?id=poll-kit',
-  install: 'open-artifacts types install https://oa.example/t/poll-kit',
+  packageUrl: 'https://oa.example/api/open-handoff.types.package?id=poll-kit',
+  install: 'open-handoff types install https://oa.example/t/poll-kit',
   notice: 'third party',
 };
 
@@ -80,6 +80,6 @@ describe('the type page and Settings → Types', () => {
     assert.equal((await api.setVisibility('poll-kit', 'site')).visibility, 'site');
     assert.deepEqual(JSON.parse(String(calls[1]!.init?.body)), { id: 'poll-kit', visibility: 'site' });
     await assert.rejects(api.unpublish('poll-kit'), /not yours/);
-    assert.deepEqual(calls.map((c) => c.url), ['/api/open-artifacts.types', '/api/open-artifacts.types.update', '/api/open-artifacts.types.unpublish']);
+    assert.deepEqual(calls.map((c) => c.url), ['/api/open-handoff.types', '/api/open-handoff.types.update', '/api/open-handoff.types.unpublish']);
   });
 });

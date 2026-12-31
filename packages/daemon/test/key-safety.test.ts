@@ -11,8 +11,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import type { DaemonState, MediaListResponse, ModelsListResponse, SampleStreamEvent } from '@openartifactsai/protocol';
-import { startFakeModel, type FakeModelServer } from '@openartifactsai/model-gateway/testing';
+import type { DaemonState, MediaListResponse, ModelsListResponse, SampleStreamEvent } from '@openhandoff/protocol';
+import { startFakeModel, type FakeModelServer } from '@openhandoff/model-gateway/testing';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { DOCTOR_CHECKS } from '../src/doctor-checks.ts';
@@ -27,7 +27,7 @@ const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'media
 const REFERENCE = /oskey:/;
 
 const memory = memoryStore();
-const workspace = tempDir('open-artifacts-key-safety-');
+const workspace = tempDir('open-handoff-key-safety-');
 let daemon: Daemon;
 let state: DaemonState;
 let fake: FakeModelServer;
@@ -39,8 +39,8 @@ async function start(): Promise<void> {
   daemon = await startDaemon({
     port: 0,
     quiet: true,
-    shellDir: tempDir('open-artifacts-shell-'),
-    homeDir: tempDir('open-artifacts-no-home-'),
+    shellDir: tempDir('open-handoff-shell-'),
+    homeDir: tempDir('open-handoff-no-home-'),
     harnessCli: async () => [],
     keys: (log) => new KeyKeeper({ storage: keyStorageNow, store: () => memory.store, files: keyFiles, log, now: () => Date.now() + later }),
   });
@@ -49,7 +49,7 @@ async function start(): Promise<void> {
 }
 
 async function library(name: string, body?: unknown, headers: Record<string, string> = {}): Promise<{ status: number; json: any; text: string }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { authorization: `Bearer ${state.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...headers },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -67,7 +67,7 @@ function artifact(provider = 'oa'): string {
 
 /** One page call, to its last line. */
 async function sample(id: string): Promise<SampleStreamEvent & { code?: string; message?: string }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.type.sample`, {
+  const response = await fetch(`${state.url}/api/open-handoff.type.sample`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${daemon.typeToken('greeter')}` },
     body: JSON.stringify({ id, view: 'view-1', runtime: 'page', images: false, input: `Hello ${++n}`, modelTier: 'default', options: { cache: false } }),
@@ -188,7 +188,7 @@ test('a store that takes no key: the key is kept in the file as before, and Sett
 });
 
 test('where keys are kept is the person’s to say: no agent changes it; set, the keys move at once', async () => {
-  const refused = await library('config.set', { key: 'keyStorage', value: 'file' }, { 'x-open-artifacts-agent': 'some-agent' });
+  const refused = await library('config.set', { key: 'keyStorage', value: 'file' }, { 'x-open-handoff-agent': 'some-agent' });
   assert.equal(refused.status, 403, refused.text);
   assert.doesNotMatch(onDisk(), new RegExp(KEY));
   const set = await library('config.set', { key: 'keyStorage', value: 'file' });

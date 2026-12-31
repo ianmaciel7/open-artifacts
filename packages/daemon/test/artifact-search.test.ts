@@ -4,7 +4,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ArtifactMatches, DaemonState } from '@openartifactsai/protocol';
+import type { ArtifactMatches, DaemonState } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -22,7 +22,7 @@ after(() => daemon.close());
 const make = (type: string, title: string): string => daemon.store.create({ root: join(workspace, title.toLowerCase().replace(/\W+/g, '-')), type, owner: null, title }).id;
 
 const search = (type: string, id: string, query: string): Promise<Response> =>
-  fetch(`${state.url}/api/open-artifacts.type.artifact.search`, {
+  fetch(`${state.url}/api/open-handoff.type.artifact.search`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${daemon.typeToken(type)}` },
     body: JSON.stringify({ id, query }),
@@ -33,7 +33,7 @@ test('a deck finds the others by title, and never itself', async () => {
   const notes = make('docs', 'Menu notes');
   make('data', 'Bookings');
   const found = (await (await search('slides', deck, 'menu')).json()) as ArtifactMatches;
-  assert.deepEqual(found, { results: [{ id: notes, href: `open-artifacts://artifact/${notes}`, title: 'Menu notes', type: 'docs' }] });
+  assert.deepEqual(found, { results: [{ id: notes, href: `open-handoff://artifact/${notes}`, title: 'Menu notes', type: 'docs' }] });
 });
 
 test('a free page is refused, as is a deck asked for with another type\u2019s token', async () => {

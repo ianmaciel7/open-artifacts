@@ -5,8 +5,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { holdsPictureFrame, isLocked, lockToggle, nodeAt, selectionLocks, sweepUnlocked, type LockToggle, type NodePath, type Slide } from '@openartifactsai/slides-core';
-import { shortcutLetter, type ShortcutKeyLike } from '@openartifactsai/ui/keys';
+import { holdsPictureFrame, isLocked, lockToggle, nodeAt, selectionLocks, sweepUnlocked, type LockToggle, type NodePath, type Slide } from '@openhandoff/slides-core';
+import { shortcutLetter, type ShortcutKeyLike } from '@openhandoff/ui/keys';
 import { layerMoveKey } from './shortcut-keys.ts';
 
 export const LOCKED_REFUSAL = uiText('Locked. Unlock to make changes');

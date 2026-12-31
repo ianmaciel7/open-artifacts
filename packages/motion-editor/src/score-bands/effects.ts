@@ -9,10 +9,10 @@ import {
   soundCueId,
   type SoundCue,
   type SoundAdjustment,
-} from '@openartifactsai/motion-core';
-import { identityTimeline, playScore, renderScoreAlone } from '@openartifactsai/motion-audio';
-import type { PlayedScoreEvent } from '@openartifactsai/motion-stage';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/motion-core';
+import { identityTimeline, playScore, renderScoreAlone } from '@openhandoff/motion-audio';
+import type { PlayedScoreEvent } from '@openhandoff/motion-stage';
+import { toast } from '@openhandoff/ui';
 import { pause } from '../engine/actions.ts';
 import { assetUrl } from '../host/assets.ts';
 import { changeLaid, laidNow } from '../laid/state.ts';

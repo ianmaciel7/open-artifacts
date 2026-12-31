@@ -19,7 +19,7 @@ import {
   type SlideNode,
   type Timing,
   type TimingEffect,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { buildPieces, isEndless, leavesByItself, objectBuilds, ownAnimations, timingOf, triggerOn } from './builds.ts';
 import { retimeAnimations, type Keyframes } from './motion.ts';
 import { buildNumbers } from './present.ts';

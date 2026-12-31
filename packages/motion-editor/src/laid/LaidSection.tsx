@@ -7,9 +7,9 @@
 
 import { useRef, type ReactElement } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { CommitInput } from '@openartifactsai/ui';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { MAX_LAID_NAME_CHARS, cleanLaidName, isLaidTake, type LaidItem } from '@openartifactsai/motion-core';
+import { CommitInput } from '@openhandoff/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { MAX_LAID_NAME_CHARS, cleanLaidName, isLaidTake, type LaidItem } from '@openhandoff/motion-core';
 import { useKeyFocus } from '../panels/key-focus.ts';
 import { LaidFields } from './LaidCard.tsx';
 import { laidDisplayName, laidRowPlace } from './model.ts';

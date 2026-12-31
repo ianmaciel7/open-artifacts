@@ -1,6 +1,6 @@
 # Harness over stdio: a Python host
 
-A host that reaches Open Artifacts by spawning `open-artifacts harness --stdio --harness <name>` and talking JSON-RPC
+A host that reaches Open Handoff by spawning `open-handoff harness --stdio --harness <name>` and talking JSON-RPC
 over its stdin and stdout, for an app that would rather not open a WebSocket or read `daemon.json` itself. It uses
 the Python standard library only and runs on Python 3.9 or later.
 
@@ -14,14 +14,13 @@ the Python standard library only and runs on Python 3.9 or later.
 ## Run it
 
 ```bash
-npm install -g @openartifactsai/cli        # or pass --cli "npx @openartifactsai/cli"
 python3 main.py --workspace ~/notes --once
 ```
 
 From a checkout of this repository, without installing anything:
 
 ```bash
-python3 examples/harness-stdio/main.py --cli "node packages/daemon/src/bin/open-artifacts.ts" --workspace /tmp/work --once
+python3 examples/harness-stdio/main.py --cli "node packages/daemon/src/bin/open-handoff.ts" --workspace /tmp/work --once
 ```
 
 It prints `connected`, `attached`, `tools`, `open` (the page `publish` asked it to show) and `ready <url>`. Click
@@ -29,7 +28,7 @@ It prints `connected`, `attached`, `tools`, `open` (the page `publish` asked it 
 with `--once`, exits.
 
 Options: `--harness` (default `example-stdio`), `--session` (default `py-1`), `--workspace`, `--type` (default: the one
-`quickstart` answers for the intent `document`), `--cli` (or `OPEN_ARTIFACTS_CLI`) and `--once`.
+`quickstart` answers for the intent `document`), `--cli` (or `OPEN_HANDOFF_CLI`) and `--once`.
 
 ## The protocol in five lines
 
@@ -65,5 +64,5 @@ node --test examples/harness-stdio/harness-stdio.test.mjs
 
 It checks the host's routing (only the owner's words are a turn) and that a reattach's messages for a session the host
 no longer has go back with `inbox.return`. Then it bundles the daemon from source, starts the host against it in a
-temporary `OPEN_ARTIFACTS_HOME`, stops the daemon once to see the session attached again, and sends the request a
+temporary `OPEN_HANDOFF_HOME`, stops the daemon once to see the session attached again, and sends the request a
 page's **Ask** sends. The root `npm test` runs it too.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ImageElement } from '@openartifactsai/whiteboard-core';
+import type { ImageElement } from '@openhandoff/whiteboard-core';
 import { replacedImage } from '../src/lib/image-replace.ts';
 import { mediaReplaceRefusalMessage, REPLACE_MEDIA_MESSAGES } from '../src/lib/media.ts';
 

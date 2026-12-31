@@ -63,7 +63,7 @@ const TOTALS = `<!doctype html>
     const show = () => document.body.classList.toggle('part', location.hash === '#totals');
     addEventListener('hashchange', show);
     show();
-    const oa = window.openArtifacts;
+    const oa = window.openHandoff;
     const [embed, db, user] = await Promise.all([oa.use('embed'), oa.use('db'), oa.use('user')]);
     const me = await user.me();
     document.documentElement.dataset.canEdit = String(me.canEdit);
@@ -101,7 +101,7 @@ function report(totals, self) {
     window.views = {};
     window.states = {};
     window.msgs = [];
-    const embed = await window.openArtifacts.use('embed');
+    const embed = await window.openHandoff.use('embed');
     const show = async (name, call) => {
       const view = await embed.render(document.getElementById(name), call);
       window.views[name] = view;
@@ -148,19 +148,19 @@ describe('a page that embeds other artifacts', { skip: skip() }, () => {
     const tmp = tmpDir('page-embed');
     const workspace = path.join(tmp, 'workspace');
     fs.mkdirSync(workspace, { recursive: true });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
     ctx.caller = { harness: 'dsh', session: 'e2e-page-embed', workspace };
-    const totals = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Q3 totals', capabilities: { db: true, user: true }, open: 'never' });
+    const totals = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Q3 totals', capabilities: { db: true, user: true }, open: 'never' });
     await call('Artifact', { action: 'publish', url: totals.url, files: { 'index.html': TOTALS } });
     ctx.totals = { url: totals.url, id: ctx.daemon.store.require(totals.url).id };
-    const made = await call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Q3 report', capabilities: {}, open: 'never' });
+    const made = await call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title: 'Q3 report', capabilities: {}, open: 'never' });
     ctx.report = { url: made.url, id: ctx.daemon.store.require(made.url).id };
     await call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': report(ctx.totals.id, ctx.report.id) } });
     ctx.browser = await launch({ width: 1100, height: 900 });
@@ -244,7 +244,7 @@ describe('a page that embeds other artifacts', { skip: skip() }, () => {
           const at = [r.right - 38, r.bottom - 22];
           return document.elementFromPoint(...at) === whole ? { at } : undefined;
         }
-        const shell = window === window.top || (location.pathname.startsWith('/f/') && new URLSearchParams(location.search).get('open_artifacts_id') === ${JSON.stringify(ctx.report.id)});
+        const shell = window === window.top || (location.pathname.startsWith('/f/') && new URLSearchParams(location.search).get('open_handoff_id') === ${JSON.stringify(ctx.report.id)});
         const f = shell && document.querySelector('iframe');
         if (!f) return undefined;
         const r = f.getBoundingClientRect();
@@ -261,7 +261,7 @@ describe('a page that embeds other artifacts', { skip: skip() }, () => {
     await ctx.page.click(...target);
     const opened = await until(async () => {
       const { targetInfos } = await ctx.page.cdp('Target.getTargets').catch(() => ({ targetInfos: [] }));
-      return targetInfos.find(t => t.type === 'page' && t.url.startsWith(`${ctx.daemon.origin}/a/${ctx.totals.id}`) && !t.url.includes('open_artifacts_embed'));
+      return targetInfos.find(t => t.type === 'page' && t.url.startsWith(`${ctx.daemon.origin}/a/${ctx.totals.id}`) && !t.url.includes('open_handoff_embed'));
     }, 10000);
     assert.ok(opened, 'a tab with the totals page opened');
   });
@@ -276,7 +276,7 @@ describe('a page that embeds other artifacts', { skip: skip() }, () => {
 
   it('refuses to embed again from inside an embed, and takes an embed away', T, async () => {
     // Inside an embed, embedding again is refused.
-    const nested = await inWhole("window.openArtifacts.use('embed').then(async e => { const v = await e.render(document.getElementById('totals'), { slug: " + JSON.stringify(ctx.report.id) + " }); const s = v.status; v.remove(); return { embedded: e.embedded, s }; })");
+    const nested = await inWhole("window.openHandoff.use('embed').then(async e => { const v = await e.render(document.getElementById('totals'), { slug: " + JSON.stringify(ctx.report.id) + " }); const s = v.status; v.remove(); return { embedded: e.embedded, s }; })");
     assert.deepEqual(nested, [{ embedded: true, s: 'blocked' }, { embedded: true, s: 'blocked' }]);
     await inReport("(window.views.ro.remove(), true)");
     const after = await until(async () => (await inTotals('true')).length === 2);

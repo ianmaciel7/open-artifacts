@@ -1,6 +1,6 @@
 import { describe, it, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playSeconds, type ClipSoundUse, type LaidItem, type LaidPart, type LaidRecord } from '@openartifactsai/motion-core';
+import { playSeconds, type ClipSoundUse, type LaidItem, type LaidPart, type LaidRecord } from '@openhandoff/motion-core';
 import {
   MOST_WAVE_BARS,
   barKeyOf,

@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { LINK_API_PREFIX, MEDIA_LIBRARY_ROUTES, SAMPLE_LIBRARY_ROUTES, SEND_LIBRARY_ROUTES } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, MEDIA_LIBRARY_ROUTES, SAMPLE_LIBRARY_ROUTES, SEND_LIBRARY_ROUTES } from '@openhandoff/protocol';
 import { appRouter, type AppCtx } from '../src/core/app/index.ts';
 import { HostEvents } from '../src/core/events.ts';
 import type { Router } from '../src/core/http.ts';
@@ -106,7 +106,7 @@ describe('no server keeps a person’s API keys', () => {
     for (const name of KEY_ROUTES) {
       for (const [who, cookie] of Object.entries(cookies)) {
         for (const [method, body] of [['GET'], ...TARGETS.flatMap((target) => ['POST', 'PUT'].map((method) => [method, withKey(boardId, target)] as const))] as const) {
-          const response = await app.fetch(`/api/open-artifacts.${name}`, { method, ...(cookie ? { cookie } : {}), ...(body ? { body } : {}) });
+          const response = await app.fetch(`/api/open-handoff.${name}`, { method, ...(cookie ? { cookie } : {}), ...(body ? { body } : {}) });
           const text = await response.text();
           assert.equal(response.status, 404, `${method} ${name} as ${who}: ${text}`);
           assert.ok(!text.includes(KEY), `${method} ${name} says the key`);
@@ -151,9 +151,9 @@ describe('no server keeps a person’s API keys', () => {
   });
 
   it('the control: what this looks through does show a text a route keeps', async () => {
-    const response = await app.fetch('/api/open-artifacts.artifacts.update', { cookie: (await app.person('Eve')).cookie, body: { id: boardId, title: 'x' } });
+    const response = await app.fetch('/api/open-handoff.artifacts.update', { cookie: (await app.person('Eve')).cookie, body: { id: boardId, title: 'x' } });
     assert.notEqual(response.status, 200, 'someone else’s artifact');
-    const owner = await app.fetch('/api/open-artifacts.artifacts.update', { cookie: cookies.owner!, body: { id: boardId, title: 'a-title-to-find' } });
+    const owner = await app.fetch('/api/open-handoff.artifacts.update', { cookie: cookies.owner!, body: { id: boardId, title: 'a-title-to-find' } });
     assert.equal(owner.status, 200, await owner.text());
     assert.ok((await kept()).includes('a-title-to-find'));
   });

@@ -5,8 +5,8 @@
  */
 
 import { create } from 'zustand';
-import { MAX_HAND_TITLE_LENGTH, parseCopyLineWordId, type EditableWord, type HandTitle, type TextBox } from '@openartifactsai/motion-core';
-import type { FilmRect, StageToHost, Typed, TypingAsk } from '@openartifactsai/motion-stage';
+import { MAX_HAND_TITLE_LENGTH, parseCopyLineWordId, type EditableWord, type HandTitle, type TextBox } from '@openhandoff/motion-core';
+import type { FilmRect, StageToHost, Typed, TypingAsk } from '@openhandoff/motion-stage';
 import { filmEngine } from '../engine/engine-context.ts';
 import { useFilm } from '../stores/film.ts';
 import { setTitle } from '../titles/actions.ts';

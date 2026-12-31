@@ -4,7 +4,7 @@
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { withLegacyEnvelope, type FrameDeniedReason } from '@openartifactsai/protocol';
+import { type FrameDeniedReason } from '@openhandoff/protocol';
 
 /** Error with an HTTP status and an API error code. */
 export class HttpError extends Error {
@@ -56,13 +56,13 @@ const escHtml = (text: string): string => text.replace(/[&<>"']/g, (c) => ({ '&'
 
 /**
  * The page a frame gets when it cannot be shown: one line for whoever looks at it, and a script that tells the
- * Shell framing it (`frame_denied`, see `@openartifactsai/protocol`'s `PageToShell`) so the Shell can open it again or
+ * Shell framing it (`frame_denied`, see `@openhandoff/protocol`'s `PageToShell`) so the Shell can open it again or
  * say why. The message carries no secret, so it goes to any parent. `ancestors` is who may frame it (a host: its app
  * origin); without it, anyone (no `frame-ancestors`: `*` would leave out an app whose page is `file://`).
  */
 export function sendFrameDenied(res: ServerResponse, status: number, reason: FrameDeniedReason, title: string, message: string, ancestors?: string): void {
-  // Both envelope keys: a Shell from before the rename (an older daemon showing a remote's page) reads `openArtifact`.
-  const script = `parent.postMessage(${JSON.stringify(withLegacyEnvelope({ openArtifacts: 'frame_denied', reason }))}, '*');`;
+  // Both envelope keys: a Shell from before the rename (an older daemon showing a remote's page) reads `openHandoff`.
+  const script = `parent.postMessage(${JSON.stringify({ openHandoff: 'frame_denied', reason })}, '*');`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${escHtml(title)}</title></head><body><p>${escHtml(message)}</p><script>${script}</script></body></html>`;
   send(res, status, html, 'text/html; charset=utf-8', { 'content-security-policy': `default-src 'none'; script-src 'unsafe-inline'${ancestors ? `; frame-ancestors ${ancestors}` : ''}` });
 }

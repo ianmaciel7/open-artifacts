@@ -13,12 +13,12 @@ describe('type server byte ranges for project media', () => {
   const payload = Buffer.from('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ');
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-range-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-range-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'slides'), { recursive: true });
     await writeFile(join(assets, 'editors', 'slides', 'index.html'), '<!doctype html><title>Slides</title>');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     root = join(dir, 'Deck');
     await mkdir(join(root, 'project', 'sound'), { recursive: true });

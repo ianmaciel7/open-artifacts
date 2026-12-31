@@ -1,6 +1,6 @@
 /** Whether a message that was just saved goes to the agent, and how. */
-import type { AppliedTarget } from '@openartifactsai/editor-kit';
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { AppliedTarget } from '@openhandoff/editor-kit';
+import type { CommentThread } from '@openhandoff/runtime';
 import { maybeSession } from '../app/session.ts';
 import { judgeComment } from './judge.ts';
 import type { sendParts } from './send-parts.ts';

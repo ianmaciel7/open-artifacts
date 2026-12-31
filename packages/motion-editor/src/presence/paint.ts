@@ -1,6 +1,6 @@
 /** What the effects' canvases share: their frame clock, the colours they read off the page, and the screen they are on. */
 
-import { parseCssColor } from '@openartifactsai/motion-core';
+import { parseCssColor } from '@openhandoff/motion-core';
 
 /** A phone, or a very small window: frames come a little less often there. */
 export const SMALL_SCREEN = '(pointer: coarse) and (max-width: 599px), (max-width: 480px) and (max-height: 480px)';

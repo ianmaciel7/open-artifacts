@@ -2,17 +2,17 @@
  * The editor's `media` routes (`_api/media`, `_api/media/limits`, `_api/media/provenance`): what a built-in editor's
  * `use("media")` calls (speech, a transcript, pictures), relayed to the daemon's Type API as `runtime: 'editor'`.
  *
- * The checks and the relay are frame-host's own (`@openartifactsai/server-sdk/frame/media-relay`), so a call is held
+ * The checks and the relay are frame-host's own (`@openhandoff/server-sdk/frame/media-relay`), so a call is held
  * to the same rules whether a page or an editor makes it: the request names the artifact's uploads, never a path; the
  * daemon asks the person on the first call of a kind and stores what was made. The routes are the owner's, on this
  * computer: the server refuses them to guests and when a cloud host embeds it.
  */
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
-import type { TypeApi } from '@openartifactsai/server-sdk/daemon';
-import { MEDIA_BODY_MAX, MEDIA_STREAM_HEADERS, checkMediaBody, mediaErrorLine, relayMedia } from '@openartifactsai/server-sdk/frame/media-relay';
-import { API } from '@openartifactsai/runtime/http-api';
+import { OpenHandoffError } from '@openhandoff/protocol';
+import type { TypeApi } from '@openhandoff/server-sdk/daemon';
+import { MEDIA_BODY_MAX, MEDIA_STREAM_HEADERS, checkMediaBody, mediaErrorLine, relayMedia } from '@openhandoff/server-sdk/frame/media-relay';
+import { API } from '@openhandoff/runtime/http-api';
 import { HttpError, readJson, sendJson } from './http.ts';
 
 /** What of the Type API client the routes use. */
@@ -29,9 +29,9 @@ export function mediaApiOf(daemon: unknown): MediaApi | null {
 
 /** A thrown Type API failure as a media failure: an older daemon has no such route. */
 function failureOf(error: unknown): { code: string; message: string } {
-  const code = error instanceof OpenArtifactsError ? error.code : (error as { code?: unknown } | null)?.code;
+  const code = error instanceof OpenHandoffError ? error.code : (error as { code?: unknown } | null)?.code;
   const message = (error as Error)?.message ?? String(error);
-  if (code === 'not_found') return { code: 'capability_removed', message: `This computer's Open Artifacts does not make media for editors (${message}).` };
+  if (code === 'not_found') return { code: 'capability_removed', message: `This computer's Open Handoff does not make media for editors (${message}).` };
   return { code: 'upstream_error', message };
 }
 

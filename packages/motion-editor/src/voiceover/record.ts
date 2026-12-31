@@ -3,8 +3,8 @@
  * as one request. The lines sent stay marked until the agent's turn is done.
  */
 
-import type { VoiceoverLine } from '@openartifactsai/motion-audio';
-import { filmSeconds, voiceoverRequest, type FilmClock, type FilmSeconds, type PlaySeconds, type VideoAgentRequest } from '@openartifactsai/motion-core';
+import type { VoiceoverLine } from '@openhandoff/motion-audio';
+import { filmSeconds, voiceoverRequest, type FilmClock, type FilmSeconds, type PlaySeconds, type VideoAgentRequest } from '@openhandoff/motion-core';
 import { sendAgentRequest } from '../agent/send.ts';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';

@@ -1,8 +1,8 @@
 import { videoFlags } from '../host/flags.ts';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
-import { TIMELINE_SETTINGS } from '@openartifactsai/motion-core';
-import type { SceneState } from '@openartifactsai/motion-stage';
+import { cn } from '@openhandoff/ui';
+import { TIMELINE_SETTINGS } from '@openhandoff/motion-core';
+import type { SceneState } from '@openhandoff/motion-stage';
 import { useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
 import { useUi } from '../stores/ui.ts';

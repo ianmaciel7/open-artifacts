@@ -4,11 +4,11 @@
   "agentName": "Cursor",
   "level": "L2",
   "entry": "mcp",
-  "plugin": "open-artifacts",
+  "plugin": "open-handoff",
   "mcp": {
     "command": "node",
     "args": [
-      "${CURSOR_PLUGIN_ROOT}/skills/open-artifacts/scripts/open-artifacts.mjs",
+      "${CURSOR_PLUGIN_ROOT}/skills/open-handoff/scripts/open-handoff.mjs",
       "mcp",
       "--harness",
       "cursor"
@@ -23,7 +23,7 @@
   "hookDialect": "cursor",
   "generate": {
     "command": [
-      "${env:OPEN_ARTIFACTS_CURSOR_BIN}",
+      "${env:OPEN_HANDOFF_CURSOR_BIN}",
       "cursor-agent",
       "~/.local/bin/cursor-agent"
     ],
@@ -55,7 +55,7 @@
     "tools": "mcp",
     "commands": {
       "names": [
-        "open-artifacts"
+        "open-handoff"
       ]
     }
   },

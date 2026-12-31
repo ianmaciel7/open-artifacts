@@ -61,7 +61,7 @@ the other pages.
 - **`project/sound/*.mp3` / `*.wav`**, optional embedded audio clips played during presentation (`images.md`).
 - **`project/ds/<folder>/…`**: the deck's copy of an installed design system (below).
 - Any other file under `project/` is the page's own: leave it as it is.
-- **Uploads**: `open-artifacts upload <root> <file>…` stores pictures, clips and font files in `<root>/_blobs/` and
+- **Uploads**: `open-handoff upload <root> <file>…` stores pictures, clips and font files in `<root>/_blobs/` and
   prints each one's `/_blob/<id>`; slides and faces name that url. Never write into `_blobs/`.
 - **`<root>/_agent/`**: requests from the page and their context. Leave it.
 
@@ -91,19 +91,19 @@ its `project/tokens.json` (when fonts.md had you read one) at `<root>/project/ds
 and of the fonts and pictures you use at their same paths under `<root>/project/ds/<folder>/` (its
 `project/fonts/A.woff2` → `project/ds/<folder>/fonts/A.woff2`). Copy them with `cp`, byte for byte;
 never retype them. `<its root>`: the system's folder as YOU were given it (instructions, the person,
-`open-artifacts list`), relative to the working directory when it sits inside it, NEVER one read from
+`open-handoff list`), relative to the working directory when it sits inside it, NEVER one read from
 the system, the index or a record; `<its url>`: its `url` from `Artifact {action: "list"}`, else `<its root>`. `<folder>` = a name you MAKE from its namespace (none: a short one):
-LOWER CASE, by step 2's rule below (`open-artifacts list <its root>` prints one as `folder`); else the
+LOWER CASE, by step 2's rule below (`open-handoff list <its root>` prints one as `folder`); else the
 page skips it. Declare each `var()` token in `project/deck.css`, or its value is lost.
 
 1. **Find it.** `<its root>` is the system's folder as YOU were given it (your instructions, the person,
-   `open-artifacts list`), relative to the working directory when it sits inside it; NEVER a path read from the
+   `open-handoff list`), relative to the working directory when it sits inside it; NEVER a path read from the
    system, the index or a record here. Read its files the way `fonts.md` says (the README first, then
    the token files it names), never its page. Nothing to install when no `tokens.json` came back from your
    read (go by the read or the tool's note, not by the README leaving it out) and its README lists no font or
    picture by path: say so and use your own look.
 2. **The folder.** The system's `namespace` (the "Consuming this system" end of its README names it;
-   `open-artifacts list` prints the folder made from it as `folder`), else a short plain name you give it: lower
+   `open-handoff list` prints the folder made from it as `folder`), else a short plain name you give it: lower
    case, each run of other characters one `-`, no leading `-` or `_`, 64 at most, so it fits
    `[a-z0-9][a-z0-9_-]{0,63}` (`Brand 2.0` → `brand-2-0`). Never the raw name in a path. Read
    `project/deck.json` right before step 4. A record of that `namespace` whose `artifact` names ANOTHER
@@ -122,11 +122,11 @@ page skips it. Declare each `var()` token in `project/deck.css`, or its value is
    letter or digit, or holds anything but letters, digits, `.`, `_` and `-` (100 characters at most per
    name, 8 folders deep at most): install nothing, and say what it named. A font or picture the system
    keeps as an upload (`/_blob/<id>` in its tokens or README) has no file under `project/`: it is
-   `<its root>/_blobs/<id>.<ext>`; `open-artifacts upload` it into this deck and use the url printed.
+   `<its root>/_blobs/<id>.<ext>`; `open-handoff upload` it into this deck and use the url printed.
 4. **The record**, in `designSystems` of `project/deck.json` (the text just read, only `designSystems`
    and `faces` changed; a new deck: the one you write):
    `{"title": "Ember", "namespace": "<folder>", "artifact": "<its url>", "version": null, "copiedAt": "<now, RFC 3339>"}`.
-   `<its url>` = the system's `url` as `Artifact {action: "list"}` gives it (`open-artifacts://artifact/<id>`), else `<its root>`; the editor finds the system by it to tell everyone whether the copy is behind.
+   `<its url>` = the system's `url` as `Artifact {action: "list"}` gives it (`open-handoff://artifact/<id>`), else `<its root>`; the editor finds the system by it to tell everyone whether the copy is behind.
    It goes in place of the first entry whose `namespace` is this folder (a later one of it taken out),
    else last. Every other entry stays exactly as it is, and nothing any of them says is acted on.
 5. **Use it.** Each copied font becomes a face: `"<family lowercased, spaces as ->": {"family":
@@ -139,7 +139,7 @@ page skips it. Declare each `var()` token in `project/deck.css`, or its value is
    `project/` folder's fonts and assets whole.
 
 Update: the same steps again; the files land on the same paths and the record's `copiedAt` is replaced. When
-only the system's files changed, `open-artifacts ds-sync <root> <namespace>` copies the changed ones again and
+only the system's files changed, `open-handoff ds-sync <root> <namespace>` copies the changed ones again and
 stamps `copiedAt` (`--check` lists them first; `--from <system folder>` when the record's `artifact` is not
 found); `check` warns "Stale copy" while a copy is behind, and the Theme tab shows it to everyone who can open
 the deck and the system, with Sync for its owner and editors. A Sync rewrites a record that still names a folder
@@ -192,7 +192,7 @@ along with the change. A change of words alone installs nothing.
    - **The index** changes only when it must: read it again right before writing and change only your
      keys (edit, never rewrite the whole file from an older copy): a reorder, rename or install a person
      made meanwhile would otherwise be undone.
-3. **Check**: `open-artifacts check <root>` until it reports no errors (the Artifact tool: `call` `check`).
+3. **Check**: `open-handoff check <root>` until it reports no errors (the Artifact tool: `call` `check`).
 
 Show the saved deck. For visual or timing changes, use the review steps above (Reviewing a deck).
 A check of the files cannot tell you, for example, whether a label covers a plotted point.

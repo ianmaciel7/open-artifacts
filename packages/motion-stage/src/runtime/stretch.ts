@@ -1,4 +1,4 @@
-import type { FilmSeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds } from '@openhandoff/motion-core';
 import { film } from './film.ts';
 
 /**

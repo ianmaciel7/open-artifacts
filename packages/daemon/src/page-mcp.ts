@@ -37,7 +37,7 @@ import {
   MCP_PAGE_PER_ARTIFACT_PER_HOUR,
   SAMPLE_CONSENT_COOLDOWN_MS,
   SAMPLE_STREAM_CONTENT_TYPE,
-  OpenArtifactsError,
+  OpenHandoffError,
   declaredMcpServers,
   hostServerName,
   mcpDeclarationProblem,
@@ -63,11 +63,11 @@ import {
   type PageMcpToolAnnotations,
   type PageMcpToolDescription,
   type PageMcpToolResult,
-} from '@openartifactsai/protocol';
-import { ConnectorsHost, McpError, connectorsFile, parseConnectors, type ConnectorToolInfo } from '@openartifactsai/server-sdk/connectors';
+} from '@openhandoff/protocol';
+import { ConnectorsHost, McpError, connectorsFile, parseConnectors, type ConnectorToolInfo } from '@openhandoff/server-sdk/connectors';
 import { readFileSync } from 'node:fs';
 import type { GrantStore } from './models/grants.ts';
-import { openArtifactsHome, readJson, writeJson } from './paths.ts';
+import { openHandoffHome, readJson, writeJson } from './paths.ts';
 
 /** An artifact as a page's connector call needs it. */
 export interface McpArtifact {
@@ -307,7 +307,7 @@ export class PageMcpService {
     this.#o = options;
     this.#now = options.now ?? Date.now;
     this.connectors = options.connectors ?? new ConnectorsHost({ log: (line) => options.log(line) });
-    this.#usageFile = options.usageFile ?? join(openArtifactsHome(), 'connector-usage.json');
+    this.#usageFile = options.usageFile ?? join(openHandoffHome(), 'connector-usage.json');
   }
 
   // ---- the raw connectors (a type's own editor) ------------------------------------------------------------------
@@ -319,9 +319,9 @@ export class PageMcpService {
 
   /** `type.mcp.call`: the tool's answer; a connector failure is thrown as an {@link McpError}. */
   rawCall(body: { server?: unknown; tool?: unknown; args?: unknown; timeoutMs?: unknown }, signal: AbortSignal): Promise<unknown> {
-    if (typeof body.server !== 'string' || !body.server || typeof body.tool !== 'string' || !body.tool) throw new OpenArtifactsError('invalid_argument', 'server and tool are required.');
+    if (typeof body.server !== 'string' || !body.server || typeof body.tool !== 'string' || !body.tool) throw new OpenHandoffError('invalid_argument', 'server and tool are required.');
     const args = body.args ?? {};
-    if (typeof args !== 'object' || args === null || Array.isArray(args)) throw new OpenArtifactsError('invalid_argument', 'args must be an object.');
+    if (typeof args !== 'object' || args === null || Array.isArray(args)) throw new OpenHandoffError('invalid_argument', 'args must be an object.');
     const timeoutMs = typeof body.timeoutMs === 'number' && Number.isFinite(body.timeoutMs) && body.timeoutMs > 0 ? body.timeoutMs : undefined;
     return this.connectors.callTool(body.server, body.tool, args as Record<string, unknown>, { signal, ...(timeoutMs === undefined ? {} : { timeoutMs }) });
   }
@@ -363,7 +363,7 @@ export class PageMcpService {
         this.#o.log(`mcp: ${host.harness} could not list its servers: ${(error as Error)?.message ?? error}`);
       }
     }
-    throw fail('server_not_connected', `No connected agent app lends the MCP server ${name} (host:${name}). Open the app that has it, with Open Artifacts' plugin.`);
+    throw fail('server_not_connected', `No connected agent app lends the MCP server ${name} (host:${name}). Open the app that has it, with Open Handoff' plugin.`);
   }
 
   /** A configured connector's tools (read again after {@link TOOLS_TTL_MS}). */
@@ -806,14 +806,14 @@ export class PageMcpService {
     const id = typeof request.ask === 'string' ? request.ask : '';
     const ask = this.#asks.get(id);
     if (!ask) {
-      if (this.#closed.includes(id)) throw new OpenArtifactsError('not_found', 'That question was answered already, or no call waits on it any more.');
-      throw new OpenArtifactsError('not_found', `No question ${id || '(no ask id)'}.`);
+      if (this.#closed.includes(id)) throw new OpenHandoffError('not_found', 'That question was answered already, or no call waits on it any more.');
+      throw new OpenHandoffError('not_found', `No question ${id || '(no ask id)'}.`);
     }
-    if (typeof request.allow !== 'boolean') throw new OpenArtifactsError('invalid_argument', 'allow: true or false.');
+    if (typeof request.allow !== 'boolean') throw new OpenHandoffError('invalid_argument', 'allow: true or false.');
     const { artifactId, server, confirm, tools } = ask.event;
     if (request.allow) {
       const remember: McpRemember = request.remember === 'tool' || request.remember === 'server' ? request.remember : 'once';
-      if (request.remember !== undefined && !['once', 'tool', 'server'].includes(String(request.remember))) throw new OpenArtifactsError('invalid_argument', 'remember: once, tool or server.');
+      if (request.remember !== undefined && !['once', 'tool', 'server'].includes(String(request.remember))) throw new OpenHandoffError('invalid_argument', 'remember: once, tool or server.');
       const now = new Date().toISOString();
       const stored = this.#grant(artifactId, server);
       // A connect question about a lent server records who lends it; a different lender's permission starts afresh.
@@ -874,10 +874,10 @@ export class PageMcpService {
    * tool's remembered confirmation). The page is asked again on its next call; "Don't allow" in open views is forgotten.
    */
   revoke(request: { scope?: unknown; artifactId?: unknown; server?: unknown; tool?: unknown }): boolean {
-    if (request.scope !== 'artifact') throw new OpenArtifactsError('invalid_argument', 'scope: artifact (a connector is allowed per artifact only).');
+    if (request.scope !== 'artifact') throw new OpenHandoffError('invalid_argument', 'scope: artifact (a connector is allowed per artifact only).');
     const artifactId = typeof request.artifactId === 'string' ? request.artifactId : '';
     const server = typeof request.server === 'string' ? request.server : '';
-    if (!artifactId || !server) throw new OpenArtifactsError('invalid_argument', 'artifactId and server: the artifact and the connector whose permission to take back.');
+    if (!artifactId || !server) throw new OpenHandoffError('invalid_argument', 'artifactId and server: the artifact and the connector whose permission to take back.');
     this.#declined.delete(`${artifactId}\n${server}`);
     for (const key of [...this.#confirmCooldown.keys()]) if (key.startsWith(`${artifactId}\n${server}\n`)) this.#confirmCooldown.delete(key);
     if (typeof request.tool === 'string' && request.tool) {
@@ -1008,7 +1008,7 @@ export class PageMcpService {
         const list = this.#cachedHostList(host, '', mode);
         return !list || list.servers.some((entry) => entry.server === lent);
       });
-      return possible ? null : `No connected agent app lends the MCP server ${lent} (${server}). Open the app that has it, with Open Artifacts' plugin.`;
+      return possible ? null : `No connected agent app lends the MCP server ${lent} (${server}). Open the app that has it, with Open Handoff' plugin.`;
     }
     let text: string;
     try {
@@ -1112,7 +1112,7 @@ export class PageMcpService {
     this.flushUsage();
     for (const [id, ask] of [...this.#asks]) {
       this.#close(id, false);
-      for (const waiter of ask.waiters) waiter.reject(fail('cancelled', 'Open Artifacts is stopping.'));
+      for (const waiter of ask.waiters) waiter.reject(fail('cancelled', 'Open Handoff is stopping.'));
     }
     await this.connectors.close();
   }
@@ -1158,7 +1158,7 @@ export interface PageMcpRouteContext {
 export async function routePageMcp(service: PageMcpService, name: string, ctx: PageMcpRouteContext): Promise<void> {
   const { body, query, get } = ctx;
   const method = (want: 'GET' | 'POST'): void => {
-    if (get !== (want === 'GET')) throw new OpenArtifactsError('invalid_argument', `type.${name} is a ${want}.`, { status: 405 });
+    if (get !== (want === 'GET')) throw new OpenHandoffError('invalid_argument', `type.${name} is a ${want}.`, { status: 405 });
   };
   try {
     switch (name) {
@@ -1196,7 +1196,7 @@ export async function routePageMcp(service: PageMcpService, name: string, ctx: P
         method('GET');
         return ctx.send(200, service.state(ctx.artifact(query.get('id')), query.get('view') ?? ''));
       default:
-        throw new OpenArtifactsError('not_found', `No Type API call ${name}.`);
+        throw new OpenHandoffError('not_found', `No Type API call ${name}.`);
     }
   } catch (error) {
     if (!(error instanceof PageMcpFailure)) throw error;

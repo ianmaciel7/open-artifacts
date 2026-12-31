@@ -6,10 +6,10 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import { createServer, request, type IncomingHttpHeaders, type Server } from 'node:http';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { digestListing, LIBRARY_ROUTES, MARKETPLACE_NOTICE, OFFICIAL_MARKETPLACE, type DaemonState, type MarketplaceLock, type ToolCallResult } from '@openartifactsai/protocol';
+import { digestListing, LIBRARY_ROUTES, MARKETPLACE_NOTICE, OFFICIAL_MARKETPLACE, type DaemonState, type MarketplaceLock, type ToolCallResult } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { BOOT_PLACEHOLDER, startDaemon, type Daemon } from '../src/daemon.ts';
-import { checkTypePackage } from '@openartifactsai/server-sdk/type-package';
+import { checkTypePackage } from '@openhandoff/server-sdk/type-package';
 import { marketplaceBuild } from '../src/marketplace-build.ts';
 import { fetchLimited, lockEntryOf, Marketplaces, sameMarketplace } from '../src/marketplaces.ts';
 import { files } from '../src/paths.ts';
@@ -30,9 +30,9 @@ import { TypeRegistry } from '../src/types.ts';
  */
 
 const R = LIBRARY_ROUTES;
-const installedRoot = process.env.OPEN_ARTIFACTS_INSTALLED_TYPES!;
-const workspace = tempDir('open-artifacts-market-ws-');
-const authoring = tempDir('open-artifacts-market-author-');
+const installedRoot = process.env.OPEN_HANDOFF_INSTALLED_TYPES!;
+const workspace = tempDir('open-handoff-market-ws-');
+const authoring = tempDir('open-handoff-market-author-');
 const caller = { harness: 'dsh', session: 'market-1', workspace };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const TRANSLATE_UID = randomUUID();
@@ -100,7 +100,7 @@ class FakeGitHub {
   /** A new commit of `repo` with `folder`'s files, named by `ref` (and HEAD for main). */
   push(repo: string, ref: string, folder: string): string {
     const commit = createHash('sha1').update(`${repo}${ref}${++this.n}`).digest('hex');
-    const snap = tempDir('open-artifacts-fake-gh-');
+    const snap = tempDir('open-handoff-fake-gh-');
     cpSync(folder, snap, { recursive: true });
     this.snaps.set(`${repo}@${commit}`, snap);
     this.refs.set(`${repo}#${ref}`, commit);
@@ -146,7 +146,7 @@ function writeEntry(dir: string, o: { slug: string; uid: string; version?: strin
   }
   const manifest = JSON.parse(readFileSync(join(dir, 'artifact-type.json'), 'utf8')) as Record<string, unknown>;
   manifest.version = o.version ?? '1.0.0';
-  if (o.network) manifest.openArtifacts = { network: o.network };
+  if (o.network) manifest.openHandoff = { network: o.network };
   Object.assign(manifest, o.extra ?? {});
   if (o.preview) {
     mkdirSync(join(dir, 'preview'), { recursive: true });
@@ -185,7 +185,7 @@ function call(method: 'GET' | 'POST', name: string, o: { body?: unknown; query?:
         host: '127.0.0.1',
         port: daemon.port,
         method,
-        path: `/api/open-artifacts.${name}${o.query ? `?${o.query}` : ''}`,
+        path: `/api/open-handoff.${name}${o.query ? `?${o.query}` : ''}`,
         headers: { Host: `127.0.0.1:${daemon.port}`, ...(payload ? { 'Content-Type': 'application/json' } : {}), ...o.headers },
       },
       (res) => {
@@ -216,7 +216,7 @@ async function tool(args: Record<string, unknown>): Promise<ToolCallResult & Rec
   return r.body as ToolCallResult & Record<string, any>;
 }
 
-/** `open-artifacts …` in-process as the person (or, with `env`, inside an agent session). */
+/** `open-handoff …` in-process as the person (or, with `env`, inside an agent session). */
 function cli(args: string[], env: Record<string, string> = {}, cwd = workspace): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return runTestCli(args, { env, cwd });
 }
@@ -241,10 +241,10 @@ let ghCommit = '';
 before(async () => {
   writeFileSync(files.settings(), JSON.stringify({ homeWorkspace: workspace }));
   await gh.start();
-  process.env.OPEN_ARTIFACTS_GITHUB_API = `http://127.0.0.1:${gh.port}/api`;
-  process.env.OPEN_ARTIFACTS_GITHUB_RAW = `http://127.0.0.1:${gh.port}/raw`;
-  const shellDir = tempDir('open-artifacts-shell-');
-  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_ARTIFACTS_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
+  process.env.OPEN_HANDOFF_GITHUB_API = `http://127.0.0.1:${gh.port}/api`;
+  process.env.OPEN_HANDOFF_GITHUB_RAW = `http://127.0.0.1:${gh.port}/raw`;
+  const shellDir = tempDir('open-handoff-shell-');
+  writeFileSync(join(shellDir, 'index.html'), `<!doctype html><title>shell</title><script>window.__OPEN_HANDOFF_BOOT__ = ${BOOT_PLACEHOLDER};</script>`);
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
   state = (await readDaemon())!;
 
@@ -265,7 +265,7 @@ before(async () => {
     },
   });
   writeEntry(join(ghMarket, 'types', 'zebra'), { slug: 'zebra', uid: ZEBRA_UID, skill: skillText('zebra'), extra: { intents: ['zebrafication'], description: 'Stripes for anything.' } });
-  writeIndex(ghMarket, 'baoyu', [{ source: './types/translate' }, { source: './types/zebra' }], { title: 'Templates of Jim', description: 'Writing and translation.', owner: { name: 'Jim' } });
+  writeIndex(ghMarket, 'sample', [{ source: './types/translate' }, { source: './types/zebra' }], { title: 'Templates of Jim', description: 'Writing and translation.', owner: { name: 'Jim' } });
   await build(ghMarket);
   ghCommit = gh.push('jim/templates', 'main', ghRepo);
 });
@@ -281,31 +281,31 @@ describe('marketplace add, list, update, remove: the settings', () => {
   test('the official marketplace is there by default and read only when asked', async () => {
     const list = await get(R.marketplaces);
     assert.equal(list.status, 200, JSON.stringify(list.body));
-    const official = list.body.marketplaces.find((m: any) => m.name === 'open-artifacts');
+    const official = list.body.marketplaces.find((m: any) => m.name === 'open-handoff');
     assert.ok(official, 'the official marketplace is listed');
     assert.equal(official.official, true);
-    assert.equal(official.sourceText, 'openartifactsai/open-artifacts-templates#main');
+    assert.equal(official.sourceText, 'ianmaciel7/open-handoff#main');
     assert.equal(official.at, null);
     assert.equal(official.entries, null);
     assert.equal(list.body.notice, MARKETPLACE_NOTICE);
     const search = await get(R.marketplacesSearch, 'q=anything');
-    assert.deepEqual(search.body.unread, ['open-artifacts']);
+    assert.deepEqual(search.body.unread, ['open-handoff']);
     assert.equal(gh.requests.length, 0, 'nothing was read by itself');
   });
 
   test('owner/repo/path#ref: read through the API (the commit) and raw files (the index and its lock), no trees, no credentials', async () => {
     const added = await post(R.marketplacesAdd, { source: 'jim/templates/gallery#main' });
     assert.equal(added.status, 200, JSON.stringify(added.body));
-    assert.equal(added.body.marketplace.name, 'baoyu');
+    assert.equal(added.body.marketplace.name, 'sample');
     assert.equal(added.body.marketplace.sourceText, 'jim/templates/gallery#main');
     assert.equal(added.body.marketplace.official, false);
     assert.equal(added.body.marketplace.at, ghCommit);
     assert.equal(added.body.marketplace.title, 'Templates of Jim');
     assert.equal(added.body.entries, 2);
-    const saved = savedSettings().marketplaces.baoyu;
+    const saved = savedSettings().marketplaces.sample;
     assert.deepEqual(saved.source, { source: 'github', repo: 'jim/templates', path: 'gallery', ref: 'main' });
     assert.match(saved.addedAt, /^\d{4}-/);
-    assert.ok(savedSettings().marketplaces['open-artifacts'], 'the official one is kept');
+    assert.ok(savedSettings().marketplaces['open-handoff'], 'the official one is kept');
     assert.equal(gh.count(/^\/api\/repos\/jim\/templates\/commits\/main$/), 1);
     assert.equal(gh.count(new RegExp(`^/raw/jim/templates/${ghCommit}/gallery/marketplace\\.json$`)), 1);
     assert.equal(gh.count(new RegExp(`^/raw/jim/templates/${ghCommit}/gallery/marketplace\\.lock\\.json$`)), 1);
@@ -315,38 +315,38 @@ describe('marketplace add, list, update, remove: the settings', () => {
       assert.equal(r.headers.cookie, undefined);
       assert.equal(r.headers.authorization, undefined);
     }
-    assert.ok(existsSync(join(files.marketplaces(), 'baoyu', 'read.json')), 'kept under <home>/marketplaces/<name>/');
+    assert.ok(existsSync(join(files.marketplaces(), 'sample', 'read.json')), 'kept under <home>/marketplaces/<name>/');
   });
 
   test('the same source again is the same marketplace; another of the same name is a conflict until --as', async () => {
     const again = await post(R.marketplacesAdd, { source: 'https://github.com/jim/templates/tree/main/gallery' });
     assert.equal(again.status, 200, JSON.stringify(again.body));
-    assert.equal(again.body.marketplace.name, 'baoyu');
-    assert.equal(Object.keys(savedSettings().marketplaces).filter((n) => n.startsWith('baoyu')).length, 1);
+    assert.equal(again.body.marketplace.name, 'sample');
+    assert.equal(Object.keys(savedSettings().marketplaces).filter((n) => n.startsWith('sample')).length, 1);
 
     const local = join(authoring, 'same-name');
     writeEntry(join(local, 'kits', 'kit'), { slug: 'kit', uid: randomUUID(), skill: skillText('kit') });
-    writeIndex(local, 'baoyu', [{ source: './kits/kit' }]);
+    writeIndex(local, 'sample', [{ source: './kits/kit' }]);
     const clash = await post(R.marketplacesAdd, { source: local });
     assert.equal(clash.status, 409, JSON.stringify(clash.body));
     assert.equal(clash.body.code, 'conflict');
     assert.match(clash.body.fix, /--as <name>/);
-    const renamed = await post(R.marketplacesAdd, { source: local, as: 'baoyu-local' });
+    const renamed = await post(R.marketplacesAdd, { source: local, as: 'sample-local' });
     assert.equal(renamed.status, 200, JSON.stringify(renamed.body));
-    assert.equal(renamed.body.marketplace.name, 'baoyu-local');
-    assert.deepEqual(savedSettings().marketplaces['baoyu-local'].source, { source: 'directory', path: local });
+    assert.equal(renamed.body.marketplace.name, 'sample-local');
+    assert.deepEqual(savedSettings().marketplaces['sample-local'].source, { source: 'directory', path: local });
     const relative = await post(R.marketplacesAdd, { source: './same-name' });
     assert.equal(relative.status, 400, 'a folder is an absolute path');
   });
 
-  test('only the official marketplace is named open-artifacts', async () => {
+  test('only the official marketplace is named open-handoff', async () => {
     const fake = join(authoring, 'fake-official');
     writeEntry(join(fake, 'types', 'kit2'), { slug: 'kit2', uid: randomUUID(), skill: skillText('kit2') });
-    writeIndex(fake, 'open-artifacts', [{ source: './types/kit2' }]);
+    writeIndex(fake, 'open-handoff', [{ source: './types/kit2' }]);
     const refused = await post(R.marketplacesAdd, { source: fake });
     assert.equal(refused.status, 409);
     assert.match(refused.body.message, /official/);
-    const asOfficial = await post(R.marketplacesAdd, { source: fake, as: 'open-artifacts' });
+    const asOfficial = await post(R.marketplacesAdd, { source: fake, as: 'open-handoff' });
     assert.equal(asOfficial.status, 409);
   });
 
@@ -357,14 +357,14 @@ describe('marketplace add, list, update, remove: the settings', () => {
       const market = new Marketplaces();
       await assert.rejects(market.add(join(authoring, 'fake-official'), { as: 'other' }), (e: any) => e.code === 'not_granted' && /allowedMarketplaces/.test(e.message));
       // The one added before and not allowed now is not read; the allowed one (named without its #ref) is.
-      await assert.rejects(market.entries('baoyu-local', false), (e: any) => e.code === 'not_granted');
-      assert.equal((await market.entries('baoyu', false)).entries.length, 2);
-      const view = market.list().marketplaces.find((m) => m.name === 'baoyu-local')!;
+      await assert.rejects(market.entries('sample-local', false), (e: any) => e.code === 'not_granted');
+      assert.equal((await market.entries('sample', false)).entries.length, 2);
+      const view = market.list().marketplaces.find((m) => m.name === 'sample-local')!;
       assert.match(view.error ?? '', /allowedMarketplaces/);
       // Through the daemon too, at once (the file is read each time).
       const refused = await post(R.marketplacesAdd, { source: join(authoring, 'fake-official'), as: 'other' });
       assert.equal(refused.status, 403);
-      assert.equal(market.search('').unread.includes('baoyu-local'), false, 'a marketplace not allowed is not searched');
+      assert.equal(market.search('').unread.includes('sample-local'), false, 'a marketplace not allowed is not searched');
     } finally {
       writeFileSync(files.settings(), before);
     }
@@ -393,7 +393,7 @@ describe('reading a marketplace', () => {
       }),
     );
     writeFileSync(join(tpl, 'SKILL.md'), skillText('brief'));
-    writeIndex(repo, 'briefs', [{ source: './types/brief' }], {}, '.open-artifacts/marketplace.json');
+    writeIndex(repo, 'briefs', [{ source: './types/brief' }], {}, '.open-handoff/marketplace.json');
     const commit = gh.push('jim/briefs', 'main', repo);
     const added = await post(R.marketplacesAdd, { source: 'github:jim/briefs' });
     assert.equal(added.status, 200, JSON.stringify(added.body));
@@ -434,10 +434,10 @@ describe('reading a marketplace', () => {
   });
 
   test('a folder: read from disk, with no lock (its files listed there)', async () => {
-    const preview = await post(R.typesPreview, { entry: 'kit@baoyu-local' });
+    const preview = await post(R.typesPreview, { entry: 'kit@sample-local' });
     assert.equal(preview.status, 200, JSON.stringify(preview.body));
     assert.equal(preview.body.id, 'kit');
-    assert.match(preview.body.source, /^baoyu-local:kit@[0-9a-f]{12}$/);
+    assert.match(preview.body.source, /^sample-local:kit@[0-9a-f]{12}$/);
     assert.equal(preview.body.marketplace.at, preview.body.digest.slice(0, 12));
     assert.equal(preview.body.marketplace.verified, false, 'no lock: the marketplace lists no digest to check the files against');
   });
@@ -448,7 +448,7 @@ describe('reading a marketplace', () => {
 describe('marketplace build: the lock', () => {
   test("each entry's manifest fields, its files with their sha256 and its digest", () => {
     const lock = JSON.parse(readFileSync(join(ghMarket, 'marketplace.lock.json'), 'utf8')) as MarketplaceLock;
-    assert.equal(lock.name, 'baoyu');
+    assert.equal(lock.name, 'sample');
     const entry = lock.entries.find((e) => e.slug === 'translate')!;
     assert.deepEqual(entry.ref, { source: './types/translate' });
     assert.equal(entry.uid, TRANSLATE_UID);
@@ -613,7 +613,7 @@ describe("an entry's files: how many, how large", () => {
 
   test("from the lock's files, each with its size", async () => {
     const lock = JSON.parse(readFileSync(join(ghMarket, 'marketplace.lock.json'), 'utf8')) as MarketplaceLock;
-    const entries = (await get(R.marketplacesEntries, 'name=baoyu')).body.entries as Array<Record<string, any>>;
+    const entries = (await get(R.marketplacesEntries, 'name=sample')).body.entries as Array<Record<string, any>>;
     for (const slug of ['translate', 'zebra']) {
       const locked = lock.entries.find((e) => e.slug === slug)!;
       assert.deepEqual(entries.find((e) => e.slug === slug)!.files, { count: locked.files!.length, bytes: locked.files!.reduce((n, f) => n + f.size, 0) }, slug);
@@ -624,8 +624,8 @@ describe("an entry's files: how many, how large", () => {
   test("read without a lock: from GitHub's list of files, or the folder of this computer", async () => {
     const brief = (await get(R.marketplacesEntries, 'name=briefs')).body.entries[0];
     assert.deepEqual(brief.files, totals(join(authoring, 'nolock-repo', 'types', 'brief')));
-    const kit = (await get(R.marketplacesEntries, 'name=baoyu-local')).body.entries[0];
-    assert.equal(kit.key, 'kit@baoyu-local');
+    const kit = (await get(R.marketplacesEntries, 'name=sample-local')).body.entries[0];
+    assert.equal(kit.key, 'kit@sample-local');
     assert.deepEqual(kit.files, totals(join(authoring, 'same-name', 'kits', 'kit')));
   });
 
@@ -721,18 +721,18 @@ describe('marketplaces.add { preview: true }: read now, nothing written', () => 
 
   test('a source added already: the name it has here, and nothing written', async () => {
     const before = settingsText();
-    const kept = readFileSync(join(cacheOf('baoyu'), 'read.json'), 'utf8');
+    const kept = readFileSync(join(cacheOf('sample'), 'read.json'), 'utf8');
     const r = await post(R.marketplacesAdd, { source: 'https://github.com/jim/templates/tree/main/gallery', preview: true });
     assert.equal(r.status, 200, JSON.stringify(r.body));
-    assert.deepEqual([r.body.name, r.body.added, r.body.nameTaken], ['baoyu', 'baoyu', null]);
-    assert.deepEqual(r.body.entries.map((e: any) => e.key).sort(), ['translate@baoyu', 'zebra@baoyu']);
+    assert.deepEqual([r.body.name, r.body.added, r.body.nameTaken], ['sample', 'sample', null]);
+    assert.deepEqual(r.body.entries.map((e: any) => e.key).sort(), ['translate@sample', 'zebra@sample']);
     assert.equal(settingsText(), before);
-    assert.equal(readFileSync(join(cacheOf('baoyu'), 'read.json'), 'utf8'), kept, 'what was kept is not read again into it');
+    assert.equal(readFileSync(join(cacheOf('sample'), 'read.json'), 'utf8'), kept, 'what was kept is not read again into it');
     // The same repository and folder as the browser shows them, without the branch it was added at: added already.
     for (const source of ['github.com/jim/templates/gallery', 'https://github.com/jim/templates/gallery/']) {
       const same = await post(R.marketplacesAdd, { source, preview: true });
       assert.equal(same.status, 200, JSON.stringify(same.body));
-      assert.deepEqual([same.body.name, same.body.added], ['baoyu', 'baoyu'], source);
+      assert.deepEqual([same.body.name, same.body.added], ['sample', 'sample'], source);
     }
     assert.equal(settingsText(), before);
   });
@@ -750,25 +750,25 @@ describe('marketplaces.add { preview: true }: read now, nothing written', () => 
   test('a name another marketplace has: which source has it, and a free name to suggest; as names it otherwise', async () => {
     const local = join(authoring, 'preview-clash');
     writeEntry(join(local, 'kits', 'clashkit'), { slug: 'clashkit', uid: randomUUID(), skill: skillText('clashkit') });
-    writeIndex(local, 'baoyu', [{ source: './kits/clashkit' }]);
+    writeIndex(local, 'sample', [{ source: './kits/clashkit' }]);
     const clash = await post(R.marketplacesAdd, { source: local, preview: true });
     assert.equal(clash.status, 200, JSON.stringify(clash.body));
-    assert.deepEqual([clash.body.name, clash.body.added], ['baoyu', null]);
-    assert.deepEqual(clash.body.nameTaken, { by: 'jim/templates/gallery#main', suggestion: 'baoyu-2' });
-    assert.equal(clash.body.entries[0].key, 'clashkit@baoyu', 'listed under the name it would get');
+    assert.deepEqual([clash.body.name, clash.body.added], ['sample', null]);
+    assert.deepEqual(clash.body.nameTaken, { by: 'jim/templates/gallery#main', suggestion: 'sample-2' });
+    assert.equal(clash.body.entries[0].key, 'clashkit@sample', 'listed under the name it would get');
 
     // A GitHub source: its owner's name in the suggestion.
     const repo = join(authoring, 'preview-clash-gh');
     writeEntry(join(repo, 'kits', 'ghkit'), { slug: 'ghkit', uid: randomUUID(), skill: skillText('ghkit') });
-    writeIndex(repo, 'baoyu', [{ source: './kits/ghkit' }]);
-    gh.push('Ann_B/baoyu-kits', 'main', repo);
-    const byOwner = await post(R.marketplacesAdd, { source: 'Ann_B/baoyu-kits', preview: true });
-    assert.deepEqual(byOwner.body.nameTaken, { by: 'jim/templates/gallery#main', suggestion: 'baoyu-ann-b' });
+    writeIndex(repo, 'sample', [{ source: './kits/ghkit' }]);
+    gh.push('Ann_B/sample-kits', 'main', repo);
+    const byOwner = await post(R.marketplacesAdd, { source: 'Ann_B/sample-kits', preview: true });
+    assert.deepEqual(byOwner.body.nameTaken, { by: 'jim/templates/gallery#main', suggestion: 'sample-ann-b' });
 
     // The official marketplace's name, from any other source (whether the official one is added or not).
-    writeIndex(local, 'open-artifacts', [{ source: './kits/clashkit' }]);
+    writeIndex(local, 'open-handoff', [{ source: './kits/clashkit' }]);
     const official = await post(R.marketplacesAdd, { source: local, preview: true });
-    assert.deepEqual(official.body.nameTaken, { by: 'openartifactsai/open-artifacts-templates#main', suggestion: 'open-artifacts-2' });
+    assert.deepEqual(official.body.nameTaken, { by: 'ianmaciel7/open-handoff#main', suggestion: 'open-handoff-2' });
     assert.equal(official.body.marketplace.official, false);
 
     const named = await post(R.marketplacesAdd, { source: local, as: 'clash-free', preview: true });
@@ -861,24 +861,24 @@ describe('types install <slug>@<marketplace>', () => {
   test("the lock's files, zipped under the slug, previewed and installed; types.json records the marketplace and digest", async () => {
     const lock = JSON.parse(readFileSync(join(ghMarket, 'marketplace.lock.json'), 'utf8')) as MarketplaceLock;
     const locked = lock.entries.find((e) => e.slug === 'translate')!;
-    const { preview, installed } = await installEntry('translate@baoyu');
+    const { preview, installed } = await installEntry('translate@sample');
     assert.equal(preview.id, 'translate');
     assert.equal(preview.uid, TRANSLATE_UID);
-    assert.equal(preview.source, `baoyu:translate@${ghCommit}`);
-    assert.deepEqual(preview.marketplace, { name: 'baoyu', slug: 'translate', at: ghCommit, sourceText: 'jim/templates/gallery#main', official: false, verified: true });
+    assert.equal(preview.source, `sample:translate@${ghCommit}`);
+    assert.deepEqual(preview.marketplace, { name: 'sample', slug: 'translate', at: ghCommit, sourceText: 'jim/templates/gallery#main', official: false, verified: true });
     assert.equal(preview.digest, locked.digest);
-    assert.match(previewText(preview as never), /marketplace: {2}baoyu, jim\/templates\/gallery#main: entry translate at /);
+    assert.match(previewText(preview as never), /marketplace: {2}sample, jim\/templates\/gallery#main: entry translate at /);
     assert.equal(installed.id, 'translate');
     assert.ok(existsSync(join(installedRoot, 'translate', 'preview', 'card.png')));
     const entry = typesIndex().translate;
-    assert.equal(entry.source, `baoyu:translate@${ghCommit}`);
-    assert.deepEqual(entry.marketplace, { name: 'baoyu', slug: 'translate', at: ghCommit });
+    assert.equal(entry.source, `sample:translate@${ghCommit}`);
+    assert.deepEqual(entry.marketplace, { name: 'sample', slug: 'translate', at: ghCommit });
     assert.equal(entry.digest, locked.digest);
     const listed = (await get(R.types)).body.types.find((t: any) => t.id === 'translate');
-    assert.equal(listed.installedFrom, `baoyu:translate@${ghCommit}`);
+    assert.equal(listed.installedFrom, `sample:translate@${ghCommit}`);
     const cliList = await cli(['types', 'list']);
     assert.equal(cliList.code, 0, cliList.stderr);
-    assert.equal((JSON.parse(cliList.stdout) as any[]).find((t) => t.id === 'translate').marketplace, 'baoyu');
+    assert.equal((JSON.parse(cliList.stdout) as any[]).find((t) => t.id === 'translate').marketplace, 'sample');
   });
 
   test('a file that is not the one its lock lists is refused, and nothing is installed', async () => {
@@ -896,16 +896,16 @@ describe('types install <slug>@<marketplace>', () => {
   });
 
   test('the command line: types install <slug>@<marketplace> shows the preview and installs with --yes', async () => {
-    const asked = await cli(['types', 'install', 'kit@baoyu-local']);
+    const asked = await cli(['types', 'install', 'kit@sample-local']);
     assert.notEqual(asked.code, 0);
-    assert.match(asked.stderr, /marketplace: {2}baoyu-local/);
+    assert.match(asked.stderr, /marketplace: {2}sample-local/);
     assert.match(asked.stderr, /no terminal to ask at/);
-    const done = await cli(['types', 'install', 'kit@baoyu-local', '--yes']);
+    const done = await cli(['types', 'install', 'kit@sample-local', '--yes']);
     assert.equal(done.code, 0, done.stderr);
     assert.equal(JSON.parse(done.stdout).id, 'kit');
-    assert.equal(typesIndex().kit.marketplace.name, 'baoyu-local');
+    assert.equal(typesIndex().kit.marketplace.name, 'sample-local');
     // Read without a lock (no digest): it stands as installed while the versions agree.
-    const kit = (await get(R.marketplacesSearch, 'q=kit')).body.entries.find((e: any) => e.key === 'kit@baoyu-local');
+    const kit = (await get(R.marketplacesSearch, 'q=kit')).body.entries.find((e: any) => e.key === 'kit@sample-local');
     assert.equal(kit.standing, 'installed');
   });
 });
@@ -969,36 +969,36 @@ describe('types search', () => {
   test('every marketplace as last read, best first, with how each entry stands here; unread ones named', async () => {
     const found = await get(R.marketplacesSearch, 'q=translate');
     assert.equal(found.status, 200);
-    assert.equal(found.body.entries[0].key, 'translate@baoyu');
+    assert.equal(found.body.entries[0].key, 'translate@sample');
     assert.equal(found.body.entries[0].standing, 'installed');
     assert.equal(found.body.entries[0].local.id, 'translate');
-    assert.ok(found.body.unread.includes('open-artifacts'));
+    assert.ok(found.body.unread.includes('open-handoff'));
     assert.equal(found.body.notice, MARKETPLACE_NOTICE);
     assert.deepEqual((await get(R.marketplacesSearch, 'q=nothing-matches-this')).body.entries, []);
     const zebra = (await get(R.marketplacesSearch, 'q=stripes')).body.entries;
-    assert.equal(zebra[0].key, 'zebra@baoyu');
+    assert.equal(zebra[0].key, 'zebra@sample');
     assert.equal(zebra[0].standing, 'new');
 
     // A newer entry, read with marketplace update (nothing installed changes): it stands as an update.
     writeFileSync(join(ghMarket, 'types', 'translate', 'SKILL.md'), skillText('translate', '\nNew rule: keep the headings.\nAnd the lists.\n'));
     await build(ghMarket);
     gh.push('jim/templates', 'main', ghRepo);
-    assert.equal((await post(R.marketplacesUpdate, { name: 'baoyu' })).status, 200);
+    assert.equal((await post(R.marketplacesUpdate, { name: 'sample' })).status, 200);
     assert.equal((await get(R.marketplacesSearch, 'q=translate')).body.entries[0].standing, 'update');
     assert.equal(typesIndex().translate.version, '1.1.0');
 
     const run = await cli(['types', 'search', 'translate']);
     assert.equal(run.code, 0, run.stderr);
-    assert.match(run.stdout, /^translate@baoyu\t1\.1\.0\tKit translate \(type\)/m);
+    assert.match(run.stdout, /^translate@sample\t1\.1\.0\tKit translate \(type\)/m);
     assert.match(run.stdout, /\[update: 1\.1\.0 here\]/);
-    assert.match(run.stderr, /Not read yet.*open-artifacts/);
+    assert.match(run.stderr, /Not read yet.*open-handoff/);
   });
 });
 
 // ---- pictures -------------------------------------------------------------------------------------------------------
 
 describe('marketplaces.image', () => {
-  const query = (path: string): string => `name=baoyu&slug=translate&path=${encodeURIComponent(path)}`;
+  const query = (path: string): string => `name=sample&slug=translate&path=${encodeURIComponent(path)}`;
 
   test("an entry's picture with its type, fetched once and kept; no cookies or credentials sent", async () => {
     const before = gh.count(/preview\/card\.png$/);
@@ -1018,7 +1018,7 @@ describe('marketplaces.image', () => {
     const json = await get(R.marketplacesImage, `${query('preview/card.png')}&as=json`);
     assert.equal(json.body.type, 'image/png');
     assert.equal(json.body.dataUrl, `data:image/png;base64,${PNG.toString('base64')}`);
-    const entries = (await get(R.marketplacesEntries, 'name=baoyu')).body.entries;
+    const entries = (await get(R.marketplacesEntries, 'name=sample')).body.entries;
     const translate = entries.find((e: any) => e.slug === 'translate');
     assert.equal(translate.preview[0], `${R.marketplacesImage}?${query('preview/card.png')}`);
     // Its example, page by page: the same route for each, and a page is served though no preview names it.
@@ -1029,7 +1029,7 @@ describe('marketplaces.image', () => {
 
   test('only the pictures an entry lists; one too large, or not what its name says, is refused', async () => {
     assert.equal((await get(R.marketplacesImage, query('SKILL.md'))).status, 404);
-    assert.equal((await get(R.marketplacesImage, 'name=baoyu&slug=nobody&path=preview%2Fcard.png')).status, 404);
+    assert.equal((await get(R.marketplacesImage, 'name=sample&slug=nobody&path=preview%2Fcard.png')).status, 404);
     const dir = join(authoring, 'pictures');
     writeEntry(join(dir, 'types', 'pics'), { slug: 'pics', uid: randomUUID(), skill: skillText('pics'), extra: { gallery: { preview: ['preview/big.png', 'preview/fake.png'] } } });
     mkdirSync(join(dir, 'types', 'pics', 'preview'), { recursive: true });
@@ -1054,19 +1054,19 @@ describe("quickstart's available", () => {
     const before = gh.requests.length;
     const started = await tool({ action: 'quickstart', intent: 'zebrafication' });
     assert.equal(started.recommended, null);
-    assert.deepEqual(started.available, [{ entry: 'zebra@baoyu', name: 'Kit zebra', summary: 'Stripes for anything.', base: null, marketplace: 'baoyu', official: false }]);
+    assert.deepEqual(started.available, [{ entry: 'zebra@sample', name: 'Kit zebra', summary: 'Stripes for anything.', base: null, marketplace: 'sample', official: false }]);
     assert.match(started.available_note, /ask the person to install it/);
     assert.match(started.available_note, /you cannot install it/);
     assert.equal(started.marketplace_notice, MARKETPLACE_NOTICE);
     // Third-party marketplaces are never fetched by quickstart; the unread official one is checked at most once (and cooled down after failure).
     const added = gh.requests.slice(before).map((r) => r.path);
-    assert.ok(added.every((p) => p.includes('openartifactsai/open-artifacts-templates')), JSON.stringify(added));
+    assert.ok(added.every((p) => p.includes('ianmaciel7/open-handoff')), JSON.stringify(added));
     const afterFirst = gh.requests.length;
     // The catalog is still there to choose from.
     assert.ok(started.catalog.types.length > 0);
     assert.match(started.available_note, /Otherwise choose from catalog/);
     // An entry is named, never searched for: its slug or one of its intents, whole.
-    assert.deepEqual((await tool({ action: 'quickstart', intent: 'zebra@baoyu' })).available?.map((e: { entry: string }) => e.entry), ['zebra@baoyu']);
+    assert.deepEqual((await tool({ action: 'quickstart', intent: 'zebra@sample' })).available?.map((e: { entry: string }) => e.entry), ['zebra@sample']);
     assert.equal((await tool({ action: 'quickstart', intent: 'some zebrafication for my notes' })).available, undefined);
     assert.equal((await tool({ action: 'quickstart', intent: 'stripes' })).available, undefined, 'a word of its description is not its name');
     assert.equal(gh.requests.length, afterFirst, 'subsequent calls respect cooldown and read no marketplace');
@@ -1091,18 +1091,18 @@ describe('quickstart with colliding marketplace names', () => {
     // The official slug normalizes to the same words as weekly@team.
     const official = join(authoring, 'official');
     writeEntry(join(official, 'weekly-team'), { slug: 'weekly-team', uid: randomUUID(), extra: { intents: ['weekly'] } });
-    writeIndex(official, 'open-artifacts', [{ source: './weekly-team' }]);
-    gh.push('openartifactsai/open-artifacts-templates', 'main', official);
-    assert.equal((await post(R.marketplacesUpdate, { name: 'open-artifacts' })).status, 200);
+    writeIndex(official, 'open-handoff', [{ source: './weekly-team' }]);
+    gh.push('ianmaciel7/open-handoff', 'main', official);
+    assert.equal((await post(R.marketplacesUpdate, { name: 'open-handoff' })).status, 200);
   });
 
   test('the three suggestions prefer the named entry or slug, then the official marketplace on a tie', async () => {
     const names = async (intent: string) => (await tool({ action: 'quickstart', intent })).available?.map((e: { entry: string }) => e.entry);
     for (const intent of ['weekly@team', ' ＷＥＥＫＬＹ＠ＴＥＡＭ ', 'weekly']) {
-      assert.deepEqual(await names(intent), ['weekly@team', 'weekly-team@open-artifacts', 'aaa@team'], intent);
+      assert.deepEqual(await names(intent), ['weekly@team', 'weekly-team@open-handoff', 'aaa@team'], intent);
     }
     for (const intent of ['weekly-team', 'weekly team']) {
-      assert.deepEqual(await names(intent), ['weekly-team@open-artifacts', 'weekly@team', 'aaa@team'], intent);
+      assert.deepEqual(await names(intent), ['weekly-team@open-handoff', 'weekly@team', 'aaa@team'], intent);
     }
   });
 
@@ -1128,66 +1128,66 @@ describe('a type_url that names a marketplace entry', () => {
   };
 
   test('the type installed from it: quickstart, read and publish take it as given, either form', async () => {
-    const quick = await tool({ action: 'quickstart', type: 'open-artifacts://type/translate@baoyu' });
+    const quick = await tool({ action: 'quickstart', type: 'open-handoff://type/translate@sample' });
     assert.equal(quick.recommended.id, 'translate');
-    assert.equal(quick.create.type_url, 'open-artifacts://type/translate');
-    const read = await tool({ action: 'read', type_url: 'translate@baoyu' });
+    assert.equal(quick.create.type_url, 'open-handoff://type/translate');
+    const read = await tool({ action: 'read', type_url: 'translate@sample' });
     assert.equal(read.id, 'translate');
-    const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/translate@baoyu', title: 'From a copied prompt', open: 'never' });
-    assert.equal(made.type_url, 'open-artifacts://type/translate');
-    const listed = await tool({ action: 'list', type: 'translate@baoyu' });
+    const made = await tool({ action: 'publish', type_url: 'open-handoff://type/translate@sample', title: 'From a copied prompt', open: 'never' });
+    assert.equal(made.type_url, 'open-handoff://type/translate');
+    const listed = await tool({ action: 'list', type: 'translate@sample' });
     assert.ok(listed.artifacts.some((a: any) => a.url === made.url), 'list by the entry finds it');
   });
 
   test('one not installed: type_missing says only the person installs it and gives the link that opens it, from what was read (no network)', async () => {
     const before = gh.requests.length;
-    const missing = await failing({ action: 'publish', type_url: 'open-artifacts://type/zebra@baoyu', title: 'Stripes' });
+    const missing = await failing({ action: 'publish', type_url: 'open-handoff://type/zebra@sample', title: 'Stripes' });
     assert.equal(missing.body.code, 'type_missing');
-    assert.match(missing.body.message, /zebra@baoyu .*not installed on this computer\. Only the person installs templates\./);
+    assert.match(missing.body.message, /zebra@sample .*not installed on this computer\. Only the person installs templates\./);
     assert.doesNotMatch(missing.body.message, /Kit zebra/, "the publisher's name stays out of the message");
-    assert.match(missing.body.fix, /Give the person this link: http:\/\/127\.0\.0\.1:\d+\/#templates\/zebra%40baoyu/);
-    assert.match(missing.body.fix, /open-artifacts types install zebra@baoyu/);
+    assert.match(missing.body.fix, /Give the person this link: http:\/\/127\.0\.0\.1:\d+\/#templates\/zebra%40sample/);
+    assert.match(missing.body.fix, /open-handoff types install zebra@sample/);
     assert.match(missing.body.fix, /create it again with the same type_url/);
-    assert.equal(missing.body.current.entry, 'zebra@baoyu');
-    assert.match(missing.body.current.install_url, /#templates\/zebra%40baoyu$/);
-    assert.deepEqual(missing.body.current.available, [{ entry: 'zebra@baoyu', name: 'Kit zebra', summary: 'Stripes for anything.', base: null, marketplace: 'baoyu', official: false }]);
+    assert.equal(missing.body.current.entry, 'zebra@sample');
+    assert.match(missing.body.current.install_url, /#templates\/zebra%40sample$/);
+    assert.deepEqual(missing.body.current.available, [{ entry: 'zebra@sample', name: 'Kit zebra', summary: 'Stripes for anything.', base: null, marketplace: 'sample', official: false }]);
     assert.equal(missing.body.current.marketplace_notice, MARKETPLACE_NOTICE);
-    assert.equal((await failing({ action: 'quickstart', type: 'zebra@baoyu' })).body.code, 'type_missing');
+    assert.equal((await failing({ action: 'quickstart', type: 'zebra@sample' })).body.code, 'type_missing');
     assert.equal(gh.requests.length, before, 'no marketplace is read');
     const previous = daemon.settings;
     try {
       daemon.settings = { ...previous, agentAccess: 'full' };
-      const delegated = await failing({ action: 'publish', type_url: 'open-artifacts://type/zebra@baoyu', title: 'Stripes' });
+      const delegated = await failing({ action: 'publish', type_url: 'open-handoff://type/zebra@sample', title: 'Stripes' });
       assert.doesNotMatch(delegated.body.message, /Only the person/);
-      assert.match(delegated.body.fix, /explicit request.*open-artifacts types install zebra@baoyu/);
+      assert.match(delegated.body.fix, /explicit request.*open-handoff types install zebra@sample/);
       assert.equal(gh.requests.length, before);
     } finally {
       daemon.settings = previous;
     }
     // No such entry, and no such marketplace: said as such.
-    const none = await failing({ action: 'publish', type_url: 'open-artifacts://type/nobody@baoyu', title: 'x' });
-    assert.match(none.body.message, /The marketplace baoyu lists no template nobody\./);
-    const nowhere = await failing({ action: 'publish', type_url: 'open-artifacts://type/zebra@not-added', title: 'x' });
+    const none = await failing({ action: 'publish', type_url: 'open-handoff://type/nobody@sample', title: 'x' });
+    assert.match(none.body.message, /The marketplace sample lists no template nobody\./);
+    const nowhere = await failing({ action: 'publish', type_url: 'open-handoff://type/zebra@not-added', title: 'x' });
     assert.match(nowhere.body.message, /marketplace not-added, which is not added on this computer/);
     assert.match(nowhere.body.fix, /you cannot do either/);
   });
 
   test('the same template under another id: installed from the entry as another id, or the person\'s own copy with its uid', async () => {
     // The person's own copy (its uid is the entry's): found by the uid the marketplace lists.
-    const own = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'my-zebra');
+    const own = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'my-zebra');
     writeEntry(own, { slug: 'my-zebra', uid: ZEBRA_UID, skill: skillText('my-zebra') });
     try {
-      assert.equal((await tool({ action: 'quickstart', type: 'zebra@baoyu' })).recommended.id, 'my-zebra');
+      assert.equal((await tool({ action: 'quickstart', type: 'zebra@sample' })).recommended.id, 'my-zebra');
     } finally {
       rmSync(own, { recursive: true, force: true });
     }
     // Installed from the entry under another id: found by what types.json records.
-    const preview = await post(R.typesPreview, { entry: 'zebra@baoyu', as: 'stripes' });
+    const preview = await post(R.typesPreview, { entry: 'zebra@sample', as: 'stripes' });
     assert.equal(preview.status, 200, JSON.stringify(preview.body));
     assert.equal((await post(R.typesInstall, { sha256: preview.body.sha256, as: 'stripes' })).status, 200);
     try {
-      const made = await tool({ action: 'publish', type_url: 'open-artifacts://type/zebra@baoyu', title: 'Stripes', open: 'never' });
-      assert.equal(made.type_url, 'open-artifacts://type/stripes');
+      const made = await tool({ action: 'publish', type_url: 'open-handoff://type/zebra@sample', title: 'Stripes', open: 'never' });
+      assert.equal(made.type_url, 'open-handoff://type/stripes');
     } finally {
       assert.equal((await post(R.typesUninstall, { id: 'stripes' })).status, 200);
     }
@@ -1197,14 +1197,14 @@ describe('a type_url that names a marketplace entry', () => {
 // ---- the person's, not an agent's -------------------------------------------------------------------------------------
 
 describe("the person's to do", () => {
-  const agent = (): Record<string, string> => ({ ...token(), 'X-Open-Artifacts-Client': 'cli', 'X-Open-Artifacts-Agent': 'claude-code%20session%20x' });
+  const agent = (): Record<string, string> => ({ ...token(), 'X-Open-Handoff-Client': 'cli', 'X-Open-Handoff-Agent': 'claude-code%20session%20x' });
 
   test("inside an agent's session, add (a preview too), remove and update are refused; the reads are not", async () => {
     for (const [name, body] of [
       [R.marketplacesAdd, { source: 'jim/templates/gallery' }],
       [R.marketplacesAdd, { source: 'jim/templates/gallery', preview: true }],
-      [R.marketplacesRemove, { name: 'baoyu' }],
-      [R.marketplacesUpdate, { name: 'baoyu' }],
+      [R.marketplacesRemove, { name: 'sample' }],
+      [R.marketplacesUpdate, { name: 'sample' }],
     ] as const) {
       const r = await post(name, body, agent());
       assert.equal(r.status, 403, name);
@@ -1212,8 +1212,8 @@ describe("the person's to do", () => {
     }
     assert.equal((await get(R.marketplaces, '', agent())).status, 200);
     assert.equal((await get(R.marketplacesSearch, 'q=translate', agent())).status, 200);
-    assert.equal((await get(R.marketplacesEntries, 'name=baoyu', agent())).status, 200);
-    assert.ok(savedSettings().marketplaces.baoyu, 'nothing was removed');
+    assert.equal((await get(R.marketplacesEntries, 'name=sample', agent())).status, 200);
+    assert.ok(savedSettings().marketplaces.sample, 'nothing was removed');
   });
 
   test('a page of another origin is refused, a read too', async () => {
@@ -1224,30 +1224,30 @@ describe("the person's to do", () => {
   });
 
   test('the command line refuses add, update and remove inside an agent session, and says what to run', async () => {
-    for (const args of [['marketplace', 'add', 'jim/templates/gallery'], ['marketplace', 'update'], ['marketplace', 'remove', 'baoyu']]) {
+    for (const args of [['marketplace', 'add', 'jim/templates/gallery'], ['marketplace', 'update'], ['marketplace', 'remove', 'sample']]) {
       const run = await cli(args, { CLAUDECODE: '1' });
       assert.notEqual(run.code, 0, args.join(' '));
       assert.match(run.stderr, /the person's decision/);
-      assert.match(run.stderr, /open-artifacts marketplace /);
+      assert.match(run.stderr, /open-handoff marketplace /);
     }
     const listed = await cli(['marketplace', 'list'], { CLAUDECODE: '1' });
     assert.equal(listed.code, 0, listed.stderr);
-    assert.match(listed.stdout, /^baoyu\tjim\/templates\/gallery#main\t2 entries/m);
+    assert.match(listed.stdout, /^sample\tjim\/templates\/gallery#main\t2 entries/m);
   });
 
   test('remove: out of the settings, its cache gone; the types installed from it stay', async () => {
-    const removed = await post(R.marketplacesRemove, { name: 'baoyu' });
+    const removed = await post(R.marketplacesRemove, { name: 'sample' });
     assert.equal(removed.status, 200, JSON.stringify(removed.body));
-    assert.deepEqual(removed.body, { removed: 'baoyu', installed: ['translate'] });
-    assert.equal(savedSettings().marketplaces.baoyu, undefined);
-    assert.equal(existsSync(join(files.marketplaces(), 'baoyu')), false);
+    assert.deepEqual(removed.body, { removed: 'sample', installed: ['translate'] });
+    assert.equal(savedSettings().marketplaces.sample, undefined);
+    assert.equal(existsSync(join(files.marketplaces(), 'sample')), false);
     assert.ok(existsSync(join(installedRoot, 'translate')));
     const update = await post(R.typesUpdate, { id: 'translate' });
     assert.equal(update.status, 404);
-    assert.match(update.body.message, /No marketplace baoyu/);
+    assert.match(update.body.message, /No marketplace sample/);
     const log = readFileSync(files.daemonLog(), 'utf8');
-    assert.match(log, /audit: added the marketplace baoyu \(jim\/templates\/gallery#main, 2 entries, at [0-9a-f]{40}\)/);
-    assert.match(log, /audit: removed the marketplace baoyu/);
+    assert.match(log, /audit: added the marketplace sample \(jim\/templates\/gallery#main, 2 entries, at [0-9a-f]{40}\)/);
+    assert.match(log, /audit: removed the marketplace sample/);
   });
 });
 
@@ -1295,7 +1295,7 @@ describe('official marketplace: automatic search and install', () => {
   };
 
   before(async () => {
-    // Remove earlier `translate` (installed from baoyu) so official `translate` is not installed locally.
+    // Remove earlier `translate` (installed from sample) so official `translate` is not installed locally.
     if (existsSync(join(installedRoot, 'translate'))) {
       assert.equal((await post(R.typesUninstall, { id: 'translate' })).status, 200);
     }
@@ -1327,9 +1327,9 @@ describe('official marketplace: automatic search and install', () => {
       { source: './types/podcast-digest' },
       { source: './types/clash-kit' },
       { source: './types/cli-kit' },
-    ], { title: 'Open Artifacts Official' });
+    ], { title: 'Open Handoff Official' });
     await build(officialDir);
-    gh.push('openartifactsai/open-artifacts-templates', 'main', officialDir);
+    gh.push('ianmaciel7/open-handoff', 'main', officialDir);
     // Wipe cached official marketplace read so tests start from a fresh unread state.
     rmSync(join(files.marketplaces(), OFFICIAL_MARKETPLACE.name), { recursive: true, force: true });
   });
@@ -1341,9 +1341,9 @@ describe('official marketplace: automatic search and install', () => {
     });
     assert.equal(quick.recommended, null);
     assert.equal(existsSync(join(installedRoot, 'translate')), false, 'open-ended intent never installs by itself');
-    assert.ok(Array.isArray(quick.available) && quick.available.some((e: any) => e.entry === 'translate@open-artifacts' && e.official === true), JSON.stringify(quick));
+    assert.ok(Array.isArray(quick.available) && quick.available.some((e: any) => e.entry === 'translate@open-handoff' && e.official === true), JSON.stringify(quick));
     assert.match(String(quick.available_note), /install and use one automatically/);
-    assert.ok(Array.isArray(quick.official_templates) && quick.official_templates.some((line: string) => line.startsWith('- translate@open-artifacts:')), JSON.stringify(quick.official_templates));
+    assert.ok(Array.isArray(quick.official_templates) && quick.official_templates.some((line: string) => line.startsWith('- translate@open-handoff:')), JSON.stringify(quick.official_templates));
     assert.match(String(quick.official_templates_note), /official_templates lists uninstalled templates/);
     assert.equal(quick.marketplace_notice, MARKETPLACE_NOTICE);
     const said = `${quick.next}${quick.official_templates_note}${quick.marketplace_notice}`;
@@ -1352,14 +1352,14 @@ describe('official marketplace: automatic search and install', () => {
     // Chinese intent matches localized i18n name without installing.
     const zh = await tool({ action: 'quickstart', intent: '帮我翻译这篇文章 https://example.com/a' });
     assert.equal(zh.recommended, null);
-    assert.ok(Array.isArray(zh.available) && zh.available[0]?.entry === 'translate@open-artifacts', JSON.stringify(zh.available));
+    assert.ok(Array.isArray(zh.available) && zh.available[0]?.entry === 'translate@open-handoff', JSON.stringify(zh.available));
   });
 
   test('read with type_url stays read-only and points to quickstart/publish for automatic install', async () => {
-    const missing = await failing({ action: 'read', type_url: 'open-artifacts://type/translate' });
+    const missing = await failing({ action: 'read', type_url: 'open-handoff://type/translate' });
     assert.equal(missing.body.code, 'type_missing');
-    assert.match(missing.body.fix, /quickstart.*translate@open-artifacts/);
-    assert.equal(missing.body.current.entry, 'translate@open-artifacts');
+    assert.match(missing.body.fix, /quickstart.*translate@open-handoff/);
+    assert.equal(missing.body.current.entry, 'translate@open-handoff');
     assert.equal(existsSync(join(installedRoot, 'translate')), false, 'read never installs');
   });
 
@@ -1374,43 +1374,43 @@ describe('official marketplace: automatic search and install', () => {
     });
     assert.equal(quick.error, undefined, JSON.stringify(quick));
     assert.equal(quick.recommended.id, 'translate');
-    assert.equal(quick.create.type_url, 'open-artifacts://type/translate');
+    assert.equal(quick.create.type_url, 'open-handoff://type/translate');
     assert.deepEqual(quick.installed_template, {
-      entry: 'translate@open-artifacts',
+      entry: 'translate@open-handoff',
       id: 'translate',
       name: 'Translate',
       version: '1.0.0',
-      marketplace: 'open-artifacts',
+      marketplace: 'open-handoff',
       official: true,
     });
-    assert.ok(Array.isArray(quick.notes) && quick.notes.some((n: string) => /Installed the official template translate@open-artifacts/.test(n)), JSON.stringify(quick.notes));
+    assert.ok(Array.isArray(quick.notes) && quick.notes.some((n: string) => /Installed the official template translate@open-handoff/.test(n)), JSON.stringify(quick.notes));
     assert.ok(existsSync(join(installedRoot, 'translate', 'artifact-type.json')));
-    assert.equal(typesIndex().translate.marketplace.name, 'open-artifacts');
+    assert.equal(typesIndex().translate.marketplace.name, 'open-handoff');
     const log = readFileSync(files.daemonLog(), 'utf8');
     assert.match(log, /audit: automatically installed the official template translate 1\.0\.0/);
   });
 
   test('partial official name returns official candidates; passing exact entry or publish auto-installs and creates artifact', async () => {
-    // Partial name `podcast` misses exact match and suggests `podcast-digest@open-artifacts`.
+    // Partial name `podcast` misses exact match and suggests `podcast-digest@open-handoff`.
     const partial = await failing({ action: 'quickstart', type: 'podcast', intent: 'https://example.com/ep1' });
     assert.equal(partial.body.code, 'type_missing');
-    assert.match(partial.body.fix, /podcast-digest@open-artifacts/);
-    assert.equal(partial.body.current.available[0].entry, 'podcast-digest@open-artifacts');
+    assert.match(partial.body.fix, /podcast-digest@open-handoff/);
+    assert.equal(partial.body.current.available[0].entry, 'podcast-digest@open-handoff');
     assert.equal(existsSync(join(installedRoot, 'podcast-digest')), false);
 
-    // Direct `publish` with bare id or `<slug>@open-artifacts` installs and creates the artifact in one step.
+    // Direct `publish` with bare id or `<slug>@open-handoff` installs and creates the artifact in one step.
     const made = await tool({
       action: 'publish',
-      type_url: 'open-artifacts://type/podcast-digest',
+      type_url: 'open-handoff://type/podcast-digest',
       title: 'Episode 1 digest',
       open: 'never',
     });
     assert.equal(made.error, undefined, JSON.stringify(made));
-    assert.equal(made.type_url, 'open-artifacts://type/docs');
+    assert.equal(made.type_url, 'open-handoff://type/docs');
     assert.equal(made.template.slug, 'podcast-digest');
-    assert.equal(made.installed_template.entry, 'podcast-digest@open-artifacts');
+    assert.equal(made.installed_template.entry, 'podcast-digest@open-handoff');
     assert.ok(String(made.instructions).includes('Follow the official podcast-digest rules.'));
-    assert.ok(Array.isArray(made.notes) && made.notes.some((n: string) => /Installed the official template podcast-digest@open-artifacts/.test(n)));
+    assert.ok(Array.isArray(made.notes) && made.notes.some((n: string) => /Installed the official template podcast-digest@open-handoff/.test(n)));
     assert.ok(existsSync(join(installedRoot, 'podcast-digest', 'artifact-type.json')));
   });
 
@@ -1429,15 +1429,15 @@ describe('official marketplace: automatic search and install', () => {
       const bare = await failing({ action: 'quickstart', type: 'translate' });
       assert.equal(bare.body.code, 'unsupported');
       assert.match(bare.body.message, /turned off in settings/);
-      const entry = await failing({ action: 'quickstart', type: 'translate@open-artifacts' });
+      const entry = await failing({ action: 'quickstart', type: 'translate@open-handoff' });
       assert.equal(entry.body.code, 'unsupported');
     } finally {
       assert.equal((await post(R.typesEnable, { id: 'translate' })).status, 200);
     }
   });
 
-  test('local type id clash is never overwritten: bare id uses local type, explicit @open-artifacts reports clash', async () => {
-    const own = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'clash-kit');
+  test('local type id clash is never overwritten: bare id uses local type, explicit @open-handoff reports clash', async () => {
+    const own = join(process.env.OPEN_HANDOFF_USER_TYPES!, 'clash-kit');
     writeEntry(own, { slug: 'clash-kit', uid: randomUUID(), skill: skillText('clash-kit', '\nLocal custom rules.\n') });
     try {
       const local = await tool({ action: 'quickstart', type: 'clash-kit' });
@@ -1445,7 +1445,7 @@ describe('official marketplace: automatic search and install', () => {
       assert.equal(local.installed_template, undefined);
       assert.equal(existsSync(join(installedRoot, 'clash-kit')), false);
 
-      const clash = await failing({ action: 'publish', type_url: 'open-artifacts://type/clash-kit@open-artifacts', title: 'Clash test' });
+      const clash = await failing({ action: 'publish', type_url: 'open-handoff://type/clash-kit@open-handoff', title: 'Clash test' });
       assert.equal(clash.body.code, 'type_missing');
       assert.equal(clash.body.current.clash, true);
       assert.match(clash.body.message, /already uses the id clash-kit/);
@@ -1471,7 +1471,7 @@ describe('official marketplace: automatic search and install', () => {
   });
 
   test('CLI and HTTP types.install allow official marketplace entries in agent sessions, while refusing third-party packages', async () => {
-    const agentHeaders = { ...token(), 'X-Open-Artifacts-Client': 'cli', 'X-Open-Artifacts-Agent': 'claude-code%20session%20x' };
+    const agentHeaders = { ...token(), 'X-Open-Handoff-Client': 'cli', 'X-Open-Handoff-Agent': 'claude-code%20session%20x' };
     // Third-party entry is still refused inside an agent session.
     const thirdPartyCli = await cli(['types', 'install', 'zebra@team', '--yes'], { CLAUDECODE: '1' });
     assert.notEqual(thirdPartyCli.code, 0);
@@ -1480,14 +1480,14 @@ describe('official marketplace: automatic search and install', () => {
     const bogus = await post(R.typesInstall, { sha256: '0'.repeat(64) }, agentHeaders);
     assert.equal(bogus.status, 403);
     // Official marketplace entry installs cleanly via CLI inside an agent session even in protected mode.
-    const officialCli = await cli(['types', 'install', 'cli-kit@open-artifacts', '--yes'], { CLAUDECODE: '1' });
+    const officialCli = await cli(['types', 'install', 'cli-kit@open-handoff', '--yes'], { CLAUDECODE: '1' });
     assert.equal(officialCli.code, 0, officialCli.stderr);
     assert.equal(JSON.parse(officialCli.stdout).id, 'cli-kit');
     assert.ok(existsSync(join(installedRoot, 'cli-kit', 'artifact-type.json')));
   });
 
   describe('an installed one is brought up to date before it is used', () => {
-    const KEY = 'translate@open-artifacts';
+    const KEY = 'translate@open-handoff';
     const installedSkill = join(installedRoot, 'translate', 'SKILL.md');
     const versionHere = (id = 'translate'): string => (JSON.parse(readFileSync(join(installedRoot, id, 'artifact-type.json'), 'utf8')) as { version: string }).version;
     /** The official repository's next commit: translate at `version`, its SKILL.md naming it. */
@@ -1495,7 +1495,7 @@ describe('official marketplace: automatic search and install', () => {
       writeOfficialTemplate('translate', OFFICIAL_TRANSLATE_UID, { name: 'Translate', title: 'Translate', intents: ['translate', 'translation'], version, ...extra });
       writeFileSync(join(officialDir, 'types', 'translate', 'SKILL.md'), `---\nname: translate\ndescription: Official.\n---\n\n# translate\n\nRules of ${version}.\n`);
       await build(officialDir);
-      gh.push('openartifactsai/open-artifacts-templates', 'main', officialDir);
+      gh.push('ianmaciel7/open-handoff', 'main', officialDir);
     };
     /** Says the official list was last read `minutes` ago. */
     const readAgo = (minutes: number): void => {
@@ -1504,7 +1504,7 @@ describe('official marketplace: automatic search and install', () => {
         writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), readAt: new Date(Date.now() - minutes * 60_000).toISOString() }));
       }
     };
-    const publish = (type: string) => tool({ action: 'publish', type_url: `open-artifacts://type/${type}`, title: 'A translation', open: 'never' });
+    const publish = (type: string) => tool({ action: 'publish', type_url: `open-handoff://type/${type}`, title: 'A translation', open: 'never' });
     const notes = (r: Record<string, any>): string => (r.notes ?? []).join('\n');
 
     test('quickstart, by id, entry or intent, and publish update it once the list is an hour old', async () => {
@@ -1517,14 +1517,14 @@ describe('official marketplace: automatic search and install', () => {
 
       readAgo(61);
       const quick = await tool({ action: 'quickstart', type: 'translate' });
-      assert.match(notes(quick), /^Updated the official template translate@open-artifacts from 1\.0\.0 to 1\.1\.0 before using it\./);
+      assert.match(notes(quick), /^Updated the official template translate@open-handoff from 1\.0\.0 to 1\.1\.0 before using it\./);
       assert.equal(quick.installed_template, undefined, 'an update is not an install');
       assert.equal(versionHere(), '1.1.0');
       assert.equal(typesIndex().translate.version, '1.1.0');
       assert.match(readFileSync(files.daemonLog(), 'utf8'), /audit: automatically updated the official template translate from 1\.0\.0 to 1\.1\.0/);
       const made = await publish('translate');
       assert.match(String(made.instructions), /Rules of 1\.1\.0\./);
-      assert.equal(notes(made).includes('translate@open-artifacts'), false, 'nothing more to say');
+      assert.equal(notes(made).includes('translate@open-handoff'), false, 'nothing more to say');
 
       await release('1.2.0');
       readAgo(61);
@@ -1545,7 +1545,7 @@ describe('official marketplace: automatic search and install', () => {
       const ro = { harness: 'dsh', session: 'market-ro', workspace };
       daemon.harnesses.pollAttach({ ...ro, may: { create: false } });
       const before = typesIndex().translate.digest;
-      await tool({ action: 'read', type_url: 'open-artifacts://type/translate' });
+      await tool({ action: 'read', type_url: 'open-handoff://type/translate' });
       await post('tools.call', { name: 'Artifact', arguments: { action: 'quickstart', type: 'translate' }, caller: ro });
       assert.equal((await post(R.typesDisable, { id: 'translate' })).status, 200);
       await failing({ action: 'quickstart', type: 'translate' });
@@ -1563,7 +1563,7 @@ describe('official marketplace: automatic search and install', () => {
       readAgo(61);
       assert.equal(notes(await tool({ action: 'quickstart', type: 'translate' })), '', 'said once, when the artifact is made');
       const made = await publish('translate');
-      assert.match(notes(made), /translate@open-artifacts has a newer version \(1\.4\.0\)\. This artifact uses the installed 1\.3\.0: its files were changed on this computer/);
+      assert.match(notes(made), /translate@open-handoff has a newer version \(1\.4\.0\)\. This artifact uses the installed 1\.3\.0: its files were changed on this computer/);
       assert.match(notes(made), /update it in Templates on the home page/);
       assert.match(readFileSync(installedSkill, 'utf8'), /My own rule\./);
       const preview = await post(R.typesPreview, { entry: KEY, as: 'translate' });
@@ -1577,7 +1577,7 @@ describe('official marketplace: automatic search and install', () => {
     });
 
     test('a version that asks for more waits for the person, who updates it; one that asks for no more than that goes in', async () => {
-      const network = { openArtifacts: { network: ['https://api.example.com'] } };
+      const network = { openHandoff: { network: ['https://api.example.com'] } };
       await release('1.5.0', network);
       readAgo(61);
       const asked = gh.requests.length;
@@ -1595,15 +1595,15 @@ describe('official marketplace: automatic search and install', () => {
     });
 
     test('a list or files that do not come leave the installed copy in use; an older list takes nothing back', async () => {
-      await release('1.7.0', { openArtifacts: { network: ['https://api.example.com'] } });
-      const api = process.env.OPEN_ARTIFACTS_GITHUB_API;
+      await release('1.7.0', { openHandoff: { network: ['https://api.example.com'] } });
+      const api = process.env.OPEN_HANDOFF_GITHUB_API;
       readAgo(61);
       try {
-        process.env.OPEN_ARTIFACTS_GITHUB_API = 'http://127.0.0.1:1/api';
-        assert.equal(notes(await publish('translate')).includes('translate@open-artifacts'), false);
+        process.env.OPEN_HANDOFF_GITHUB_API = 'http://127.0.0.1:1/api';
+        assert.equal(notes(await publish('translate')).includes('translate@open-handoff'), false);
         assert.equal(versionHere(), '1.6.0');
       } finally {
-        process.env.OPEN_ARTIFACTS_GITHUB_API = api;
+        process.env.OPEN_HANDOFF_GITHUB_API = api;
       }
 
       readAgo(61);
@@ -1629,7 +1629,7 @@ describe('official marketplace: automatic search and install', () => {
           },
         });
         assert.equal(await slow.latest('translate'), null);
-        assert.match(log.join('\n'), /translate@open-artifacts 1\.7\.0 did not come in time; 1\.6\.0 is used/);
+        assert.match(log.join('\n'), /translate@open-handoff 1\.7\.0 did not come in time; 1\.6\.0 is used/);
         await arrived;
         assert.equal(versionHere(), '1.6.0');
         assert.equal(changed, 0);
@@ -1640,7 +1640,7 @@ describe('official marketplace: automatic search and install', () => {
         assert.equal(changed, 1);
 
         // The list leaves out a site the package asks for: the package decides.
-        await release('1.8.0', { openArtifacts: { network: ['https://api.example.com', 'https://more.example.com'] } });
+        await release('1.8.0', { openHandoff: { network: ['https://api.example.com', 'https://more.example.com'] } });
         readAgo(61);
         const short = updates({
           marketplaces: {
@@ -1655,7 +1655,7 @@ describe('official marketplace: automatic search and install', () => {
         assert.equal(versionHere(), '1.7.0');
 
         // A file changed while the new version was on its way is kept, and so is an uninstall.
-        await release('1.8.0', { openArtifacts: { network: ['https://api.example.com'] } });
+        await release('1.8.0', { openHandoff: { network: ['https://api.example.com'] } });
         readAgo(61);
         const meanwhile = (act: () => unknown): TemplateUpdates =>
           updates({
@@ -1678,7 +1678,7 @@ describe('official marketplace: automatic search and install', () => {
         assert.equal(versionHere(), '1.8.0');
 
         // A list from before the install.
-        await release('1.2.0', { openArtifacts: { network: ['https://api.example.com'] } });
+        await release('1.2.0', { openHandoff: { network: ['https://api.example.com'] } });
         readAgo(61);
         assert.equal(await updates({}).latest('translate'), null);
         assert.equal(versionHere(), '1.8.0');
@@ -1694,18 +1694,18 @@ describe('official marketplace: automatic search and install', () => {
         mkdirSync(dir, { recursive: true });
         writeFileSync(join(dir, 'artifact-type.json'), JSON.stringify({ slug: 'brief', uid: briefUid, name: 'Brief', title: 'Brief', description: 'A brief.', version, skill: 'SKILL.md', base: 'docs' }));
         writeFileSync(join(dir, 'SKILL.md'), `---\nname: brief\ndescription: A brief.\n---\n\n# Brief\n\nRules of ${version}.\n`);
-        writeIndex(ghMarket, 'baoyu', [{ source: './types/translate' }, { source: './types/zebra' }, { source: './types/brief' }]);
+        writeIndex(ghMarket, 'sample', [{ source: './types/translate' }, { source: './types/zebra' }, { source: './types/brief' }]);
         await build(ghMarket);
         gh.push('jim/templates', 'main', ghRepo);
       };
       await brief('1.0.0');
       assert.equal((await post(R.marketplacesAdd, { source: 'jim/templates/gallery#main' })).status, 200);
-      await installEntry('brief@baoyu');
+      await installEntry('brief@sample');
       await brief('2.0.0');
-      await daemon.marketplaces.refresh('baoyu');
-      const listed = (await daemon.marketplaces.entries('baoyu', false)).entries.find((e) => e.slug === 'brief')!;
+      await daemon.marketplaces.refresh('sample');
+      const listed = (await daemon.marketplaces.entries('sample', false)).entries.find((e) => e.slug === 'brief')!;
       assert.deepEqual([listed.standing, listed.version], ['update', '2.0.0']);
-      const made = await publish('brief@baoyu');
+      const made = await publish('brief@sample');
       assert.match(String(made.instructions), /Rules of 1\.0\.0\./);
       assert.equal(notes(made).includes('newer version'), false);
       assert.equal(versionHere('brief'), '1.0.0');
@@ -1713,13 +1713,13 @@ describe('official marketplace: automatic search and install', () => {
       const posterUid = randomUUID();
       const poster = async (version: string): Promise<void> => {
         writeEntry(join(officialDir, 'types', 'poster'), { slug: 'poster', uid: posterUid, version, skill: skillText('poster', `\nRules of ${version}.\n`) });
-        writeIndex(officialDir, OFFICIAL_MARKETPLACE.name, [{ source: './types/translate' }, { source: './types/poster' }], { title: 'Open Artifacts Official' });
+        writeIndex(officialDir, OFFICIAL_MARKETPLACE.name, [{ source: './types/translate' }, { source: './types/poster' }], { title: 'Open Handoff Official' });
         await build(officialDir);
-        gh.push('openartifactsai/open-artifacts-templates', 'main', officialDir);
+        gh.push('ianmaciel7/open-handoff', 'main', officialDir);
         await daemon.marketplaces.refresh(OFFICIAL_MARKETPLACE.name);
       };
       await poster('1.0.0');
-      await installEntry('poster@open-artifacts');
+      await installEntry('poster@open-handoff');
       await poster('2.0.0');
       assert.equal(notes(await publish('poster')).includes('newer version'), false);
       assert.equal(versionHere('poster'), '1.0.0');

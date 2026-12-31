@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/labels.ts';
-import type { FilmShapeId } from '@openartifactsai/motion-core';
-import { joinWithAnd } from '@openartifactsai/motion-core';
+import type { FilmShapeId } from '@openhandoff/motion-core';
+import { joinWithAnd } from '@openhandoff/motion-core';
 
 export const ORIGINAL = uiText('Original');
 export const versionNumber = (n: number): string => uiText('Variant {0}', n);

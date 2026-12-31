@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { ArrowLeft, Info, X } from 'lucide-react';
-import { IconButton } from '@openartifactsai/ui';
-import type { ConnectionFix, Dataset, DatasetRun, FileSource } from '@openartifactsai/data-core';
+import { IconButton } from '@openhandoff/ui';
+import type { ConnectionFix, Dataset, DatasetRun, FileSource } from '@openhandoff/data-core';
 import { maybeDataEngine } from '../data/engine.ts';
 import { IDLE_DATASET_RUN } from '../data/query-store.ts';
 import { partitionUsedDatasets } from '../data/status.ts';

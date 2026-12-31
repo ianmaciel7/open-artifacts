@@ -3,7 +3,7 @@
  * font files, the one its type styles mostly use as the main file.
  */
 
-import { DS_DIR, LIMITS, weightSpan, type DeckFace, type DeckFaceFile } from '@openartifactsai/slides-core';
+import { DS_DIR, LIMITS, weightSpan, type DeckFace, type DeckFaceFile } from '@openhandoff/slides-core';
 import type { LookFamily, SystemFontFile } from './system.ts';
 
 const isVariable = (file: SystemFontFile): boolean => {

@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ArtifactError, type FilesChangedEvent, type PublishBatch, type PublishResult } from '@openartifactsai/runtime';
+import { ArtifactError, type FilesChangedEvent, type PublishBatch, type PublishResult } from '@openhandoff/runtime';
 import { createProjectSync, readProject, type ProjectSaveState } from '../src/project-sync.ts';
 
 function pending<T>() {

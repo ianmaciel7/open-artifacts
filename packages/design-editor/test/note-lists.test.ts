@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas } from '@openartifactsai/design-core';
+import { emptyCanvas } from '@openhandoff/design-core';
 import { changeLabels, findMatches } from '../src/lib/find.ts';
 import { escapeSkippedNumbers, visibleNoteNumbers } from '../src/lib/note-lists.ts';
 import { markdownBlocks } from '../src/lib/notes.ts';

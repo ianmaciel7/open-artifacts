@@ -1,13 +1,13 @@
 /**
  * The default design system new designs and decks start from on this computer: the one a library folder names
- * (`folders.ts`, inherited by the folders in it), else the person's own, kept in `<open-artifacts home>/design-systems.json`
+ * (`folders.ts`, inherited by the folders in it), else the person's own, kept in `<open-handoff home>/design-systems.json`
  * (`{ version: 1, default }`). The local library has no site, so there is no third level.
  *
  * Only the choice is kept: whether it still applies (a design system, outside the trash) is read each time, so a
  * system that went to the trash stops being the default and is the default again if it is put back.
  */
 
-import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, type ArtifactRecord, type DesignSystemDefault } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, type ArtifactRecord, type DesignSystemDefault } from '@openhandoff/protocol';
 import type { FolderStore } from './folders.ts';
 import { files, readJson, writeJson } from './paths.ts';
 import type { ArtifactStore } from './store.ts';

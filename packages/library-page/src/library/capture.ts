@@ -50,7 +50,7 @@ const whole = (shown: string): CaptureRecipe => ({ width: 1280, height: 800, fin
 const RECIPES: Record<string, CaptureRecipe> = {
   design: { width: 1280, height: 800, find: DESIGN_COVER },
   motion: { width: 1280, height: 800, find: MOTION_STAGE },
-  slides: { width: 1280, height: 800, find: `document.querySelector('[data-open-artifacts-stage] .shadow-slide')` },
+  slides: { width: 1280, height: 800, find: `document.querySelector('[data-open-handoff-stage] .shadow-slide')` },
   // The open tab's text, or something in it that is not text (the editor's own `<img>` around a cursor aside).
   docs: whole(`(() => {
     const text = document.querySelector('.doc-text');
@@ -64,7 +64,7 @@ const RECIPES: Record<string, CaptureRecipe> = {
   })()`),
   'design-system': whole(`!!document.querySelector('[data-system-main]') && !document.querySelector('[data-system-welcome]')`),
   // The page itself is on another origin: what can be seen from here is that its shell has shown it.
-  page: whole(`document.documentElement.dataset.openArtifactsShell === 'revealed'`),
+  page: whole(`document.documentElement.dataset.openHandoffShell === 'revealed'`),
 };
 
 /** The thumbnail recipe of a type; the whole page at 1280×800 for one without its own. */

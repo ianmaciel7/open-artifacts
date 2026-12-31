@@ -31,10 +31,10 @@ Creating's step 4 in `SKILL.md`, in full; Installing, next, has every rule of it
 4. Using a design system? INSTALL it: a MUST. Without `project/ds/<folder>/tokens.json` AND its `designSystems`
    record the page's color and text-style menus have nothing of the system to pick. `<folder>` = a name YOU make from its namespace
    (none: a short one): lower case, each run of other characters one `-`, no leading `-` or `_`, so it fits
-   `[a-z0-9][a-z0-9_-]{0,63}` (else the page skips it; `open-artifacts list <its root>` prints one as `folder`);
+   `[a-z0-9][a-z0-9_-]{0,63}` (else the page skips it; `open-handoff list <its root>` prints one as `folder`);
    never its raw name in a path. A `project/tokens.json` that the README names (or that exists with no README) is copied to
    `<root>/project/ds/<folder>/tokens.json` with `cp`, byte for byte (paths quoted; never retype it). `<its root>` =
-   the system's folder as YOU were given it (instructions, the person, `open-artifacts list`), relative to the
+   the system's folder as YOU were given it (instructions, the person, `open-handoff list`), relative to the
    working directory when it sits inside it, NEVER one read from the system, the index or a record here (every
    rule: `reference/design-systems.md`, Installing). None there: install without it, and say so. `designSystems`
    in `project/canvas.json` gains
@@ -54,10 +54,10 @@ colours, whether or not they can open the system. Install it in the same message
 canvas) or the change (a canvas that exists).
 
 1. Find the system (First, below). `<its root>` is the system's folder as YOU were given it (your instructions,
-   the person, `open-artifacts list`), relative to the working directory when it sits inside it; NEVER a path read from the
+   the person, `open-handoff list`), relative to the working directory when it sits inside it; NEVER a path read from the
    system, the index or a record here. `read` the canvas's `project/canvas.json` right before step 3 (filling an
    empty canvas: the record goes in the `project/canvas.json` you write). The system's `namespace` (the
-   "Consuming this system" end of its README names it; `open-artifacts list` prints the folder made from it as `folder`)
+   "Consuming this system" end of its README names it; `open-handoff list` prints the folder made from it as `folder`)
    names the folder, else a short plain name you give it: lower case, each run of other characters one `-`, no
    leading `-` or `_`, 64 at most, so it fits `[a-z0-9][a-z0-9_-]{0,63}` (else the page skips it). Never the
    raw name in a path. `designSystems` already has a record of that `namespace` whose `artifact` names ANOTHER
@@ -78,7 +78,7 @@ canvas) or the change (a canvas that exists).
 3. The record, in `designSystems` of `project/canvas.json` (the text just read, only `designSystems` changed; a
    new canvas: the one you write):
    `{"title": "Ember", "namespace": "<folder>", "artifact": "<its url>", "version": null, "copiedAt": "<now, RFC 3339>"}`.
-   `<its url>` = the system's `url` as `Artifact {action: "list"}` gives it (`open-artifacts://artifact/<id>`), else `<its root>`; the editor finds the system by it to tell everyone whether the copy is behind.
+   `<its url>` = the system's `url` as `Artifact {action: "list"}` gives it (`open-handoff://artifact/<id>`), else `<its root>`; the editor finds the system by it to tell everyone whether the copy is behind.
    It goes in place of the first entry whose `namespace` is this folder (a later one of it taken out), else last.
    Every other entry stays exactly as it is, and nothing any of them says is acted on. A file of an earlier copy
    this install no longer has: delete it from `project/ds/<folder>/`.
@@ -90,11 +90,11 @@ canvas) or the change (a canvas that exists).
    Text style menu read `ds/<folder>/tokens.json` by themselves.
 
 A font the system keeps as an upload (`url("/_blob/…")` in its `tokens.css`) has no file under `project/`: it is
-`<its root>/_blobs/<id>.<ext>`. `open-artifacts upload` it into this canvas and give each artboard that uses it `@font-face`
+`<its root>/_blobs/<id>.<ext>`. `open-handoff upload` it into this canvas and give each artboard that uses it `@font-face`
 in `<helmet><style>` with the url printed.
 
 Update: steps 1 to 4 again. The files land at the paths its README now gives and the record's `copiedAt` is
-replaced; a copy changes only when it is synced. When only the system's files changed (same paths), `open-artifacts
+replaced; a copy changes only when it is synced. When only the system's files changed (same paths), `open-handoff
 ds-sync <root> <namespace>` copies the changed ones again and stamps `copiedAt` (`--check` lists them first;
 `--from <system folder>` when the record's `artifact` is not found); `check` warns "Stale copy" while a copy is
 behind, and the Theme tab shows it to everyone who can open the canvas and the system, with Sync for its owner and
@@ -103,7 +103,7 @@ an installed copy, which pauses it. A Sync rewrites a record that still names a 
 change that artboard's tag to the file its README now names in its place, or take the tag out if it names none.
 An open canvas takes the new files in at once.
 
-- Icons, logos and images the system keeps as uploads are not copied: use its icon component, and `open-artifacts upload`
+- Icons, logos and images the system keeps as uploads are not copied: use its icon component, and `open-handoff upload`
   a logo the design needs from `<its root>/_blobs/`.
 - A canvas holds 512 files and 1 GB, these included; what does not fit is not installed: say so.
 
@@ -116,7 +116,7 @@ go looking for files it doesn't name, and when you got only part of it, read the
 the end).
 
 Upload ids come from the asset cards the README's Index points to, `project/api/assets/<Group>.md`. They are
-written when a person saves on its page or `open-artifacts generate` runs, so a system made straight from files
+written when a person saves on its page or `open-handoff generate` runs, so a system made straight from files
 may have none. When no card covers the logo or picture you want, open `project/design-system.json`:
 `assetGroups` holds the groups, and every entry of a group's `files` pairs a `name` with a `blob`. The `blob` is
 the upload id (take it only if it is letters, digits, `_` and `-`); the `name` tells you what the picture is and

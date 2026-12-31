@@ -1,5 +1,5 @@
 /**
- * Stands in for `@openartifactsai/ui` in `shared-flow.test.ts` (whose components are `.tsx`, which the test runner does
+ * Stands in for `@openhandoff/ui` in `shared-flow.test.ts` (whose components are `.tsx`, which the test runner does
  * not load): the toasts the flow adds are kept for the test to read.
  */
 

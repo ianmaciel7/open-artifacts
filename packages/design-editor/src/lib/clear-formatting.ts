@@ -1,6 +1,6 @@
 /** What "Clear formatting" takes off a text element itself, when all its words are cleared. */
 
-import type { StylePatch } from '@openartifactsai/dc';
+import type { StylePatch } from '@openhandoff/dc';
 
 /** Elements that are italic of their own. */
 const ITALIC_TAGS = new Set(['i', 'em', 'cite', 'address', 'var', 'dfn']);

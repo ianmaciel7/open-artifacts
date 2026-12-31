@@ -3,7 +3,7 @@
  * `live=<width>x<height>` once a person set the size. The link itself stays an ordinary link, so files, exports and
  * agents read a paragraph with a link in it.
  */
-import { ARTIFACT_ID, artifactUrl, isLoopbackHost } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, artifactUrl, isLoopbackHost } from '@openhandoff/protocol';
 
 /** Width and height in px; 0 leaves that side to the page. */
 export type LiveSize = readonly [width: number, height: number];
@@ -39,11 +39,11 @@ function pageId(path: string, origin: string | undefined): string | undefined {
   }
 }
 
-/** The artifact a link names, or null. `origin`: where artifacts' pages are for this page; without it only `open-artifacts:` addresses count. */
+/** The artifact a link names, or null. `origin`: where artifacts' pages are for this page; without it only `open-handoff:` addresses count. */
 export function artifactLink(href: unknown, origin?: string): ArtifactLink | null {
   if (typeof href !== 'string' || href.length > LONGEST || /[\s\\\p{Cc}]/u.test(href)) return null;
   const { path, query, hash } = parts(href);
-  const id = /^open-artifacts?:\/\/artifact\/([^/]+)$/.exec(path)?.[1] ?? pageId(path, origin);
+  const id = /^open-handoff:\/\/artifact\/([^/]+)$/.exec(path)?.[1] ?? pageId(path, origin);
   if (!id || !ARTIFACT_ID.test(id) || (hash && !PLACE.test(hash))) return null;
   const live = query.find(part => LIVE.test(part));
   const [, width, height] = (live && SIZE.exec(live)) || [];
@@ -66,7 +66,7 @@ export function sameButForSize(a: string, b: string): boolean {
   return a === b || sized(a) === sized(b);
 }
 
-/** An `open-artifacts:` link as a file outside the page writes it: the artifact's address and place, nothing about how it shows. */
+/** An `open-handoff:` link as a file outside the page writes it: the artifact's address and place, nothing about how it shows. */
 export function artifactHref(href: string): string | undefined {
   const link = artifactLink(href);
   return link ? artifactUrl(link.id) + link.hash : undefined;

@@ -1,5 +1,5 @@
 /** A tab's chip is its link: a click goes to the tab, reading or editing, as Alt-Enter does on a selected one. */
-import { tabOfRef } from '@openartifactsai/docs-core';
+import { tabOfRef } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import { getDocs } from '../app/store.ts';

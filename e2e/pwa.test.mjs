@@ -3,9 +3,9 @@
 //
 //  (a) Local daemon (`http://127.0.0.1:<port>`): valid `/manifest.webmanifest` via CDP `Page.getAppManifest` and
 //      `Page.getInstallabilityErrors`, 192/512/maskable/apple-touch PNG icons load cleanly, `/sw.js` activates with
-//      root scope, Cache Storage keeps only `/_open-artifacts/{home,shell}/assets/*` and built-in icons (never `/api/*`
+//      root scope, Cache Storage keeps only `/_open-handoff/{home,shell}/assets/*` and built-in icons (never `/api/*`
 //      or HTML documents), and a daemon that stopped while the browser stays online renders `#oa-offline`, which says
-//      that Open Artifacts is not running and opens the Library by itself once the daemon answers again.
+//      that Open Handoff is not running and opens the Library by itself once the daemon answers again.
 //  (b) Self-hosted Node site (`http://localhost:<port>`): site name in `/manifest.webmanifest`, installable with zero
 //      installability errors, regular Shell `/a/<id>` links `/manifest.webmanifest` and caches Shell assets, a site that
 //      is away and a browser without a network each show `#oa-offline` in their own words and recover, a WebKit browser
@@ -97,12 +97,12 @@ async function startToggleProxy(targetUrl) {
   };
 }
 
-/** Starts a local daemon in an isolated OPEN_ARTIFACTS_HOME and returns its URL and stop handle. */
+/** Starts a local daemon in an isolated OPEN_HANDOFF_HOME and returns its URL and stop handle. */
 async function startLocalDaemon(dir) {
   const home = path.join(dir, 'oa-home');
   fs.mkdirSync(home, { recursive: true });
-  const env = { ...process.env, OPEN_ARTIFACTS_HOME: home };
-  const cli = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+  const env = { ...process.env, OPEN_HANDOFF_HOME: home };
+  const cli = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
   const child = spawn(process.execPath, [cli, 'daemon', 'run', '--port', '0'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   child.stdout.on('data', c => (log += c));
@@ -172,7 +172,7 @@ async function startSite(dir) {
     const write = init.method && init.method !== 'GET';
     return fetch(`${app}${route}`, { ...init, redirect: 'manual', headers: { ...(cookies ? { cookie: cookies } : {}), ...(write ? { origin: app } : {}), ...(init.headers ?? {}) } });
   };
-  const me = await as(ANN, '/api/open-artifacts.auth.me');
+  const me = await as(ANN, '/api/open-handoff.auth.me');
   assert.equal(me.status, 200);
   const session = (me.headers.getSetCookie?.() ?? []).map(line => line.split(';')[0]).find(pair => pair.startsWith('oa_session='));
   if (session) sessions[ANN] = session;
@@ -237,7 +237,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     ctx.daemonProxy = await startToggleProxy(ctx.daemon.url);
     ctx.site = await startSite(ctx.dir);
     const zip = await designWithPhoneZip(ctx.dir);
-    const imported = await ctx.site.as(ANN, '/api/open-artifacts.artifacts.import', {
+    const imported = await ctx.site.as(ANN, '/api/open-handoff.artifacts.import', {
       method: 'POST',
       headers: { 'content-type': 'application/zip' },
       body: zip,
@@ -259,7 +259,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     ctx.browserLocal = await launch({ width: 1100, height: 760 });
     const origin = ctx.daemonProxy.url;
     const page = await ctx.browserLocal.load(`${origin}/`, {
-      ready: "Boolean(document.querySelector('[data-testid=open-artifacts-page]'))",
+      ready: "Boolean(document.querySelector('[data-testid=open-handoff-page]'))",
       timeout: 30000,
     });
 
@@ -268,7 +268,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     assert.equal(appManifest.url, `${origin}/manifest.webmanifest`);
     assert.deepEqual(appManifest.errors ?? [], []);
     const parsed = JSON.parse(appManifest.data);
-    assert.equal(parsed.name, 'Open Artifacts');
+    assert.equal(parsed.name, 'Open Handoff');
     assert.equal(parsed.display, 'standalone');
     assert.equal(parsed.start_url, '/');
     const install = await page.cdp('Page.getInstallabilityErrors', {});
@@ -283,7 +283,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     assert.deepEqual(meta, {
       light: '#f2f2f0',
       dark: '#1a1a19',
-      touch: '/_open-artifacts/shell/pwa/apple-touch-icon.png',
+      touch: '/_open-handoff/shell/pwa/apple-touch-icon.png',
     });
     for (const icon of parsed.icons) {
       const res = await fetch(new URL(icon.src, origin));
@@ -300,17 +300,17 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     await page.evaluate('window.__oaBeforeReload = 1');
     await page.cdp('Page.reload', {});
     assert.ok(
-      await page.waitFor("!window.__oaBeforeReload && Boolean(navigator.serviceWorker.controller && document.querySelector('[data-testid=open-artifacts-page]'))", 20000),
+      await page.waitFor("!window.__oaBeforeReload && Boolean(navigator.serviceWorker.controller && document.querySelector('[data-testid=open-handoff-page]'))", 20000),
       'local Library did not finish reloading under Service Worker control',
     );
     await snap(page, 'pwa-local-online.png');
 
     // Only hashed home/shell assets and PWA icons enter Cache Storage; API and HTML stay out.
     const buckets = await cachedPaths(page);
-    const cacheNames = Object.keys(buckets).filter(k => k.startsWith('open-artifacts-static-'));
+    const cacheNames = Object.keys(buckets).filter(k => k.startsWith('open-handoff-static-'));
     assert.equal(cacheNames.length, 1, `expected one versioned static cache: ${JSON.stringify(buckets)}`);
     const paths = buckets[cacheNames[0]];
-    assert.ok(paths.some(p => p.startsWith('/_open-artifacts/home/assets/')), `expected home assets cached: ${JSON.stringify(paths)}`);
+    assert.ok(paths.some(p => p.startsWith('/_open-handoff/home/assets/')), `expected home assets cached: ${JSON.stringify(paths)}`);
     assert.equal(paths.some(p => p === '/' || p.startsWith('/api/') || p.startsWith('/a/')), false, `dynamic paths must not be cached: ${JSON.stringify(paths)}`);
 
     // The daemon stops (it does by itself when idle) while the browser stays online, so no `online` event ever comes:
@@ -319,7 +319,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     await page.cdp('Page.reload', {});
     assert.ok(await page.waitFor(OFFLINE_PAGE, 15000), 'the fallback page #oa-offline did not render for the local Library');
     assert.equal(await page.evaluate('navigator.onLine'), true);
-    assert.equal(await heading(page), 'Open Artifacts isn’t running');
+    assert.equal(await heading(page), 'Open Handoff isn’t running');
     await snap(page, 'pwa-local-offline.png');
     await page.evaluate('window.__oaSameDocument = 1');
     await sleep(4000);
@@ -327,7 +327,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
 
     ctx.daemonProxy.setOffline(false);
     assert.ok(
-      await page.waitFor("Boolean(document.querySelector('[data-testid=open-artifacts-page]'))", 20000),
+      await page.waitFor("Boolean(document.querySelector('[data-testid=open-handoff-page]'))", 20000),
       'the local Library did not open by itself once the daemon answered again',
     );
     await page.close();
@@ -343,7 +343,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
 
     // 1. Hosted site Library `/`: site name in manifest, zero installability errors, SW active.
     const home = await ctx.browserSite.load(`${ctx.site.app}/`, {
-      ready: "Boolean(document.querySelector('[data-site-library] [data-testid=open-artifacts-page]'))",
+      ready: "Boolean(document.querySelector('[data-site-library] [data-testid=open-handoff-page]'))",
       timeout: 30000,
     });
     const appManifest = await home.cdp('Page.getAppManifest', {});
@@ -364,9 +364,9 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     const manifests = await shell.evaluate(`Array.from(document.querySelectorAll('link[rel="manifest"]')).map(l => l.getAttribute('href'))`);
     assert.deepEqual(manifests, ['/manifest.webmanifest']);
     const buckets = await cachedPaths(shell);
-    const cacheName = Object.keys(buckets).find(k => k.startsWith('open-artifacts-static-'));
+    const cacheName = Object.keys(buckets).find(k => k.startsWith('open-handoff-static-'));
     assert.ok(cacheName, `expected static cache: ${JSON.stringify(buckets)}`);
-    assert.ok(buckets[cacheName].some(p => p.startsWith('/_open-artifacts/shell/assets/')), `expected shell assets cached: ${JSON.stringify(buckets[cacheName])}`);
+    assert.ok(buckets[cacheName].some(p => p.startsWith('/_open-handoff/shell/assets/')), `expected shell assets cached: ${JSON.stringify(buckets[cacheName])}`);
     assert.equal(buckets[cacheName].some(p => p.startsWith('/a/') || p.startsWith('/api/') || p.startsWith('/auth/')), false);
     await snap(shell, 'pwa-site-shell.png');
 
@@ -411,7 +411,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     assert.deepEqual(await manifests(shell), []);
     assert.equal(await shell.evaluate(`document.querySelectorAll('link[rel="apple-touch-icon"]').length`), 1);
     await shell.close();
-    const home = await ctx.browserSite.load(`${ctx.site.app}/`, { ready: "Boolean(document.querySelector('[data-site-library] [data-testid=open-artifacts-page]'))", timeout: 30000, beforeLoad });
+    const home = await ctx.browserSite.load(`${ctx.site.app}/`, { ready: "Boolean(document.querySelector('[data-site-library] [data-testid=open-handoff-page]'))", timeout: 30000, beforeLoad });
     assert.deepEqual(await manifests(home), ['/manifest.webmanifest']);
     await home.close();
   });
@@ -421,7 +421,7 @@ describe('PWA installability, caching and offline fallback', { skip: skip() }, (
     const root = path.join(ctx.dir, 'standalone');
     fs.mkdirSync(home, { recursive: true });
     fs.cpSync(DESIGN_FIXTURE, root, { recursive: true });
-    const types = cli(DESIGN_TYPE, { OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(home, 'state'), HOME: home, OPEN_ARTIFACTS_USER: 'E2E' });
+    const types = cli(DESIGN_TYPE, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state'), HOME: home, OPEN_HANDOFF_USER: 'E2E' });
     try {
       const { url } = await types.json(['open', root, '--type', 'design', '--json']);
       const html = await (await fetch(url)).text();

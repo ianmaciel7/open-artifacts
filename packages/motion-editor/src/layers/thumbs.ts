@@ -6,8 +6,8 @@
  */
 
 import { create } from 'zustand';
-import { RETOUCH_ID_PATTERN, playSeconds, type PlaySeconds } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { RETOUCH_ID_PATTERN, playSeconds, type PlaySeconds } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { filmEngine } from '../engine/engine-context.ts';
 import { rasterHost } from '../engine/snapshot-pixels.ts';
 import { useFilm } from '../stores/film.ts';

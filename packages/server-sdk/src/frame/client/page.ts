@@ -16,7 +16,7 @@
  * one classic script: esbuild bundles the files, or from source the server joins them (`clientScriptFromSource`).
  */
 
-import { closesSomething } from '@openartifactsai/runtime/unused-keys';
+import { closesSomething } from '@openhandoff/runtime/unused-keys';
 import { typesLetter } from './letter-key.ts';
 import { arriveAt, followFragment } from './page/arrival.ts';
 import { passUnusedInput } from './page/card-input.ts';
@@ -46,12 +46,12 @@ import { readAgainOnceShown } from './page/voice-over.ts';
 (() => {
   'use strict';
   const w = window as Window & {
-    __openArtifactsPage?: true;
+    __openHandoffPage?: true;
     /** What init said, kept by the runtime for when init came before this script started. */
-    __openArtifactsShellInit?: Record<string, unknown>;
+    __openHandoffShellInit?: Record<string, unknown>;
   };
-  if (w.__openArtifactsPage) return;
-  w.__openArtifactsPage = true;
+  if (w.__openHandoffPage) return;
+  w.__openHandoffPage = true;
   listenToShell();
   shownInside();
   stopObserversOnLeave();
@@ -97,8 +97,8 @@ import { readAgainOnceShown } from './page/voice-over.ts';
     shift?: true;
     checked?: boolean;
   }
-  const RELOAD_KEY = 'open-artifacts:reload';
-  const INPUT_KEY = 'open-artifacts:reload-input';
+  const RELOAD_KEY = 'open-handoff:reload';
+  const INPUT_KEY = 'open-handoff:reload-input';
   const RELOAD_FRESH_MS = 10_000;
   const MAX_BOXES = 32;
   const MAX_UP = 64;
@@ -697,7 +697,7 @@ import { readAgainOnceShown } from './page/voice-over.ts';
 
   if (framed && !nested) {
     followFragment();
-    fromShell.set('__open_artifacts_comments', (m) => {
+    fromShell.set('__open_handoff_comments', (m) => {
       if (m.op === 'mode') setCommenting(m.on === true);
     });
     followLinks();
@@ -1040,7 +1040,7 @@ import { readAgainOnceShown } from './page/voice-over.ts';
     if (init.asked !== undefined) fromShell.get('__frame_asked')?.({ id: init.asked });
   }
   if (framed && !nested) watchPlayback();
-  takeInit(w.__openArtifactsShellInit);
+  takeInit(w.__openHandoffShellInit);
   fromShell.set('__frame_init', (m) => takeInit(m.__frame_init));
   fromShell.set('__frame_host_keys', (m) => takeHostKeys(m.__frame_host_keys));
   fromShell.set('__frame_host_visible', (m) => {
@@ -1165,20 +1165,20 @@ import { readAgainOnceShown } from './page/voice-over.ts';
 
   // ---- the print, review and translation modules ---------------------------------------------------------------------
 
-  const print = onDemand('__openArtifactsPrint', '/_runtime/open-artifacts-print.js', false, framed && !nested ? followPrints() : {});
+  const print = onDemand('__openHandoffPrint', '/_runtime/open-handoff-print.js', false, framed && !nested ? followPrints() : {});
   // Print, the shell's own or one the page declared among its formats: either way the page is laid out as on paper.
   fromShell.set('__frame_chrome_cmd', (m) => {
     if (m.cmd === 'export' && m.format === 'print' && typeof m.request === 'string') print(m);
   });
   fromShell.set('__frame_print_done', (m) => print(m));
-  const markdown = onDemand('__openArtifactsMarkdown', '/_runtime/open-artifacts-markdown.js');
+  const markdown = onDemand('__openHandoffMarkdown', '/_runtime/open-handoff-markdown.js');
   fromShell.set('__frame_markdown_ask', (m) => markdown({ request: m.request, isSecret }));
 
-  const review = onDemand('__openArtifactsReview', '/_runtime/open-artifacts-review.js', true);
+  const review = onDemand('__openHandoffReview', '/_runtime/open-handoff-review.js', true);
   fromShell.set('__fr_cmd', (m) => {
     if (isRecord(m.__fr_cmd)) review(m.__fr_cmd);
   });
-  const translation = onDemand('__openArtifactsTranslate', '/_runtime/open-artifacts-translate.js');
+  const translation = onDemand('__openHandoffTranslate', '/_runtime/open-handoff-translate.js');
   fromShell.set('__ft_cmd', (m) => {
     if (isRecord(m.__ft_cmd)) translation(m.__ft_cmd);
   });
@@ -1206,7 +1206,7 @@ import { readAgainOnceShown } from './page/voice-over.ts';
     readAgainOnceShown();
     keepEarlyErrors();
     loadLostFilesAgain();
-    followChanges(w.__openArtifactsShellInit?.asked);
+    followChanges(w.__openHandoffShellInit?.asked);
     tellWhenDrawn();
   }
 })();

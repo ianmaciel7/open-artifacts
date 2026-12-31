@@ -1,4 +1,4 @@
-import type { Color } from '@openartifactsai/sheets-core';
+import type { Color } from '@openhandoff/sheets-core';
 import type { DropdownCellsRefused, DropdownOptionRemovedDone, DropdownOptionsAddedDone } from '../state/initial-state.ts';
 import { translateMessage, withBaseMessageLocale, usesBaseMessageLocale } from './messages.ts';
 import { dropdownPaneMessages, cellColorName, isPinkHue, pinkLabel } from './format-labels.ts';

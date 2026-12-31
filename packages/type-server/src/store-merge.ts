@@ -2,7 +2,7 @@
  * Joining two versions of the files only this server writes, edited apart since they were the same: what the join of a
  * doc's folder (docs/merge.ts) and of a workbook's (sheets/merge.ts) share.
  */
-import type { ConflictAnswer, StoreConflict } from '@openartifactsai/protocol';
+import type { ConflictAnswer, StoreConflict } from '@openhandoff/protocol';
 
 /** Path (relative to the artifact, `doc/…`) → bytes. */
 export type StoreFiles = ReadonlyMap<string, Uint8Array>;

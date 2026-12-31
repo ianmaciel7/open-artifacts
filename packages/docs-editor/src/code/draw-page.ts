@@ -5,7 +5,7 @@
  * (topbar/drawn-export.ts, where the host has no browser) load it out of sight, call `draw`, and put what comes back in
  * the file. Word and an article for another editor take a picture of each drawing instead.
  */
-import { type DrawnBlock, type DrawnCode, type DrawnPage, drawnScale, type LineSheet, type ToDraw } from '@openartifactsai/docs-core';
+import { type DrawnBlock, type DrawnCode, type DrawnPage, drawnScale, type LineSheet, type ToDraw } from '@openhandoff/docs-core';
 import { diagramPng } from './diagram-png.ts';
 import { diagramSize } from './diagram-size.ts';
 import { loadFormulas, renderDiagram, renderNow } from './live.ts';
@@ -121,7 +121,7 @@ const HOLDERS: Readonly<Record<ToDraw, { tag: string; look: string }>> = {
 
 /** The formula renderer's styles, with the fonts the page used of them inside. */
 async function formulaCss(): Promise<string> {
-  const { embeddedFontCss } = await import('@openartifactsai/export-kit');
+  const { embeddedFontCss } = await import('@openhandoff/export-kit');
   await document.fonts.ready;
   const { css: fonts } = await embeddedFontCss(document);
   const rules = [...document.styleSheets]
@@ -227,7 +227,7 @@ const cut = async (picture: string): Promise<string[]> => (await cutOut(`data:im
 
 async function linePictures(): Promise<Blob[]> {
   if (!sheet) throw new Error('Nothing is shown.');
-  const { pageImage } = await import('@openartifactsai/export-kit');
+  const { pageImage } = await import('@openhandoff/export-kit');
   const address = URL.createObjectURL(await pageImage(document, sheet.width, sheet.height, { scale: sheet.scale }));
   try {
     const blobOf = (canvas: HTMLCanvasElement) => new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('A formula could not be made a picture.')))));
@@ -271,7 +271,7 @@ async function picture(): Promise<Blob> {
   const svg = shown.holder.querySelector(':scope > svg');
   if (svg instanceof SVGSVGElement) return diagramPng(svg, '#ffffff', drawnScale);
   const { width, height } = shown.size;
-  const { pageImage } = await import('@openartifactsai/export-kit');
+  const { pageImage } = await import('@openhandoff/export-kit');
   return pageImage(document, width, height, { scale: drawnScale(width, height) });
 }
 

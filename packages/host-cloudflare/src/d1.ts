@@ -15,8 +15,8 @@
  * {@link d1Driver} counts statements, rows read and rows written (D1's `meta`), which `stats()` reports.
  */
 
-import { MIGRATIONS, MISSED_EDITS, migrate, numberMissedEdits, type Migration } from '@openartifactsai/host';
-import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '@openartifactsai/host';
+import { MIGRATIONS, MISSED_EDITS, migrate, numberMissedEdits, type Migration } from '@openhandoff/host';
+import type { SqlDriver, SqlResult, SqlStatement, SqlValue } from '@openhandoff/host';
 
 /** The most parameters one D1 statement binds. */
 export const D1_MAX_PARAMS = 100;

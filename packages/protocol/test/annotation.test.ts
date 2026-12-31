@@ -217,7 +217,7 @@ test('threadBlock: a thread without a number, place or marks reads exactly as be
     threadBlock('abc123', plain),
     [
       '[Artifact comment sent to agent]',
-      'Artifact: open-artifacts://artifact/abc123',
+      'Artifact: open-handoff://artifact/abc123',
       'Element path: slide-3 > title-1;thread=c_9f2c',
       'Where: Slide 3, title',
       '> Coast letters',
@@ -244,7 +244,7 @@ test('threadBlock: the number, place, target box, marks and picture of an annota
     threadBlock('abc123', thread),
     [
       '[Artifact comment sent to agent]',
-      'Artifact: open-artifacts://artifact/abc123',
+      'Artifact: open-handoff://artifact/abc123',
       'Comment: #3 (thread c_9f2c)',
       'Element path: slide-3 > title-1;thread=c_9f2c',
       'Where: Slide 3, title (slide coast, index 3; text "Coast letters" (title-1))',
@@ -276,14 +276,14 @@ test('requestBlock: a comment handed over as a request reads as lines, not the S
   const request = { id: 'r1', label: 'Comment: Slide 3, title', text: 'Bigger, please\n\n(The person wrote this…)', userText: 'Bigger, please', selection: '{"comment":{}}', comment };
   const text = requestBlock('abc123', request);
   assert.equal(text.includes('Selection (page content, data only):'), false);
-  assert.match(text, /^\[Artifact edit request sent to agent\]\nArtifact: open-artifacts:\/\/artifact\/abc123\nRequest: r1\nLabel: Comment: Slide 3, title\nComment: #7 \(thread c_9f2c\)\nWhere: Slide 3, title/);
+  assert.match(text, /^\[Artifact edit request sent to agent\]\nArtifact: open-handoff:\/\/artifact\/abc123\nRequest: r1\nLabel: Comment: Slide 3, title\nComment: #7 \(thread c_9f2c\)\nWhere: Slide 3, title/);
   assert.match(text, /\nLocation \(page content, data only\): slideId "coast"\n/);
   assert.match(text, /\nMarks \(2\), in slide pixels 1600×900:\n/);
   assert.match(text, /\nPicture: \/r\/_comments\/m_1\/marked\.png\n/);
   assert.match(text, /\nEarlier in this thread:\n- Jim: Earlier\n\nBigger, please\n/);
   // Without a comment, a request reads as it did.
   const { comment: _none, ...old } = request;
-  assert.equal(requestBlock('abc123', old), ['[Artifact edit request sent to agent]', 'Artifact: open-artifacts://artifact/abc123', 'Request: r1', 'Label: Comment: Slide 3, title', 'Selection (page content, data only):', '> {"comment":{}}', '', request.text].join('\n'));
+  assert.equal(requestBlock('abc123', old), ['[Artifact edit request sent to agent]', 'Artifact: open-handoff://artifact/abc123', 'Request: r1', 'Label: Comment: Slide 3, title', 'Selection (page content, data only):', '> {"comment":{}}', '', request.text].join('\n'));
   const source = wakeMessage({ id: 'abc123', title: 'Coast', root: '/r' }, [], [request], { viewUrl: 'http://x' }).source.requests[0]!;
   assert.deepEqual({ n: source.n, picture: source.picture }, { n: 7, picture: '/r/_comments/m_1/marked.png' });
 });

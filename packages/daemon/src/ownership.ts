@@ -23,17 +23,17 @@
  * `artifacts.assign`, gets what was sent from it meanwhile (`WakeRouter.handOff`).
  */
 
-import { actionKindOf, artifactIdOf, artifactUrl, type SessionRef, type ToolCallResult } from '@openartifactsai/protocol';
+import { actionKindOf, artifactIdOf, artifactUrl, type SessionRef, type ToolCallResult } from '@openhandoff/protocol';
 import { samePath } from './paths.ts';
 import { sessionKeyOf, type ArtifactStore } from './store.ts';
 
 /** The caller id of the daemon's own pages (the home page): never a session, never an owner. */
-export const HOME_HARNESS = 'open-artifacts-home';
+export const HOME_HARNESS = 'open-handoff-home';
 
-/** How long a session not seen counts as gone, ms: `$OPEN_ARTIFACTS_OWNER_GONE_MS`, else two hours. */
+/** How long a session not seen counts as gone, ms: `$OPEN_HANDOFF_OWNER_GONE_MS`, else two hours. */
 export function ownerGoneMs(): number {
-  const fromEnv = Number(process.env.OPEN_ARTIFACTS_OWNER_GONE_MS);
-  return Number.isFinite(fromEnv) && fromEnv >= 0 && process.env.OPEN_ARTIFACTS_OWNER_GONE_MS ? fromEnv : 2 * 60 * 60_000;
+  const fromEnv = Number(process.env.OPEN_HANDOFF_OWNER_GONE_MS);
+  return Number.isFinite(fromEnv) && fromEnv >= 0 && process.env.OPEN_HANDOFF_OWNER_GONE_MS ? fromEnv : 2 * 60 * 60_000;
 }
 
 /** What ownership needs of the Harness hub. */

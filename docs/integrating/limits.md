@@ -43,7 +43,7 @@ it shows.
 | Limit | Meanwhile |
 | --- | --- |
 | An app answering by MCP sampling sends its answer in one piece (no streaming), and its usage counts calls only unless the client reports tokens. This way has been tested with a fake MCP client only, not with a real app's client. | Answer `sample.create` from an adapter ([sampling](sampling.md)) when your app can. |
-| A command-line source (a profile's `generate`) takes no page tools natively (the daemon describes them in the text), `codex-jsonl` does not stream, and with `isolation: "read-only"` (the shipped Cursor and Codex entries) the program can still read files on the computer while it writes; the consent dialog says so, such a source is allowed for one artifact at a time only, and it is never picked first while another source can answer. Its failures reach the page as a code and fixed words only. Each shipped entry was checked against one captured run of the real command line; a later release of that command line may change its output. | Prefer an adapter or MCP sampling; `open-artifacts doctor --harness <name>` says which way your app answers by. |
+| A command-line source (a profile's `generate`) takes no page tools natively (the daemon describes them in the text), `codex-jsonl` does not stream, and with `isolation: "read-only"` (the shipped Cursor and Codex entries) the program can still read files on the computer while it writes; the consent dialog says so, such a source is allowed for one artifact at a time only, and it is never picked first while another source can answer. Its failures reach the page as a code and fixed words only. Each shipped entry was checked against one captured run of the real command line; a later release of that command line may change its output. | Prefer an adapter or MCP sampling; `open-handoff doctor --harness <name>` says which way your app answers by. |
 | The `sample.create` answers of the Pi, OMP, DSH and Hermes plugins were tested against the kit's fake daemon with the app's own model call faked, not against those apps' real models. | Try a round in the real app before you rely on it. |
 | Connectors (`use("mcp")`) are not served to pages on a site, and `host:<name>` servers are lent only over a WebSocket connection: an adapter that polls is never asked. | Connect over the WebSocket or the stdio bridge; on a site, a page works without its connectors. |
 | A site's model calls (the viewer's own key, kept and called in the browser) on the Cloudflare deployment are covered by unit tests only. | Try a call on your site before you rely on it. |
@@ -69,13 +69,13 @@ text, fenced selection included.
 ## OpenCode
 
 The OpenCode plugin is a level-3 integration for OpenCode 2. OpenCode 1 uses a different API and has no
-`opencode plugin add` command. `open-artifacts agents` checks for that command when a development build
+`opencode plugin add` command. `open-handoff agents` checks for that command when a development build
 (`0.0.0-dev-…`) does not say which version it is. It looks for OpenCode Desktop's own command line on macOS
 and uses `opencode` on `PATH` elsewhere.
 
 The [side browser](../../plugins/opencode/README.md#opencode-desktop) requires a local session in Desktop
 2.6.4+ on macOS, Windows or Linux and approval for `server-rpc` and `embeds`. To keep the window features on
-Desktop 2.5.1, pin `opencode-open-artifacts@0.33.1`. On 2.6.0–2.6.3, upgrade Desktop.
+Desktop 2.5.1, pin `opencode-open-handoff@0.33.1`. On 2.6.0–2.6.3, upgrade Desktop.
 
 The command line and terminal UI use the system browser. So does Desktop when the window plugin is unavailable,
 the browser is disabled, the window is too narrow or the session is on another server. If a window has checked in

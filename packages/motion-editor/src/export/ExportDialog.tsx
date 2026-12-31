@@ -1,7 +1,7 @@
 /** The export dialog: its picks or where the export stands, and the buttons for that step. */
 
 import { uiText } from '../i18n/labels.ts';
-import { Button, Dialog } from '@openartifactsai/ui';
+import { Button, Dialog } from '@openhandoff/ui';
 import type { ReactNode } from 'react';
 import { reloadPage, useStaleBuild } from '../app/stale-build.ts';
 import { filmTextFile } from '../reading/film-text.ts';

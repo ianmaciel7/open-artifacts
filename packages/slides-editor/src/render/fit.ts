@@ -3,7 +3,7 @@
  *
  * A text element, list, text box or table whose box is smaller than its
  * content (a fixed height, or squeezed by its flex column) shrinks all of its
- * text by one factor, `--open-artifacts-fit`, down to {@link FIT_FLOOR} (60% of the base
+ * text by one factor, `--open-handoff-fit`, down to {@link FIT_FLOOR} (60% of the base
  * size, never under 8px). If the text still does not fit at the floor, the
  * box clips. `data-fit="none"` keeps the size (and overflows); `data-fit="grow"`
  * is never squeezed in the first place (its flex-shrink is 0).
@@ -13,15 +13,15 @@
  */
 
 import { useLayoutEffect, useEffect, useRef, type RefObject } from 'react';
-import { FIT_FLOOR, type FitMode } from '@openartifactsai/slides-core';
+import { FIT_FLOOR, type FitMode } from '@openhandoff/slides-core';
 import { isRowItem, measuringStyle } from '../lib/fit-measure.ts';
 import { withoutBleeds } from '../services/bleed.ts';
 
 /** The custom property every scaled font size multiplies by. */
-export const FIT_VAR = '--open-artifacts-fit';
+export const FIT_VAR = '--open-handoff-fit';
 
 /** Remembers an element's own font size while fitting restates it. */
-const FONT_ATTR = 'data-open-artifacts-fs';
+const FONT_ATTR = 'data-open-handoff-fs';
 /** The size fitting restated on an element. Another one there was drawn since, and stays. */
 const restated = new WeakMap<HTMLElement, string>();
 
@@ -74,11 +74,11 @@ export function fitElement(el: HTMLElement): { scale: number; clipped: boolean }
 }
 
 function fitToBox(el: HTMLElement): { scale: number; clipped: boolean } {
-  el.removeAttribute('data-open-artifacts-clip');
+  el.removeAttribute('data-open-handoff-clip');
   el.style.removeProperty(FIT_VAR);
-  if (el.hasAttribute('data-open-artifacts-basis')) {
+  if (el.hasAttribute('data-open-handoff-basis')) {
     el.style.flexBasis = '';
-    el.removeAttribute('data-open-artifacts-basis');
+    el.removeAttribute('data-open-handoff-basis');
   }
   if (el.hasAttribute(FONT_ATTR)) {
     if (el.style.fontSize === restated.get(el)) el.style.fontSize = el.getAttribute(FONT_ATTR) ?? '';
@@ -98,7 +98,7 @@ function fitToBox(el: HTMLElement): { scale: number; clipped: boolean } {
   const parent = el.parentElement ? getComputedStyle(el.parentElement) : undefined;
   if (parent && parent.display.endsWith('flex') && parent.flexDirection.startsWith('column') && !el.style.flexBasis && !el.style.height) {
     el.style.flexBasis = `${natural}px`;
-    el.setAttribute('data-open-artifacts-basis', '');
+    el.setAttribute('data-open-handoff-basis', '');
   }
   const base = baseFontSize(el);
   // An inherited size arrives as a computed px value that the factor cannot
@@ -111,7 +111,7 @@ function fitToBox(el: HTMLElement): { scale: number; clipped: boolean } {
   const floor = Math.min(1, Math.max(FIT_FLOOR.ratio, FIT_FLOOR.px / base));
   if (naturalHeight(el, floor) > available + EPSILON) {
     el.style.setProperty(FIT_VAR, String(floor));
-    el.setAttribute('data-open-artifacts-clip', '');
+    el.setAttribute('data-open-handoff-clip', '');
     return { scale: floor, clipped: true };
   }
   let low = floor;
@@ -139,7 +139,7 @@ export function useTextFit(ref: RefObject<HTMLElement | null>, mode: FitMode | u
     if (!el) return;
     if (!active) {
       el.style.removeProperty(FIT_VAR);
-      el.removeAttribute('data-open-artifacts-clip');
+      el.removeAttribute('data-open-handoff-clip');
       return;
     }
     fitElement(el);

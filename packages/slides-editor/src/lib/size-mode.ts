@@ -1,5 +1,5 @@
 /** How a child of a stack or grid is sized along each dimension: to its content (hug), by a size of its own (fixed), or by the room it is given (fill). */
-import { collapseSides, marginEdges, parentAt, type NodePath, type Slide, type SlideNode, type StyleMap, type StylePatch } from '@openartifactsai/slides-core';
+import { collapseSides, marginEdges, parentAt, type NodePath, type Slide, type SlideNode, type StyleMap, type StylePatch } from '@openhandoff/slides-core';
 
 export type SizeMode = 'hug' | 'fixed' | 'fill';
 export type Dimension = 'w' | 'h';

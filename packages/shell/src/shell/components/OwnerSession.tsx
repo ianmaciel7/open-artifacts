@@ -5,7 +5,7 @@
  */
 
 import { ExternalLink, MessagesSquare } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { t } from '../../lib/i18n.ts';
 import { openOwnerSession } from '../actions.ts';
 import { useOpenOwnerMode, useOwner } from '../hooks.ts';

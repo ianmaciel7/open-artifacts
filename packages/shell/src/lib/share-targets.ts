@@ -28,7 +28,7 @@ import {
   type ShareView,
   type SiteView,
   type SyncMode,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { MessageKey } from './i18n.ts';
 import { hostLabel, type Said, type SyncView } from './publish.ts';
 import { copyPlan, viewChoices, type CopyPlan } from './share-link.ts';
@@ -705,5 +705,5 @@ export function liveSync(site: Pick<SiteView, 'signedIn' | 'state'>, detail: Sha
  * older sections. An artifact the daemon does not know is a 404 too, with another message.
  */
 export function sharesRouteMissing(error: { code: string; status: number; message: string }): boolean {
-  return error.status === 404 && error.code === 'not_found' && /^No \/api\/open-artifacts?\.shares\b/.test(error.message);
+  return error.status === 404 && error.code === 'not_found' && /^No \/api\/open-handoff\.shares\b/.test(error.message);
 }

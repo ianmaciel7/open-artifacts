@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactElement, type RefObject } from 'react';
 import { Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
-import { ChromeDivider, ToolButton } from '@openartifactsai/editor-kit/react';
-import { announce } from '@openartifactsai/editor-kit';
+import { ChromeDivider, ToolButton } from '@openhandoff/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
 import { goTo, restart, togglePlay } from '../engine/actions.ts';
 import { toggleLoop, useLoopButton } from '../review/loop-span.ts';
 import { selectDuration, selectFps, selectParts, useFilm } from '../stores/film.ts';

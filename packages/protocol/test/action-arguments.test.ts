@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACTION_ARGUMENTS, actionHelp, HELP_ACTION, HELP_TOPICS, helpTopicsLine, OpenArtifactsError, toolDefinitions, toolInput, type ToolDefinition, type ToolName } from '../src/index.ts';
+import { ACTION_ARGUMENTS, actionHelp, HELP_ACTION, HELP_TOPICS, helpTopicsLine, OpenHandoffError, toolDefinitions, toolInput, type ToolDefinition, type ToolName } from '../src/index.ts';
 
 const every = toolDefinitions({ any: false, actions: false, networkSharing: true });
 const tool = (name: ToolName): ToolDefinition => every.find((t) => t.name === name)!;
 const artifact = tool('Artifact');
-const refused = (run: () => unknown): OpenArtifactsError => {
+const refused = (run: () => unknown): OpenHandoffError => {
   try {
     run();
   } catch (error) {
-    assert.ok(error instanceof OpenArtifactsError);
+    assert.ok(error instanceof OpenHandoffError);
     assert.equal(error.code, 'invalid_argument');
     return error;
   }
@@ -82,8 +82,8 @@ test('refused with what the action takes: an action in args, a name it does not 
 });
 
 test('values as models write them: JSON in a text, "null" for no sha256, and type for the type to create', () => {
-  const written = toolInput(artifact, { action: 'publish', type_url: 'open-artifacts://type/page', capabilities: '{"db": true}', title: '{"a": 1}' });
-  assert.deepEqual(written, { action: 'publish', type_url: 'open-artifacts://type/page', capabilities: { db: true }, title: '{"a": 1}' });
+  const written = toolInput(artifact, { action: 'publish', type_url: 'open-handoff://type/page', capabilities: '{"db": true}', title: '{"a": 1}' });
+  assert.deepEqual(written, { action: 'publish', type_url: 'open-handoff://type/page', capabilities: { db: true }, title: '{"a": 1}' });
   assert.deepEqual(toolInput(artifact, { url: 'u', files: { 'a.md': '{"x": 1}' }, if_match: { 'a.md': 'null', 'b.md': '*' }, check: 'true' }), { url: 'u', files: { 'a.md': '{"x": 1}' }, if_match: { 'a.md': null, 'b.md': '*' }, check: true });
   assert.equal(toolInput(tool('ArtifactData'), { action: 'set', url: 'u', path: 'a/b', data: {}, if_match: 'null' }).if_match, null);
   assert.deepEqual(toolInput(tool('ArtifactData'), { action: 'batch', url: 'u', writes: '[{"op": "set", "path": "a/b", "data": "{}", "if_match": "null"}]' }).writes, [{ op: 'set', path: 'a/b', data: {}, if_match: null }]);

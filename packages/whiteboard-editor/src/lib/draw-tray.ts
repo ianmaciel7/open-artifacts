@@ -3,7 +3,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { capitalizeFirstLetter, inkPalette, isCustomInkColor, type HexColor } from '@openartifactsai/whiteboard-core';
+import { capitalizeFirstLetter, inkPalette, isCustomInkColor, type HexColor } from '@openhandoff/whiteboard-core';
 import { DEFAULT_INK_LABEL } from './color-rows.ts';
 import { isBoardAlone } from '../state/alone.ts';
 

@@ -1,5 +1,5 @@
 /** The library's Move to and the same action on an open artifact both wait for the person's answer to a preview. */
-import type { FolderMovePreview } from '@openartifactsai/protocol';
+import type { FolderMovePreview } from '@openhandoff/protocol';
 import type { FolderApi } from './api.ts';
 import type { MoveSubject } from './folders.ts';
 import { errorCode, errorPreview } from './library/routes.ts';

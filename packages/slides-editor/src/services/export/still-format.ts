@@ -1,4 +1,4 @@
-import { canvasBlob, decodePicture } from '@openartifactsai/export-kit';
+import { canvasBlob, decodePicture } from '@openhandoff/export-kit';
 
 /** A PNG still whose `data:` address is longer than this is written as a JPEG where it can be. */
 const LONG_ADDRESS = 1048576;

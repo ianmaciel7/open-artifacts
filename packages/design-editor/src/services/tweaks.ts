@@ -7,9 +7,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { attributeValue, elementPath, resolveElement, walkElements, type HtmlElement } from '@openartifactsai/dc';
-import { sendFailure } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { attributeValue, elementPath, resolveElement, walkElements, type HtmlElement } from '@openhandoff/dc';
+import { sendFailure } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';

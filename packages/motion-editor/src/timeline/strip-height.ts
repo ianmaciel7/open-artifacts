@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { hasThumbnailCards, useStripForm } from './strip-fit.ts';
 
-const STORAGE_KEY = 'open-artifacts.motion.strip-height';
+const STORAGE_KEY = 'open-handoff.motion.strip-height';
 /** The pictures' height when the person has not chosen one. */
 export const STRIP_DEFAULT_PX = 44;
 /** The default when there is little room: a thin band of pictures. */

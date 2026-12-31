@@ -7,8 +7,8 @@
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { Minus, Plus, RotateCw } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { formatBackground, type Gradient } from '@openartifactsai/slides-core';
-import { cn } from '@openartifactsai/ui';
+import { formatBackground, type Gradient } from '@openhandoff/slides-core';
+import { cn } from '@openhandoff/ui';
 import { ColorField, useColorGroups } from './ColorField.tsx';
 import { IconButton, NumberInput, SelectInput } from './kit.tsx';
 

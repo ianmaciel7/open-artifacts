@@ -4,7 +4,7 @@ import { cardLink, compileSlide, readCard, serializeSlide } from '../src/index.t
 
 const origin = 'http://127.0.0.1:24107';
 const id = 'art_01abcdef1234';
-const ref = `open-artifacts://artifact/${id}`;
+const ref = `open-handoff://artifact/${id}`;
 describe('artifact cards', () => {
   it('normalizes same-host addresses and refuses credentials, other hosts and queries', () => {
     const hash = '#slide-~march';

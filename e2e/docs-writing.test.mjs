@@ -33,7 +33,7 @@ async function click(page, selector) {
       const local = await read(page, hit);
       const last = point;
       point = local && await page.evaluate(`(() => {
-        const frame = document.querySelector('iframe[name="open-artifacts-shell"]');
+        const frame = document.querySelector('iframe[name="open-handoff-shell"]');
         const rect = frame?.getBoundingClientRect();
         if (!rect) return null;
         const x = rect.x + ${local[0]}, y = rect.y + ${local[1]};
@@ -58,13 +58,13 @@ it('Docs reviews the tab, shows variants only to the owner and keeps a chosen ed
   const tmp = tmpDir('docs-writing');
   const workspace = path.join(tmp, 'workspace');
   fs.mkdirSync(workspace);
-  for (const name of ['EXTRA_TYPES', 'REMOTE', 'REMOTE_TOKEN', 'HARNESS', 'SESSION', 'SHELL_DIR', 'HOME_DIR']) delete process.env['OPEN_ARTIFACTS_' + name];
+  for (const name of ['EXTRA_TYPES', 'REMOTE', 'REMOTE_TOKEN', 'HARNESS', 'SESSION', 'SHELL_DIR', 'HOME_DIR']) delete process.env['OPEN_HANDOFF_' + name];
   Object.assign(process.env, {
     HOME: path.join(tmp, 'user'),
-    OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-    OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-    OPEN_ARTIFACTS_BROWSER: 'none',
+    OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+    OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+    OPEN_HANDOFF_BROWSER: 'none',
   });
   const { startFakeModel } = await import('../packages/model-gateway/testing/fake-model.ts');
   const fake = await startFakeModel();
@@ -90,7 +90,7 @@ it('Docs reviews the tab, shows variants only to the owner and keeps a chosen ed
     harnessCli: async () => [],
   });
   const call = args => daemon.tools.call('Artifact', args, { harness: 'dsh', session: 'docs-writing', workspace });
-  const { url } = await call({ action: 'publish', type_url: 'open-artifacts://type/docs', title: 'Plan', open: 'never' });
+  const { url } = await call({ action: 'publish', type_url: 'open-handoff://type/docs', title: 'Plan', open: 'never' });
   const chart = {
     definition: {
       kind: 'chart', source: 'rows', title: 'Delivery',

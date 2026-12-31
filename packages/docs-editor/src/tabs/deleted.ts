@@ -1,6 +1,6 @@
 /** The words and rows of "Deleted tabs" and its preview of a deleted tab: plain functions, no page state. */
-import type { Block, DocState } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import type { Block, DocState } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 
 /** A deleted tab as the server lists it (`read project`, payload `{kind: 'deleted'}`). */

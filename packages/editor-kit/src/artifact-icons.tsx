@@ -2,7 +2,7 @@
 
 import { Link } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 
 const dot = (cx: number, cy: number, r: number): ReactNode => <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />;
 

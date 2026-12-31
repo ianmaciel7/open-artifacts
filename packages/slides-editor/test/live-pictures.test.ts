@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeText, pinNode, type BoxNode, type ImageNode, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeText, pinNode, type BoxNode, type ImageNode, type Slide } from '@openhandoff/slides-core';
 import { cardFace, namedFace } from '../src/lib/card-face.ts';
 import { cardDestination } from '../src/lib/cards.ts';
 import { gatherPictures, pictureAsks, shortTitle, withPictures, type PictureAsk, type ShownArtifact } from '../src/lib/live-pictures.ts';
 
-const href = 'open-artifacts://artifact/art_a1234567890';
-const other = 'open-artifacts://artifact/art_b1234567890#slide-two';
+const href = 'open-handoff://artifact/art_a1234567890';
+const other = 'open-handoff://artifact/art_b1234567890#slide-two';
 const picture = 'data:image/png;base64,AAAA';
 const shown: ShownArtifact = { title: 'Quarterly numbers', opens: 'http://127.0.0.1:9001/a/art_a1234567890' };
 const always = (): boolean => true;
@@ -30,8 +30,8 @@ const keyed = (asks: readonly PictureAsk[]): Map<string, string> => new Map(asks
 describe('the pictures live cards need', () => {
   it('are of the page the card itself frames, which the host opens by the same address (`card-pictures.test.ts` of the daemon)', () => {
     const host = { origin: 'http://127.0.0.1:9001', self: 'art_self000001', nested: false, editable: false };
-    const card = `${host.origin}/a/art_deck000001?toolbar=0&ask=0&open_artifacts_card=read`;
-    const link = 'open-artifacts://artifact/art_deck000001';
+    const card = `${host.origin}/a/art_deck000001?toolbar=0&ask=0&open_handoff_card=read`;
+    const link = 'open-handoff://artifact/art_deck000001';
     const framed = (to: string, type: string): string | undefined => cardDestination({ href: to, live: 'read' }, host, { title: 'Deck', type })?.frame;
     assert.equal(framed(link, 'slides'), `${card}#view-inline`);
     assert.equal(framed(link, 'data'), `${card}#view-inline`);

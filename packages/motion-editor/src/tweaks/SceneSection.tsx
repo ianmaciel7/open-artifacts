@@ -1,11 +1,11 @@
 import { videoFlags } from '../host/flags.ts';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { EyeOff, RotateCcw } from 'lucide-react';
-import { ChromeButton, ToolButton } from '@openartifactsai/editor-kit/react';
-import { announce } from '@openartifactsai/editor-kit';
-import { CommitInput, ScrubNumberField, SelectInput, type Option } from '@openartifactsai/ui';
+import { ChromeButton, ToolButton } from '@openhandoff/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { CommitInput, ScrubNumberField, SelectInput, type Option } from '@openhandoff/ui';
 import { FoldSection } from '../panels/FoldSection.tsx';
-import { numberLimitMessage } from '@openartifactsai/ui/number-entry';
+import { numberLimitMessage } from '@openhandoff/ui/number-entry';
 import {
   ENTER_CHOICES,
   EMPTY_RECUT_RECORD,
@@ -21,7 +21,7 @@ import {
   type SceneLengthRange,
   type ClockPart,
   type EnterChoice,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { ClipRows } from '../clips/ClipRows.tsx';
 import { TakeCaptionRows } from '../captions/TakeCaptions.tsx';
 import { TrimRows } from '../recut/TrimRows.tsx';

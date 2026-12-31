@@ -2,10 +2,10 @@
  * The threads of the open tab, or of every tab by tab, in one list beside the page, filtered to the open, those
  * involving the viewer, the resolved or all of them.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuCheckboxItem, ChromeMenuItem, ChromeMenuSeparator, PanelEdge, usePanelWidth } from '@openartifactsai/editor-kit/react';
-import type { CommentThread } from '@openartifactsai/runtime';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuCheckboxItem, ChromeMenuItem, ChromeMenuSeparator, PanelEdge, usePanelWidth } from '@openhandoff/editor-kit/react';
+import type { CommentThread } from '@openhandoff/runtime';
+import { uiText } from '@openhandoff/ui/language';
 import { ListFilter, X } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { PHONE_QUERY, useMedia } from '../app/media.ts';

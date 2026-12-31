@@ -14,10 +14,10 @@ import { uiText } from '../i18n/locale.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { EyeOff } from 'lucide-react';
-import { acceptsLabel, shapeText, isAncestorPath, isLocked, isPinned, isTextual, nodeAt, parsePathKey, pathKey, samePath, textSubject, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
-import { installRightDragPan, isApplePlatform, isTextField } from '@openartifactsai/editor-kit';
-import { COMMENT_CURSOR } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { acceptsLabel, shapeText, isAncestorPath, isLocked, isPinned, isTextual, nodeAt, parsePathKey, pathKey, samePath, textSubject, SLIDE_HEIGHT, SLIDE_WIDTH, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
+import { installRightDragPan, isApplePlatform, isTextField } from '@openhandoff/editor-kit';
+import { COMMENT_CURSOR } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { SlideView, useElementSize, type RenderOptions } from '../render/SlideView.tsx';
 import { deckOrder, useDeck } from '../state/deck.ts';
 import { slideOnly, stageScale, useView, type TextEdit } from '../state/view.ts';
@@ -251,7 +251,7 @@ export function Stage(): ReactNode {
     return installRightDragPan(el, {
       accepts: (event) =>
         !useStageGesture.getState().spaceHeld &&
-        !(event.target as Element).closest('[data-open-artifacts-comment-ui], [data-open-artifacts-notes]') &&
+        !(event.target as Element).closest('[data-open-handoff-comment-ui], [data-open-handoff-notes]') &&
         (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight),
       pan(dx, dy) {
         el.scrollLeft -= dx;
@@ -325,8 +325,8 @@ export function Stage(): ReactNode {
     rememberPress(event);
     const target = event.target as Element;
     presses.add({ x: event.clientX, y: event.clientY, at: event.timeStamp, pointer: event.pointerType, onHandle: target.closest('[data-resize-handle]') !== null, editing: useView.getState().textEdit });
-    if (target.closest('[data-open-artifacts-notes]')) return;
-    if (target.closest('[data-open-artifacts-comment-ui]') && !useStageGesture.getState().spaceHeld) return;
+    if (target.closest('[data-open-handoff-notes]')) return;
+    if (target.closest('[data-open-handoff-comment-ui]') && !useStageGesture.getState().spaceHeld) return;
     // The system turns it into a right click: the menu opens, nothing below starts a drag or changes the selection.
     if (isMacControlClick(event, isApplePlatform(), navigator.maxTouchPoints)) {
       event.stopPropagation();
@@ -353,7 +353,7 @@ export function Stage(): ReactNode {
     const target = (ctx.root.contains(landed) && stackAt(ctx, stored, event.clientX, event.clientY, press)[0]) || landed;
     // Right button: select what is under the pointer, the menu does the rest.
     if (event.button === 2) {
-      if (target.closest('[data-open-artifacts-editing]')) return;
+      if (target.closest('[data-open-handoff-editing]')) return;
       // The menu is about what is pressed now: the text typed into, and the words held for a link, are let go first.
       view.endTextEdit();
       const path = pickAt(ctx, stored, event.clientX, event.clientY, view.selection, press);
@@ -367,7 +367,7 @@ export function Stage(): ReactNode {
       return;
     }
     // Typing: clicks inside the text place the caret.
-    if (target.closest('[data-open-artifacts-editing]')) return;
+    if (target.closest('[data-open-handoff-editing]')) return;
     if (event.pointerType === 'touch' && view.tool === 'select' && !commentsOn) {
       event.preventDefault();
       pressByFinger(ctx, stored, event.nativeEvent);
@@ -485,7 +485,7 @@ export function Stage(): ReactNode {
   const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
     if (presses.opened) return;
     const target = event.target as Element;
-    if (target.closest('[data-open-artifacts-editing], [data-open-artifacts-comment-ui], [data-open-artifacts-notes]')) return;
+    if (target.closest('[data-open-handoff-editing], [data-open-handoff-comment-ui], [data-open-handoff-notes]')) return;
     const view = useView.getState();
     const closed = view.textEdit ? null : presses.closedByTap(view.compact, event.timeStamp);
     if (closed && closed.slideId === ctx?.slideId) {
@@ -494,7 +494,7 @@ export function Stage(): ReactNode {
     }
     const first = presses.origin();
     if (target.closest('[data-resize-handle]') && first) openAt(first.x, first.y);
-    else if (!target.closest('[data-open-artifacts-overlay] .pointer-events-auto')) openAt(event.clientX, event.clientY);
+    else if (!target.closest('[data-open-handoff-overlay] .pointer-events-auto')) openAt(event.clientX, event.clientY);
   };
 
   /** A tap at a client point: selects what is there, or opens it when it is selected already. */
@@ -516,7 +516,7 @@ export function Stage(): ReactNode {
     if (event.detail !== 0 || (event.nativeEvent as PointerEvent).pointerType || !ctx?.root.contains(target)) return;
     const view = useView.getState();
     if (commentsOn || view.tool !== 'select' || !editableEntry(ctx.slideId)) return;
-    if (target.closest('a[href], button, [data-open-artifacts-editing]')) return;
+    if (target.closest('a[href], button, [data-open-handoff-editing]')) return;
     const own = hitPath(target, ctx.root);
     const path = deepestAt(ctx, slide, event.clientX, event.clientY) ?? own;
     if (!path || isMainLayout(slide, path)) return;
@@ -615,9 +615,9 @@ export function Stage(): ReactNode {
     <ContextMenu menu={commentsOn ? null : <StageMenuItems onStage />} ownsHold={Boolean(current && editableEntry(current))} finalFocus={stageMenuFocus} className="absolute inset-0">
       <div
         ref={stageRef}
-        data-open-artifacts-stage
+        data-open-handoff-stage
         className="absolute inset-0 overflow-auto bg-stage outline-none"
-        data-open-artifacts-pan={pan}
+        data-open-handoff-pan={pan}
         style={{ cursor }}
         onPointerDownCapture={onPointerDownCapture}
         onPointerDown={onPointerDown}
@@ -706,7 +706,7 @@ export function Stage(): ReactNode {
             {showNotes ? (
               <div
                 ref={under}
-                data-open-artifacts-notes
+                data-open-handoff-notes
                 className="absolute left-0 top-full"
                 style={{ width, marginTop: outside.drop * scale }}
                 onContextMenu={(event) => event.stopPropagation()}
@@ -732,7 +732,7 @@ export function Stage(): ReactNode {
 }
 
 /** What lies over the slide and takes its own presses. */
-const STAGE_CHROME = '[data-open-artifacts-overlay] .pointer-events-auto, [data-open-artifacts-comment-ui], [data-open-artifacts-notes]';
+const STAGE_CHROME = '[data-open-handoff-overlay] .pointer-events-auto, [data-open-handoff-comment-ui], [data-open-handoff-notes]';
 
 /** True when an element covers the whole slide, as a background picture does. */
 function fillsSlide(root: HTMLElement, path: NodePath): boolean {
@@ -764,7 +764,7 @@ function focusBox(root: HTMLElement | null): { box: Box; caret: boolean } | null
   const caret = view.textEdit ? caretBox() : null;
   if (caret) return { box: caret, caret: true };
   const path = view.textEdit?.path ?? view.selection[view.selection.length - 1];
-  const element = root && path ? root.querySelector(`[data-open-artifacts-path="${pathKey(path)}"]`) : null;
+  const element = root && path ? root.querySelector(`[data-open-handoff-path="${pathKey(path)}"]`) : null;
   return element ? { box: element.getBoundingClientRect(), caret: false } : null;
 }
 
@@ -773,7 +773,7 @@ function selectionBox(root: HTMLElement | null): Box | null {
   if (!root) return null;
   const boxes = useView
     .getState()
-    .selection.map((path) => root.querySelector(`[data-open-artifacts-path="${pathKey(path)}"]`)?.getBoundingClientRect())
+    .selection.map((path) => root.querySelector(`[data-open-handoff-path="${pathKey(path)}"]`)?.getBoundingClientRect())
     .filter((box): box is DOMRect => box !== undefined);
   return unionBox(boxes);
 }
@@ -936,7 +936,7 @@ function useMatchInView(scroller: RefObject<HTMLElement | null>): void {
           stage.scrollBy({ left: x, top: y });
         }
       }
-      const bar = document.querySelector('[data-open-artifacts-find] > *')?.getBoundingClientRect();
+      const bar = document.querySelector('[data-open-handoff-find] > *')?.getBoundingClientRect();
       if (bar) stage.scrollBy({ top: clearOfCard(bar, range.getBoundingClientRect()) });
     };
     window.addEventListener(SHOW_MATCH_EVENT, show);

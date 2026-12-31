@@ -1,7 +1,7 @@
 /** The entries of a cell's menu, drawn from the menu model. */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openartifactsai/editor-kit/react';
-import { uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu } from '@openhandoff/editor-kit/react';
+import { uiText } from '@openhandoff/ui/language';
 import { ArrowUpDown, Palette, UnfoldHorizontal } from 'lucide-react';
 import type { EditorView } from 'prosemirror-view';
 import type { ReactNode } from 'react';

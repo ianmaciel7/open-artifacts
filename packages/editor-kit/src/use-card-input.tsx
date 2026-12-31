@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from 'react';
-import type { CardKey, CardTakes } from '@openartifactsai/runtime';
+import type { CardKey, CardTakes } from '@openhandoff/runtime';
 import { watchCardInput } from './card-input.ts';
 
 /** For a live card's frame at `url`: the board takes what its page has no use for of `takes` (see `watchCardInput`). */

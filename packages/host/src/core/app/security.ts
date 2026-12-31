@@ -21,7 +21,7 @@ export const PLAIN_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri '
 export const EVENTS_WORKER_CSP = "default-src 'none'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 /** Whether `pathname` is the events worker's script. */
-export const isEventsWorkerPath = (pathname: string): boolean => /^\/_open-artifacts\/shell\/assets\/events-worker-[0-9a-f]+\.js$/.test(pathname);
+export const isEventsWorkerPath = (pathname: string): boolean => /^\/_open-handoff\/shell\/assets\/events-worker-[0-9a-f]+\.js$/.test(pathname);
 
 /** The Referrer-Policy of the app origin: the Shell's path never leaves it. */
 export const APP_REFERRER_POLICY = 'same-origin';
@@ -203,7 +203,7 @@ export function inlineScripts(html: string): string[] {
  * The CSP of the Shell (with `artifactId`: it frames that artifact's content origin and its broker talks to it over
  * HTTP and WebSocket) or of the home page (without). Scripts: the page's own files and its inline scripts by hash.
  * The Shell also frames its own origin: an artifact a page embeds shows as that artifact's Shell, drawn by this one
- * over the page (`open_artifacts_embed=1`, the only Shell answer that lets `'self'` frame it: {@link builtPage}).
+ * over the page (`open_handoff_embed=1`, the only Shell answer that lets `'self'` frame it: {@link builtPage}).
  */
 export async function pageCsp(
   html: string,
@@ -265,7 +265,7 @@ export function mediaConnectSrc(config: Partial<Pick<HostConfig, 'appOrigin' | '
  * Every built page is the app origin's, so it declares the site's icon (`OA_SITE_ICON`, {@link withSiteIcon}).
  *
  * Who may frame it: nobody, except an artifact's own Shell (`allowPortal`, a 200 answer), which the configured portals
- * (`OA_FRAME_ANCESTORS`) may frame, and which, asked for as an embed (`embed`: `open_artifacts_embed=1` on its address),
+ * (`OA_FRAME_ANCESTORS`) may frame, and which, asked for as an embed (`embed`: `open_handoff_embed=1` on its address),
  * the site's own pages may frame too: another artifact's Shell draws it over a page that embeds it. `'self'` then comes
  * with the portals, as `frame-ancestors` checks every ancestor and that Shell may itself be in a portal.
  * `X-Frame-Options: DENY` stays on every answer ({@link withAppHeaders}): a browser that enforces `frame-ancestors`

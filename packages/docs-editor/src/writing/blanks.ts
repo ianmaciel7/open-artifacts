@@ -1,7 +1,7 @@
 /** Inline `[blank]` placeholder detection, decoration, and model-assisted filling. */
-import { announce } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';

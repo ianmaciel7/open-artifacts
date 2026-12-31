@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
-import type { DialogPlace } from '@openartifactsai/ui';
+import type { DialogPlace } from '@openhandoff/ui';
 import { cardTakesDialog } from '../timeline/adding-card.ts';
 import { ADDING_CARD } from '../timeline/adding-store.ts';
 

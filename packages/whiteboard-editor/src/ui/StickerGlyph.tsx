@@ -17,7 +17,7 @@
  */
 
 import { useState } from 'react';
-import { FACE_STICKER_ART, iconStickerOf, isEmojiStickerArt, STICKER_EMOJI, type StickerDrawing } from '@openartifactsai/whiteboard-core';
+import { FACE_STICKER_ART, iconStickerOf, isEmojiStickerArt, STICKER_EMOJI, type StickerDrawing } from '@openhandoff/whiteboard-core';
 import { notoEmojiArt } from '../lib/noto-emoji.ts';
 import { avatarColor, avatarInk, initialsOf } from '../lib/avatar.ts';
 import { iconStickerMove } from '../lib/sticker-icon-moves.ts';

@@ -26,8 +26,8 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { errorToast, toast } from '@openartifactsai/ui';
-import type { ChromeCommand } from '@openartifactsai/runtime';
+import { errorToast, toast } from '@openhandoff/ui';
+import type { ChromeCommand } from '@openhandoff/runtime';
 import {
   AGENT_STEP_LABEL,
   applyBoardDiff,
@@ -63,7 +63,7 @@ import {
   type StepDocument,
   type SyncChangeEvent,
   type SyncTransport,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { onBoardFontsLoaded } from '../lib/fonts.ts';
 import { pointerHeldRecently } from '../lib/held-pointers.ts';
 import { meetingEvents, meetingNotices } from '../lib/meeting-events.ts';
@@ -72,7 +72,7 @@ import { setBoardSink, setBoardSnapshot, tellRemoteChange, useBoard, type Change
 import { PAGE_MESSAGES, pageRemovalPendingUntil, setPageHistory, switchPage } from './pages.ts';
 import { useHistory } from '../state/history.ts';
 import { goToElement } from './navigation.ts';
-import { layoutTableStickers } from '@openartifactsai/whiteboard-core';
+import { layoutTableStickers } from '@openhandoff/whiteboard-core';
 import { currentMeasures, useMeasures } from '../state/measures.ts';
 import { useSelection } from '../state/selection.ts';
 import { losesEditor } from '../lib/remote-edits.ts';

@@ -1,8 +1,8 @@
 /** Picking a colour of one's own, and whether the words read with it: the Custom tab of the colour menus. */
-import { ChromeButton } from '@openartifactsai/editor-kit/react';
-import { ColorPickerPanel } from '@openartifactsai/ui';
-import { readableShade } from '@openartifactsai/ui/color';
-import { uiText } from '@openartifactsai/ui/language';
+import { ChromeButton } from '@openhandoff/editor-kit/react';
+import { ColorPickerPanel } from '@openhandoff/ui';
+import { readableShade } from '@openhandoff/ui/color';
+import { uiText } from '@openhandoff/ui/language';
 import { type FocusEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from 'react';
 import { fillHex, readableFill, readsWell } from '../tables/custom-fill.ts';
 

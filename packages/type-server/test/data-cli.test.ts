@@ -57,7 +57,7 @@ describe('data commands', () => {
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-data-cli-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-data-cli-'));
     useOwnState(dir);
     writeFileSync(join(dir, 'connectors.json'), JSON.stringify({ mcpServers: { sales: { command: 'true' } } }));
     // As e2e/fixtures/data/load.mjs writes it: the uploads first, then the documents that name them.
@@ -91,15 +91,15 @@ describe('data commands', () => {
   });
 
   it('check says when a live query names a connector the owner has not set up', async () => {
-    const connectors = process.env.OPEN_ARTIFACTS_CONNECTORS;
-    process.env.OPEN_ARTIFACTS_CONNECTORS = join(dir, 'none.json');
+    const connectors = process.env.OPEN_HANDOFF_CONNECTORS;
+    process.env.OPEN_HANDOFF_CONNECTORS = join(dir, 'none.json');
     try {
       const { code, findings } = await check(fixture);
       assert.equal(code, 0);
       const warnings = findings.filter((line) => line.includes('there is no connectors.json'));
       assert.deepEqual(warnings.map((line) => line.split(' ')[1]), ['datasets/broken', 'datasets/orders', 'datasets/tickets']);
     } finally {
-      process.env.OPEN_ARTIFACTS_CONNECTORS = connectors;
+      process.env.OPEN_HANDOFF_CONNECTORS = connectors;
     }
   });
 

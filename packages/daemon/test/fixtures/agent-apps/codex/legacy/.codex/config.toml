@@ -1,8 +1,0 @@
-[marketplaces.open-artifact]
-source_type = "local"
-source = "<OTHER>"
-
-[plugins."open-artifact@open-artifact"]
-enabled = true
-
-[mcp_servers.node_repl]

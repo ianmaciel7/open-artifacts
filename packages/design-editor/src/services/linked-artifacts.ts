@@ -5,14 +5,14 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
 import { useView } from '../state/view.ts';
 import { patchNote } from './video-note.ts';
-import { NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type LinkedArtifacts } from '@openartifactsai/editor-kit';
+import { NO_LINKED_ARTIFACTS, watchLinkedArtifacts, type LinkedArtifacts } from '@openhandoff/editor-kit';
 import { inlinePage, linkDisplay } from '../lib/link-card.ts';
-import { shellOrigin, type LinkedArtifact } from '@openartifactsai/runtime';
-import type { Canvas } from '@openartifactsai/design-core';
+import { shellOrigin, type LinkedArtifact } from '@openhandoff/runtime';
+import type { Canvas } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { maybeSession } from './session.ts';
 

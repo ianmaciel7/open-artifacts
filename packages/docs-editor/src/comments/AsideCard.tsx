@@ -1,7 +1,7 @@
 /** An unsent comment set aside: a card by its words that opens it again, with a button that throws it away. */
-import { ChromeButton, Tip } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, Tip } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Pencil, X } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
 import { shownLabel } from './anchor.ts';

@@ -1,6 +1,6 @@
 /** The pictures a slide shows, and whether an SVG one moves without end. */
 
-import { walkNodes, type Slide } from '@openartifactsai/slides-core';
+import { walkNodes, type Slide } from '@openhandoff/slides-core';
 
 /** Written into other parts of a slide's model: clips are not pictures, and embedded pages load nothing. */
 const NOT_PICTURES = new Set(['video', 'html', 'notes']);

@@ -10,8 +10,8 @@ import {
   type RefObject,
 } from 'react';
 import { Diamond } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { controlLabel, type ControlBoard } from '@openartifactsai/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { controlLabel, type ControlBoard } from '@openhandoff/motion-core';
 import { useComments } from '../comments/comments.ts';
 import { pause } from '../engine/actions.ts';
 import { uiText } from '../i18n/labels.ts';

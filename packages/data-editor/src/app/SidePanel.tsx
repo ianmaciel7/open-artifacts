@@ -10,8 +10,8 @@
 import { uiFormat } from '../i18n/locale.ts';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
-import type { DashboardFile, Dataset } from '@openartifactsai/data-core';
-import { IconButton, isComposingKey } from '@openartifactsai/ui';
+import type { DashboardFile, Dataset } from '@openhandoff/data-core';
+import { IconButton, isComposingKey } from '@openhandoff/ui';
 import { DesignPanel } from '../design/DesignPanel.tsx';
 import { HistoryPanel } from '../history/HistoryPanel.tsx';
 import type { PageSnapshot } from '../page/runtime.ts';
@@ -19,7 +19,7 @@ import { SourcesPanel, type SourcesUsage } from '../sources/SourcesPanel.tsx';
 import { useDatasets } from '../state/datasets.ts';
 import { useCanAskAgent } from '../drafts/request.ts';
 import { useShownContent } from '../state/shown.ts';
-import { dragCover, type DragCover } from '@openartifactsai/ui/drag-cover';
+import { dragCover, type DragCover } from '@openhandoff/ui/drag-cover';
 import {
   clampPanelWidth,
   clampSheetHeight,

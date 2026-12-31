@@ -4,7 +4,7 @@
  * rule's is (`chinese-words.ts`). One with anything unknown in it, or that asks for more than which rows and in what
  * order, is left as typed, and nothing is guessed.
  */
-import type { ColumnId } from '@openartifactsai/sheets-core';
+import type { ColumnId } from '@openhandoff/sheets-core';
 import type { ColumnHolds, TableHolds } from '../state/initial-state.ts';
 import { PHRASES, TAKE_A_VALUE, lexiconOf, namesOf, partsOf, phrases, testWords, type Lexicon, type Name, type Part } from './chinese-words.ts';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { HANDLES, holdsPoint } from '../src/components/stage/geometry.ts';
 import { fitContent } from '../src/lib/fit-content.ts';
 import { grabEdges, handlesFor, isSmall } from '../src/lib/selection-frame.ts';

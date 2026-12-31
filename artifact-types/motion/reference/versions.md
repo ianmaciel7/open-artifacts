@@ -22,7 +22,7 @@ variant on show: read ratios.md in full and apply what it says to that variant's
   records of hand edits for a removed variant may still be stored, and an old id would revive them. So unless this turn
   made the film, start with a `get` of `film/versions` and of `film/first` (a not-found answer doesn't mean the url is
   wrong), then `list` `version-edits`, and `list` `versions` as well if `film/versions` exists (standalone:
-  `open-artifacts read-db <root> <collection>`). Avoid every id that begins one of the names found there (the part ahead
+  `open-handoff read-db <root> <collection>`). Avoid every id that begins one of the names found there (the part ahead
   of the first dot), and `film/first`'s `was`.
   - `versions/<id>` is the variant's record, `{"v":1,"name":"Told by the dog","n":2}`. The strip shows `name` (48
     characters or fewer), ordered by `n`: a new variant gets one more than the highest number so far, starting at 2,
@@ -52,7 +52,7 @@ at its single film-wide location.
 
 `list` the small `versions` collection to see which variants exist. A variant is made once
 `version-modules/<id>.scenes.json` exists; not found means not yet. To load one variant whole, `query`
-`version-modules` with a `where` on `of` equal to its id (standalone: `open-artifacts read-db <root> version-modules`,
+`version-modules` with a `where` on `of` equal to its id (standalone: `open-handoff read-db <root> version-modules`,
 keeping the names that begin `<id>.`). If the query is turned down, page through `list` on `version-modules` with
 `cursor` until you are past that id, since documents come sorted by id.
 

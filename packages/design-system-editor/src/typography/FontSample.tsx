@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect } from 'react';
-import type { NormalizedFont } from '@openartifactsai/design-system-core';
+import type { NormalizedFont } from '@openhandoff/design-system-core';
 import { useFileSource, useMediaUrl } from '../files/file-source.ts';
 import { useFiles } from '../sync/files.ts';
 

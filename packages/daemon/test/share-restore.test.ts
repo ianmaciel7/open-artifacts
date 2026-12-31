@@ -20,14 +20,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import type { DaemonState } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import type { DaemonState } from '@openhandoff/protocol';
 import { runCli, type CliRunResult } from '../src/bin/cli-main.ts';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { startFakeShareServer, type FakeShareServer } from '../../../e2e/lib/fake-share-server.mjs';
 
-const idOf = (url: string): string => url.slice('open-artifacts://artifact/'.length);
+const idOf = (url: string): string => url.slice('open-handoff://artifact/'.length);
 const PAGE_HTML = '<!doctype html><title>Field notes</title><h1>Field notes</h1><p>What we saw this week.</p>\n';
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -47,7 +47,7 @@ interface Rig {
 
 async function startRig(name: string, options: { fake?: Record<string, unknown>; official?: boolean } = {}): Promise<Rig> {
   const fake = await startFakeShareServer({ autoApprove: true, ...(options.fake ?? {}) });
-  const root = tempDir(`open-artifacts-${name}-`);
+  const root = tempDir(`open-handoff-${name}-`);
   const home = path.join(root, 'oa-home');
   const workspace = path.join(root, 'work');
   const shellDir = path.join(root, 'shell');
@@ -55,15 +55,15 @@ async function startRig(name: string, options: { fake?: Record<string, unknown>;
   fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify(options.official ? {} : { share: { endpoint: fake.origin } }, null, 2));
 
   const env: Record<string, string | undefined> = {
-    OPEN_ARTIFACTS_HOME: home,
-    OPEN_ARTIFACTS_USER_TYPES: path.join(root, 'types'),
-    OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(root, 'installed-types'),
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
-    OPEN_ARTIFACTS_BROWSER: 'none',
-    OPEN_ARTIFACTS_IDLE_MS: '0',
-    OPEN_ARTIFACTS_OFFICIAL_SITE: undefined,
-    OPEN_ARTIFACTS_OFFICIAL_SITE_URL: options.official ? fake.origin : 'http://127.0.0.1:9',
-    OPEN_ARTIFACTS_DEFAULT_SITE: undefined,
+    OPEN_HANDOFF_HOME: home,
+    OPEN_HANDOFF_USER_TYPES: path.join(root, 'types'),
+    OPEN_HANDOFF_INSTALLED_TYPES: path.join(root, 'installed-types'),
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
+    OPEN_HANDOFF_BROWSER: 'none',
+    OPEN_HANDOFF_IDLE_MS: '0',
+    OPEN_HANDOFF_OFFICIAL_SITE: undefined,
+    OPEN_HANDOFF_OFFICIAL_SITE_URL: options.official ? fake.origin : 'http://127.0.0.1:9',
+    OPEN_HANDOFF_DEFAULT_SITE: undefined,
   };
   const prevEnv: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(env)) {
@@ -84,7 +84,7 @@ async function startRig(name: string, options: { fake?: Record<string, unknown>;
     return result;
   };
   const makePage = async (title: string, html: string) => {
-    const made = await call({ action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' });
+    const made = await call({ action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' });
     await call({ action: 'publish', url: made.url, files: { 'index.html': html } });
     return { url: String(made.url), root: String(made.root), id: idOf(String(made.url)) };
   };
@@ -125,7 +125,7 @@ describe('a snapshot the share service took down and restored', () => {
 
   const ok = (args: string[]) => rig.ok(args);
   const panel = async (): Promise<Record<string, any>> => {
-    const response = await fetch(`${rig.state.url}/api/open-artifacts.shares?id=${encodeURIComponent(page.id)}`, { headers: { Authorization: `Bearer ${rig.state.token}` } });
+    const response = await fetch(`${rig.state.url}/api/open-handoff.shares?id=${encodeURIComponent(page.id)}`, { headers: { Authorization: `Bearer ${rig.state.token}` } });
     assert.equal(response.status, 200);
     return (await response.json()) as Record<string, any>;
   };
@@ -215,7 +215,7 @@ describe('a snapshot the share service took down and restored', () => {
     await ok(['share', page.id, '--status']);
     assert.ok(rig.fake.restore(shareRef.id));
     const status = await ok(['share', page.id, '--status']);
-    assert.match(status.stdout, new RegExp(`The share service has restored it: share it again \\(open-artifacts share ${escape(page.id)}\\) to make the same link live\\.`));
+    assert.match(status.stdout, new RegExp(`The share service has restored it: share it again \\(open-handoff share ${escape(page.id)}\\) to make the same link live\\.`));
     assert.equal((await fetch(shareRef.url)).status, 404, 'pending: nothing to show yet');
     await ok(['share', page.id, '--yes']);
     const [share, ...more] = sharesAtService();
@@ -241,7 +241,7 @@ describe('a snapshot the share service took down and restored', () => {
     const status = await ok(['share', page.id, '--status']);
     assert.match(status.stdout, new RegExp(`^${escape(page.id)} is not shared to the web\\.$`, 'm'));
     assert.match(status.stdout, new RegExp(`Its link ${escape(shareRef.url)} was taken down by the share service\\.`));
-    assert.match(status.stdout, new RegExp(`The share service has restored it: share it again \\(open-artifacts share ${escape(page.id)}\\) to make the same link live\\.`));
+    assert.match(status.stdout, new RegExp(`The share service has restored it: share it again \\(open-handoff share ${escape(page.id)}\\) to make the same link live\\.`));
     assert.doesNotMatch(status.stdout, /is shared:/);
     const view = await panel();
     assert.equal(card(view)?.target ?? null, null);
@@ -276,8 +276,8 @@ describe('an artifact of a shared folder the share service took down and restore
       fake: {
         folders: true,
         discovery: (origin: string) => ({
-          open_artifacts: 1,
-          site: { name: 'Open Artifacts', account_url: `${origin}/account` },
+          open_handoff: 1,
+          site: { name: 'Open Handoff', account_url: `${origin}/account` },
           snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true, folders: { max: 50 } },
         }),
       },

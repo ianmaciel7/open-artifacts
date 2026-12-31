@@ -3,11 +3,11 @@
  * delete, copy a link; and open a thread where it is. Messages that @mention the agent are addressed to it and hand it
  * the thread.
  */
-import { proposalParts } from '@openartifactsai/docs-core';
-import type { CommentAnnotationInput, CommentThread, JsonRecord } from '@openartifactsai/runtime';
-import { COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, agentTargetOf, announce, applyAgentTarget, commentTextBytes, dropAgentTarget } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiText } from '@openartifactsai/ui/language';
+import { proposalParts } from '@openhandoff/docs-core';
+import type { CommentAnnotationInput, CommentThread, JsonRecord } from '@openhandoff/runtime';
+import { COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, agentTargetOf, announce, applyAgentTarget, commentTextBytes, dropAgentTarget } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiText } from '@openhandoff/ui/language';
 import { type EditorState, NodeSelection } from 'prosemirror-state';
 import { leafLabel } from '../editor/node-views.ts';
 import { views as visuals } from '../visuals/view.ts';

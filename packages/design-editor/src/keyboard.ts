@@ -4,7 +4,7 @@
  */
 
 import { uiText } from './i18n/locale.ts';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { useDocument } from './state/document.ts';
 import { editorIsHidden } from './state/full-screen.ts';
 import { NO_SELECTION, toggleGuides, useView, type Tool } from './state/view.ts';
@@ -38,7 +38,7 @@ import { frameKeyPressed, frameTouched } from './services/follow.ts';
 import { openFind, stepFind, useFind, useFindOptions } from './services/find.ts';
 import { commentModeOffered, leaveCommentMode, runCollabShortcut, toggleCommentMode } from './services/collab.ts';
 import { designComments } from './services/comments.ts';
-import { FOLD_OWNS_ESCAPE, isApplePlatform, isTextField } from '@openartifactsai/editor-kit';
+import { FOLD_OWNS_ESCAPE, isApplePlatform, isTextField } from '@openhandoff/editor-kit';
 import { copyAs } from './services/capture.ts';
 import { opacityKey, historyShortcutOf, isCopyPngKey, isSaveKey, paintKeyOf, zoomKeyOf } from './lib/physical-keys.ts';
 import { watchTyping } from './services/resume-typing.ts';
@@ -52,7 +52,7 @@ import { alignKeyAction, textAlignOfKey } from './lib/text-align-keys.ts';
 import { pasteToReplace, selectionHoldsWords } from './services/paste-replace.ts';
 import { altHeldAfter, spacePanAfter, type HeldKeyEvent } from './lib/held-keys.ts';
 import { DIALOG_SELECTOR, controlTakesKey, controlTakesTab, dialogKeepsKey } from './lib/dialog-keys.ts';
-import { spacePressesTarget } from '@openartifactsai/canvas-engine';
+import { spacePressesTarget } from '@openhandoff/canvas-engine';
 import { pressAgainMessage } from './lib/card-exit.ts';
 import { cardExit } from './services/card-exit.ts';
 import { placeWithEnter } from './services/board-draw.ts';

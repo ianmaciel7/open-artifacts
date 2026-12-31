@@ -1,6 +1,6 @@
 /** What a typed link becomes, and how a link is shown. */
-import { artifactLink } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { artifactLink } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 
 // Control, zero-width and bidi characters, which never belong in a link.
 const INVISIBLE = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩]/g;
@@ -59,7 +59,7 @@ function addressInText(text: string): string | null {
 
 /**
  * The link a typed or pasted text means, or null when it isn't one: an address (a bare `example.com` gets `https://`,
- * a bare email `mailto:`), an artifact's `open-artifacts:` address, a `tel:` number, a path on this site (`/…`) or a
+ * a bare email `mailto:`), an artifact's `open-handoff:` address, a `tel:` number, a path on this site (`/…`) or a
  * place in the doc (`#…`).
  */
 export function normalizeHref(input: string): string | null {

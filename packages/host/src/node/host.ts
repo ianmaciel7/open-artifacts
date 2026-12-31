@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { chmod, mkdir, readFile } from 'node:fs/promises';
 import type { IncomingMessage, Server } from 'node:http';
 import { join } from 'node:path';
-import { LINK_API_PREFIX, OpenArtifactsError, titleInHtml, type OpenArtifactsErrorCode } from '@openartifactsai/protocol';
-import { archiveEntries, ArchiveTooLarge, attachmentHeader, HttpError, importArchive, isTypeName, readArtifactTitle, TYPES, writeZip } from '@openartifactsai/type-server';
+import { LINK_API_PREFIX, OpenHandoffError, titleInHtml, type OpenHandoffErrorCode } from '@openhandoff/protocol';
+import { archiveEntries, ArchiveTooLarge, attachmentHeader, HttpError, importArchive, isTypeName, readArtifactTitle, TYPES, writeZip } from '@openhandoff/type-server';
 import { APP_MAX_BODY_BYTES, appRouter, createAppHandler, siteTypeRoutes, guardAppOrigin, IMPORT_MAX_BYTES, isPotentiallyTrustworthyOrigin, type AppCtx, type AppServices } from '../core/app/index.ts';
 import { ensureOwnerKey } from '../core/auth/owner-key.ts';
 import type { ProviderDeps } from '../core/auth/provider.ts';
@@ -228,7 +228,7 @@ async function takeSite(options: StartHostOptions, log: (line: string) => void):
 
 /** The type server's `HttpError` as the host's error (so the client gets its code and status, not a 500). */
 function asHostError(error: unknown): unknown {
-  if (error instanceof HttpError) return new OpenArtifactsError(error.code as OpenArtifactsErrorCode, error.message, { status: error.status });
+  if (error instanceof HttpError) return new OpenHandoffError(error.code as OpenHandoffErrorCode, error.message, { status: error.status });
   return error;
 }
 

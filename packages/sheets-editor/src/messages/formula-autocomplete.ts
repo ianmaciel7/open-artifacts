@@ -1,4 +1,4 @@
-import type { FunctionFamily } from '@openartifactsai/sheets-core';
+import type { FunctionFamily } from '@openhandoff/sheets-core';
 import { translateMessage } from '../i18n/messages.ts';
 import { describeFunction } from '../formulas/function-help.ts';
 import { functionDescriptionOf } from '../shell/bottom-insets.ts';

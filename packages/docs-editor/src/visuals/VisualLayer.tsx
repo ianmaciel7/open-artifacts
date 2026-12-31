@@ -1,7 +1,7 @@
-import { announce } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, TipButton, useExportAllowed } from '@openartifactsai/editor-kit/react';
-import { isComposingKey, toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { Card, ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, ChromeSubmenu, TipButton, useExportAllowed } from '@openhandoff/editor-kit/react';
+import { isComposingKey, toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { AlignLeft, Copy, Download, Maximize2, MessageSquare, MoreHorizontal, Sparkles, Table2, Trash2 } from 'lucide-react';
 import { NodeSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

@@ -1,4 +1,4 @@
-import { cardColors, isPlainObject, readCardBook, type CardBook, type CardPage } from '@openartifactsai/motion-core';
+import { cardColors, isPlainObject, readCardBook, type CardBook, type CardPage } from '@openhandoff/motion-core';
 import type { StageParts } from '../stage.ts';
 import { fontFamilies } from '../fonts.ts';
 import type { StageModule } from '../../protocol.ts';

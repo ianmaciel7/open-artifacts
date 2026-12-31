@@ -13,8 +13,8 @@
 
 import { copyFileSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { almostEmptyPicture } from '@openartifactsai/library-page/library';
-import type { ArtifactRecord } from '@openartifactsai/protocol';
+import { almostEmptyPicture } from '@openhandoff/library-page/library';
+import type { ArtifactRecord } from '@openhandoff/protocol';
 import { onceAPass } from './one-pass.ts';
 import { ensureDir, files, readJson, writeJson } from './paths.ts';
 

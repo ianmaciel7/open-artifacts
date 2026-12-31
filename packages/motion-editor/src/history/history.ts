@@ -1,9 +1,9 @@
 import { uiText } from '../i18n/labels.ts';
-import { readVersionFiles } from '@openartifactsai/editor-kit';
-import { FILM_COLLECTIONS, VERSION_COLLECTIONS, isPlainObject, type JsonObject } from '@openartifactsai/motion-core';
-import type { LiveSnapshot } from '@openartifactsai/live-store';
-import type { HistoryCapability } from '@openartifactsai/runtime';
-import type { HistoryPanelSource } from '@openartifactsai/ui';
+import { readVersionFiles } from '@openhandoff/editor-kit';
+import { FILM_COLLECTIONS, VERSION_COLLECTIONS, isPlainObject, type JsonObject } from '@openhandoff/motion-core';
+import type { LiveSnapshot } from '@openhandoff/live-store';
+import type { HistoryCapability } from '@openhandoff/runtime';
+import type { HistoryPanelSource } from '@openhandoff/ui';
 import type { FilmDocuments } from '../host/live-film.ts';
 
 const collections = new Set([...FILM_COLLECTIONS, ...VERSION_COLLECTIONS]);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { parseDeckIndex, type DeckIndex } from '@openartifactsai/slides-core';
+import { parseDeckIndex, type DeckIndex } from '@openhandoff/slides-core';
 import { isTokensPath, readDesignColors, sheetWithDesignColors } from '../src/services/design-colors.ts';
 
 const USES = '.big { color: var(--accent) }';

@@ -13,7 +13,7 @@
  */
 
 /** On a deck's address: the page that frames it speaks to it. */
-export const WALKED_PARAM = 'open_artifacts_embed';
+export const WALKED_PARAM = 'open_handoff_embed';
 
 /** How long the deck may take over a step before the show stops counting on it. */
 export const STEP_ANSWER_MS = 1000;
@@ -138,7 +138,7 @@ export interface WalkedFrame {
 export function watchDeckWalk(frame: WalkedFrame, url: string, changed: (steps: DeckSteps) => void): DeckWalk & { stop(): void } {
   const origin = new URL(url).origin;
   const walk = createDeckWalk({
-    send: (show) => frame.contentWindow?.postMessage({ openArtifacts: 'embed_input', input: showInput(show) }, origin),
+    send: (show) => frame.contentWindow?.postMessage({ openHandoff: 'embed_input', input: showInput(show) }, origin),
     changed,
     later: (run, ms) => {
       const timer = setTimeout(run, ms);
@@ -147,7 +147,7 @@ export function watchDeckWalk(frame: WalkedFrame, url: string, changed: (steps: 
   });
   const onMessage = (event: MessageEvent): void => {
     if (event.source !== frame.contentWindow || event.origin !== origin) return;
-    const kind = field(event.data, 'openArtifacts');
+    const kind = field(event.data, 'openHandoff');
     if (kind === 'shell_hello') walk.opened();
     const range = kind === 'embed_emit' ? stepRangeOf(field(event.data, 'data')) : undefined;
     if (range) walk.answered(range);

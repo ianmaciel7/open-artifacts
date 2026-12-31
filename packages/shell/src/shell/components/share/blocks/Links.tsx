@@ -8,7 +8,7 @@
  * off, the button turns it on.
  */
 
-import type { ShareView } from '@openartifactsai/protocol';
+import type { ShareView } from '@openhandoff/protocol';
 import { useContext, useState } from 'react';
 import { CopyFooter, linkItems, TurnOnButton } from '../../../../components/CloudShare.tsx';
 import { t } from '../../../../lib/i18n.ts';

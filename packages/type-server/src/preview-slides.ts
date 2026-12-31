@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import {
   deckFormatKind, DECK_PATH, deckReading, DECK_STYLESHEET_PATH, LIMITS,
   parseDeckIndex, readDeckSlide, resolveOrder, slideIdFromPath, slidePath, slideTitle, SLIDES_DIR,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { HttpError } from './http.ts';
 import type { ArtifactStore } from './store.ts';
 

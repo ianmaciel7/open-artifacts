@@ -4,8 +4,8 @@
  * places around it, and the markup that puts each one there.
  */
 
-import { applySplices, attributeValue, elementChildren, parseTemplate, setAttribute, setStyle, styleMap, type StylePatch } from '@openartifactsai/dc';
-import type { Rect } from '@openartifactsai/design-core';
+import { applySplices, attributeValue, elementChildren, parseTemplate, setAttribute, setStyle, styleMap, type StylePatch } from '@openhandoff/dc';
+import type { Rect } from '@openhandoff/design-core';
 import { KEEP_RATIO_ATTRIBUTE } from './keep-ratio.ts';
 import { pixels } from './layout-write-back.ts';
 

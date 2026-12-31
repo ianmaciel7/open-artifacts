@@ -2,7 +2,7 @@ import { uiText } from '../i18n/labels.ts';
 import { CopyControls } from './ShareCopies.tsx';
 import { useRef, useState, type ReactElement } from 'react';
 import { FolderSearch, Link2, Unlink2, Video, X } from 'lucide-react';
-import { Button, IconButton, Popover, toast } from '@openartifactsai/ui';
+import { Button, IconButton, Popover, toast } from '@openhandoff/ui';
 import { askAgain, chooseFolder, disconnect, findFiles, firstUse, useLocalVideos } from '../clips/local-videos.ts';
 import { goTo } from '../engine/actions.ts';
 import { canFindFolder, canPickLocal, pickLocalVideos, previewFor } from './files.ts';

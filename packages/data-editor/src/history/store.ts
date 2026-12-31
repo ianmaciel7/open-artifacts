@@ -9,9 +9,9 @@
  */
 
 import { create } from 'zustand';
-import { announce, readVersionFiles, wireVersionHistory } from '@openartifactsai/editor-kit';
-import type { HistoryCapability, HistoryVersion } from '@openartifactsai/runtime';
-import { composeDashboardDocuments, getCollectionPath, parseDashboardContent, type UnknownRecord } from '@openartifactsai/data-core';
+import { announce, readVersionFiles, wireVersionHistory } from '@openhandoff/editor-kit';
+import type { HistoryCapability, HistoryVersion } from '@openhandoff/runtime';
+import { composeDashboardDocuments, getCollectionPath, parseDashboardContent, type UnknownRecord } from '@openhandoff/data-core';
 import { maybeSession } from '../services/session.ts';
 import { onShellCommand, setShellReport } from '../services/shell.ts';
 import { setShownVersion } from '../state/shown.ts';
@@ -74,7 +74,7 @@ const INITIAL: VersionHistoryState = {
   typedNotes: new Map(),
 };
 
-const SHOW_CHANGES_KEY = 'open-artifacts:data:history-changes';
+const SHOW_CHANGES_KEY = 'open-handoff:data:history-changes';
 
 function readShowChanges(): boolean {
   try {

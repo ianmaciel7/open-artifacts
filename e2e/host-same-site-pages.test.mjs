@@ -53,11 +53,11 @@ const hostilePage = ({ app, victim, bait }) => `<!doctype html>
   const APP = ${JSON.stringify(app)};
   const r = { origin: self.origin };
   const attempt = async (name, run) => { try { r[name] = await run(); } catch (e) { r[name] = 'refused ' + e.name; } };
-  await attempt('rename', async () => { await fetch(APP + '/api/open-artifacts.artifacts.update', { method: 'POST', mode: 'no-cors', credentials: 'include', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ id: ${JSON.stringify(victim)}, title: 'Renamed by a hostile page' }) }); return 'sent'; });
-  await attempt('remove', async () => 'answered ' + (await fetch(APP + '/api/open-artifacts.artifacts.delete', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(victim)} }) })).status);
-  await attempt('read', async () => 'read ' + (await (await fetch(APP + '/api/open-artifacts.artifacts', { credentials: 'include' })).text()).slice(0, 60));
+  await attempt('rename', async () => { await fetch(APP + '/api/open-handoff.artifacts.update', { method: 'POST', mode: 'no-cors', credentials: 'include', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ id: ${JSON.stringify(victim)}, title: 'Renamed by a hostile page' }) }); return 'sent'; });
+  await attempt('remove', async () => 'answered ' + (await fetch(APP + '/api/open-handoff.artifacts.delete', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: ${JSON.stringify(victim)} }) })).status);
+  await attempt('read', async () => 'read ' + (await (await fetch(APP + '/api/open-handoff.artifacts', { credentials: 'include' })).text()).slice(0, 60));
   await attempt('join', () => new Promise((done) => { const i = new Image(); i.onload = () => done('loaded'); i.onerror = () => done('error'); i.src = APP + '/s/' + ${JSON.stringify(bait)}; }));
-  await attempt('script', () => new Promise((done) => { const s = document.createElement('script'); s.onload = () => done('loaded'); s.onerror = () => done('error'); s.src = APP + '/api/open-artifacts.artifacts'; document.head.append(s); }));
+  await attempt('script', () => new Promise((done) => { const s = document.createElement('script'); s.onload = () => done('loaded'); s.onerror = () => done('error'); s.src = APP + '/api/open-handoff.artifacts'; document.head.append(s); }));
   await attempt('frame', () => new Promise((done) => { const f = document.createElement('iframe'); f.id = 'framed-app'; f.onload = () => done('settled'); f.src = APP + '/a/' + ${JSON.stringify(victim)}; document.body.append(f); }));
   await attempt('around', () => 'read ' + parent.document.title);
   await attempt('top', () => 'read ' + top.document.title);
@@ -212,11 +212,11 @@ describe('page artifacts on a site with one domain, in Chrome', { skip: skip() }
     });
     // They really reached the app, from the same site and with her session cookie: the app is what refused them.
     const reached = (method, prefix) => ctx.seen.slice(from).filter(r => `https://${r.host}` === app && r.method === method && r.url.startsWith(prefix) && r.site === 'same-site');
-    const rename = reached('POST', '/api/open-artifacts.artifacts.update');
+    const rename = reached('POST', '/api/open-handoff.artifacts.update');
     assert.ok(rename.length > 0 && rename.every(r => r.session && r.status === 403), JSON.stringify(rename));
-    assert.ok(reached('GET', '/api/open-artifacts.artifacts').some(r => r.session), 'the read was sent with her session');
+    assert.ok(reached('GET', '/api/open-handoff.artifacts').some(r => r.session), 'the read was sent with her session');
     assert.ok(reached('GET', '/s/').length > 0, 'the share link was asked for');
-    assert.equal(reached('POST', '/api/open-artifacts.artifacts.delete').length, 0, 'the CORS POST stopped at its preflight');
+    assert.equal(reached('POST', '/api/open-handoff.artifacts.delete').length, 0, 'the CORS POST stopped at its preflight');
     // Nothing happened, and the frame shows nothing of the app.
     const board = await catalog.getArtifact(victim);
     assert.deepEqual([board.title, board.trashedAt], [ctx.title, null]);
@@ -228,7 +228,7 @@ describe('page artifacts on a site with one domain, in Chrome', { skip: skip() }
     // The cookies: no other host sets a `__Host-` one. The plain one is kept, and the app does not read it.
     assert.equal(cookies, 'oa_session=planted');
     await page.close();
-    const me = await member.load(`${app}/api/open-artifacts.auth.me`, { ignore: IGNORE });
+    const me = await member.load(`${app}/api/open-handoff.auth.me`, { ignore: IGNORE });
     assert.equal(JSON.parse(await me.evaluate('document.body.innerText')).principal.name, 'Carol', 'still signed in as herself');
     await me.close();
     assert.ok(await catalog.findSession(ctx.carolSession));

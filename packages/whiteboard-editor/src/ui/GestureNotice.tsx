@@ -7,7 +7,7 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { Notice, NoticeBanner } from '@openartifactsai/editor-kit/react';
+import { Notice, NoticeBanner } from '@openhandoff/editor-kit/react';
 
 /** How long a notice stays, ms. */
 export const GESTURE_NOTICE_MS = 2500;

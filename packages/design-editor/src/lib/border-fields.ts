@@ -6,7 +6,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { StylePatch } from '@openartifactsai/dc';
+import type { StylePatch } from '@openhandoff/dc';
 import { splitShorthand } from './border-align.ts';
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;

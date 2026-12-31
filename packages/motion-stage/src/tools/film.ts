@@ -19,7 +19,7 @@ import {
   type Film,
   type FilmAsset,
   type FilmModule,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { fromBase64 } from '../offline/data.ts';
 import type { RenderMode, StageAsset, StageFilm } from '../protocol.ts';
 import type { ToolsFiles } from './types.ts';

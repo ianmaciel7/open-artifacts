@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { DECK_PATH } from '@openartifactsai/slides-core';
-import { isAccessRefused } from '@openartifactsai/editor-kit';
+import { DECK_PATH } from '@openhandoff/slides-core';
+import { isAccessRefused } from '@openhandoff/editor-kit';
 import { type SaveProblem } from './save-state.ts';
 
 interface Feedback {

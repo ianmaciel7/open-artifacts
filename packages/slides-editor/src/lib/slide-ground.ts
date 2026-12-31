@@ -16,7 +16,7 @@ import {
   type Gradient,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { isBackdrop } from './typed-key.ts';
 
 /** What a box may say of itself and still be nothing but the slide's background. */

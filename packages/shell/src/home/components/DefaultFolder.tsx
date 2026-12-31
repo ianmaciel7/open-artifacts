@@ -1,6 +1,6 @@
 /** A site preference. A suggested folder is picked in the form only, until the person saves it. */
-import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSelect, usePage } from '@openartifactsai/library-page';
-import type { DefaultFolderResponse, FolderView } from '@openartifactsai/protocol';
+import { SettingsButton, SettingsGroup, SettingsNote, SettingsRow, SettingsSelect, usePage } from '@openhandoff/library-page';
+import type { DefaultFolderResponse, FolderView } from '@openhandoff/protocol';
 import { useEffect, useState } from 'react';
 import { t } from '../../lib/i18n.ts';
 import { libraryCall } from '../library/page.ts';

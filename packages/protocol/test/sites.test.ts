@@ -30,7 +30,7 @@ import {
 const SITE = 'https://share.example.com';
 
 const good = (): Record<string, unknown> => ({
-  open_artifacts: SITE_DISCOVERY_VERSION,
+  open_handoff: SITE_DISCOVERY_VERSION,
   site: { name: 'Example', icon: `${SITE}/icon.png`, account_url: `${SITE}/account`, terms_url: 'https://legal.example.org/terms', privacy_url: `${SITE}/privacy` },
   snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
   live: { protocol: 1, api: `${SITE}/link`, access: ['restricted', 'link'], roles: ['viewer', 'commenter'], people: ['email'] },
@@ -70,12 +70,12 @@ test('readSiteDiscovery: a good document is read whole, and siteCapsOf draws wha
 
 test('readSiteDiscovery: the site\'s own addresses are its origin or a subdomain of its host, and nothing else', () => {
   const at = (api: string, site = SITE) => {
-    const read = readSiteDiscovery({ open_artifacts: 1, site: { name: 'S' }, live: { protocol: 1, api, access: ['link'], roles: ['viewer'], guests: false } }, site);
+    const read = readSiteDiscovery({ open_handoff: 1, site: { name: 'S' }, live: { protocol: 1, api, access: ['link'], roles: ['viewer'], guests: false } }, site);
     return 'discovery' in read ? read.discovery.live : null;
   };
   const host = new URL(SITE).hostname;
   // A subdomain of the site's host, over https: the site's own.
-  assert.equal(at(`https://app.${host}/api/open-artifacts.link.`)?.api, `https://app.${host}/api/open-artifacts.link.`);
+  assert.equal(at(`https://app.${host}/api/open-handoff.link.`)?.api, `https://app.${host}/api/open-handoff.link.`);
   assert.equal(at(`https://a.b.${host}/x`)?.api, `https://a.b.${host}/x`);
   // `guests: false` is kept; anything else is absent.
   assert.equal(at(`${SITE}/x`)?.guests, false);
@@ -97,7 +97,7 @@ test('readSiteDiscovery: hostile and broken documents are refused or cut down to
   // Not a document.
   for (const value of [null, 'text', 42, [], [good()]]) assert.ok('problem' in readSiteDiscovery(value, SITE), JSON.stringify(value));
   // Another version.
-  assert.ok('problem' in readSiteDiscovery({ ...good(), open_artifacts: 2 }, SITE));
+  assert.ok('problem' in readSiteDiscovery({ ...good(), open_handoff: 2 }, SITE));
   // A site address that is not https.
   assert.ok('problem' in readSiteDiscovery(good(), 'http://share.example.com'));
   // An API on another origin: that line is dropped; with both gone, it offers nothing.
@@ -153,7 +153,7 @@ test('readSiteDiscovery: hostile and broken documents are refused or cut down to
 
 test('buildSiteDiscovery refuses what a client would refuse', () => {
   const doc = buildSiteDiscovery(SITE, { site: { name: 'Mine' }, snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'] } });
-  assert.equal(doc.open_artifacts, SITE_DISCOVERY_VERSION);
+  assert.equal(doc.open_handoff, SITE_DISCOVERY_VERSION);
   assert.throws(() => buildSiteDiscovery(SITE, { site: { name: 'Mine' } }), /neither/);
   assert.throws(
     () => buildSiteDiscovery(SITE, { site: { name: 'Mine' }, snapshot: { protocol: 1, api: `${SITE}/api/v1`, access: ['link'], roles: ['viewer'] }, live: { protocol: 1, api: 'https://other.example/link', access: ['link'], roles: ['viewer'] } }),
@@ -189,7 +189,7 @@ test('accountLiveApi: an account\'s own live address, by the discovery document\
   const caps = { access: ['restricted', 'link'], roles: ['viewer', 'commenter', 'editor'], people: ['email'] };
   const account = (live: Record<string, unknown> | null | undefined): Record<string, unknown> => ({ snapshot: { access: ['link'], roles: ['viewer'] }, live });
   // On a subdomain of the site's host, or its own origin.
-  assert.deepEqual(accountLiveApi(account({ ...caps, protocol: 1, api: `https://app.${host}/api/open-artifacts.link.` }), SITE), { protocol: 1, api: `https://app.${host}/api/open-artifacts.link.` });
+  assert.deepEqual(accountLiveApi(account({ ...caps, protocol: 1, api: `https://app.${host}/api/open-handoff.link.` }), SITE), { protocol: 1, api: `https://app.${host}/api/open-handoff.link.` });
   assert.deepEqual(accountLiveApi(account({ ...caps, protocol: 2, api: `${SITE}/link` }), SITE), { protocol: 2, api: `${SITE}/link` });
   // On this computer while developing: another port of it.
   assert.deepEqual(accountLiveApi(account({ ...caps, protocol: 1, api: 'http://localhost:4901/x' }), 'http://localhost:4900'), { protocol: 1, api: 'http://localhost:4901/x' });
@@ -342,8 +342,8 @@ test('siteNameFor: the host\'s first label, then numbered; never a reserved name
 });
 
 test('siteNameFor: the site\'s own name first, when it has letters or digits of its own', () => {
-  assert.equal(siteNameFor('https://app.open-artifacts.ai', [], 'Open Artifacts'), 'open-artifacts');
-  assert.equal(siteNameFor('https://app.open-artifacts.ai', ['open-artifacts'], 'Open Artifacts'), 'open-artifacts-2');
+  assert.equal(siteNameFor('https://artifacts.example.com', [], 'Open Handoff'), 'open-handoff');
+  assert.equal(siteNameFor('https://artifacts.example.com', ['open-handoff'], 'Open Handoff'), 'open-handoff-2');
   assert.equal(siteNameFor('https://share.example.com', [], 'Acme Team · Shares!'), 'acme-team-shares');
   // No usable letters or digits, a single one, or none given: the host's first label.
   assert.equal(siteNameFor('https://share.example.com', [], '团队站点'), 'share');

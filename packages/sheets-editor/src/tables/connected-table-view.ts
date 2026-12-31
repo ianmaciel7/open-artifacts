@@ -13,7 +13,7 @@ import type { CallToConfirm } from './connected-table-refresh.ts';
 import type { ConnectedTableRefusalWhy } from './connected-table-host.ts';
 import type { PageState, ReferenceInEntry } from '../state/initial-state.ts';
 import type { CallOfAConnectedTable, CellId, ConnectedTableRead, WorkbookReads } from '../model/workbook.ts';
-import type { ColumnId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, SheetId } from '@openhandoff/sheets-core';
 import type { RecordsOfTable } from './sort.ts';
 import type { RecordRowSpan } from './connected-table-messages.ts';
 

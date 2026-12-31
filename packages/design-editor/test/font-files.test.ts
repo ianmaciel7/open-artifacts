@@ -117,7 +117,7 @@ describe('added font files', () => {
 describe('choosing an added font', () => {
   it('sets the font and adds its rules in one edit, keeping every address', async () => {
     const { applyOp, addressOf } = await import('../src/lib/ops.ts');
-    const { parseDcDocument, parseTemplate } = await import('@openartifactsai/dc');
+    const { parseDcDocument, parseTemplate } = await import('@openhandoff/dc');
     const modelOf = (text: string) => parseTemplate(parseDcDocument(text).template!.text);
     const rule = '@font-face{font-family:"Brand";font-style:normal;font-weight:400;font-display:swap;src:url("/a") format("woff2")}';
     const source = '<x-dc>\n<helmet><style>body{margin:0}</style></helmet>\n<p>Hi</p>\n</x-dc>';

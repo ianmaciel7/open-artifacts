@@ -8,7 +8,7 @@
  * in one tree break hooks.
  */
 
-import { respectMotion } from '@openartifactsai/ui/svg-motion';
+import { respectMotion } from '@openhandoff/ui/svg-motion';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { prepareBrowser } from '../browser-features.ts';

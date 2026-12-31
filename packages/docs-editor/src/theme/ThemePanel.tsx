@@ -16,9 +16,9 @@ import {
   WEB_FONTS,
   exportMarkColors,
   resolveDocTheme,
-} from '@openartifactsai/docs-core';
-import { Button, cn, isComposingKey } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+} from '@openhandoff/docs-core';
+import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Check, Plus, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useDisplay } from '../app/store.ts';

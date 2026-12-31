@@ -5,8 +5,8 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import type { CanvasNote, LinkKind } from '@openartifactsai/design-core';
-import type { LinkedArtifact } from '@openartifactsai/runtime';
+import type { CanvasNote, LinkKind } from '@openhandoff/design-core';
+import type { LinkedArtifact } from '@openhandoff/runtime';
 
 export const LINK_KIND_LABELS: Record<LinkKind, string> = {
   slides: uiText('Slide deck'),
@@ -55,7 +55,7 @@ export function linkWithoutQuery(href: string): string {
 
 /** An address short enough for the card's second line: an artifact's id keeps only its end. */
 export function shortLink(href: string): string {
-  return linkWithoutQuery(href).replace(/^(?:https?|open-artifacts):\/\/(.*?\b(?:a|artifact)\/)[^#]*([^#]{8})(#.*)?$/, '$1…$2');
+  return linkWithoutQuery(href).replace(/^(?:https?|open-handoff):\/\/(.*?\b(?:a|artifact)\/)[^#]*([^#]{8})(#.*)?$/, '$1…$2');
 }
 
 /** The card's title: what the artifact is called now, else its kind. */

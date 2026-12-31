@@ -63,7 +63,7 @@ export function holdCard(left: number, beside: Span): CardHold {
 /** The left edge of a card held so, now that what it stands beside is at `beside`. */
 export const heldLeft = (hold: CardHold, beside: Span): number => heldAt(beside, hold.from) + hold.by;
 
-const kept = storedJson<number>('open-artifacts:comment-card-width', (value) => (typeof value === 'number' && value > 0 ? value : null));
+const kept = storedJson<number>('open-handoff:comment-card-width', (value) => (typeof value === 'number' && value > 0 ? value : null));
 
 /** The width the person chose for the cards (0: none yet), live while an edge is dragged. */
 export const useCardWidth = create<{ chosen: number }>()(() => ({ chosen: typeof window === 'undefined' ? 0 : (kept.read() ?? 0) }));

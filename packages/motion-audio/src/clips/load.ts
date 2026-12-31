@@ -1,4 +1,4 @@
-import { soundStem, type ClipSoundUse } from '@openartifactsai/motion-core';
+import { soundStem, type ClipSoundUse } from '@openhandoff/motion-core';
 import { loudnessGain, measureIntegratedLoudness } from '../loudness.ts';
 import type { PcmSource } from '../loudness.ts';
 import type { TakeDecoder } from '../narration/decode.ts';

@@ -2,9 +2,9 @@
  * What the list says of each layer, and how a picked layer is found again in a new reading. Pure.
  */
 
-import { isSvgShapeId } from '@openartifactsai/motion-core';
-import { flattenLayers, findLayer, layerTree, type PlacedLayer } from '@openartifactsai/motion-stage/layers';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
+import { isSvgShapeId } from '@openhandoff/motion-core';
+import { flattenLayers, findLayer, layerTree, type PlacedLayer } from '@openhandoff/motion-stage/layers';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
 import { DRAWN_LABELS, KIND_LABELS, OVAL, itemCount, ofSiblings } from './words.ts';
 
 /** The icon a row shows, by what it is. */

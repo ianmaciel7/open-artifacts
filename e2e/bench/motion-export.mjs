@@ -40,7 +40,7 @@ const DIALOG = `document.querySelector('[role="dialog"]')?.textContent ?? ''`;
 const { dir } = install(typePath('motion'), 'motion');
 const home = tmpDir('motion-export-bench-home');
 const downloads = path.join(home, 'Downloads');
-const run = cli(dir, { HOME: home, OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('motion-export-bench-state'), OPEN_ARTIFACTS_USER: 'Bench' });
+const run = cli(dir, { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('motion-export-bench-state'), OPEN_HANDOFF_USER: 'Bench' });
 const root = path.join(tmpDir('motion-export-bench-film'), 'film');
 for (const part of ['db', '_blobs']) if (fs.existsSync(path.join(film, part))) fs.cpSync(path.join(film, part), path.join(root, part), { recursive: true });
 

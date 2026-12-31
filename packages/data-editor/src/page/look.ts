@@ -1,5 +1,5 @@
-import type { AppliedLook, LookSize } from '@openartifactsai/data-core';
-import { applyDashboardLook, parseDashboardLook } from '@openartifactsai/data-core';
+import type { AppliedLook, LookSize } from '@openhandoff/data-core';
+import { applyDashboardLook, parseDashboardLook } from '@openhandoff/data-core';
 
 export type StyleTextSize = 'small' | 'large';
 

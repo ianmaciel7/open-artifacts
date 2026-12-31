@@ -19,7 +19,7 @@ import {
   type SampleGrantLookup,
   type SampleUsageRecord,
   type SampleUsageTotals,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { SettingsKey } from '../words.ts';
 
 /**
@@ -405,10 +405,10 @@ export function usageCsv(rows: readonly UsageRow[]): string {
   return `${[header.join(','), ...lines].join('\r\n')}\r\n`;
 }
 
-/** The file name of an export: `open-artifacts-usage-2026-11-28.csv`. */
+/** The file name of an export: `open-handoff-usage-2026-11-28.csv`. */
 export function usageFileName(format: 'json' | 'csv', now: Date): string {
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return `open-artifacts-usage-${day}.${format}`;
+  return `open-handoff-usage-${day}.${format}`;
 }
 
 /**

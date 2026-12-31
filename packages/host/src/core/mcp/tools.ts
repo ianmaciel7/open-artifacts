@@ -84,7 +84,7 @@ import {
   type WakeRequestItem,
   type WakeThread,
   isReservedActionName,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { roleAtLeast } from '../authz/roles.ts';
 import { checkArtifactMove, folderRoles, folderViews, movePreview } from '../authz/folders.ts';
 import type { CachedAccess } from '../authz/access.ts';
@@ -100,8 +100,8 @@ import { base64urlDecode, base64urlEncode, sha256Hex } from '../crypto.ts';
 import { httpError, type BaseCtx } from '../http.ts';
 import { cardTokenClaims, contentOriginOf, signPageToken, snapshotTokenClaims, SNAPSHOT_TOKEN_TTL_SECONDS, type PageTokenClaims } from '../page-token.ts';
 import { LINK_REFUSED_ACTIONS } from '../link/routes.ts';
-import type { LinkWrite } from '@openartifactsai/protocol';
-import { MEDIA_ACTION, SEND_ACTION, SLIDE_FRAGMENT } from '@openartifactsai/protocol';
+import type { LinkWrite } from '@openhandoff/protocol';
+import { MEDIA_ACTION, SEND_ACTION, SLIDE_FRAGMENT } from '@openhandoff/protocol';
 import type { AgentPrincipal, ArtifactRole, ArtifactRow, OutboxRecord } from '../types.ts';
 import type { McpConfig } from './config.ts';
 import type { McpScope } from './metadata.ts';
@@ -167,12 +167,12 @@ const REPLY_TOO_LONG_FIX = 'Answer in one or two lines; put details in the artif
 
 /** What a remote agent is told on top of the always-on prompt. */
 export const REMOTE_NOTE = [
-  'Here Open Artifacts runs on a server, not on your computer:',
+  'Here Open Handoff runs on a server, not on your computer:',
   '- You have no folder for an artifact. Write its files with Artifact {action: "publish", url, files: {"<path in root>": "<text>"}} and read them with Artifact {action: "read", url, path}; where the instructions say to write files into root, do that.',
   '- Artifact {action: "open"} cannot show the page here: it returns view_url. Once the artifact is filled and checked, give the person view_url; in an app that shows cards, ShowArtifact {url} shows it with an Open button.',
   '- People comment on the page. Their comments and requests reach you in the messages of your next call about that artifact, or from ArtifactComments {action: "wait"}; read them with ArtifactComments {action: "read", url}, handle them and reply.',
   `- The server takes no pictures: Artifact {action: "call", url, name: "snapshot"} returns a read-only address of the page that works for ${SNAPSHOT_TOKEN_TTL_SECONDS / 60} minutes (with args: {at: n}, of the page as version n left it, where the type keeps versions). To see your work, open it with your browser tool if you have one, and click, scroll or wait there: the address takes none of the arguments that do so on a computer. If you have no browser tool, run check where the type has it, and read the files instead.`,
-  '- Artifact {action: "import"} (a copy link, or a claude.ai link) is not available here: a copy is made with Open Artifacts on the computer of the person who wants it.',
+  '- Artifact {action: "import"} (a copy link, or a claude.ai link) is not available here: a copy is made with Open Handoff on the computer of the person who wants it.',
   '- When creating an artifact, omit library_folder to use the default folder the person chose on this site, including its sharing. Use library_folder: "top" when they ask for the top level.',
   '- Library folders here are the site\'s. Artifact {action: "list", scope: "folders"} lists the person\'s, and Artifact {action: "move", url, library_folder} files one of their own artifacts in one (or "top"). A move into or out of a folder shared with others changes who can open the artifact: it is refused here, and the person does it with Move to on the site. You do not make, rename, delete or share folders here.',
 ].join('\n');
@@ -338,7 +338,7 @@ function argsShape(schema: Record<string, unknown> | undefined): string {
   return `, args: {${shown.join(', ')}${props.length > 8 ? ', ...' : ''}}`;
 }
 
-/** A thread as the reserved `open-artifacts.comments.read` gives it (the fields the rules use). */
+/** A thread as the reserved `open-handoff.comments.read` gives it (the fields the rules use). */
 interface AgentThread {
   id: string;
   agent?: unknown;
@@ -536,7 +536,7 @@ export class HostTools {
   /** The artifact `url` names, when the person may open it and this call may do `what` there. */
   async #reach(url: unknown, floor: ArtifactRole, scope: McpScope, what: string): Promise<Access> {
     const id = this.#idOf(url);
-    if (!id) throw invalid('url: the artifact, open-artifacts://artifact/<id>.', 'Artifact {action: "list"} lists the artifacts you can open.');
+    if (!id) throw invalid('url: the artifact, open-handoff://artifact/<id>.', 'Artifact {action: "list"} lists the artifacts you can open.');
     const access = await this.#s.access.role(id, { kind: 'agent', id: this.#agent.id });
     if (!access || access.artifact.trashedAt !== null) throw httpError('not_found', 'No such artifact, or it is not shared with you.');
     this.#reached = access.artifact.type;
@@ -628,7 +628,7 @@ export class HostTools {
         });
       case 'import':
         throw httpError('unsupported', 'import is not available on a hosted server: a copy of an artifact shared to the web is made on the computer of the person who wants it.', {
-          fix: 'Tell the person to paste the link into an agent app with Open Artifacts on their own computer.',
+          fix: 'Tell the person to paste the link into an agent app with Open Handoff on their own computer.',
         });
       default:
         throw invalid(`Unknown action ${String(action)}.`);
@@ -749,7 +749,7 @@ export class HostTools {
     // The type already chosen (named, or picked from the catalog): its create call.
     if (args.type !== undefined && args.type !== null && args.type !== '') {
       const typeId = typeIdOf(String(args.type));
-      if (!typeId) throw invalid('type: a type id (slides) or open-artifacts://type/<id>.');
+      if (!typeId) throw invalid('type: a type id (slides) or open-handoff://type/<id>.');
       const type = this.#s.types.get(typeId) ?? (await this.#publishedType(typeId))?.info;
       if (!type) throw httpError('type_missing', `No type ${typeId} is installed on this server.`, { fix: 'Artifact {action: "quickstart"} lists what is; or leave type out and pass an intent.' });
       return answer(type);
@@ -903,7 +903,7 @@ export class HostTools {
     if (scope !== 'mine' && scope !== 'all') throw invalid('scope: all (yours and those shared with you, the default here), mine, types or folders.');
     this.#scope('artifacts.read', 'list artifacts');
     const typeId = args.type === undefined || args.type === '' ? null : typeIdOf(args.type);
-    if (args.type && !typeId) throw invalid('type: a type id or open-artifacts://type/<id>.');
+    if (args.type && !typeId) throw invalid('type: a type id or open-handoff://type/<id>.');
     const query = String(args.query ?? '').trim().toLowerCase();
     const limit = Math.min(LIST_MAX, Math.max(1, Math.floor(Number(args.limit)) || LIST_LIMIT));
     const offset = args.cursor === undefined || args.cursor === '' ? 0 : Number(args.cursor);
@@ -984,7 +984,7 @@ export class HostTools {
     const into = args.library_folder === undefined || args.library_folder === null ? null : libraryPlace(args.library_folder, 'library_folder');
     const typeId = typeIdOf(args.type_url);
     if (!typeId) {
-      throw invalid('publish needs type_url (open-artifacts://type/<id>) to create, or url to write to an artifact.', 'Call Artifact {action: "quickstart", intent} first; it returns the type_url.');
+      throw invalid('publish needs type_url (open-handoff://type/<id>) to create, or url to write to an artifact.', 'Call Artifact {action: "quickstart", intent} first; it returns the type_url.');
     }
     const installed = this.#s.types.get(typeId);
     const published = installed ? null : await this.#publishedType(typeId);
@@ -1255,7 +1255,7 @@ export class HostTools {
 
   async #readType(url: string): Promise<ToolCallResult> {
     const typeId = typeIdOf(url);
-    if (!typeId) throw invalid('type_url: open-artifacts://type/<id>.');
+    if (!typeId) throw invalid('type_url: open-handoff://type/<id>.');
     const installed = this.#s.types.get(typeId);
     const published = installed ? null : await this.#publishedType(typeId);
     const type = installed ?? published?.info;
@@ -1271,7 +1271,7 @@ export class HostTools {
   /** One file of an installed type's `reference/` folder (`read {type_url, path}`), as the daemon reads it. */
   #readTypeFile(url: string, path: unknown): ToolCallResult {
     const typeId = typeIdOf(url);
-    if (!typeId) throw invalid('type_url: open-artifacts://type/<id>.');
+    if (!typeId) throw invalid('type_url: open-handoff://type/<id>.');
     const type = this.#s.types.get(typeId);
     if (!type) throw httpError('type_missing', `No type ${typeId} is installed on this server.`, { fix: 'Artifact {action: "quickstart", intent} lists the installed types.' });
     const rel = typeReferencePath(path);
@@ -1549,7 +1549,7 @@ export class HostTools {
       if (etags) await this.#store.saw(this.#agent.id, id, etags);
     };
     const write = async (writes: Record<string, unknown>[]): Promise<ToolCallResult> => {
-      const out = await db('open-artifacts.db.write', { writes, require_if_match: true });
+      const out = await db('open-handoff.db.write', { writes, require_if_match: true });
       await after();
       const results = Array.isArray(out.writes) ? (out.writes as Record<string, unknown>[]) : [];
       const shaKnown = results.every((r) => r.op === 'delete' || typeof r.sha256 === 'string');
@@ -1568,7 +1568,7 @@ export class HostTools {
           if (args.cursor) read.cursor = args.cursor;
         }
         if (action === 'query') read.query = { where: args.where ?? [], ...(args.order_by ? { orderBy: args.order_by } : {}) };
-        const out = await db('open-artifacts.db.read', read);
+        const out = await db('open-handoff.db.read', read);
         const notes: string[] = [];
         const docs = Array.isArray(out.docs) ? (out.docs as Record<string, unknown>[]) : null;
         if (action === 'query' && docs && out.query !== true) notes.push(DATA_QUERY_IGNORED_NOTE);
@@ -1633,7 +1633,7 @@ export class HostTools {
     const url = artifactUrl(artifact.id);
     let tracked = false;
     const allThreads = async (): Promise<AgentThread[] | null> => {
-      const out = await comments('open-artifacts.comments.read', { all: true });
+      const out = await comments('open-handoff.comments.read', { all: true });
       tracked = out.sent_tracked === true;
       return Array.isArray(out.threads) ? (out.threads as AgentThread[]) : null;
     };
@@ -1642,9 +1642,9 @@ export class HostTools {
     switch (args.action) {
       case 'read': {
         const since = args.since !== undefined && args.since !== '' ? sinceOf(args.since) : null;
-        if (!args.thread_id && since === null) return { url, ...(await comments('open-artifacts.comments.read', { all: !!args.all })) };
+        if (!args.thread_id && since === null) return { url, ...(await comments('open-handoff.comments.read', { all: !!args.all })) };
         const all = await allThreads();
-        if (!all && !args.thread_id) return comments('open-artifacts.comments.read', { all: !!args.all });
+        if (!all && !args.thread_id) return comments('open-handoff.comments.read', { all: !!args.all });
         let threads = args.thread_id ? [findCommentThread(all ?? [], args.thread_id)] : all ?? [];
         if (!args.thread_id && !args.all) {
           threads = threads.filter((t) => t.status !== 'resolved');
@@ -1662,14 +1662,14 @@ export class HostTools {
         if (!args.acknowledge_duplicate && typeof last?.text === 'string' && last.text.trim() === args.text.trim()) {
           throw httpError('duplicate', 'This is the same as your last reply in this thread: nothing was sent.', { fix: DUPLICATE_FIX });
         }
-        return { url, replied: true, ...(await comments('open-artifacts.comments.reply', { thread_id: thread.id, text: args.text, resolve: !!args.resolve })) };
+        return { url, replied: true, ...(await comments('open-handoff.comments.reply', { thread_id: thread.id, text: args.text, resolve: !!args.resolve })) };
       }
       case 'resolve':
       case 'reopen': {
         if (!args.thread_id) throw invalid(`${args.action} needs thread_id.`);
         const thread = await threadOf(args.thread_id);
         if (notSent(thread)) return { url, thread_id: thread.id, changed: false, note: NOT_SENT_NOTE };
-        return { url, changed: true, ...(await comments('open-artifacts.comments.resolve', { thread_id: thread.id, reopen: args.action === 'reopen' })) };
+        return { url, changed: true, ...(await comments('open-handoff.comments.resolve', { thread_id: thread.id, reopen: args.action === 'reopen' })) };
       }
       default:
         throw invalid('action: read, reply, resolve, reopen or wait.');

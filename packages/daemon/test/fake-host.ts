@@ -1,5 +1,5 @@
 /**
- * A fake cloud host for the daemon's Link tests: the Link API (`/api/open-artifacts.link.*`) over `node:http`, kept in
+ * A fake cloud host for the daemon's Link tests: the Link API (`/api/open-handoff.link.*`) over `node:http`, kept in
  * memory. It does what the contract in the protocol's `link.ts` says and lets a test steer it: approve or refuse a
  * device sign-in, answer `slow_down`, let access tokens run out, revoke refresh tokens, edit files as a person, send
  * events, drop the event stream, refuse acknowledgements and go offline.
@@ -22,7 +22,7 @@
  * keeps through a refresh; an acknowledged event is gone for all of them, one a computer skipped for that one alone.
  * {@link FakeHost.requests} has every request in order, {@link FakeHost.count} how many of a route. With
  * {@link FakeHost.stores} on it takes `doc/` and `sheet/` in an atomic push too, and its own Docs and Sheets server
- * writes them (`open-artifacts.store.apply`), as a person's changes there do ({@link FakeHost.onSite}).
+ * writes them (`open-handoff.store.apply`), as a person's changes there do ({@link FakeHost.onSite}).
  *
  * What it says for the account is steered with {@link FakeHost.capabilities} (`hello.capabilities`: a plan without
  * live artifacts refuses `import` with 403 `upgrade_required`), {@link FakeHost.guests} (`false`: links only for people
@@ -43,10 +43,10 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { Socket } from 'node:net';
 import { dirname, join } from 'node:path';
 import type { Duplex } from 'node:stream';
-import { acceptWebSocket, type WebSocketConnection } from '@openartifactsai/server-sdk/ws';
-import { zipBytes } from '@openartifactsai/server-sdk/zip';
-import type { LinkAgentState, CloudMember, GeneralAccess, LinkArtifact, LinkChanges, LinkEvent, LinkFile, LinkFilesRequest, LinkFilesResult, LinkHello, LinkWrite, LinkWriteResult, ShareGuest, ShareRole, ShareView } from '@openartifactsai/protocol';
-import { docFileMemoryBefore, docFileMemoryRefused, ownStorePath, serverWrittenPath, STORE_ACTIONS, STORE_MEMORY_BYTES } from '@openartifactsai/protocol';
+import { acceptWebSocket, type WebSocketConnection } from '@openhandoff/server-sdk/ws';
+import { zipBytes } from '@openhandoff/server-sdk/zip';
+import type { LinkAgentState, CloudMember, GeneralAccess, LinkArtifact, LinkChanges, LinkEvent, LinkFile, LinkFilesRequest, LinkFilesResult, LinkHello, LinkWrite, LinkWriteResult, ShareGuest, ShareRole, ShareView } from '@openhandoff/protocol';
+import { docFileMemoryBefore, docFileMemoryRefused, ownStorePath, serverWrittenPath, STORE_ACTIONS, STORE_MEMORY_BYTES } from '@openhandoff/protocol';
 import { isDeepStrictEqual } from 'node:util';
 import { runStoreAction } from '../../type-server/src/store-sync.ts';
 import { parseTitleFrom, TITLE_FROM, valueAtPointer } from '../../type-server/src/title.ts';
@@ -869,7 +869,7 @@ export class FakeHost {
     const raw = Buffer.concat(chunks);
     const url = new URL(req.url ?? '/', this.url);
     const json = (status: number, body: unknown): void => {
-      const lost = this.loseAnswers.indexOf(url.pathname.split('open-artifacts.link.')[1] ?? '');
+      const lost = this.loseAnswers.indexOf(url.pathname.split('open-handoff.link.')[1] ?? '');
       if (lost >= 0) {
         this.loseAnswers.splice(lost, 1);
         res.destroy();
@@ -880,9 +880,9 @@ export class FakeHost {
     };
     const fail = (status: number, code: string, message: string): void => json(status, { code, message });
     const body = (): Record<string, unknown> => (raw.length ? (JSON.parse(raw.toString('utf8')) as Record<string, unknown>) : {});
-    // What an Open Artifacts site answers at its health address: what a client reads to know it runs Link.
-    if (url.pathname === '/__open-artifacts/health' && req.method === 'GET') return json(200, { openArtifacts: 1, ok: true });
-    const prefix = '/api/open-artifacts.link.';
+    // What an Open Handoff site answers at its health address: what a client reads to know it runs Link.
+    if (url.pathname === '/__open-handoff/health' && req.method === 'GET') return json(200, { openHandoff: 1, ok: true });
+    const prefix = '/api/open-handoff.link.';
     if (!url.pathname.startsWith(prefix)) return fail(404, 'not_found', 'no such route');
     const route = url.pathname.slice(prefix.length);
 
@@ -953,7 +953,7 @@ export class FakeHost {
     switch (route) {
       case 'hello':
         return json(200, {
-          openArtifacts: 1,
+          openHandoff: 1,
           version: '0.12.3',
           user: me,
           limits: this.limits,

@@ -1,5 +1,5 @@
-import { playSeconds } from '@openartifactsai/motion-core';
-import type { PlaySeconds } from '@openartifactsai/motion-core';
+import { playSeconds } from '@openhandoff/motion-core';
+import type { PlaySeconds } from '@openhandoff/motion-core';
 import { FrameRenderError, FrameStallError, isAborted } from './errors.ts';
 import { FRAMES_AHEAD } from './frames.ts';
 import { GIF_EXTRA_PROBE_FRACTIONS, GIF_PROBE_FRACTIONS } from './gif/estimator.ts';

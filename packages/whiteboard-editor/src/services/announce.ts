@@ -12,7 +12,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { MAX_BOARD_ELEMENTS, type BoardElement, type BoardTextSize, type ElementType, type TextAlign } from '@openartifactsai/whiteboard-core';
+import { MAX_BOARD_ELEMENTS, type BoardElement, type BoardTextSize, type ElementType, type TextAlign } from '@openhandoff/whiteboard-core';
 import { textSizeName } from '../lib/text-style-chip.ts';
 
 /** Receives every announcement (tests and debugging). */
@@ -113,7 +113,7 @@ export function onAnnouncement(listener: AnnouncementListener): () => void {
 /** Shows a short notice as a toast (loaded lazily; silently skipped without a page). */
 export function notify(title: string, description?: string): void {
   if (typeof document === 'undefined') return;
-  void import('@openartifactsai/ui')
+  void import('@openhandoff/ui')
     .then(({ toast }) => {
       toast.add({ title, ...(description !== undefined ? { description } : {}) });
     })
@@ -126,7 +126,7 @@ export function notify(title: string, description?: string): void {
 export function fail(message: string): void {
   announce(message);
   if (typeof document === 'undefined') return;
-  void import('@openartifactsai/ui')
+  void import('@openhandoff/ui')
     .then(({ errorToast }) => {
       errorToast(message);
     })

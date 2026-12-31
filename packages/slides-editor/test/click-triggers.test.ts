@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, type Slide } from '@openhandoff/slides-core';
 import { clickTriggers, firingsAt, firingsLeft, ownStepsDone, playOrder } from '../src/services/click-triggers.ts';
 import { buildNumbers, buildPhases, buildSteps } from '../src/services/present.ts';
 import { wordsBroughtIn } from '../src/services/words-brought-in.ts';

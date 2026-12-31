@@ -1,7 +1,7 @@
 /** The page's tab readout and compact tab picker. A pinned list leaves just its placement switch in the menu. */
-import { ChromeButton, ChromePopover, PanelEdge, usePanelWidth } from '@openartifactsai/editor-kit/react';
-import { cn, SwitchInput } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeButton, ChromePopover, PanelEdge, usePanelWidth } from '@openhandoff/editor-kit/react';
+import { cn, SwitchInput } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { ChevronDown } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 import { PHONE_QUERY, useMedia } from '../app/media.ts';

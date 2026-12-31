@@ -1,8 +1,8 @@
 /**
- * My App's page. It draws everything itself; the only page of Open Artifacts in it is the artifact, in a frame
+ * My App's page. It draws everything itself; the only page of Open Handoff in it is the artifact, in a frame
  * (`embedArtifact`). Names and descriptions of templates are their publishers' words: text, never HTML.
  */
-import { embedArtifact } from '@openartifactsai/harness-kit/embed';
+import { embedArtifact } from '@openhandoff/harness-kit/embed';
 
 const token = document.querySelector('meta[name=my-app]').content;
 const at = (id) => document.getElementById(id);

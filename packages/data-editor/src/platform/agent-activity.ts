@@ -8,8 +8,8 @@
 
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import type { AgentCapability, AgentStatus, AgentView } from '@openartifactsai/runtime';
-import { watchAgentStatus } from '@openartifactsai/editor-kit';
+import type { AgentCapability, AgentStatus, AgentView } from '@openhandoff/runtime';
+import { watchAgentStatus } from '@openhandoff/editor-kit';
 
 export type AgentActivity = 'unknown' | 'working' | 'idle';
 

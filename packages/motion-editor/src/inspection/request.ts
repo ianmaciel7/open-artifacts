@@ -1,6 +1,6 @@
-import { isVersionId, shapeOfRatio, type FilmControl, type ControlValue, supportsKeys } from '@openartifactsai/motion-core';
-import type { StageMeta } from '@openartifactsai/motion-stage';
-import type { JsonRecord } from '@openartifactsai/runtime';
+import { isVersionId, shapeOfRatio, type FilmControl, type ControlValue, supportsKeys } from '@openhandoff/motion-core';
+import type { StageMeta } from '@openhandoff/motion-stage';
+import type { JsonRecord } from '@openhandoff/runtime';
 
 export interface Inspection {
   n: string | number;

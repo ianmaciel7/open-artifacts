@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type MouseEvent as ReactMouseEvent, type ReactElement } from 'react';
-import { toWorldPoint } from '@openartifactsai/editor-kit';
+import { toWorldPoint } from '@openhandoff/editor-kit';
 import { BlankVeil } from '../blank/BlankVeil.tsx';
 import { filmMomentOf, pointAnchorAt, stageCamera } from '../comments/anchor-place.ts';
 import { CommentLayer } from '../comments/CommentLayer.tsx';

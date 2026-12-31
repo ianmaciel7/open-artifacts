@@ -1,4 +1,4 @@
-import { attributeValue, elementChildren, styleMap, type HtmlElement, type StylePatch } from '@openartifactsai/dc';
+import { attributeValue, elementChildren, styleMap, type HtmlElement, type StylePatch } from '@openhandoff/dc';
 import { PLAIN_PX, placedPx } from './placed-px.ts';
 import { parseTransform } from './transform.ts';
 import { layerOf } from './lone-shape.ts';

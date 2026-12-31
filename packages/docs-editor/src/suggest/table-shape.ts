@@ -3,8 +3,8 @@
  * suggestion: new rows and cells wait as added, rows and cells taken out stay, struck, until the suggestion is
  * accepted. A column is its cells, one in each row.
  */
-import { uiText } from '@openartifactsai/ui/language';
-import { type Block, type DocState, findBlock, walk } from '@openartifactsai/docs-core';
+import { uiText } from '@openhandoff/ui/language';
+import { type Block, type DocState, findBlock, walk } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import { blockToJson, type PageNode } from '../sync/page.ts';

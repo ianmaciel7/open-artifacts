@@ -3,9 +3,9 @@
  * moving, hiding or showing its face.
  */
 
-import { announce } from '@openartifactsai/editor-kit';
-import type { DocumentValue } from '@openartifactsai/live-store';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import type { DocumentValue } from '@openhandoff/live-store';
+import { toast } from '@openhandoff/ui';
 import {
   FILM_SCRIPT_PATH,
   LAID_MODULE,
@@ -28,7 +28,7 @@ import {
   isModuleDocument,
   type FacePlace,
   type RemovedRecording,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pushUndo, type UndoDeclined } from '../engine/undo.ts';
 import { filmSource, writeFilmDocuments, type FilmDocuments } from '../host/live-film.ts';
 import { agentName, useWorking } from '../stores/working.ts';

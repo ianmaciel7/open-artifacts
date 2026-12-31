@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, pathKey, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, pathKey, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { textTargets } from '../src/lib/text-targets.ts';
 
 const slideOf = (body: string): Slide => compileSlide(`<section id="s">${body}</section>`, { faces: new Set(), lints: false }).slide;

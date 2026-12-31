@@ -3,9 +3,9 @@
  * replace row for editors, plus "Also found in" across other tabs and open comments. ⌘F focuses the find field,
  * ⇧⌘H expands and focuses replacement; Escape closes and lands on the current match.
  */
-import { Card, Tip, TipButton, TipGroup } from '@openartifactsai/editor-kit/react';
-import type { CommentThread } from '@openartifactsai/runtime';
-import { Button, isComposingKey } from '@openartifactsai/ui';
+import { Card, Tip, TipButton, TipGroup } from '@openhandoff/editor-kit/react';
+import type { CommentThread } from '@openhandoff/runtime';
+import { Button, isComposingKey } from '@openhandoff/ui';
 import { CaseSensitive, ChevronDown, ChevronUp, MessageSquare, Replace, X } from 'lucide-react';
 import { type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
 import { setDocs, useDocs } from '../app/store.ts';
@@ -18,7 +18,7 @@ import { OtherTabsRow, useOtherTabs } from './OtherTabs.tsx';
 import { findState } from './plugin.ts';
 import { CHIP_MATCH_WORDS, MAX_QUERY, ONLY_CHIPS_WORDS, foldCase, isFrozen, outcomeWords } from './search.ts';
 import { getFindBar, setFindBar, useFindBar } from './store.ts';
-import { uiText, uiFormat } from '@openartifactsai/ui/language';
+import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const FIELD =
   'h-7 w-full min-w-0 rounded-[8px] bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none ring-1 ring-chrome-line placeholder:text-chrome-muted focus:ring-2 focus:ring-chrome-ring';

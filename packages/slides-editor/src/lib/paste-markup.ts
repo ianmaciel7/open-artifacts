@@ -1,4 +1,4 @@
-import { normalizeRuns, parseHtml, type HtmlElement, type HtmlNode, type Marks, type Run } from '@openartifactsai/slides-core';
+import { normalizeRuns, parseHtml, type HtmlElement, type HtmlNode, type Marks, type Run } from '@openhandoff/slides-core';
 import { PASTE_LIMITS, pastedAddress, strikeMarks, type PasteLine } from './paste-lines.ts';
 import { isRaisedOver, raiseDigits } from './raised-digits.ts';
 

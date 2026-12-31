@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { applySplices, parseTemplate, type TemplateModel } from '@openartifactsai/dc';
+import { applySplices, parseTemplate, type TemplateModel } from '@openhandoff/dc';
 import { holdsWords, planReplacement, replacedImage, replaceRoots, type Drawn, type ReplaceRequest } from '../src/lib/paste-replace.ts';
 
 const tid = (model: TemplateModel, tag: string, nth = 0): number => model.tidOf.get(model.elements.filter((element) => element.tag === tag)[nth]!)!;

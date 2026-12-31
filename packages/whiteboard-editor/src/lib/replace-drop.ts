@@ -9,7 +9,7 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { isElementLocked, isSvgBase64DataUrl, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { isElementLocked, isSvgBase64DataUrl, type ImageElement } from '@openhandoff/whiteboard-core';
 import { isImageFile, isVideoFile, partlyOpenedFormat } from './media.ts';
 
 /** Whether a dropped file can replace `image`: a drawn picture or a sketch is drawn, not chosen, and a locked one stays. */

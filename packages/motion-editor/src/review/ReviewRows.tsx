@@ -4,8 +4,8 @@
  */
 
 import { createElement, Fragment, type ReactElement } from 'react';
-import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu } from '@openartifactsai/ui';
-import { safeZonesFor, type SafeZones } from '@openartifactsai/motion-core';
+import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu } from '@openhandoff/ui';
+import { safeZonesFor, type SafeZones } from '@openhandoff/motion-core';
 import { isInlineDisplay } from '../host/display-mode.ts';
 import { useFilm } from '../stores/film.ts';
 import { useUi } from '../stores/ui.ts';

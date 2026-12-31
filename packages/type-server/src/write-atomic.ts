@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { whenFree } from '@openartifactsai/protocol';
+import { whenFree } from '@openhandoff/protocol';
 
 /** Writes a file whole or not at all: another name first, then the file's own. */
 export function writeAtomic(file: string, content: string | Uint8Array): void {

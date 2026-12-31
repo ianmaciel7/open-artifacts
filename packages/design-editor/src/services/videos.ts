@@ -7,10 +7,10 @@
 
 import { afterParagraph, type TextDestination } from './insert-place.ts';
 import { create } from 'zustand';
-import { escapeAttribute } from '@openartifactsai/dc';
-import { toast } from '@openartifactsai/ui';
+import { escapeAttribute } from '@openhandoff/dc';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/locale.ts';
-import { isLockedObject } from '@openartifactsai/design-core';
+import { isLockedObject } from '@openhandoff/design-core';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { session } from './session.ts';
@@ -46,7 +46,7 @@ import {
   shrinkFailureMessage,
   videoLimit,
   type ShrinkTicket,
-} from '@openartifactsai/editor-kit/video-shrink';
+} from '@openhandoff/editor-kit/video-shrink';
 import { sizeInBoard, stackedSpot } from '../lib/drop-layout.ts';
 import { inMediaQueue } from './media-queue.ts';
 import { busyEditing, whenIdle } from './when-idle.ts';

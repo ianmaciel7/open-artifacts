@@ -1,5 +1,5 @@
 /**
- * Signing Open Artifacts Desktop into this site from the person's system browser (PKCE + loopback callback).
+ * Signing Open Handoff Desktop into this site from the person's system browser (PKCE + loopback callback).
  *
  * | Route | |
  * |---|---|
@@ -53,21 +53,21 @@ interface Words {
 }
 
 const EN: Words = {
-  title: 'Sign in to Open Artifacts Desktop',
-  lead: (account) => `Continue to Open Artifacts Desktop as ${account}?`,
-  note: 'This signs Open Artifacts Desktop on this computer in to this site with your account.',
+  title: 'Sign in to Open Handoff Desktop',
+  lead: (account) => `Continue to Open Handoff Desktop as ${account}?`,
+  note: 'This signs Open Handoff Desktop on this computer in to this site with your account.',
   confirm: 'Continue in Desktop',
   inBrowser: 'Open in browser instead',
-  invalid: 'This Desktop sign-in link is missing required parameters or is not valid. Start again from Open Artifacts Desktop.',
+  invalid: 'This Desktop sign-in link is missing required parameters or is not valid. Start again from Open Handoff Desktop.',
 };
 
 const ZH: Words = {
-  title: '登录 Open Artifacts Desktop',
-  lead: (account) => `以 ${account} 的身份在 Open Artifacts Desktop 中继续？`,
-  note: '这会在这台电脑的 Open Artifacts Desktop 中登录此站点。',
+  title: '登录 Open Handoff Desktop',
+  lead: (account) => `以 ${account} 的身份在 Open Handoff Desktop 中继续？`,
+  note: '这会在这台电脑的 Open Handoff Desktop 中登录此站点。',
   confirm: '在 Desktop 中继续',
   inBrowser: '改为在浏览器中打开',
-  invalid: '此 Desktop 登录链接缺少必要参数或无效，请从 Open Artifacts Desktop 重新发起登录。',
+  invalid: '此 Desktop 登录链接缺少必要参数或无效，请从 Open Handoff Desktop 重新发起登录。',
 };
 
 const wordsOf = (lang: PageLanguage): Words => (lang === 'zh' ? ZH : EN);
@@ -238,7 +238,7 @@ export function desktopAuthRoutes<C extends BaseCtx>(router: Router<C>, signInPa
     const removed = await ctx.catalog.driver.run('DELETE FROM plugin_kv WHERE plugin_id = ? AND key = ?', [HOST_DESKTOP_AUTH_SCOPE, key]);
     if (removed.changes !== 1) throw httpError('unauthorized', 'The sign-in code is invalid, expired or already used.', { status: 401 });
     if (!row.expires_at || row.expires_at <= ctx.now().toISOString()) {
-      throw httpError('unauthorized', 'The sign-in code has expired. Start again from Open Artifacts Desktop.', { status: 401 });
+      throw httpError('unauthorized', 'The sign-in code has expired. Start again from Open Handoff Desktop.', { status: 401 });
     }
     let record: StoredDesktopCode;
     try {

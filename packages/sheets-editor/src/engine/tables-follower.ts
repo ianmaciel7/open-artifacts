@@ -1,6 +1,6 @@
 /** Reads the tables of the sheets in view again as they change, more slowly when a read takes long. */
 
-import type { TableOfASheet } from '@openartifactsai/sheets-core';
+import type { TableOfASheet } from '@openhandoff/sheets-core';
 
 const TABLES_ASSUMED_KEPT = 1000;
 const TABLES_OTHERS_KEPT = 1000;

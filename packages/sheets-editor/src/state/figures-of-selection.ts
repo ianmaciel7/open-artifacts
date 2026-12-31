@@ -1,5 +1,5 @@
 import type { ReadsWithTextMeasurer } from './controller.ts';
-import type { SheetId } from '@openartifactsai/sheets-core';
+import type { SheetId } from '@openhandoff/sheets-core';
 import type { PageState } from './initial-state.ts';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { CellArea } from '../selection/model.ts';

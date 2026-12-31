@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { isArtifactError, type DbCapability, type DbWrite, type JsonRecord, type Viewer } from '@openartifactsai/runtime';
-import { roleAbilities } from '@openartifactsai/editor-kit';
+import { isArtifactError, type DbCapability, type DbWrite, type JsonRecord, type Viewer } from '@openhandoff/runtime';
+import { roleAbilities } from '@openhandoff/editor-kit';
 import { createPageCapabilities, embeddedPageCapabilities, type PageDb } from '../src/page/capabilities.ts';
 import { INLINE_READ_ONLY_MESSAGE, inlineAbilities, isInlineViewLink, readInlineView, readOnlyDb } from '../src/platform/inline-view.ts';
 
@@ -33,7 +33,7 @@ describe('the embedded view', () => {
     assert.equal(readInlineView({ parent: {}, location: { hash: '#view-inline' } }), true);
     assert.equal(readInlineView({ parent: {}, location: { hash: '#usage' } }), true);
     assert.equal(readInlineView({ parent: {}, location: { hash: '#view-pieces' } }), true);
-    const shell = '?open_artifacts_shell=https://host.test';
+    const shell = '?open_handoff_shell=https://host.test';
     assert.equal(readInlineView({ parent: {}, location: { hash: '#usage', search: shell } }), false);
     assert.equal(readInlineView({ parent: {}, location: { hash: '#usage', search: shell + '&dashboard_view=part' } }), true);
     for (const hash of ['#sidebar', '#settings', '#upgrade', '#downloads', '#customize', '#comment-abc', '#', '#bad=place']) {

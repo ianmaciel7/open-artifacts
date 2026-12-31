@@ -3,7 +3,7 @@
  * `dist/daemon/shell/`; `vite.home.config.ts` builds the home page (`/`)
  * into `dist/daemon/home/` from the same {@link pageConfig}.
  *
- * In dev (`vite -c …`), `/api` is proxied to the daemon at `OPEN_ARTIFACTS_DAEMON_URL`
+ * In dev (`vite -c …`), `/api` is proxied to the daemon at `OPEN_HANDOFF_DAEMON_URL`
  * (default `http://127.0.0.1:4800`).
  */
 
@@ -21,7 +21,7 @@ const TARGET = 'es2022';
 export type DaemonPage = 'shell' | 'home';
 
 /** Where the Shell's `index.html` takes its pre-boot script. */
-const PREBOOT_SLOT = '<!--open-artifacts:preboot-->';
+const PREBOOT_SLOT = '<!--open-handoff:preboot-->';
 
 /**
  * Inlines `src/shell/preboot.ts` into the Shell's `index.html` as a classic script (it must run before the bundle,
@@ -29,7 +29,7 @@ const PREBOOT_SLOT = '<!--open-artifacts:preboot-->';
  */
 function prebootScript(target: string): Plugin {
   return {
-    name: 'open-artifacts-preboot',
+    name: 'open-handoff-preboot',
     async transformIndexHtml(html) {
       if (!html.includes(PREBOOT_SLOT)) return html;
       const out = await build({
@@ -63,7 +63,7 @@ function eventsWorker(page: DaemonPage, target: string): Plugin {
   let code = '';
   let fileName = '';
   return {
-    name: 'open-artifacts-events-worker',
+    name: 'open-handoff-events-worker',
     async config() {
       const out = await build({
         entryPoints: [fileURLToPath(new URL('./src/lib/events-worker.ts', import.meta.url))],
@@ -77,12 +77,12 @@ function eventsWorker(page: DaemonPage, target: string): Plugin {
       });
       code = out.outputFiles[0]!.text;
       fileName = `assets/events-worker-${createHash('sha256').update(code).digest('hex').slice(0, 12)}.js`;
-      return { define: { __OA_EVENTS_WORKER__: JSON.stringify(`/_open-artifacts/shell/${fileName}`) } };
+      return { define: { __OA_EVENTS_WORKER__: JSON.stringify(`/_open-handoff/shell/${fileName}`) } };
     },
     configureServer(server) {
       // In dev the Shell's server answers the worker's address too.
       if (page !== 'shell') return;
-      server.middlewares.use(`/_open-artifacts/shell/${fileName}`, (_req, res) => {
+      server.middlewares.use(`/_open-handoff/shell/${fileName}`, (_req, res) => {
         res.setHeader('Content-Type', 'text/javascript');
         res.end(code);
       });
@@ -104,17 +104,17 @@ function mediaProviders(page: DaemonPage): Plugin {
   let code = '';
   let fileName = '';
   return {
-    name: 'open-artifacts-media-providers',
+    name: 'open-handoff-media-providers',
     async config() {
       const { browserBuildOptions } = await import('../media-providers/browser-build.mjs');
       const out = await build(browserBuildOptions(TARGET));
       code = out.outputFiles![0]!.text;
       fileName = `assets/media-providers-${createHash('sha256').update(code).digest('hex').slice(0, 12)}.js`;
-      return { define: { __OA_MEDIA_PROVIDERS__: JSON.stringify(`/_open-artifacts/shell/${fileName}`) } };
+      return { define: { __OA_MEDIA_PROVIDERS__: JSON.stringify(`/_open-handoff/shell/${fileName}`) } };
     },
     configureServer(server) {
       if (page !== 'shell') return;
-      server.middlewares.use(`/_open-artifacts/shell/${fileName}`, (_req, res) => {
+      server.middlewares.use(`/_open-handoff/shell/${fileName}`, (_req, res) => {
         res.setHeader('Content-Type', 'text/javascript');
         res.end(code);
       });
@@ -125,16 +125,16 @@ function mediaProviders(page: DaemonPage): Plugin {
   };
 }
 
-/** Built-in PWA PNG icons (`dist/daemon/shell/pwa/*.png`), served under `/_open-artifacts/shell/pwa/`. */
+/** Built-in PWA PNG icons (`dist/daemon/shell/pwa/*.png`), served under `/_open-handoff/shell/pwa/`. */
 function pwaIcons(page: DaemonPage): Plugin {
   let icons: Record<string, Buffer> | null = null;
   const ensure = (): Record<string, Buffer> => (icons ??= buildPwaIcons());
   return {
-    name: 'open-artifacts-pwa-icons',
+    name: 'open-handoff-pwa-icons',
     configureServer(server) {
       if (page !== 'shell') return;
       server.middlewares.use((req, res, next) => {
-        const prefix = '/_open-artifacts/shell/';
+        const prefix = '/_open-handoff/shell/';
         const urlPath = (req.url ?? '').split('?')[0] ?? '';
         if (!urlPath.startsWith(prefix)) return next();
         const bytes = ensure()[urlPath.slice(prefix.length)];
@@ -153,12 +153,12 @@ function pwaIcons(page: DaemonPage): Plugin {
   };
 }
 
-/** The Vite config of one daemon page: served under `/_open-artifacts/<page>/`, built into `dist/daemon/<page>/`. */
+/** The Vite config of one daemon page: served under `/_open-handoff/<page>/`, built into `dist/daemon/<page>/`. */
 export function pageConfig(page: DaemonPage): UserConfig {
-  const daemon = process.env.OPEN_ARTIFACTS_DAEMON_URL ?? 'http://127.0.0.1:4800';
+  const daemon = process.env.OPEN_HANDOFF_DAEMON_URL ?? 'http://127.0.0.1:4800';
   return {
     root: fileURLToPath(new URL(`./src/${page}`, import.meta.url)),
-    base: `/_open-artifacts/${page}/`,
+    base: `/_open-handoff/${page}/`,
     plugins: [tailwindcss(), eventsWorker(page, TARGET), mediaProviders(page), pwaIcons(page), ...(page === 'shell' ? [prebootScript(TARGET)] : [])],
     server: {
       port: page === 'shell' ? 5180 : 5181,

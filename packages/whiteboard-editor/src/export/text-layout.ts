@@ -13,7 +13,7 @@
  * so tests can lay out text without a canvas.
  */
 
-import { CODE_CHIP_PAD, LINE_MARKS, type InlineToken, type LineMarked } from '@openartifactsai/whiteboard-core';
+import { CODE_CHIP_PAD, LINE_MARKS, type InlineToken, type LineMarked } from '@openhandoff/whiteboard-core';
 import { BOARD_MONO_FONT_STACK, boardFont } from '../lib/fonts.ts';
 
 /** The kind of an inline span (`text`, `bold`, `italic`, `bolditalic`, `code` or `link`). */

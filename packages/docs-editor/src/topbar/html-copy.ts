@@ -3,11 +3,11 @@
  * addresses anyone can open. It needs a page that has a public address itself: a site's or a shared snapshot's, never
  * one served on this computer. Pure.
  */
-import { articleDrawingPage, type ArticlePicture, type ArticleRequest, type DrawnCode, type ExportSource, isCodePicture, isSourceNote, needsMaking, placeArticlePictures, plainTextFile, renderArticle, videoStills } from '@openartifactsai/docs-core';
-import { mayExportHere } from '@openartifactsai/editor-kit';
-import { isPrivateNetworkHostName } from '@openartifactsai/protocol/network';
-import type { DownloadsCapability, Viewer } from '@openartifactsai/runtime';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { articleDrawingPage, type ArticlePicture, type ArticleRequest, type DrawnCode, type ExportSource, isCodePicture, isSourceNote, needsMaking, placeArticlePictures, plainTextFile, renderArticle, videoStills } from '@openhandoff/docs-core';
+import { mayExportHere } from '@openhandoff/editor-kit';
+import { isPrivateNetworkHostName } from '@openhandoff/protocol/network';
+import type { DownloadsCapability, Viewer } from '@openhandoff/runtime';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 
 /** Who looks at the page, where, and what its host says about exports. */
 export interface CopyPlace {

@@ -18,7 +18,7 @@
  */
 
 import { create } from 'zustand';
-import type { ElementId } from '@openartifactsai/whiteboard-core';
+import type { ElementId } from '@openhandoff/whiteboard-core';
 
 /** Attribute on a video's play button; its value is the button's mode ({@link VideoPlayMode}). */
 export const VIDEO_PLAY_ATTRIBUTE = 'data-video-play';

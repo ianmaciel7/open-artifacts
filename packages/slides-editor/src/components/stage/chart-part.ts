@@ -1,6 +1,6 @@
 /** Picks a part of the selected chart by a click on its mark. */
 
-import { nodeAt, type NodePath } from '@openartifactsai/slides-core';
+import { nodeAt, type NodePath } from '@openhandoff/slides-core';
 import { chartMarkAt, partOfMark } from '../../charts/marks.ts';
 import { clickedPart } from '../../lib/chart-parts.ts';
 import { canWorkOnChart } from '../../services/charts.ts';

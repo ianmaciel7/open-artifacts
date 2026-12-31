@@ -3,7 +3,7 @@
  *
  * What is copied travels as slide HTML (the file format itself), so a paste
  * into another deck re-compiles and re-validates it. The system clipboard
- * gets `text/html` carrying the payload in a `data-open-artifacts-clipboard` attribute
+ * gets `text/html` carrying the payload in a `data-open-handoff-clipboard` attribute
  * plus plain text; a copy kept in memory covers browsers that drop custom
  * HTML. Pasting files places pictures and clips; pasting a video link adds
  * the clip; other text becomes a text box.
@@ -29,9 +29,9 @@ import {
   type NodePath,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
-import { toast } from '@openartifactsai/ui';
-import { announce } from '@openartifactsai/editor-kit';
+} from '@openhandoff/slides-core';
+import { toast } from '@openhandoff/ui';
+import { announce } from '@openhandoff/editor-kit';
 import { cellsOfPaste, type PastedCells } from '../lib/cell-paste.ts';
 import { linesMarkup, linesOfNode, keepSpaces, readyToCopy, type CopiedWords } from '../lib/copy-words.ts';
 import { cleanForeign, holdsUploadedClip } from '../lib/foreign-paste.ts';
@@ -74,9 +74,9 @@ export { clipboardRegion, setClipboardRegion, type ClipboardRegion } from './cli
 
 /** What the clipboard carries. `home`: the deck the copy came from (absent in copies made before it was recorded). */
 type Payload =
-  | { openArtifacts: 'slides'; v: 1; kind: 'slides'; slides: string[]; home?: string; faces?: DeckFace[] }
+  | { openHandoff: 'slides'; v: 1; kind: 'slides'; slides: string[]; home?: string; faces?: DeckFace[] }
   | {
-      openArtifacts: 'slides';
+      openHandoff: 'slides';
       v: 1;
       kind: 'elements';
       from: string;
@@ -91,7 +91,7 @@ type Payload =
       stills?: string[];
     }
   /** Words out of a text; `closed` when the selection went past the end of its last line. */
-  | { openArtifacts: 'slides'; v: 1; kind: 'words'; nodes: string[]; closed?: true; home?: string };
+  | { openHandoff: 'slides'; v: 1; kind: 'words'; nodes: string[]; closed?: true; home?: string };
 
 /** A copy as it goes onto the clipboard. */
 interface Copied {
@@ -165,7 +165,7 @@ const rememberUnseen = (parts: readonly string[]): void => parts.forEach((part) 
  * The clipboard's attribute and payload key before the rename: a copy made in an editor from then (a tab left open
  * across the update) still pastes.
  */
-const LEGACY_CLIPBOARD = { attribute: 'data-open-artifact-clipboard', key: 'openArtifact' } as const;
+const LEGACY_CLIPBOARD = { attribute: 'data-open-handoff-clipboard', key: 'openHandoff' } as const;
 
 const escapeAttr = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -179,7 +179,7 @@ function slidesCopy(ids: readonly string[]): Copied | null {
   if (slides.length === 0) return null;
   rememberUnseen(slides.flatMap(keptInSlide));
   return {
-    payload: { openArtifacts: 'slides', v: 1, kind: 'slides', slides: slides.map((s) => serializeSlide(s)), home: home(), ...fontsToCopy(slides) },
+    payload: { openHandoff: 'slides', v: 1, kind: 'slides', slides: slides.map((s) => serializeSlide(s)), home: home(), ...fontsToCopy(slides) },
     text: slides.map((s) => s.id).join('\n'),
     picture: slides.length === 1 ? pictureOfSlide(slides[0]!) : undefined,
   };
@@ -191,7 +191,7 @@ function drawnSize(slide: Slide, path: NodePath): Size | null {
 }
 
 const elementsPayload = (slide: Slide, nodes: readonly SlideNode[]): Extract<Payload, { kind: 'elements' }> => ({
-  openArtifacts: 'slides',
+  openHandoff: 'slides',
   v: 1,
   kind: 'elements',
   from: slide.id,
@@ -234,7 +234,7 @@ function write(event: ClipboardEvent, payload: Payload, text: string, markup?: s
   memory = payload;
   memoryText = text;
   if (!event.clipboardData) return;
-  const carried = `data-open-artifacts-clipboard="${escapeAttr(JSON.stringify(payload))}"`;
+  const carried = `data-open-handoff-clipboard="${escapeAttr(JSON.stringify(payload))}"`;
   event.clipboardData.setData('text/plain', text);
   event.clipboardData.setData('text/html', `<div ${carried}>${markup ?? escapeAttr(text)}</div>`);
   event.preventDefault();
@@ -247,7 +247,7 @@ export function copyWords(event: ClipboardEvent, { lines, closed }: CopiedWords)
   if (!node) return false;
   const words = readyToCopy(lines);
   const only = words.length === 1 && !words[0]!.list ? [{ runs: words[0]!.runs }] : words;
-  write(event, { openArtifacts: 'slides', v: 1, kind: 'words', nodes: [serializeNode(node)], ...(closed && { closed }), home: home() }, linesAsText(only), keepSpaces(linesMarkup(only)));
+  write(event, { openHandoff: 'slides', v: 1, kind: 'words', nodes: [serializeNode(node)], ...(closed && { closed }), home: home() }, linesAsText(only), keepSpaces(linesMarkup(only)));
   return true;
 }
 
@@ -261,15 +261,15 @@ export function copiedWords(html: string): CopiedWords | undefined {
 
 /** Reads our payload from pasted HTML. */
 function readPayload(html: string): Payload | null {
-  if (!html.includes('data-open-artifacts-clipboard') && !html.includes(LEGACY_CLIPBOARD.attribute)) return null;
+  if (!html.includes('data-open-handoff-clipboard') && !html.includes(LEGACY_CLIPBOARD.attribute)) return null;
   try {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const raw =
-      doc.querySelector('[data-open-artifacts-clipboard]')?.getAttribute('data-open-artifacts-clipboard') ??
+      doc.querySelector('[data-open-handoff-clipboard]')?.getAttribute('data-open-handoff-clipboard') ??
       doc.querySelector(`[${LEGACY_CLIPBOARD.attribute}]`)?.getAttribute(LEGACY_CLIPBOARD.attribute);
     const read = raw ? (JSON.parse(raw) as Payload & { [LEGACY_CLIPBOARD.key]?: unknown }) : null;
-    const value = read && read.openArtifacts === undefined && read[LEGACY_CLIPBOARD.key] === 'slides' ? ({ ...read, openArtifacts: 'slides' } as Payload) : read;
-    return value && value.openArtifacts === 'slides' && value.v === 1 ? value : null;
+    const value = read && read.openHandoff === undefined && read[LEGACY_CLIPBOARD.key] === 'slides' ? ({ ...read, openHandoff: 'slides' } as Payload) : read;
+    return value && value.openHandoff === 'slides' && value.v === 1 ? value : null;
   } catch {
     return null;
   }

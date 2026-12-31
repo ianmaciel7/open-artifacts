@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { buildPwaIcons, renderPwaIcon } from '../src/pwa-icons.ts';
-import { serviceWorkerScript } from '@openartifactsai/protocol';
+import { serviceWorkerScript } from '@openhandoff/protocol';
 import { LANGUAGE_KEY, LANGUAGES } from '../src/lib/language.ts';
 import { shouldRegisterServiceWorker } from '../src/lib/pwa.ts';
 

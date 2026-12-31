@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { ARTIFACT_FRAME, cardSizeSignal, type BoardContent, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { ARTIFACT_FRAME, cardSizeSignal, type BoardContent, type LinkElement } from '@openhandoff/whiteboard-core';
 import { fitCard, sizeForCard, waitForCardSize } from '../src/lib/card-size.ts';
 
 it('counts equal intervals, including from zero, and waits for pointer release', () => {
@@ -29,15 +29,15 @@ it('counts equal intervals, including from zero, and waits for pointer release',
 
 it('takes the live signal from the named local editor and height from the measured page', () => {
   const id = 'art_1234567890';
-  const loaded = { openArtifacts: 'shell_hello', id, type: 'whiteboard' };
+  const loaded = { openHandoff: 'shell_hello', id, type: 'whiteboard' };
   assert.equal(cardSizeSignal(loaded, id, true), 'live');
   assert.equal(cardSizeSignal(loaded, 'other', true), undefined);
   assert.equal(cardSizeSignal(loaded, id, false), undefined);
   assert.equal(cardSizeSignal({ ...loaded, type: 'page' }, id, true), undefined);
-  assert.equal(cardSizeSignal({ openArtifacts: 'embed_size', height: Infinity }, id, true), undefined);
-  assert.equal(cardSizeSignal({ openArtifacts: 'embed_emit', height: 20 }, id, true), undefined);
+  assert.equal(cardSizeSignal({ openHandoff: 'embed_size', height: Infinity }, id, true), undefined);
+  assert.equal(cardSizeSignal({ openHandoff: 'embed_emit', height: 20 }, id, true), undefined);
   const tall = { shape: 2, across: 0.2, room: 0.5 };
-  const reply = { openArtifacts: 'embed_size', height: 200, tall };
+  const reply = { openHandoff: 'embed_size', height: 200, tall };
   assert.deepEqual(cardSizeSignal(reply, id, true), { height: 200, tall });
   assert.deepEqual(cardSizeSignal(reply, id, false), { height: 200 });
   assert.deepEqual(cardSizeSignal({ ...reply, height: null }, id, true), { height: 0 });
@@ -68,7 +68,7 @@ it('uses the height after limiting it to choose the width for a tall part', () =
 });
 
 it('grows a fresh frame and makes room, leaving locked and manually sized cards alone', () => {
-  const card: LinkElement = { id: 'q', type: 'link', x: 0, y: 0, href: 'open-artifacts://artifact/art_1234567890', preview: ARTIFACT_FRAME };
+  const card: LinkElement = { id: 'q', type: 'link', x: 0, y: 0, href: 'open-handoff://artifact/art_1234567890', preview: ARTIFACT_FRAME };
   const below = { ...card, id: 'lower', y: 380 };
   const content: BoardContent = { elements: [card, below, { ...below, id: 'side', x: 700 }] };
   const grown = fitCard(content, 'q', card.href, { w: 560, h: 480 });

@@ -1,5 +1,5 @@
 /**
- * The line a person can type in any agent's conversation instead of pressing Start: `/open-artifacts <template>
+ * The line a person can type in any agent's conversation instead of pressing Start: `/open-handoff <template>
  * <material>`, then only what differs from the template's defaults (`Label: value`, separated by semicolons) and what
  * else they want. The start form shows it as the form is filled in, with a copy button.
  *
@@ -8,7 +8,7 @@
  * transcript) goes after the line, on its own, and the line says so. Files cannot go with a line of text: their names
  * are said, and the form tells the person to attach them (`files`).
  */
-import { isAutoOption, isAutoPrompt, typeIdOf } from '@openartifactsai/protocol';
+import { isAutoOption, isAutoPrompt, typeIdOf } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import { PROMPT_LANGUAGES } from './languages.ts';
 import { initialStartForm, selectStartPrompt, startFormLayout, type StartField, type StartFormState, type StartFormView } from './start-form.ts';
@@ -89,7 +89,7 @@ export function startCommand(t: Translate, view: StartFormView, state: StartForm
   }
 
   const start = given && !isLong(given) ? given : !given && label && !attached.length ? `<${label}>` : '';
-  const line = ['/open-artifacts', type, start, said.join(t('start.semicolon'))].filter(Boolean).join(' ');
+  const line = ['/open-handoff', type, start, said.join(t('start.semicolon'))].filter(Boolean).join(' ');
   // One long text needs no heading: the line has just said what it is.
   const after = long.map(({ label: heading, text }) => (long.length > 1 ? `${heading}${t('start.colon').trimEnd()}\n${text}` : text));
   return { text: [line, ...after].join('\n\n'), files };

@@ -6,7 +6,7 @@
 import { filmBehind } from '../edit-tools/film-behind.ts';
 import { videoFlags } from '../host/flags.ts';
 import { uiText } from '../i18n/labels.ts';
-import { FILM_SHAPES, EXPORT_SETTINGS, hasLargeRecording, roomyDevice, exportProblemRequest, type ExportFormat, type FilmShape } from '@openartifactsai/motion-core';
+import { FILM_SHAPES, EXPORT_SETTINGS, hasLargeRecording, roomyDevice, exportProblemRequest, type ExportFormat, type FilmShape } from '@openhandoff/motion-core';
 import {
   EncoderFailure,
   EncoderSilentError,
@@ -32,10 +32,10 @@ import {
   type MovChoices,
   type VideoFormat,
   type VideoSettings,
-} from '@openartifactsai/motion-export';
-import type { FilmSound } from '@openartifactsai/motion-audio';
-import { assertMayExport, announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+} from '@openhandoff/motion-export';
+import type { FilmSound } from '@openhandoff/motion-audio';
+import { assertMayExport, announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { canWriteVideo, chooseMovie, type DiskMovie } from './file-target.ts';
 import { askShapeOrRatio, shapesToOffer } from '../ratios/offer.ts';
 import { readForFile } from '../reading/reader.ts';

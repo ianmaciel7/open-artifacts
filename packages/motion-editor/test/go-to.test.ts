@@ -1,7 +1,7 @@
 import { after, afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { FilmSoundPlayer, VoiceoverLine } from '@openartifactsai/motion-audio';
-import { buildClock, filmSeconds, playSeconds, type ClockPart, type ClockPartInput } from '@openartifactsai/motion-core';
+import type { FilmSoundPlayer, VoiceoverLine } from '@openhandoff/motion-audio';
+import { buildClock, filmSeconds, playSeconds, type ClockPart, type ClockPartInput } from '@openhandoff/motion-core';
 import { goTo, holdPlayback, pause, play, seekTo } from '../src/engine/actions.ts';
 import { setFilmEngine } from '../src/engine/engine-context.ts';
 import type { FilmEngine } from '../src/engine/film-engine.ts';

@@ -1,6 +1,6 @@
 /** What the keys held for a box still coming up (held-keys.ts) do, and the words they leave for it. */
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { type ComposingLike, isComposingKey, shortcutLetter } from '@openartifactsai/ui/keys';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { type ComposingLike, isComposingKey, shortcutLetter } from '@openhandoff/ui/keys';
 
 /** The boxes that hold keys: a comment being written, and a link's. */
 export type HeldBox = 'comment' | 'link';

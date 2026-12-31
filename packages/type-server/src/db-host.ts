@@ -1,7 +1,7 @@
 /**
  * The document store and comment threads of a db-backed type (the
  * Whiteboard): the page routes (`_api/db/*`, `_api/comments*`), the reserved
- * agent actions (`open-artifacts.db.*`, `open-artifacts.comments.*`) and the watcher that turns edits
+ * agent actions (`open-handoff.db.*`, `open-handoff.comments.*`) and the watcher that turns edits
  * made on disk into page events.
  *
  * Storage is server-sdk's: documents are JSON files at
@@ -26,7 +26,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, unwatchFile, watch, watchFile, type FSWatcher } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import {
   DB_LIMITS,
   type CommentAuthor,
@@ -39,7 +39,7 @@ import {
   type DbWrite,
   type JsonRecord,
   type Role,
-} from '@openartifactsai/runtime/capabilities';
+} from '@openhandoff/runtime/capabilities';
 import {
   API,
   type CommentCreateRequest,
@@ -57,10 +57,10 @@ import {
   type DbWriteRequest,
   type DbWriteResponse,
   type ServerEvents,
-} from '@openartifactsai/runtime/http-api';
-import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type CommentLock, type MessageReaction, type Thread } from '@openartifactsai/server-sdk/comments';
-import { ANNOTATION_LIMITS, type WakeSender } from '@openartifactsai/protocol';
-import { DB_DIR, DbStore, docPathsOf, docSha256, splitPath } from '@openartifactsai/server-sdk/db';
+} from '@openhandoff/runtime/http-api';
+import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type CommentLock, type MessageReaction, type Thread } from '@openhandoff/server-sdk/comments';
+import { ANNOTATION_LIMITS, type WakeSender } from '@openhandoff/protocol';
+import { DB_DIR, DbStore, docPathsOf, docSha256, splitPath } from '@openhandoff/server-sdk/db';
 import { clearAsking, countEdits, resetEdits } from './agent.ts';
 import { HttpError, readJson, send, sendJson } from './http.ts';
 import { PostedComments } from './posted-comments.ts';
@@ -863,18 +863,18 @@ export class DbHost {
   /* ---- the agent's reserved actions -------------------------------------- */
 
   /**
-   * Runs `open-artifacts.db.read|write` and `open-artifacts.comments.read|reply|resolve` (what the
+   * Runs `open-handoff.db.read|write` and `open-handoff.comments.read|reply|resolve` (what the
    * daemon's ArtifactData and ArtifactComments tools call). Writes are
    * reported to every open page as the agent's.
    */
   async runReserved(name: string, args: Record<string, unknown>): Promise<unknown> {
-    if (!this.documents && name.startsWith('open-artifacts.db.')) throw new HttpError(404, 'unknown_action', `No action ${name}: this type keeps no document store.`);
+    if (!this.documents && name.startsWith('open-handoff.db.')) throw new HttpError(404, 'unknown_action', `No action ${name}: this type keeps no document store.`);
     switch (name) {
-      case 'open-artifacts.db.read':
+      case 'open-handoff.db.read':
         resetEdits(this.root);
         clearAsking(this.root);
         return guarded(() => this.db.readDb(typeof args.path === 'string' && args.path ? args.path : undefined, { query: args.query, limit: args.limit, cursor: args.cursor }));
-      case 'open-artifacts.db.write': {
+      case 'open-handoff.db.write': {
         const writes = Array.isArray(args.writes) ? args.writes : [];
         const problem = this.options.writesProblem?.(writes, (path) => {
           try {
@@ -909,18 +909,18 @@ export class DbHost {
         }
         return { writes: results };
       }
-      case 'open-artifacts.comments.read':
+      case 'open-handoff.comments.read':
         return {
           threads: this.comments.threads({ all: !!args.all }).map((thread) => agentView(thread, this.agentViewOptions())),
           // A thread without `agent` was not sent to the agent, which writes there only when asked to in the conversation.
           sent_tracked: true,
         };
-      case 'open-artifacts.comments.reply': {
+      case 'open-handoff.comments.reply': {
         const { thread } = await this.writeComment(() => this.comments.addMessage(args.thread_id, { ...AGENT_AUTHOR }, args.text, { resolve: !!args.resolve }));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };
       }
-      case 'open-artifacts.comments.resolve': {
+      case 'open-handoff.comments.resolve': {
         const thread = await this.writeComment(() => this.comments.setResolved(args.thread_id, !args.reopen, { ...AGENT_AUTHOR }));
         this.commentsChanged();
         return { thread: agentView(thread, this.agentViewOptions()) };

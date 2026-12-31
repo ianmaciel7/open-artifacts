@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CanvasNote } from '@openartifactsai/design-core';
+import type { CanvasNote } from '@openhandoff/design-core';
 import { flipAnnotation, flipAnnotations, type FlipAxis, hasDrawing } from '../src/lib/flip-annotation.ts';
 
 const flipped = (note: CanvasNote, axis: FlipAxis): CanvasNote => {

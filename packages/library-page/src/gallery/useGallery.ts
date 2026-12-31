@@ -5,7 +5,7 @@
  * says so in its own tab; the others never wait for it. Entries are the ones read last, except that the official
  * marketplace's, when old (`marketStale`), are then fetched again while they stay on screen.
  */
-import type { GalleryEntry, MarketplaceView, TypesResponse } from '@openartifactsai/protocol';
+import type { GalleryEntry, MarketplaceView, TypesResponse } from '@openhandoff/protocol';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorText, useRead, useSettings, type Read } from '../settings/shared.tsx';
 import { useSites } from '../settings/SiteTypes.tsx';
@@ -39,7 +39,7 @@ export interface MarketState {
 export interface GalleryData {
   /** The marketplaces, in the daemon's order; null before the first answer. */
   markets: MarketplaceView[] | null;
-  /** Whether marketplaces can be added here, and a package installed from a file: not where the app that carries Open Artifacts says no. */
+  /** Whether marketplaces can be added here, and a package installed from a file: not where the app that carries Open Handoff says no. */
   mayAdd: boolean;
   /** Whether the person's own templates have a place here. */
   mayMake: boolean;

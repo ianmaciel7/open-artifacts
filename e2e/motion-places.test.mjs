@@ -84,7 +84,7 @@ describe('motion: going to something while the film is changing', { skip: skipFo
   const NOW = `(([m, s, f]) => m * 60 + s + f / 30)((${q('[data-time-display] > span')}?.textContent ?? '').split(':').map(Number))`;
   const at = (seconds) => `Math.abs(${NOW} - ${seconds}) < 0.06`;
   const LONG = `/${LONG_GATE} seconds/.test(${q('[data-scene-button="0"]')}?.getAttribute('aria-label'))`;
-  const command = (cmd) => `${W}.postMessage(${JSON.stringify({ openArtifacts: 'chrome_cmd', ...cmd })}, location.origin);`;
+  const command = (cmd) => `${W}.postMessage(${JSON.stringify({ openHandoff: 'chrome_cmd', ...cmd })}, location.origin);`;
   const moment = (seconds) => command({ cmd: 'goto_moment', hash: `#t${seconds}` });
   const shots = screenshots();
   let run, root, browser, page, url;
@@ -92,7 +92,7 @@ describe('motion: going to something while the film is changing', { skip: skipFo
 
   before(async () => {
     const { dir } = install(typePath('motion'));
-    run = cli(dir, { HOME: tmpDir('places-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('places-state'), OPEN_ARTIFACTS_USER: 'E2E' });
+    run = cli(dir, { HOME: tmpDir('places-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('places-state'), OPEN_HANDOFF_USER: 'E2E' });
     root = path.join(tmpDir('places-film'), 'film');
     fs.cpSync(path.join(talk, '_blobs'), path.join(root, '_blobs'), { recursive: true });
     const sound = silence();
@@ -133,13 +133,13 @@ describe('motion: going to something while the film is changing', { skip: skipFo
       ['versions', 'ratios', 'layers', 'titles', 'shapes', 'trimScenes', 'splitScenes', 'timelineRows', 'captionRows', 'addClips', 'trimClips', 'clipCaptions', 'media', 'controls', 'script', 'recording', 'voiceover', 'storyboard'].map((flag) => [flag, true]),
     );
     const opened = await run.json(['open', root, '--shell', origin, '--json']);
-    browser = await launch({ width: 1400, height: 1000, initialStorage: { 'open-artifacts.video.flags': JSON.stringify(flags), 'motion-timecode': 'on' } });
+    browser = await launch({ width: 1400, height: 1000, initialStorage: { 'open-handoff.video.flags': JSON.stringify(flags), 'motion-timecode': 'on' } });
     page = await browser.load(hostPage(origin), { ready: 'document.readyState === "complete"', ignore: [/\/favicon\.ico$/] });
     await page.evaluate(`(() => {
       document.body.innerHTML = '';
       document.body.style.margin = '0';
       window.film = document.createElement('iframe');
-      film.name = 'open-artifacts-shell';
+      film.name = 'open-handoff-shell';
       film.src = ${JSON.stringify(opened.url)};
       film.style.cssText = 'border:0;display:block;width:100vw;height:100vh';
       document.body.append(film);

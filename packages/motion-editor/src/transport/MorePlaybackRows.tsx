@@ -5,13 +5,13 @@
 
 import { createElement, type ReactElement } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { MenuCheckboxItem, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSubmenu } from '@openartifactsai/ui';
+import { MenuCheckboxItem, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSubmenu } from '@openhandoff/ui';
 import { restart } from '../engine/actions.ts';
 import { toggleLoop, useLoopButton } from '../review/loop-span.ts';
 import { useReviewPrefs } from '../review/prefs.ts';
 import { selectDuration, selectFps, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';
-import { frameTimecode, speedChoices, speedLabel } from '@openartifactsai/motion-core';
+import { frameTimecode, speedChoices, speedLabel } from '@openhandoff/motion-core';
 import { MORE_GROUP, registerMoreItem } from './more.ts';
 import { chooseSpeed, selectOwnSpeed, useCurrentSpeed } from './speed.ts';
 import { formatPosition } from './time-format.ts';

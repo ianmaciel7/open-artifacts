@@ -42,8 +42,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
-import type { HistoryAuthor, HistoryFileChange } from '@openartifactsai/runtime/capabilities';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
+import type { HistoryAuthor, HistoryFileChange } from '@openhandoff/runtime/capabilities';
 
 /** Folder of the history, under the artifact root. */
 export const HISTORY_DIR = 'history';

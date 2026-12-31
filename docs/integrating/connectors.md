@@ -4,7 +4,7 @@
 
 An artifact page can call tools of MCP servers (the page capability `mcp`). Two kinds of server answer:
 
-- **The computer's connectors**: the servers named in `~/.agents/open-artifacts/connectors.json`. The daemon starts and talks to
+- **The computer's connectors**: the servers named in `~/.agents/open-handoff/connectors.json`. The daemon starts and talks to
   them itself; the page names one by its key (`sales`).
 - **Your app's servers**: the MCP servers your agent app is already connected to. The page names one as
   `host:<name>` (`host:github`), and the daemon asks your adapter to run the call.
@@ -47,7 +47,7 @@ refuse it.
 Pass `mcp` to `createHarness`. Names are without the `host:` prefix.
 
 ```js
-import { createHarness } from '@openartifactsai/harness-kit';
+import { createHarness } from '@openhandoff/harness-kit';
 
 const oa = await createHarness({
   harness: 'my-agent',
@@ -120,7 +120,7 @@ whose `data.code` is one of the codes above (`data.retryAfterMs` with `rate_limi
 
 ## Test it
 
-The kit's fake daemon (`@openartifactsai/harness-kit/testing`) sends one call with `mcpCall(params)`: it resolves your
+The kit's fake daemon (`@openhandoff/harness-kit/testing`) sends one call with `mcpCall(params)`: it resolves your
 answer, rejects your refusal, and `cancel()` sends `mcp.cancel`.
 
 ```js
@@ -128,5 +128,5 @@ const call = fake.mcpCall({ id: 'c1', server: 'notes', tool: 'add_note', argumen
 assert.deepEqual((await call.result).structuredContent, { added: 'Hi', count: 1 });
 ```
 
-`open-artifacts doctor --harness <name> --session <id>` lists your caps as `mcp (lends its servers)`, and warns when they
+`open-handoff doctor --harness <name> --session <id>` lists your caps as `mcp (lends its servers)`, and warns when they
 declare `mcp` but the daemon does not have `mcp.proxy`.

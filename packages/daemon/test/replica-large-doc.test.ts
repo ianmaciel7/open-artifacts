@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
-import { STORE_ACTIONS } from '@openartifactsai/protocol';
+import { STORE_ACTIONS } from '@openhandoff/protocol';
 import { runStoreAction } from '../../type-server/src/store-sync.ts';
 import { FakeHost } from './fake-host.ts';
 import { Computer, type ComputerOptions, stopAtEveryStep } from './replica-rig.ts';

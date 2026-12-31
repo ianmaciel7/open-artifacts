@@ -35,7 +35,7 @@ import type { AgentPrompt } from '../format/conditional/agent-prompts.ts';
 import type { WorkbookReads } from '../model/workbook.ts';
 import type { ImportColumnPlan, ImportDestination, ImportFile, ImportPlace, ImportPlan, ImportPlanSoFar, ImportQuestion, ImportQuestionOption, ImportReadingWords } from '../state/initial-state.ts';
 import type { ImportReading } from '../state/event-reducer.ts';
-import type { DateOrder, NumberAloneIs } from '@openartifactsai/sheets-core';
+import type { DateOrder, NumberAloneIs } from '@openhandoff/sheets-core';
 /** A reply of the agent, read as JSON: an object whose members are still to be checked. */
 export type AnswerObject = Record<string, unknown>;
 /** How decimal places past what can be shown are taken: brought down to the most, or left for the check to refuse. */

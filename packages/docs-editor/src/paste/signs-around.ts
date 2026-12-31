@@ -2,7 +2,7 @@
  * Signs around pasted words, drawn as what they say: `**bold**`, `_slanted_`, `~~struck~~`, `` `code` ``. They count
  * at the start of what is pasted into a line and after a blank, so `2*3*4` and `file_name_here` stay as they are.
  */
-import { formulasIn, NOT_TEXT, onlySigns, underscoresStay } from '@openartifactsai/docs-core';
+import { formulasIn, NOT_TEXT, onlySigns, underscoresStay } from '@openhandoff/docs-core';
 import { Fragment, type MarkType, type Node as PMNode, Slice } from 'prosemirror-model';
 import { schema } from '../editor/schema.ts';
 

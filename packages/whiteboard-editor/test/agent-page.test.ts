@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizePages, type BoardContent, type BoardElement, type ClaimedArea, type PageId } from '@openartifactsai/whiteboard-core';
+import { normalizePages, type BoardContent, type BoardElement, type ClaimedArea, type PageId } from '@openhandoff/whiteboard-core';
 import {
   agentWorkPage,
   createPageTurner,

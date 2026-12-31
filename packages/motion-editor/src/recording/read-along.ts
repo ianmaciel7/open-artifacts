@@ -1,6 +1,6 @@
 /** What to read while recording a voiceover: the agent's spoken lines, or the scenes when nothing is spoken. */
 
-import type { LaidPart } from '@openartifactsai/motion-core';
+import type { LaidPart } from '@openhandoff/motion-core';
 
 export interface ReadAlongLine {
   at: number;

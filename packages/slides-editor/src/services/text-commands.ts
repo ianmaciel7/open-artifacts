@@ -7,7 +7,7 @@ import { uiText } from '../i18n/locale.ts';
 import { useDeck, type HistoryStep } from '../state/deck.ts';
 import { tableScopeAt } from '../state/table.ts';
 import { useView, type TextEdit } from '../state/view.ts';
-import { alignLines, alignTableColumns, cellStyle, changeTableCell, clearTableFormat, firstCell, editTextSubject, isTextual, nodeAt, nodeText, patchStyle, pathKey, changeList, strikeTableWords, tableIsStruck, textSubject, updateNodeAt, type CssProperty, type LineSpan, type NodePath, type SlideNode, type StyleMap, type StylePatch, type TableCell, type TableNode, type TableScope } from '@openartifactsai/slides-core';
+import { alignLines, alignTableColumns, cellStyle, changeTableCell, clearTableFormat, firstCell, editTextSubject, isTextual, nodeAt, nodeText, patchStyle, pathKey, changeList, strikeTableWords, tableIsStruck, textSubject, updateNodeAt, type CssProperty, type LineSpan, type NodePath, type SlideNode, type StyleMap, type StylePatch, type TableCell, type TableNode, type TableScope } from '@openhandoff/slides-core';
 import type { TextSpan } from '../lib/caret-offset.ts';
 import { keepsLines, lineAsList, type ListTag } from '../lib/hand-list.ts';
 import { highlightWhole, isHighlightedAll, type TextPlace } from '../lib/highlight-whole.ts';

@@ -1,35 +1,34 @@
 #!/usr/bin/env node
 /**
- * `open-artifacts-type-server`: the command line an agent uses to work on Design and
+ * `open-handoff-type-server`: the command line an agent uses to work on Design and
  * Design System artifacts.
  *
- *     open-artifacts-type-server open <dir> [--type design|design-system|slides|whiteboard|data|sheets|docs|motion] [--title T] [--browser] [--lan]
- *     open-artifacts-type-server check <dir> [--json]
- *     open-artifacts-type-server generate <dir>
- *     open-artifacts-type-server upload <dir> <file>… [--group G] [--name N]
- *     open-artifacts-type-server list [dir…]
- *     open-artifacts-type-server wait <dir> [--timeout 600]
- *     open-artifacts-type-server asking <dir> [--done]
- *     open-artifacts-type-server context <dir>
- *     open-artifacts-type-server stills <dir> --at <t1,t2,…> [--version id] [--ratio w:h] [--scale n] [--out dir] [--rough] [--json]
- *     open-artifacts-type-server upgrade <dir> [--dry-run] [--json]
- *     open-artifacts-type-server measure <video> <folder> [--from s] [--to s] [--density n]
- *     open-artifacts-type-server measure-compare <folder> <still.png> <second> [--box x,y,w,h]
- *     open-artifacts-type-server read-captions <file> --out <text file> [--meta <file>] | --meta <file>
- *     open-artifacts-type-server history <dir> [show|restore <n> [path…]] [--json]
- *     open-artifacts-type-server read|update|refresh|batch|widget|export|info <dir> …   (a Sheet's calls)
- *     open-artifacts-type-server share <dir> [--off] [--enable R] [--disable R] [--reset R] [--role G=R] [--remove G] [--json]
- *     open-artifacts-type-server status
- *     open-artifacts-type-server stop
- *     open-artifacts-type-server serve [--type T] [--port N] [--assets DIR] [--idle MIN]
+ *     open-handoff-type-server open <dir> [--type design|design-system|slides|whiteboard|data|sheets|docs|motion] [--title T] [--browser] [--lan]
+ *     open-handoff-type-server check <dir> [--json]
+ *     open-handoff-type-server generate <dir>
+ *     open-handoff-type-server upload <dir> <file>… [--group G] [--name N]
+ *     open-handoff-type-server list [dir…]
+ *     open-handoff-type-server wait <dir> [--timeout 600]
+ *     open-handoff-type-server asking <dir> [--done]
+ *     open-handoff-type-server context <dir>
+ *     open-handoff-type-server stills <dir> --at <t1,t2,…> [--version id] [--ratio w:h] [--scale n] [--out dir] [--rough] [--json]
+ *     open-handoff-type-server upgrade <dir> [--dry-run] [--json]
+ *     open-handoff-type-server measure <video> <folder> [--from s] [--to s] [--density n]
+ *     open-handoff-type-server measure-compare <folder> <still.png> <second> [--box x,y,w,h]
+ *     open-handoff-type-server read-captions <file> --out <text file> [--meta <file>] | --meta <file>
+ *     open-handoff-type-server history <dir> [show|restore <n> [path…]] [--json]
+ *     open-handoff-type-server read|update|refresh|batch|widget|export|info <dir> …   (a Sheet's calls)
+ *     open-handoff-type-server share <dir> [--off] [--enable R] [--disable R] [--reset R] [--role G=R] [--remove G] [--json]
+ *     open-handoff-type-server status
+ *     open-handoff-type-server stop
+ *     open-handoff-type-server serve [--type T] [--port N] [--assets DIR] [--idle MIN]
  *
  * `open` starts a local server in the background when none is running and
- * prints the editor URL. With a daemon (`OPEN_ARTIFACTS_*` variables set), the daemon runs
+ * prints the editor URL. With a daemon (`OPEN_HANDOFF_*` variables set), the daemon runs
  * `serve` itself and the other commands still work on the folder directly.
  */
 
 // First: the variables' names from before 0.23 count, before any module below reads one.
-import './legacy-env.ts';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, openSync } from 'node:fs';
@@ -38,14 +37,14 @@ import { homedir } from 'node:os';
 import { basename, delimiter, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clearAsking, clearWaiter, formatRequests, markAsking, markTaken, pending, settleTaken, touchWaiter, WAITER_HEARTBEAT_MS, agentPaths } from './agent.ts';
-import { browserOff, hasScreen, mediaMetadata, type ReadyLine } from '@openartifactsai/protocol';
-import { endProcess, pidOf, whenProcessGone } from '@openartifactsai/server-sdk/child';
+import { browserOff, hasScreen, mediaMetadata, type ReadyLine } from '@openhandoff/protocol';
+import { endProcess, pidOf, whenProcessGone } from '@openhandoff/server-sdk/child';
 import { daemonFromEnv, envPort, typeServerEnv } from './daemon.ts';
 import { mimeOf } from './http.ts';
 import { createTypeServer, detectType, type OpenResult } from './server.ts';
 import { ArtifactStore, writeAtomic } from './store.ts';
 import { groupUploadRecord, prepareSystemUpload } from './design-system-upload.ts';
-import { assetKey, generateSystemFiles, hasMarker, normalizeSystemIndex } from '@openartifactsai/design-system-core';
+import { assetKey, generateSystemFiles, hasMarker, normalizeSystemIndex } from '@openhandoff/design-system-core';
 import { TYPES, contentDirOf, isTypeName, type TypeName } from './types.ts';
 import { cmdReadDb, cmdWriteDb } from './db-cli.ts';
 import { cmdShare, formatShare, sharedPort } from './share-cli.ts';
@@ -63,10 +62,10 @@ import { cmdUpgrade } from './upgrade-cli.ts';
 import { keepMotionPicture } from './motion-pictures.ts';
 import { motionUploadNext, motionUploadProblem } from './motion.ts';
 import { readEdits } from './agent.ts';
-import { SheetRefusalError } from '@openartifactsai/sheets-core';
+import { SheetRefusalError } from '@openhandoff/sheets-core';
 import { SheetStore } from './sheets/store.ts';
 import { SheetsCommandError, assertSheetFor, isSheetsCommand, runSheetCall, sheetCallOf, type SheetCall } from './sheets/cli.ts';
-import { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { runDocAction } from './docs/actions.ts';
 import { docDirOf } from './docs/store.ts';
 import { noteUpload } from './docs/uploads.ts';
@@ -115,7 +114,7 @@ class UsageError extends Error {}
 
 /** Where the standalone server records itself. */
 function stateDir(): string {
-  return process.env.OPEN_ARTIFACTS_TYPE_SERVER_HOME || join(homedir(), '.open-artifacts');
+  return process.env.OPEN_HANDOFF_TYPE_SERVER_HOME || join(homedir(), '.open-handoff');
 }
 
 interface ServerRecord {
@@ -133,9 +132,9 @@ async function readRecord(): Promise<ServerRecord | null> {
   }
 }
 
-/** Calls a `/__open-artifacts/*` route of a running server. */
-async function openArtifacts<T>(record: ServerRecord, route: string, body?: unknown): Promise<T> {
-  const response = await fetch(new URL(`__open-artifacts/${route}`, record.url), {
+/** Calls a `/__open-handoff/*` route of a running server. */
+async function openHandoff<T>(record: ServerRecord, route: string, body?: unknown): Promise<T> {
+  const response = await fetch(new URL(`__open-handoff/${route}`, record.url), {
     method: body === undefined ? 'GET' : 'POST',
     headers: { authorization: `Bearer ${record.secret}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -151,7 +150,7 @@ async function liveServer(): Promise<ServerRecord | null> {
   const record = await readRecord();
   if (!record) return null;
   try {
-    await openArtifacts(record, 'health');
+    await openHandoff(record, 'health');
     return record;
   } catch {
     return null;
@@ -166,7 +165,7 @@ async function startServer(port?: number): Promise<ServerRecord> {
   const child = spawn(process.execPath, [SELF, 'serve', '--record', ...(port ? ['--port', String(port)] : [])], {
     detached: true,
     stdio: ['ignore', logFile, logFile],
-    env: { ...process.env, OPEN_ARTIFACTS_SECRET: '', OPEN_ARTIFACTS_PORT: '', OPEN_ARTIFACTS_DAEMON_URL: '', OPEN_ARTIFACTS_DAEMON_PID: '', OPEN_ARTIFACTS_TYPE_TOKEN: '', OPEN_ARTIFACTS_TYPE: '' },
+    env: { ...process.env, OPEN_HANDOFF_SECRET: '', OPEN_HANDOFF_PORT: '', OPEN_HANDOFF_DAEMON_URL: '', OPEN_HANDOFF_DAEMON_PID: '', OPEN_HANDOFF_TYPE_TOKEN: '', OPEN_HANDOFF_TYPE: '' },
   });
   child.unref();
   for (let i = 0; i < 100; i++) {
@@ -204,7 +203,7 @@ async function cmdOpen(args: Args): Promise<void> {
   const root = artifactRoot(args);
   const type = await typeOf(root, args);
   const record = (await liveServer()) ?? (await startServer(sharedPort(root)));
-  const result = await openArtifacts<OpenResult>(record, 'open', {
+  const result = await openHandoff<OpenResult>(record, 'open', {
     root,
     type,
     ...(flag(args, 'title') ? { title: flag(args, 'title') } : {}),
@@ -220,9 +219,9 @@ async function cmdOpen(args: Args): Promise<void> {
   if (args.flags.has('browser')) openInBrowser(result.url);
 }
 
-/** `GET` or `POST` a running server's `/__open-artifacts/share` for an open artifact. */
+/** `GET` or `POST` a running server's `/__open-handoff/share` for an open artifact. */
 async function shareCall(record: ServerRecord, id: string, change?: ShareChange): Promise<ShareViewFull> {
-  return change ? openArtifacts<ShareViewFull>(record, 'share', { id, ...change }) : openArtifacts<ShareViewFull>(record, `share?id=${encodeURIComponent(id)}`);
+  return change ? openHandoff<ShareViewFull>(record, 'share', { id, ...change }) : openHandoff<ShareViewFull>(record, `share?id=${encodeURIComponent(id)}`);
 }
 
 /** `share <dir> …` (see `share-cli.ts`). */
@@ -233,7 +232,7 @@ async function cmdShareDir(args: Args): Promise<number> {
   return cmdShare(root, args.flags, {
     open: async (at, port) => {
       record = (await liveServer()) ?? (await startServer(port));
-      return openArtifacts<OpenResult>(record, 'open', { root: at, type });
+      return openHandoff<OpenResult>(record, 'open', { root: at, type });
     },
     share: (id, change) => shareCall(record!, id, change),
     fail: (message) => {
@@ -243,7 +242,7 @@ async function cmdShareDir(args: Args): Promise<number> {
 }
 
 /**
- * `--browser`: the link in this computer's browser. Nothing opens where `$OPEN_ARTIFACTS_BROWSER` turns opening off or
+ * `--browser`: the link in this computer's browser. Nothing opens where `$OPEN_HANDOFF_BROWSER` turns opening off or
  * there is no screen; the link is printed either way.
  */
 function openInBrowser(url: string): void {
@@ -407,11 +406,11 @@ async function findSystems(dir: string, depth: number, out: Map<string, FoundSys
 
 /**
  * Lists the design systems in the working directory (or the folders given,
- * plus those in `$OPEN_ARTIFACTS_DESIGN_SYSTEMS`), for a design to install.
+ * plus those in `$OPEN_HANDOFF_DESIGN_SYSTEMS`), for a design to install.
  */
 async function cmdList(args: Args): Promise<void> {
   const dirs = args.positional.slice(1);
-  const extra = (process.env.OPEN_ARTIFACTS_DESIGN_SYSTEMS ?? '').split(delimiter).filter(Boolean);
+  const extra = (process.env.OPEN_HANDOFF_DESIGN_SYSTEMS ?? '').split(delimiter).filter(Boolean);
   const found = new Map<string, FoundSystem>();
   for (const dir of [...(dirs.length ? dirs : [process.cwd()]), ...extra]) await findSystems(resolve(dir), 4, found);
   console.log(JSON.stringify({ systems: [...found.values()] }, null, 2));
@@ -480,13 +479,13 @@ async function cmdShow(argv: string[]): Promise<number> {
   }
   const root = resolve(call.dir);
   const record = await liveServer();
-  const { artifacts } = record ? await openArtifacts<{ artifacts: { id: string; root: string }[] }>(record, 'list') : { artifacts: [] };
+  const { artifacts } = record ? await openHandoff<{ artifacts: { id: string; root: string }[] }>(record, 'list') : { artifacts: [] };
   const open = artifacts.find((a) => a.root === root);
   if (!record || !open) {
     console.error(`No page of ${root} is open: open it first, then show.`);
     return 2;
   }
-  const answer = await openArtifacts<{ shows: unknown; pages: number }>(record, 'actions/show', { id: open.id, root, args: call.args });
+  const answer = await openHandoff<{ shows: unknown; pages: number }>(record, 'actions/show', { id: open.id, root, args: call.args });
   console.log(JSON.stringify(answer));
   return 0;
 }
@@ -511,10 +510,10 @@ async function cmdContext(args: Args): Promise<number> {
 
 /** A Sheet's call through a running server's `call` action, when the Sheet is open there: its pages see it at once. */
 async function sheetCallThrough(record: ServerRecord, root: string, call: SheetCall): Promise<{ answer: unknown } | null> {
-  const { artifacts } = await openArtifacts<{ artifacts: { id: string; root: string }[] }>(record, 'list');
+  const { artifacts } = await openHandoff<{ artifacts: { id: string; root: string }[] }>(record, 'list');
   const open = artifacts.find((a) => a.root === root);
   if (!open) return null;
-  const response = await fetch(new URL(`__open-artifacts/actions/${call.name}`, record.url), {
+  const response = await fetch(new URL(`__open-handoff/actions/${call.name}`, record.url), {
     method: 'POST',
     headers: { authorization: `Bearer ${record.secret}`, 'content-type': 'application/json' },
     body: JSON.stringify({ id: open.id, root, args: call.args }),
@@ -577,10 +576,10 @@ async function cmdSheet(command: string, argv: string[]): Promise<number> {
 
 /** A doc's action through a running server that has the doc open, so its pages see the write at once; else `null`. */
 async function docActionThrough(record: ServerRecord, root: string, command: DocCommand): Promise<Record<string, unknown> | null> {
-  const { artifacts } = await openArtifacts<{ artifacts: { id: string; root: string }[] }>(record, 'list');
+  const { artifacts } = await openHandoff<{ artifacts: { id: string; root: string }[] }>(record, 'list');
   const open = artifacts.find((a) => a.root === root);
   if (!open) return null;
-  const response = await fetch(new URL(`__open-artifacts/actions/${command.name}`, record.url), {
+  const response = await fetch(new URL(`__open-handoff/actions/${command.name}`, record.url), {
     method: 'POST',
     headers: { authorization: `Bearer ${record.secret}`, 'content-type': 'application/json' },
     body: JSON.stringify({ id: open.id, root, args: command.args }),
@@ -602,9 +601,9 @@ async function cmdDoc(name: DocsCommand, argv: string[]): Promise<number> {
     const record = await liveServer();
     let body = record ? await docActionThrough(record, root, command) : null;
     if (!body) {
-      const owner = { id: 'owner', name: process.env.OPEN_ARTIFACTS_USER || 'You' };
+      const owner = { id: 'owner', name: process.env.OPEN_HANDOFF_USER || 'You' };
       body = (await runDocAction(command.name, command.args, { root, owner })).body;
-      if (body.ok === true && (name === 'create' || name === 'import')) body.next = `Open it for the user: open-artifacts open ${dir}`;
+      if (body.ok === true && (name === 'create' || name === 'import')) body.next = `Open it for the user: open-handoff open ${dir}`;
     }
     return printDocAnswer(command, body);
   } catch (error) {
@@ -620,7 +619,7 @@ async function cmdStatus(): Promise<void> {
     console.log('No local server is running.');
     return;
   }
-  const { artifacts } = await openArtifacts<{ artifacts: { id: string; type: string; root: string; title: string; url: string; pages: number }[] }>(record, 'list');
+  const { artifacts } = await openHandoff<{ artifacts: { id: string; type: string; root: string; title: string; url: string; pages: number }[] }>(record, 'list');
   console.log(`Server ${record.url} (pid ${record.pid})`);
   for (const a of artifacts) console.log(`  ${a.type.padEnd(13)} ${a.title}  ${a.root}\n                ${a.url}  (${a.pages} page(s) open)`);
 }
@@ -649,9 +648,9 @@ function defaultAssets(): string {
 
 async function cmdServe(args: Args): Promise<void> {
   const env = typeServerEnv();
-  const typeFlag = flag(args, 'type') ?? env.OPEN_ARTIFACTS_TYPE;
+  const typeFlag = flag(args, 'type') ?? env.OPEN_HANDOFF_TYPE;
   if (typeFlag && !isTypeName(typeFlag)) throw new UsageError(`Unknown type ${typeFlag}.`);
-  const secret = env.OPEN_ARTIFACTS_SECRET ?? randomBytes(24).toString('hex');
+  const secret = env.OPEN_HANDOFF_SECRET ?? randomBytes(24).toString('hex');
   const record = args.flags.has('record');
   const idleMinutes = Number(flag(args, 'idle') ?? 15);
   let server: ReturnType<typeof createTypeServer> | null = null;
@@ -664,20 +663,20 @@ async function cmdServe(args: Args): Promise<void> {
     process.exit(code);
   };
   server = createTypeServer({
-    assetsDir: resolve(flag(args, 'assets') ?? process.env.OPEN_ARTIFACTS_ASSETS ?? defaultAssets()),
+    assetsDir: resolve(flag(args, 'assets') ?? process.env.OPEN_HANDOFF_ASSETS ?? defaultAssets()),
     types: typeFlag ? [typeFlag as TypeName] : undefined,
     secret,
     daemon: daemonFromEnv(env),
     idleMs: idleMinutes > 0 ? idleMinutes * 60_000 : 0,
     onIdle: () => void shutdown(0),
-    viewerName: process.env.OPEN_ARTIFACTS_USER || undefined,
-    log: (message) => console.error(`[open-artifacts] ${message}`),
+    viewerName: process.env.OPEN_HANDOFF_USER || undefined,
+    log: (message) => console.error(`[open-handoff] ${message}`),
   });
   const port = Number(flag(args, 'port') ?? envPort(env) ?? 0);
   // A port asked for (a shared artifact's) may be taken by now: any free one, and the links change.
   const url = await server.listen(port).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== 'EADDRINUSE' || !port) throw error;
-    console.error(`[open-artifacts] port ${port} is taken; listening on another (share links change)`);
+    console.error(`[open-handoff] port ${port} is taken; listening on another (share links change)`);
     return server!.listen(0);
   });
   if (record) {
@@ -685,18 +684,18 @@ async function cmdServe(args: Args): Promise<void> {
     const value: ServerRecord = { pid: process.pid, url, secret, version: 1 };
     await writeFile(join(stateDir(), 'server.json'), `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
   }
-  // The readiness line a daemon waits for (Open Artifacts protocol). This server takes any `*.localhost` Host and
+  // The readiness line a daemon waits for (Open Handoff protocol). This server takes any `*.localhost` Host and
   // builds the addresses its pages use from the request, so the daemon may hand its pages out by name.
-  const ready: ReadyLine = { openArtifacts: 'ready', url, localNames: true };
+  const ready: ReadyLine = { openHandoff: 'ready', url, localNames: true };
   process.stdout.write(`${JSON.stringify(ready)}\n`);
   process.once('SIGTERM', () => void shutdown(0));
   process.once('SIGINT', () => void shutdown(0));
   // A daemon stopped from outside on Windows cannot stop its servers: this one ends by itself then.
-  const daemon = pidOf(env.OPEN_ARTIFACTS_DAEMON_PID);
+  const daemon = pidOf(env.OPEN_HANDOFF_DAEMON_PID);
   if (daemon) whenProcessGone(daemon, () => void shutdown(0));
 }
 
-const USAGE = `open-artifacts-type-server <command>
+const USAGE = `open-handoff-type-server <command>
 
   open <dir> [--type design|design-system|slides|whiteboard|data|sheets|docs|motion] [--title T] [--browser] [--lan] [--json]
       Open (creating if empty) an artifact folder in its editor; prints the URL.

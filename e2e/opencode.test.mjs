@@ -1,25 +1,25 @@
 // OpenCode: the real OpenCode 2 (`opencode serve`, on a free port of its own) loading the plugin in plugins/opencode,
-// against a real daemon (`open-artifacts daemon run`, from source) in a temporary OPEN_ARTIFACTS_HOME. The model is a
+// against a real daemon (`open-handoff daemon run`, from source) in a temporary OPEN_HANDOFF_HOME. The model is a
 // scripted local endpoint (OpenAI chat completions, streamed) that OpenCode's configuration names as a provider, so
 // nothing reaches the network. OpenCode runs with a HOME, XDG folders and TMPDIR of its own, so the person's OpenCode
 // settings, sessions, sign-ins and background service are never read or touched. The suite talks to OpenCode over its
 // HTTP API (`/api/session…`, basic auth with OPENCODE_SERVER_PASSWORD).
 //
-//  (a) A turn where the model calls Artifact {action: "list"}: it starts with the small tool `open_artifacts` and a short
+//  (a) A turn where the model calls Artifact {action: "list"}: it starts with the small tool `open_handoff` and a short
 //      text, calls it, and in the same turn is offered Artifact, ArtifactData and
 //      ArtifactComments as functions of its own (not only inside Code Mode) with the daemon's input schemas, and its
-//      system prompt has the whole `<open_artifacts>` section. While the call runs, the daemon lists an `opencode` adapter with
+//      system prompt has the whole `<open_handoff>` section. While the call runs, the daemon lists an `opencode` adapter with
 //      the `ses_…` session attached in the test folder, and the daemon's answer comes back as the tool result.
 //  (b) A daemon error: Artifact {action: "read"} of an artifact that does not exist comes back to the model as a failed
 //      tool result with the daemon's code.
-//  (c) `open-artifacts doctor --harness opencode --session <id> --json`, the conformance script, passes every step; its
+//  (c) `open-handoff doctor --harness opencode --session <id> --json`, the conformance script, passes every step; its
 //      wake (a request from the page, the owner's words) starts an OpenCode turn whose last message is a user message
 //      with the doctor's text.
-//  (d) With a command-line `open-artifacts` skill in ~/.agents/skills (another app's), `/open-artifacts slides …`
+//  (d) With a command-line `open-handoff` skill in ~/.agents/skills (another app's), `/open-handoff slides …`
 //      (`POST /api/session/<id>/command`) sends the request with the plugin's skill, written for OpenCode's native tools.
 //  (e) OpenCode's own `write` tool writes a file of an artifact the session made: the plugin reports it (`agent.wrote`),
 //      and the daemon shows the session at work on that artifact (`owner.working`, which only a tool call naming the
-//      artifact, a wake or a write sets), the turn's only Open Artifacts event.
+//      artifact, a wake or a write sets), the turn's only Open Handoff event.
 //  (f) A page asks a model (`sample`), allowed to use OpenCode: the daemon lists OpenCode as a model source by its
 //      adapter (the default tier, text only, answered whole), and the page's call, made through the Type API by a
 //      local type's server as a page's would be, reaches the scripted model through OpenCode's `generate.text` as one
@@ -30,9 +30,9 @@
 //      `state` gives the daemon's address; the model's Artifact {action: "open"} reaches the event stream as the RPC
 //      event `open` (the session, the page, from the session's folder), and the window's answer through the RPC
 //      (`opened`) makes the call say it opened; with no answer it says not opened once the plugin's wait is over.
-//  (h) An agent whose permissions deny the artifact tools gets no Open Artifacts section in its system prompt; one that
+//  (h) An agent whose permissions deny the artifact tools gets no Open Handoff section in its system prompt; one that
 //      has some of them gets a section that names no other.
-//  (i) An ordinary session has the small tool and the short text alone, turn after turn; `/open-artifacts` brings the
+//  (i) An ordinary session has the small tool and the short text alone, turn after turn; `/open-handoff` brings the
 //      three tools and the whole section in that request, and the session and a fork of it keep them.
 //
 // Which OpenCode: OA_E2E_OPENCODE_BIN, else an `opencode` on PATH whose major version is 2 or more, else on macOS the
@@ -47,16 +47,16 @@ import { createServer as createNetServer } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { api, readDaemon } from '@openartifactsai/harness-kit';
-import { ENTRY_TOOL, shortToolDefinitions, TOOL_DEFINITIONS, toolCallContent } from '@openartifactsai/protocol';
+import { api, readDaemon } from '@openhandoff/harness-kit';
+import { ENTRY_TOOL, shortToolDefinitions, TOOL_DEFINITIONS, toolCallContent } from '@openhandoff/protocol';
 import { until } from './lib/http.mjs';
 import { writeNoteType } from './lib/sample-pages.mjs';
 import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const PLUGIN = process.env.OA_E2E_OPENCODE_PLUGIN ? path.resolve(process.env.OA_E2E_OPENCODE_PLUGIN) : path.join(repoRoot, 'plugins', 'opencode');
-const WAKE_TEXT = 'open-artifacts doctor is checking';
+const WAKE_TEXT = 'open-handoff doctor is checking';
 /** The body of the command-line skill planted in ~/.agents/skills: it must never reach the model. */
 const PLANTED = 'E2E-PLANTED-COMMAND-LINE-SKILL';
 /** Where (e) makes its artifact, relative to the session's folder, and what OpenCode's `write` puts in it. */
@@ -76,14 +76,14 @@ const SAMPLER_SERVER = `import { createServer } from 'node:http';
 const json = (res, body) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://local');
-  if (pathname === '/__open-artifacts/health') return json(res, { openArtifacts: 1, type: process.env.OPEN_ARTIFACTS_TYPE });
-  if (pathname === '/__open-artifacts/open') return req.resume(), json(res, { url: '/page' });
+  if (pathname === '/__open-handoff/health') return json(res, { openHandoff: 1, type: process.env.OPEN_HANDOFF_TYPE });
+  if (pathname === '/__open-handoff/open') return req.resume(), json(res, { url: '/page' });
   if (pathname === '/e2e/sample' && req.method === 'POST') {
     let body = '';
     for await (const chunk of req) body += chunk;
-    const answer = await fetch(process.env.OPEN_ARTIFACTS_DAEMON_URL + '/api/open-artifacts.type.sample', {
+    const answer = await fetch(process.env.OPEN_HANDOFF_DAEMON_URL + '/api/open-handoff.type.sample', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.OPEN_ARTIFACTS_TYPE_TOKEN },
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.OPEN_HANDOFF_TYPE_TOKEN },
       body,
     });
     res.writeHead(answer.status, { 'content-type': answer.headers.get('content-type') ?? 'application/x-ndjson' });
@@ -92,7 +92,7 @@ const server = createServer(async (req, res) => {
   }
   res.writeHead(404).end();
 });
-server.listen(0, '127.0.0.1', () => console.log(JSON.stringify({ openArtifacts: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/' })));
+server.listen(0, '127.0.0.1', () => console.log(JSON.stringify({ openHandoff: 'ready', url: 'http://127.0.0.1:' + server.address().port + '/' })));
 `;
 
 /** (h)'s agents and the tools each may not use. */
@@ -223,15 +223,15 @@ const userTexts = body => body.messages.filter(m => m.role === 'user').map(m => 
 const lastUser = body => userTexts(body).at(-1) ?? '';
 const toolResults = body => body.messages.filter(m => m.role === 'tool');
 const systemOf = body => body.messages.filter(m => m.role === 'system' || m.role === 'developer').map(m => textOf(m.content)).join('\n');
-/** What a request has of Open Artifacts: its tools, by name, and the section of the system prompt. */
+/** What a request has of Open Handoff: its tools, by name, and the section of the system prompt. */
 const THREE = TOOL_DEFINITIONS.map(d => d.name);
 const OURS = [...THREE, ENTRY_TOOL];
 const toolOf = (body, name) => (body.tools ?? []).find(t => t.function?.name === name);
 const offered = body => OURS.filter(name => toolOf(body, name));
-const sectionOf = body => /<open_artifacts>[\s\S]*<\/open_artifacts>/.exec(systemOf(body))?.[0] ?? '';
+const sectionOf = body => /<open_handoff>[\s\S]*<\/open_handoff>/.exec(systemOf(body))?.[0] ?? '';
 const sizeOf = body => sectionOf(body).length + JSON.stringify(offered(body).map(name => toolOf(body, name))).length;
-/** Whether the last message is `open_artifacts`'s answer: the model goes on with the request. */
-const entered = body => lastOf(body).role === 'tool' && textOf(lastOf(body).content).includes('This session has the Open Artifacts tools now');
+/** Whether the last message is `open_handoff`'s answer: the model goes on with the request. */
+const entered = body => lastOf(body).role === 'tool' && textOf(lastOf(body).content).includes('This session has the Open Handoff tools now');
 /** OpenCode asks the model for a session's title with no tools; every other request is the agent's. */
 const isTitle = body => !body.tools?.length;
 /** (f)'s page asking through OpenCode's `generate.text`: no tools either, and its mark in the text. */
@@ -366,10 +366,10 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
 
     // Another app's command-line skill of the same id, and a second skill beside it that shows OpenCode reads the folder.
     const agentsSkills = path.join(ctx.userHome, '.agents', 'skills');
-    fs.mkdirSync(path.join(agentsSkills, 'open-artifacts'), { recursive: true });
+    fs.mkdirSync(path.join(agentsSkills, 'open-handoff'), { recursive: true });
     fs.writeFileSync(
-      path.join(agentsSkills, 'open-artifacts', 'SKILL.md'),
-      `---\nname: open-artifacts\ndescription: Make an Open Artifacts from the command line.\n---\n\n${PLANTED}: run \`open-artifacts artifact '{"action":"quickstart"}'\` in your shell.\n`,
+      path.join(agentsSkills, 'open-handoff', 'SKILL.md'),
+      `---\nname: open-handoff\ndescription: Make an Open Handoff from the command line.\n---\n\n${PLANTED}: run \`open-handoff artifact '{"action":"quickstart"}'\` in your shell.\n`,
     );
     fs.mkdirSync(path.join(agentsSkills, 'e2e-probe'), { recursive: true });
     fs.writeFileSync(path.join(agentsSkills, 'e2e-probe', 'SKILL.md'), '---\nname: e2e-probe\ndescription: A skill that only shows OpenCode reads this folder.\n---\n\nNothing to do.\n');
@@ -399,11 +399,11 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
       // As a model would: with only the small tool, that one first.
       if (/E2E-(LIST|BAD|MAKE|OPEN|PAGE)/.test(asked) && !offered(body).includes('Artifact')) return { tool: ENTRY_TOOL };
       if (asked.includes('E2E-LIST')) return { tool: 'Artifact', args: { action: 'list' } };
-      if (asked.includes('E2E-BAD')) return { tool: 'Artifact', args: { action: 'read', url: 'open-artifacts://artifact/no-such-artifact' } };
-      if (asked.includes('E2E-MAKE')) return { tool: 'Artifact', args: { action: 'publish', type_url: 'open-artifacts://type/note', title: 'E2E note', folder: NOTE_FOLDER, open: 'never' } };
+      if (asked.includes('E2E-BAD')) return { tool: 'Artifact', args: { action: 'read', url: 'open-handoff://artifact/no-such-artifact' } };
+      if (asked.includes('E2E-MAKE')) return { tool: 'Artifact', args: { action: 'publish', type_url: 'open-handoff://type/note', title: 'E2E note', folder: NOTE_FOLDER, open: 'never' } };
       if (asked.includes('E2E-WRITE')) return { tool: 'write', args: { path: `${NOTE_FOLDER}/index.html`, content: WRITTEN } };
       if (asked.includes('E2E-OPEN')) return { tool: 'Artifact', args: { action: 'open', url: ctx.openUrl } };
-      if (asked.includes('E2E-PAGE')) return { tool: 'Artifact', args: { action: 'publish', type_url: 'open-artifacts://type/sampler', title: 'E2E sampler', folder: SAMPLER_FOLDER, open: 'never' } };
+      if (asked.includes('E2E-PAGE')) return { tool: 'Artifact', args: { action: 'publish', type_url: 'open-handoff://type/sampler', title: 'E2E sampler', folder: SAMPLER_FOLDER, open: 'never' } };
       return { text: 'Done.' };
     });
 
@@ -439,7 +439,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     ctx.env = { ...process.env };
     // Nothing of the person's OpenCode (a session this suite may run in, its config) nor an agent's session.
     for (const name of Object.keys(ctx.env)) if (name.startsWith('OPENCODE_')) delete ctx.env[name];
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_LOADING']) delete ctx.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_LOADING']) delete ctx.env[name];
     Object.assign(ctx.env, {
       HOME: ctx.userHome,
       XDG_CONFIG_HOME: dirs.config,
@@ -450,19 +450,19 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
       OPENCODE_DISABLE_AUTOUPDATE: '1',
       OPENCODE_DISABLE_MODELS_FETCH: '1',
       OPENCODE_DISABLE_FREE_MODELS: '1',
-      OPENCODE_OPEN_ARTIFACTS_DEBUG: '1',
+      OPENCODE_OPEN_HANDOFF_DEBUG: '1',
       // (g): how long the plugin waits for an OpenCode Desktop window to show a page (8 s otherwise).
-      OPENCODE_OPEN_ARTIFACTS_OPEN_WAIT_MS: String(OPEN_WAIT_MS),
+      OPENCODE_OPEN_HANDOFF_OPEN_WAIT_MS: String(OPEN_WAIT_MS),
       SCRIPTED_API_KEY: 'test-key',
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(root, 'oa-workspace'),
-      OPEN_ARTIFACTS_USER_TYPES: types,
-      OPEN_ARTIFACTS_BUILTIN_TYPES: builtin,
-      OPEN_ARTIFACTS_BROWSER: 'none',
-      OPEN_ARTIFACTS_IDLE_MS: '0',
-      OPEN_ARTIFACTS_WAKE_MERGE_MS: '20',
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_HOME_WORKSPACE: path.join(root, 'oa-workspace'),
+      OPEN_HANDOFF_USER_TYPES: types,
+      OPEN_HANDOFF_BUILTIN_TYPES: builtin,
+      OPEN_HANDOFF_BROWSER: 'none',
+      OPEN_HANDOFF_IDLE_MS: '0',
+      OPEN_HANDOFF_WAKE_MERGE_MS: '20',
       // The plugin connects to this daemon; with none running a tool call would start this one too.
-      OPEN_ARTIFACTS_DAEMON_BIN: CLI,
+      OPEN_HANDOFF_DAEMON_BIN: CLI,
     });
     if (process.platform === 'win32') ctx.env.USERPROFILE = ctx.userHome;
 
@@ -578,21 +578,21 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     assert.ok(woken);
   });
 
-  it('(d) /open-artifacts sends the request with the plugin\'s skill, not another app\'s of the same name', T, async () => {
+  it('(d) /open-handoff sends the request with the plugin\'s skill, not another app\'s of the same name', T, async () => {
     const sessionID = await newSession();
-    // OpenCode reads ~/.agents/skills (it lists e2e-probe), and offers the plugin's skill as open-artifacts.
-    const skillFile = path.join(ctx.home, 'skills', 'opencode', 'open-artifacts', 'SKILL.md');
+    // OpenCode reads ~/.agents/skills (it lists e2e-probe), and offers the plugin's skill as open-handoff.
+    const skillFile = path.join(ctx.home, 'skills', 'opencode', 'open-handoff', 'SKILL.md');
     let skills = [];
     const offered = await until(async () => {
       skills = (await oc('GET', `/api/skill?${new URLSearchParams({ 'location[directory]': ctx.workspace })}`)).data ?? [];
-      return skills.some(s => s.id === 'e2e-probe') && skills.find(s => s.id === 'open-artifacts')?.path === skillFile;
+      return skills.some(s => s.id === 'e2e-probe') && skills.find(s => s.id === 'open-handoff')?.path === skillFile;
     }, 30000, 250);
     assert.ok(offered, `OpenCode does not offer the plugin's skill: ${JSON.stringify(skills.map(s => ({ id: s.id, path: s.path })))}${logs()}`);
 
-    await oc('POST', `/api/session/${sessionID}/command`, { name: 'open-artifacts', text: 'slides a test deck' });
-    const body = await answered(b => lastUser(b).includes('slides a test deck'), 'for /open-artifacts slides a test deck');
+    await oc('POST', `/api/session/${sessionID}/command`, { name: 'open-handoff', text: 'slides a test deck' });
+    const body = await answered(b => lastUser(b).includes('slides a test deck'), 'for /open-handoff slides a test deck');
     const message = lastUser(body);
-    assert.match(message, /<skill_content name="open-artifacts">/);
+    assert.match(message, /<skill_content name="open-handoff">/);
     // Rendered for OpenCode: its native tools. The plugin brings them, so the skill is the short one: quickstart
     // first, the topics of help for the rest, and none of the whole skill's sections.
     assert.match(message, /Use the `Artifact`, `ArtifactData` and `ArtifactComments` tools\./);
@@ -600,7 +600,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     assert.match(message, /Artifact \{action: "help", name: "<topic>"\}/);
     assert.doesNotMatch(message, /^## (?:Later|Comments)/m);
     assert.ok(message.includes(`Base directory for this skill: ${path.dirname(skillFile)}`), message.slice(-1500));
-    assert.match(fs.readFileSync(skillFile, 'utf8'), /^name: open-artifacts$/m);
+    assert.match(fs.readFileSync(skillFile, 'utf8'), /^name: open-handoff$/m);
     assert.ok(!JSON.stringify(body).includes(PLANTED), 'the model got the command-line skill');
     await settled(sessionID);
   });
@@ -694,12 +694,12 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     const where = new URLSearchParams({ 'location[directory]': ctx.workspace });
     const listed = await oc('GET', `/api/plugin?${where}`);
     const plugins = Array.isArray(listed) ? listed : (listed?.data ?? []);
-    const plugin = plugins.find(p => p.id === 'open-artifacts');
+    const plugin = plugins.find(p => p.id === 'open-handoff');
     assert.ok(plugin, `OpenCode does not list the plugin: ${JSON.stringify(listed).slice(0, 1500)}`);
     assert.equal(plugin.features?.server, true, JSON.stringify(plugin));
 
     // An artifact the session made, not opened.
-    const made = await api(ctx.state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: 'open-artifacts://type/note', title: 'E2E open', folder: OPEN_FOLDER, open: 'never' }, caller: { harness: 'opencode', session: sessionID, workspace: ctx.workspace } });
+    const made = await api(ctx.state, 'tools.call', { name: 'Artifact', arguments: { action: 'publish', type_url: 'open-handoff://type/note', title: 'E2E open', folder: OPEN_FOLDER, open: 'never' }, caller: { harness: 'opencode', session: sessionID, workspace: ctx.workspace } });
     const artifact = JSON.parse(toolCallContent(made).content[0].text);
     assert.ok(artifact.url && artifact.view_url, JSON.stringify(made).slice(0, 1000));
     ctx.openUrl = artifact.url;
@@ -714,7 +714,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     if (!desktop) return;
     assert.equal(plugin.features?.gui, true, JSON.stringify(plugin));
     const query = new URLSearchParams(where);
-    query.set('id', 'open-artifacts');
+    query.set('id', 'open-handoff');
     const includeFiles = compareVersions(found.version, '2.6.6') >= 0;
     if (includeFiles) query.set('include', 'files');
     const served = await oc('GET', `/api/plugin/gui?${query}`);
@@ -738,14 +738,14 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     }
 
     // A window's hello: the daemon's address.
-    const { output: state } = await oc('POST', `/api/rpc/open-artifacts/state?${where}`, { input: {} });
+    const { output: state } = await oc('POST', `/api/rpc/open-handoff/state?${where}`, { input: {} });
     const origin = new URL(ctx.state.url).origin;
     assert.deepEqual(state, { origin, libraryUrl: `${origin}/` });
 
     // The `open` events, as a window's subscription gets them; `ctx.answerOpen` answers them as the window would.
     const events = [];
     const stream = new AbortController();
-    const response = await fetch(`${ctx.ocUrl}/api/event?${new URLSearchParams({ types: 'rpc.open-artifacts.open' })}`, { headers: { authorization: ctx.auth, accept: 'text/event-stream' }, signal: stream.signal });
+    const response = await fetch(`${ctx.ocUrl}/api/event?${new URLSearchParams({ types: 'rpc.open-handoff.open' })}`, { headers: { authorization: ctx.auth, accept: 'text/event-stream' }, signal: stream.signal });
     assert.ok(response.ok, `OpenCode's events: ${response.status}`);
     let connected = false;
     const reading = (async () => {
@@ -762,7 +762,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
             if (!data) continue;
             const event = JSON.parse(data);
             if (event.type === 'server.connected') connected = true;
-            if (event.type !== 'rpc.open-artifacts.open') continue;
+            if (event.type !== 'rpc.open-handoff.open') continue;
             events.push(event);
             await ctx.answerOpen?.(event);
           }
@@ -773,7 +773,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
       assert.ok(await until(() => connected, 15000, 50), 'OpenCode\'s event stream did not start');
 
       // The window holds the session: it answers that it showed the page.
-      ctx.answerOpen = event => oc('POST', `/api/rpc/open-artifacts/opened?${new URLSearchParams({ 'location[directory]': event.location.directory })}`, { input: { id: event.data.id, opened: true } });
+      ctx.answerOpen = event => oc('POST', `/api/rpc/open-handoff/opened?${new URLSearchParams({ 'location[directory]': event.location.directory })}`, { input: { id: event.data.id, opened: true } });
       const shown = await toolTurn(sessionID, 'E2E-OPEN (g): show the note');
       assert.equal(events.length, 1, JSON.stringify(events));
       const [event] = events;
@@ -787,7 +787,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
       assert.equal(result.opened, true, `${JSON.stringify(result)}${logs()}`);
       assert.equal(result.opened_in, undefined, JSON.stringify(result));
 
-      // No window answers: once the wait is over, not opened (no browser here, OPEN_ARTIFACTS_BROWSER=none).
+      // No window answers: once the wait is over, not opened (no browser here, OPEN_HANDOFF_BROWSER=none).
       ctx.answerOpen = null;
       const started = Date.now();
       const missed = await toolTurn(sessionID, 'E2E-OPEN (g): show the note again');
@@ -832,8 +832,8 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     const later = await say(sessionID, 'E2E-HELLO (i): and 3 + 3?');
     assert.deepEqual([offered(later), sectionOf(later)], [[ENTRY_TOOL], sectionOf(ordinary)]);
 
-    await oc('POST', `/api/session/${sessionID}/command`, { name: 'open-artifacts', text: 'slides (i) an owl deck' });
-    const asked = await answered(b => lastUser(b).includes('slides (i) an owl deck'), 'for /open-artifacts slides (i) an owl deck');
+    await oc('POST', `/api/session/${sessionID}/command`, { name: 'open-handoff', text: 'slides (i) an owl deck' });
+    const asked = await answered(b => lastUser(b).includes('slides (i) an owl deck'), 'for /open-handoff slides (i) an owl deck');
     await settled(sessionID);
     // The model never called the small tool: the three stand in its place.
     assert.deepEqual(offered(asked), THREE);
@@ -843,7 +843,7 @@ describe('opencode: the plugin in the real OpenCode 2 against a real daemon', { 
     const { data: fork } = await oc('POST', `/api/session/${sessionID}/fork`, {});
     const forked = await say(fork.id, 'E2E-HELLO (i): in the fork');
     assert.deepEqual([offered(forked), sectionOf(forked)], [THREE, sectionOf(asked)]);
-    console.log(`# opencode: Open Artifacts in an ordinary request: ${sizeOf(ordinary)} characters, ${sizeOf(kept)} once it has the tools`);
+    console.log(`# opencode: Open Handoff in an ordinary request: ${sizeOf(ordinary)} characters, ${sizeOf(kept)} once it has the tools`);
     assert.ok(sizeOf(ordinary) * 5 < sizeOf(kept), `${sizeOf(ordinary)} of ${sizeOf(kept)} characters`);
   });
 });

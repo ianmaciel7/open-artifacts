@@ -14,8 +14,8 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { isComposingKey, useControlLabels } from '@openartifactsai/ui';
-import type { CommentThread } from '@openartifactsai/runtime';
+import { isComposingKey, useControlLabels } from '@openhandoff/ui';
+import type { CommentThread } from '@openhandoff/runtime';
 import { Button, CheckboxMark, cn, Icon, MENU_ITEM, Menu, MenuPopup, panelClass, panelVars, RobotGlyph, Tooltip, useCdsRoot, type MenuItemSpec } from './cds/cds.tsx';
 import { Actions, Comment, CommentCard, DeleteConfirm, MoreMenu, ResolveAction, useLayerMenu } from './cds/comment-card.tsx';
 import { TargetAction, TargetNote } from './cds/agent-target.tsx';

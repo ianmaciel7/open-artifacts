@@ -3,7 +3,7 @@
  * view on the stage, and opening one from the list shows its view.
  */
 
-import { keepViewRatio, MAIN_FILM_VIEW, sameFilmView, versionFilmDocuments, type AnchorView, type CommentAnchor, type FilmView } from '@openartifactsai/motion-core';
+import { keepViewRatio, MAIN_FILM_VIEW, sameFilmView, versionFilmDocuments, type AnchorView, type CommentAnchor, type FilmView } from '@openhandoff/motion-core';
 import { videoFlags } from '../host/flags.ts';
 import { storedFilmDocuments } from '../host/live-film.ts';
 import { showView } from '../versions/lens.ts';

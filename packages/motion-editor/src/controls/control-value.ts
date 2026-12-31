@@ -1,4 +1,4 @@
-import type { SliderField } from '@openartifactsai/motion-core';
+import type { SliderField } from '@openhandoff/motion-core';
 import { uiText } from '../i18n/labels.ts';
 
 export function roundedValue(field: SliderField, n: number): number {

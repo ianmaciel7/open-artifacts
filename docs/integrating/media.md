@@ -2,7 +2,7 @@
 
 [中文](media.zh-CN.md)
 
-An artifact can ask for media that Open Artifacts does not make itself: speech from text (`speech`), a transcript of a
+An artifact can ask for media that Open Handoff does not make itself: speech from text (`speech`), a transcript of a
 recording (`transcript`), pictures from a prompt (`image`), music (`music`), sound effects (`sfx`) and video clips
 (`video`). The person, never the agent, chooses who answers each
 kind: a **media source** ([Settings](../settings.md#media-sound-pictures-and-video)). A source is a program the
@@ -40,7 +40,7 @@ Music and sound effects are counted in seconds made, a video in seconds and in i
 
 ## The built-in source: the providers package
 
-`@openartifactsai/media-providers` is a command source like yours, for the vendors Open Artifacts knows. A source with
+`@openhandoff/media-providers` is a command source like yours, for the vendors Open Handoff knows. A source with
 `provider` (instead of `command`) runs it:
 
 | `provider` | Kinds | Notes |
@@ -49,7 +49,7 @@ Music and sound effects are counted in seconds made, a video in seconds and in i
 | `elevenlabs` | speech, transcript, music, sfx | speech with each word's times; music (paid plans), sound effects with seamless loops |
 | `gemini` | image, music, video | Google Gemini; music with Lyria, video with Gemini Omni Flash (follows one reference picture, always with sound) |
 | `ark` | video | Seedance on Volcengine Ark (`ARK_API_KEY`): starts on a picture you give, with or without sound |
-| `speech-sdk` | speech | many more speech vendors through the Speech SDK library (Cartesia, Deepgram, Hume, MiniMax and others): the model is `<vendor>/<model>`, such as `cartesia/sonic-2`. The library is installed with npm on first use into `~/.cache/open-artifacts/media/speech-sdk/<version>`; a copy Motion's former voice-over tool left in `~/.cache/open-artifacts/tts/<version>` is used as it is |
+| `speech-sdk` | speech | many more speech vendors through the Speech SDK library (Cartesia, Deepgram, Hume, MiniMax and others): the model is `<vendor>/<model>`, such as `cartesia/sonic-2`. The library is installed with npm on first use into `~/.cache/open-handoff/media/speech-sdk/<version>`; a copy Motion's former voice-over tool left in `~/.cache/open-handoff/tts/<version>` is used as it is |
 
 For Gemini video, the provider sends `Api-Revision: 2026-05-20` when creating, polling or cancelling an
 [interaction](https://ai.google.dev/gemini-api/docs/background-execution). It reads the video from the
@@ -58,13 +58,13 @@ The revision header stays off file downloads.
 
 The daemon looks for the package in this order and uses the first it finds:
 
-1. `OPEN_ARTIFACTS_MEDIA_PROVIDERS`: another copy (its folder, or its `media.mjs`), for a test or a developer;
-2. beside the runtime: Open Artifacts Desktop's runtime carries it as `<runtime>/media-providers/media.mjs`;
+1. `OPEN_HANDOFF_MEDIA_PROVIDERS`: another copy (its folder, or its `media.mjs`), for a test or a developer;
+2. beside the runtime: Open Handoff Desktop's runtime carries it as `<runtime>/media-providers/media.mjs`;
 3. this checkout (development): `dist/media-providers/` (`npm run build`, or `npm run build -- --only media`), else the
    package's sources;
-4. the cache, `~/.cache/open-artifacts/media/<version>/` (`$XDG_CACHE_HOME` is respected). A command-line install
+4. the cache, `~/.cache/open-handoff/media/<version>/` (`$XDG_CACHE_HOME` is respected). A command-line install
    downloads the package of the runtime's own version from the npm registry the first time a provider source runs,
-   checked against the registry's sha512; `open-artifacts media install` downloads it now.
+   checked against the registry's sha512; `open-handoff media install` downloads it now.
 
 A computer that cannot reach the npm registry can still use sources of its own (`command`).
 
@@ -150,7 +150,7 @@ What the daemon does with the description:
 Standard input is one request:
 
 ```json
-{"v": 1, "kind": "speech", "request": {"kind": "speech", "lines": [{"text": "Hello"}]}, "options": {}, "inputs": [], "outDir": "/tmp/open-artifacts-media-Ab12/", "config": {"speech": {"voice": "calm"}}}
+{"v": 1, "kind": "speech", "request": {"kind": "speech", "lines": [{"text": "Hello"}]}, "options": {}, "inputs": [], "outDir": "/tmp/open-handoff-media-Ab12/", "config": {"speech": {"voice": "calm"}}}
 ```
 
 | Field | Means |
@@ -221,7 +221,7 @@ The result:
 ## Where it runs
 
 - **No shell.** The program and its arguments run as `command` lists them. A command whose first word is `node` runs
-  with the Node.js that runs Open Artifacts, so none is needed on `PATH`. `~`, or a program or an argument that
+  with the Node.js that runs Open Handoff, so none is needed on `PATH`. `~`, or a program or an argument that
   starts with `~/`, is your home folder; nothing else is expanded (no `$VAR`, no `*`).
 - **An empty folder** of its own, `outDir`, is its working folder. It is removed after the run, once the daemon has
   read the files.
@@ -229,7 +229,7 @@ The result:
   folders, Windows' system variables, proxies and certificates (`HTTPS_PROXY`, `NO_PROXY`, `NODE_EXTRA_CA_CERTS`,
   `SSL_CERT_FILE`, …), the npm registry, and `NO_COLOR=1`. Nothing else of the daemon's environment: settings your
   program needs go in the source's `options` in `models.json`, which reach it as `config.options`.
-- **The key** is in `OPEN_ARTIFACTS_MEDIA_KEY` when the source has one, never in the arguments or on standard input.
+- **The key** is in `OPEN_HANDOFF_MEDIA_KEY` when the source has one, never in the arguments or on standard input.
   It is the source's `apiKey`: written as is, or `${ENV_VAR}`, read from the daemon's environment when the source
   runs. Never print it; the daemon takes it out of what it logs and passes on anyway.
 - **A process group of its own.** The time limit (or a cancel) ends the whole group: `SIGTERM`, then `SIGKILL` 2 seconds
@@ -319,12 +319,12 @@ can cut off the last line.
 ## Add it
 
 ```bash
-open-artifacts media add mine --kinds speech -- node /path/to/silent-voice.mjs
-open-artifacts media test mine --out ~/silent.wav
+open-handoff media add mine --kinds speech -- node /path/to/silent-voice.mjs
+open-handoff media test mine --out ~/silent.wav
 ```
 
 Everything after `--` is the command. The first source of a kind becomes that kind's source; otherwise add
-`--default`, or run `open-artifacts media use speech mine`. In `models.json` it is:
+`--default`, or run `open-handoff media use speech mine`. In `models.json` it is:
 
 ```json
 {"media": {"sources": {"mine": {"command": ["node", "/path/to/silent-voice.mjs"], "kinds": ["speech"]}}, "default": {"speech": "mine"}}}
@@ -337,8 +337,8 @@ Then an agent's `Artifact {action: "call", url, name: "media", args: {kind: "spe
 answers `{clips: [{n: 1, ref: "/_blob/<id>", mime: "audio/wav", dur: 0.75, bytes: 24044}], model: "silence-1",
 voice: "quiet"}`, and the usage record counts 5 characters and 0.75 seconds.
 
-Adding, changing and testing a source is the person's: inside an agent's session `open-artifacts media` (except
-`list`) and the daemon's routes refuse it. `open-artifacts doctor` has a `media` item that says who answers each kind;
+Adding, changing and testing a source is the person's: inside an agent's session `open-handoff media` (except
+`list`) and the daemon's routes refuse it. `open-handoff doctor` has a `media` item that says who answers each kind;
 it reads the files only and runs nothing.
 
 An agent app can be a source too, with its own models, through its adapter: see
@@ -363,8 +363,8 @@ A source can also be one tool of an MCP server you already have: a connector in 
 }}}}
 ```
 
-Or, from the command line, `open-artifacts media add studio --server studio --tool say --kinds speech --map-file map.json`
-with the `map` object in `map.json`; `open-artifacts media tools` lists the connectors' tools. In Settings → Models,
+Or, from the command line, `open-handoff media add studio --server studio --tool say --kinds speech --map-file map.json`
+with the `map` object in `map.json`; `open-handoff media tools` lists the connectors' tools. In Settings → Models,
 **Add a source** → **A tool of a connector** lists them too.
 
 **Shipped mappings.** `preset` names one that ships, written from the official server's own source; `map` beside it
@@ -469,7 +469,7 @@ For calls with a timeout above 5 minutes, the client follows only same-origin HT
 A server lent by an agent app has a 2-minute limit. For a single call that takes 2 to 10 minutes, configure the
 server in `connectors.json`. For longer jobs use `wait` to poll with short calls within the kind's overall limit.
 The error names the limit reached and warns that the service may already have made the file and charged for it.
-Settings, `open-artifacts media add` and `open-artifacts doctor` warn about the 2-minute limit when a lent server
+Settings, `open-handoff media add` and `open-handoff doctor` warn about the 2-minute limit when a lent server
 makes music or a video in one call.
 
 **Calls.** Speech is one call per line; a line the tool fails is named in the answer's `failed`, and the rest are
@@ -482,5 +482,5 @@ their provenance are the same.
 
 **When it cannot answer.** A connector that is not in `connectors.json`, is turned off or fails to read, or a
 `host:<name>` that no connected app lends, makes the source unavailable with the reason, in Settings, in
-`open-artifacts media list`, and in what the agent is told; a call answers `upstream_error` saying it.
-`open-artifacts doctor` reads `connectors.json` to say the same, without starting anything.
+`open-handoff media list`, and in what the agent is told; a call answers `upstream_error` saying it.
+`open-handoff doctor` reads `connectors.json` to say the same, without starting anything.

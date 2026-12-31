@@ -26,4 +26,4 @@ Before sharing, check the original images behind crops, values that a chart does
 - If a viewer hands you a `.pptx` or `.pdf` file in chat and wants an editable deck:
   - Tell them they can drop the file straight into an empty Slides deck for a direct fidelity import, OR
   - If they ask you to rebuild, redesign, or adapt the content into a fresh deck, extract its text/structure yourself and author clean Slides HTML and `deck.css` following `SKILL.md`.
-- Always run `open-artifacts check <root>` after editing imported slides so structural or asset issues surface immediately.
+- Always run `open-handoff check <root>` after editing imported slides so structural or asset issues surface immediately.

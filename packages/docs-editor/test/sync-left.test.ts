@@ -1,14 +1,14 @@
 /** Edits that waited in a tab when it was deleted: handed over, kept in the log, and sent again once the tab is back. */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { blockText, parseMarkdown } from '@openartifactsai/docs-core';
+import { blockText, parseMarkdown } from '@openhandoff/docs-core';
 import { proposeOnce } from '../src/offline/propose-once.ts';
 import { leftBehind } from '../src/sync/left-behind.ts';
 import { docToPage } from '../src/sync/page.ts';
 import { textOfOps } from '../src/sync/tab-sync.ts';
 import { duplicateMembers, mintedTab } from '../src/tabs/members.ts';
-import type { DiskDoc } from '@openartifactsai/docs-core';
-import type { DocCallAnswer, DocSessionResponse, DocTabResponse } from '@openartifactsai/runtime/doc-api';
+import type { DiskDoc } from '@openhandoff/docs-core';
+import type { DocCallAnswer, DocSessionResponse, DocTabResponse } from '@openhandoff/runtime/doc-api';
 import { type WalEntry, memoryWalStore, othersEdits, TabWal } from '../src/sync/wal.ts';
 import { type DocServer, type Page, startDocServer, texts } from './harness.ts';
 

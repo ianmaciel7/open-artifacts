@@ -1,5 +1,5 @@
 import { uiFormat } from '../i18n/locale.ts';
-import type { DashboardContent, Dataset, DatasetRun, FailureStatus, Parameters, ToolCall } from '@openartifactsai/data-core';
+import type { DashboardContent, Dataset, DatasetRun, FailureStatus, Parameters, ToolCall } from '@openhandoff/data-core';
 import {
   MAX_ERROR_MESSAGE_CHARACTERS,
   getDatasetParameterNames,
@@ -8,7 +8,7 @@ import {
   parameterValuesEqual,
   sanitizeText,
   summarizeToolCallChain,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { getDatasetLoadKey, isFailedDatasetRun } from '../data/query-store.ts';
 import type { PageFault } from './faults.ts';
 import type { SourceMarkIssue } from './sources.ts';

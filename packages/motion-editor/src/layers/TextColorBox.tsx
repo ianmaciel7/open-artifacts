@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { inkGround } from './ink-ground.ts';
 
 /** The text colour control's face: an "A" in the colour, dashed when the text has none. */

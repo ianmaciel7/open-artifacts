@@ -15,7 +15,7 @@ import {
   mediaConfigOf,
   MODEL_EFFORTS,
   MODEL_PROVIDER_KINDS,
-  OpenArtifactsError,
+  OpenHandoffError,
   SAMPLE_DEFAULT_MAX_OUTPUT_TOKENS,
   SAMPLE_DEFAULT_PER_ARTIFACT_PER_HOUR,
   SAMPLE_DEFAULT_PER_SOURCE_PER_DAY,
@@ -30,7 +30,7 @@ import {
   type ModelsSetRequest,
   type ModelsTestResult,
   type TierModels,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { errorMessageOf, failureFromStatus, isRedirect, KEY_STORE_MESSAGE, NO_REDIRECT, REDIRECT_MESSAGE, SampleFailure, scrubFailure, scrubKey, toSampleFailure } from './failure.ts';
 import type { ResolvedSource } from './gateway.ts';
 import { AnthropicProvider } from './providers/anthropic.ts';
@@ -286,16 +286,16 @@ export function keySource(name: string, config: ModelProviderConfig, options: { 
 /** A checked source entry from a request (a `provider` of `models.set` or `models.test`); throws `invalid_argument`. */
 export function providerFrom(value: unknown, options: { modelsOptional?: boolean } = {}): ModelProviderConfig {
   const problem = providerProblem(value, options.modelsOptional);
-  if (problem) throw new OpenArtifactsError('invalid_argument', `provider.${problem}`);
+  if (problem) throw new OpenHandoffError('invalid_argument', `provider.${problem}`);
   const config = cleanProvider(value as Record<string, unknown>);
-  if (config.apiKey && isKeyReference(config.apiKey)) throw new OpenArtifactsError('invalid_argument', `provider.apiKey: ${KEY_REFERENCE_MESSAGE}`);
+  if (config.apiKey && isKeyReference(config.apiKey)) throw new OpenHandoffError('invalid_argument', `provider.apiKey: ${KEY_REFERENCE_MESSAGE}`);
   return config;
 }
 
 /** Checks a source name; throws `invalid_argument`. */
 export function sourceName(value: unknown): string {
   if (typeof value !== 'string' || !SOURCE_NAME.test(value)) {
-    throw new OpenArtifactsError('invalid_argument', 'name: 1-64 of A-Z a-z 0-9 . _ - (starting with a letter or digit).');
+    throw new OpenHandoffError('invalid_argument', 'name: 1-64 of A-Z a-z 0-9 . _ - (starting with a letter or digit).');
   }
   return value;
 }
@@ -330,7 +330,7 @@ export function keyMayFollow(before: ModelProviderConfig, next: Pick<ModelProvid
  */
 export function carryKey(config: ModelProviderConfig, before: ModelProviderConfig | undefined, provider: unknown): void {
   if (config.apiKey || !before?.apiKey || (typeof provider === 'object' && provider !== null && 'apiKey' in provider)) return;
-  if (!keyMayFollow(before, config)) throw new OpenArtifactsError('invalid_argument', KEY_REENTER_MESSAGE);
+  if (!keyMayFollow(before, config)) throw new OpenHandoffError('invalid_argument', KEY_REENTER_MESSAGE);
   config.apiKey = before.apiKey;
 }
 
@@ -366,21 +366,21 @@ export function applyModelsSet(current: ModelsFile, request: Partial<ModelsSetRe
   }
   if (request.makeDefault === true) {
     const name = sourceName(request.name);
-    if (!next.providers[name]) throw new OpenArtifactsError('not_found', `No model source ${name}.`);
+    if (!next.providers[name]) throw new OpenHandoffError('not_found', `No model source ${name}.`);
     next.default = name;
     said.push(`made ${name} the default model source`);
   }
   if (request.limits !== undefined) {
-    if (!isRecord(request.limits)) throw new OpenArtifactsError('invalid_argument', 'limits: {perArtifactPerHour?, maxOutputTokens?, perSourcePerDay?}.');
+    if (!isRecord(request.limits)) throw new OpenHandoffError('invalid_argument', 'limits: {perArtifactPerHour?, maxOutputTokens?, perSourcePerDay?}.');
     const { perArtifactPerHour, maxOutputTokens, perSourcePerDay } = request.limits;
     if (perArtifactPerHour !== undefined && (typeof perArtifactPerHour !== 'number' || !Number.isInteger(perArtifactPerHour) || perArtifactPerHour < 0)) {
-      throw new OpenArtifactsError('invalid_argument', 'limits.perArtifactPerHour: a whole number, 0 for no hourly cap.');
+      throw new OpenHandoffError('invalid_argument', 'limits.perArtifactPerHour: a whole number, 0 for no hourly cap.');
     }
     if (maxOutputTokens !== undefined && (typeof maxOutputTokens !== 'number' || !Number.isInteger(maxOutputTokens) || maxOutputTokens <= 0)) {
-      throw new OpenArtifactsError('invalid_argument', 'limits.maxOutputTokens: a whole number above 0.');
+      throw new OpenHandoffError('invalid_argument', 'limits.maxOutputTokens: a whole number above 0.');
     }
     if (perSourcePerDay !== undefined && (typeof perSourcePerDay !== 'number' || !Number.isInteger(perSourcePerDay) || perSourcePerDay < 0)) {
-      throw new OpenArtifactsError('invalid_argument', 'limits.perSourcePerDay: a whole number, 0 for no daily cap.');
+      throw new OpenHandoffError('invalid_argument', 'limits.perSourcePerDay: a whole number, 0 for no daily cap.');
     }
     const limits = {
       ...current.limits,
@@ -394,16 +394,16 @@ export function applyModelsSet(current: ModelsFile, request: Partial<ModelsSetRe
   if (request.harness !== undefined) {
     const asked = request.harness as unknown;
     if (!isRecord(asked) || typeof asked.name !== 'string' || !HARNESS_NAME.test(asked.name)) {
-      throw new OpenArtifactsError('invalid_argument', 'harness: {name, choice}, name an agent app.');
+      throw new OpenHandoffError('invalid_argument', 'harness: {name, choice}, name an agent app.');
     }
     const name = asked.name;
     const problem = harnessChoiceProblem(asked.choice);
-    if (problem) throw new OpenArtifactsError('invalid_argument', `harness.choice.${problem}`);
+    if (problem) throw new OpenHandoffError('invalid_argument', `harness.choice.${problem}`);
     const choice = cleanHarnessChoice(asked.choice as Record<string, unknown>);
     const harness = { ...current.harness };
     if (chose(choice)) {
       const refused = checkHarness ? checkHarness(name, choice) : 'there are no agent apps here.';
-      if (refused) throw new OpenArtifactsError('invalid_argument', `harness: ${refused}`);
+      if (refused) throw new OpenHandoffError('invalid_argument', `harness: ${refused}`);
       harness[name] = choice;
       said.push(`set the model of ${name}'s command line to ${JSON.stringify(choice)}`);
     } else {
@@ -413,7 +413,7 @@ export function applyModelsSet(current: ModelsFile, request: Partial<ModelsSetRe
     if (Object.keys(harness).length) next.harness = harness;
     else delete next.harness;
   }
-  if (!said.length) throw new OpenArtifactsError('invalid_argument', 'models.set needs a provider (with its name), makeDefault, limits, or harness.');
+  if (!said.length) throw new OpenHandoffError('invalid_argument', 'models.set needs a provider (with its name), makeDefault, limits, or harness.');
   return { models: next, said };
 }
 

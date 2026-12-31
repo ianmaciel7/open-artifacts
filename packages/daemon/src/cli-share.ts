@@ -1,5 +1,5 @@
 /**
- * `open-artifacts account …` and `open-artifacts share …`: sharing artifacts to the web from the command line.
+ * `open-handoff account …` and `open-handoff share …`: sharing artifacts to the web from the command line.
  *
  *   account login [--endpoint <url>] [--no-browser] [--json]   sign this computer in to the share service
  *   account logout [--endpoint <url>] [--json]                 sign it out (the token is revoked there)
@@ -32,7 +32,7 @@
 import {
   LOCAL_SITE,
   type ShareConvertFacts,
-  OpenArtifactsError,
+  OpenHandoffError,
   SHARE_ROLES_WIDEST_FIRST,
   SHARES_ROUTES,
   SITES_ROUTES,
@@ -53,7 +53,7 @@ import {
   type WebShareSignInStart,
   type WebShareStatusView,
   type WebShareUser,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import type { PersonAct } from './agent-session.ts';
 
 /** What the command line gives this module. */
@@ -87,7 +87,7 @@ const valueOf = (args: string[], name: string): string | undefined => {
   return value;
 };
 
-const usage = (text: string): OpenArtifactsError => new OpenArtifactsError('invalid_argument', text);
+const usage = (text: string): OpenHandoffError => new OpenHandoffError('invalid_argument', text);
 
 /** Bytes for a person: `1.2 MB`. */
 export function bytesText(n: number): string {
@@ -110,8 +110,8 @@ const who = (user: WebShareUser | null | undefined): string => user?.name || use
 
 /** `account status` as lines. */
 export function accountText(view: WebShareAccountView): string {
-  const lines = [`Share service: ${view.endpoint}${view.enabled ? '' : ' (sharing is turned off: open-artifacts config set share.enabled true)'}`];
-  if (!view.signedIn) lines.push(view.signIn ? `Signing in: open ${view.signIn.verification_uri_complete} and check the code ${view.signIn.user_code}.` : 'Not signed in: open-artifacts account login');
+  const lines = [`Share service: ${view.endpoint}${view.enabled ? '' : ' (sharing is turned off: open-handoff config set share.enabled true)'}`];
+  if (!view.signedIn) lines.push(view.signIn ? `Signing in: open ${view.signIn.verification_uri_complete} and check the code ${view.signIn.user_code}.` : 'Not signed in: open-handoff account login');
   else {
     lines.push(`Signed in as ${who(view.user)}${view.device ? ` (this computer: ${view.device.name})` : ''}.`);
     if (view.usage && view.limits) lines.push(`Shares: ${view.usage.shares} of ${view.limits.shares}; ${bytesText(view.usage.bytes)} of ${bytesText(view.limits.total_bytes)}.`);
@@ -125,7 +125,7 @@ export function shareStatusText(view: WebShareStatusView): string {
     const failed = view.progress?.phase === 'failed' ? `\nThe last try failed: ${view.progress.error}` : '';
     const ended = view.ended
       ? view.ended.status === 'removed'
-        ? `\nIts link ${view.ended.url} was taken down by the share service${view.ended.reason ? `: ${view.ended.reason}` : ''}${/[.!?]$/.test(view.ended.reason ?? '') ? '' : '.'}${view.remote?.status === 'pending' ? `\nThe share service has restored it: share it again (open-artifacts share ${view.id}) to make the same link live.` : ''}`
+        ? `\nIts link ${view.ended.url} was taken down by the share service${view.ended.reason ? `: ${view.ended.reason}` : ''}${/[.!?]$/.test(view.ended.reason ?? '') ? '' : '.'}${view.remote?.status === 'pending' ? `\nThe share service has restored it: share it again (open-handoff share ${view.id}) to make the same link live.` : ''}`
         : `\nIts link ${view.ended.url} was stopped at the share service.`
       : '';
     return `${view.id} is not shared to the web.${ended}${failed}`;
@@ -133,12 +133,12 @@ export function shareStatusText(view: WebShareStatusView): string {
   const s = view.share;
   const lines = [
     `${view.id} is shared: ${s.url}`,
-    `Anyone with the link can see it (read-only)${s.allow_copy ? ' and copy it into their own Open Artifacts' : ''}.`,
-    `Last updated ${s.updated_at}; ${s.auto ? 'updates by itself 30 s after you stop changing it' : 'updated only when you update it (open-artifacts share <id> --update)'}.`,
+    `Anyone with the link can see it (read-only)${s.allow_copy ? ' and copy it into their own Open Handoff' : ''}.`,
+    `Last updated ${s.updated_at}; ${s.auto ? 'updates by itself 30 s after you stop changing it' : 'updated only when you update it (open-handoff share <id> --update)'}.`,
   ];
   if (s.flattened) lines.push(`It is shared as a page made with its type ${s.flattened}'s page, as the type was at its last update.`);
   if (s.template === false) lines.push('It does not name the template it was made with.');
-  if (view.behind) lines.push('It changed since: the link shows the last update (open-artifacts share <id> --update).');
+  if (view.behind) lines.push('It changed since: the link shows the last update (open-handoff share <id> --update).');
   if (view.auto.last_error) lines.push(`The last automatic update failed: ${view.auto.last_error}`);
   if (view.progress && view.progress.phase !== 'done' && view.progress.phase !== 'failed') lines.push(`Uploading: ${bytesText(view.progress.bytes_done)} of ${bytesText(view.progress.bytes_total)} (${view.progress.files_done} of ${count(view.progress.files_total, 'file')}).`);
   if (view.remote === null) lines.push('It is no longer shared at the service.');
@@ -188,7 +188,7 @@ async function withProgress<T>(io: ShareCommandIo, id: string, run: Promise<T>):
   }
 }
 
-/** Runs `open-artifacts account <sub>`. Throws the daemon's error on a failure. */
+/** Runs `open-handoff account <sub>`. Throws the daemon's error on a failure. */
 export async function accountCommand(sub: string | undefined, io: ShareCommandIo): Promise<void> {
   const { args, out } = io;
   const json = has(args, 'json');
@@ -197,7 +197,7 @@ export async function accountCommand(sub: string | undefined, io: ShareCommandIo
   switch (sub ?? 'status') {
     case 'login': {
       const noBrowser = has(args, 'no-browser');
-      io.personOnly('share-login', `open-artifacts account login${at}${noBrowser ? ' --no-browser' : ''}`);
+      io.personOnly('share-login', `open-handoff account login${at}${noBrowser ? ' --no-browser' : ''}`);
       const started = await io.call<WebShareSignInStart>(WEB_SHARE_ROUTES.signIn, { ...(endpoint ? { endpoint } : {}), app: 'cli', ...(noBrowser ? { browse: false } : {}) });
       io.say(
         started.opened
@@ -210,7 +210,7 @@ export async function accountCommand(sub: string | undefined, io: ShareCommandIo
       }
     }
     case 'logout': {
-      io.personOnly('share-logout', `open-artifacts account logout${at}`);
+      io.personOnly('share-logout', `open-handoff account logout${at}`);
       const done = await io.call<{ endpoint: string; signedOut: boolean; revoked: boolean }>(WEB_SHARE_ROUTES.signOut, { ...(endpoint ? { endpoint } : {}) });
       if (json) return out(done);
       if (!done.signedOut) return out(`This computer was not signed in to ${done.endpoint}.`);
@@ -231,7 +231,7 @@ export async function accountCommand(sub: string | undefined, io: ShareCommandIo
   }
 }
 
-/** Runs `open-artifacts share <artifact | list>`. Throws the daemon's error on a failure. */
+/** Runs `open-handoff share <artifact | list>`. Throws the daemon's error on a failure. */
 export async function shareCommand(target: string | undefined, io: ShareCommandIo): Promise<void> {
   const { args, out } = io;
   const json = has(args, 'json');
@@ -275,16 +275,16 @@ export async function shareCommand(target: string | undefined, io: ShareCommandI
   }
   if (refresh) return show(await io.call<WebShareStatusView>(WEB_SHARE_ROUTES.refresh, { id: target }));
   if (stop) {
-    io.personOnly('share-stop', `open-artifacts share ${target} --stop`);
+    io.personOnly('share-stop', `open-handoff share ${target} --stop`);
     const view = await io.call<WebShareStatusView>(WEB_SHARE_ROUTES.stop, { id: target });
     return out(json ? view : `Stopped sharing ${view.id}: its link no longer opens.`);
   }
   const current = await io.call<WebShareStatusView>(WEB_SHARE_ROUTES.status, undefined, { id: target });
   const settings = async (view: WebShareStatusView): Promise<WebShareStatusView> => {
     if (auto === undefined && ((allowCopy === undefined && template === undefined) || !view.share)) return view;
-    if (auto !== undefined) io.personOnly('share-auto', `open-artifacts share ${target} --auto ${auto}`);
-    if (allowCopy !== undefined) io.personOnly('share-settings', `open-artifacts share ${target} --${allowCopy ? 'copy' : 'no-copy'}`);
-    if (template !== undefined) io.personOnly('share-settings', `open-artifacts share ${target} --template ${template}`);
+    if (auto !== undefined) io.personOnly('share-auto', `open-handoff share ${target} --auto ${auto}`);
+    if (allowCopy !== undefined) io.personOnly('share-settings', `open-handoff share ${target} --${allowCopy ? 'copy' : 'no-copy'}`);
+    if (template !== undefined) io.personOnly('share-settings', `open-handoff share ${target} --template ${template}`);
     return io.call<WebShareStatusView>(WEB_SHARE_ROUTES.settings, {
       id: target,
       ...(auto !== undefined ? { auto: auto === 'on' } : {}),
@@ -293,8 +293,8 @@ export async function shareCommand(target: string | undefined, io: ShareCommandI
     });
   };
   if (update) {
-    io.personOnly('share-update', `open-artifacts share ${target} --update`);
-    if (!current.share) throw new OpenArtifactsError('not_found', `${current.id} is not shared to the web.`, { fix: `Share it: open-artifacts share ${target}.` });
+    io.personOnly('share-update', `open-handoff share ${target} --update`);
+    if (!current.share) throw new OpenHandoffError('not_found', `${current.id} is not shared to the web.`, { fix: `Share it: open-handoff share ${target}.` });
     const view = await settings(await withProgress(io, current.id, io.call<WebShareStatusView>(WEB_SHARE_ROUTES.update, { id: target })));
     return show(view, json ? undefined : 'Updated.');
   }
@@ -303,14 +303,14 @@ export async function shareCommand(target: string | undefined, io: ShareCommandI
     if (auto === undefined && allowCopy === undefined && template === undefined) return show(current);
     return show(await settings(current));
   }
-  if (!current.enabled) throw new OpenArtifactsError('share_disabled', 'Sharing to the web is turned off on this computer.', { fix: 'Turn it on: open-artifacts config set share.enabled true.' });
+  if (!current.enabled) throw new OpenHandoffError('share_disabled', 'Sharing to the web is turned off on this computer.', { fix: 'Turn it on: open-handoff config set share.enabled true.' });
   // A first share: the person sees what goes and says yes.
-  io.personOnly('share-start', `open-artifacts share ${target}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}${template ? ` --template ${template}` : ''}`);
+  io.personOnly('share-start', `open-handoff share ${target}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}${template ? ` --template ${template}` : ''}`);
   const facts = await io.call<WebShareFacts>(WEB_SHARE_ROUTES.facts, undefined, { id: target });
-  if (!facts.signedIn) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to the share service (${facts.endpoint}).`, { fix: 'Sign in first: open-artifacts account login.' });
-  if (!facts.can_share && facts.refusal) throw new OpenArtifactsError(facts.refusal.code, facts.refusal.message);
+  if (!facts.signedIn) throw new OpenHandoffError('unauthorized', `This computer is not signed in to the share service (${facts.endpoint}).`, { fix: 'Sign in first: open-handoff account login.' });
+  if (!facts.can_share && facts.refusal) throw new OpenHandoffError(facts.refusal.code, facts.refusal.message);
   if (!yes) {
-    if (!io.interactive) throw new OpenArtifactsError('invalid_argument', `Nothing was shared: there is no terminal to ask at.\n${factsText(facts)}`, { fix: `Read the above, then run open-artifacts share ${target} --yes.` });
+    if (!io.interactive) throw new OpenHandoffError('invalid_argument', `Nothing was shared: there is no terminal to ask at.\n${factsText(facts)}`, { fix: `Read the above, then run open-handoff share ${target} --yes.` });
     io.say(factsText(facts));
     const answer = (await io.ask('Share it? [y/N] ')).trim().toLowerCase();
     if (answer !== 'y' && answer !== 'yes') return out('Nothing was shared.');
@@ -346,7 +346,7 @@ export function siteText(site: SiteView): string {
   const lines = [`${site.id}: ${site.name}${site.url ? ` (${site.url})` : ''}${site.isDefault ? ', the default site' : ''}`];
   if (!site.enabled) lines.push('  Turned off on this computer.');
   if (site.url) {
-    lines.push(`  ${site.state === 'offline' ? 'Offline' : site.state === 'unsupported' ? 'Offers nothing Open Artifacts can share to' : site.state === 'ready' ? 'Ready' : 'Not signed in'}${site.problem ? `: ${site.problem}` : '.'}`);
+    lines.push(`  ${site.state === 'offline' ? 'Offline' : site.state === 'unsupported' ? 'Offers nothing Open Handoff can share to' : site.state === 'ready' ? 'Ready' : 'Not signed in'}${site.problem ? `: ${site.problem}` : '.'}`);
     if (site.accounts && Object.keys(site.accounts).length > 1) {
       for (const [sync, account] of Object.entries(site.accounts)) if (account) lines.push(`  Signed in for ${sync} as ${account.email ?? account.name}.`);
     } else if (site.account) lines.push(`  Signed in as ${site.account.email ?? site.account.name} (${site.signedIn.join(', ')}).`);
@@ -359,7 +359,7 @@ export function siteText(site: SiteView): string {
   if (site.caps.live?.guests === false) lines.push('  A live artifact’s link works only for people signed in to the site.');
   if (!site.caps.live && site.caps.upgrade?.live) lines.push(`  Live artifacts: paid feature (upgrade at ${site.caps.upgrade.url}).`);
   lines.push(`  ${count(site.shared, 'artifact')} ${site.id === LOCAL_SITE ? 'shared on this network' : 'published here from this computer'}.`);
-  if (site.url) lines.push(`  In protected mode agents ${site.agentMayPublish ? 'may' : 'may not'} publish there (open-artifacts site ${site.id} --agent-may-publish ${site.agentMayPublish ? 'off' : 'on'}).`);
+  if (site.url) lines.push(`  In protected mode agents ${site.agentMayPublish ? 'may' : 'may not'} publish there (open-handoff site ${site.id} --agent-may-publish ${site.agentMayPublish ? 'off' : 'on'}).`);
   if (site.signIn) lines.push(`  Signing in: open ${site.signIn.verification_uri_complete} and check the code ${site.signIn.user_code}.`);
   if (site.insecure) lines.push('  Plain http: what is sent there can be read on the way.');
   return lines.join('\n');
@@ -378,7 +378,7 @@ async function signedIn(io: ShareCommandIo, started: SiteSignInStart): Promise<S
   }
 }
 
-/** Runs `open-artifacts site <sub>`. Throws the daemon's error on a failure. */
+/** Runs `open-handoff site <sub>`. Throws the daemon's error on a failure. */
 export async function siteCommand(sub: string | undefined, io: ShareCommandIo): Promise<void> {
   const { args, out } = io;
   const json = has(args, 'json');
@@ -389,7 +389,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
     // `site <site> --agent-may-publish on|off`: whether an agent's session may share an artifact there.
     if (agentMay !== 'on' && agentMay !== 'off') throw usage('--agent-may-publish on|off');
     if (!sub || sub.startsWith('--') || args.length) throw usage('site <site> --agent-may-publish on|off');
-    io.personOnly('agent-access', `open-artifacts site ${sub} --agent-may-publish ${agentMay}`);
+    io.personOnly('agent-access', `open-handoff site ${sub} --agent-may-publish ${agentMay}`);
     const view = await io.call<SitesView>(SITES_ROUTES.settings, { site: sub, agentMayPublish: agentMay === 'on' });
     if (json) return out(view);
     return out(`In protected mode, agents ${agentMay === 'on' ? 'may' : 'may not'} publish to ${sub}.`);
@@ -400,7 +400,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const view = await io.call<SitesView>(SITES_ROUTES.list, undefined, fresh ? { fresh: '1' } : undefined);
       if (json) return out(view);
       const lines = view.sites.map(siteLine);
-      if (!view.enabled) lines.push('Sharing to the web is turned off on this computer (open-artifacts config set sharing.enabled true).');
+      if (!view.enabled) lines.push('Sharing to the web is turned off on this computer (open-handoff config set sharing.enabled true).');
       if (view.presetProblem) lines.push(`Install preset: ${view.presetProblem}`);
       return out(lines.join('\n'));
     }
@@ -409,7 +409,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const [name] = args;
       const view = await io.call<SitesView>(SITES_ROUTES.list, undefined, { fresh: '1' });
       const sites = name ? view.sites.filter((s) => s.id === name) : view.sites;
-      if (name && !sites.length) throw new OpenArtifactsError(SITE_UNKNOWN, `No site ${name} on this computer.`, { fix: 'open-artifacts site list shows the sites.' });
+      if (name && !sites.length) throw new OpenHandoffError(SITE_UNKNOWN, `No site ${name} on this computer.`, { fix: 'open-handoff site list shows the sites.' });
       if (json) return out(name ? sites[0] : view);
       return out(sites.map(siteText).join('\n'));
     }
@@ -419,7 +419,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const insecureHttp = has(args, 'insecure-http');
       const [url] = args;
       if (!url) throw usage('site add <url> [--name <name>] [--no-browser] [--insecure-http]');
-      io.personOnly('remote-add', `open-artifacts site add ${url}${name ? ` --name ${name}` : ''}${noBrowser ? ' --no-browser' : ''}${insecureHttp ? ' --insecure-http' : ''}`);
+      io.personOnly('remote-add', `open-handoff site add ${url}${name ? ` --name ${name}` : ''}${noBrowser ? ' --no-browser' : ''}${insecureHttp ? ' --insecure-http' : ''}`);
       const started = await io.call<SiteSignInStart>(SITES_ROUTES.add, { url, ...(name ? { name } : {}), ...(noBrowser ? { browse: false } : {}), ...(insecureHttp ? { insecureHttp: true } : {}) });
       const site = await signedIn(io, started);
       return out(json ? site : `Added ${site.id} (${site.url})${site.account ? ` as ${site.account.email ?? site.account.name}` : ''}.`);
@@ -430,7 +430,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const [name] = args;
       if (!name) throw usage('site login <site> [--sync snapshot|live] [--no-browser]');
       if (sync !== undefined && sync !== 'snapshot' && sync !== 'live') throw usage('--sync snapshot|live');
-      io.personOnly('share-login', `open-artifacts site login ${name}${sync ? ` --sync ${sync}` : ''}${noBrowser ? ' --no-browser' : ''}`);
+      io.personOnly('share-login', `open-handoff site login ${name}${sync ? ` --sync ${sync}` : ''}${noBrowser ? ' --no-browser' : ''}`);
       const started = await io.call<SiteSignInStart>(SITES_ROUTES.signIn, { site: name, ...(sync ? { sync } : {}), ...(noBrowser ? { browse: false } : {}) });
       // Signed in already, before the site let a computer change sharing: the approval asks again for that.
       if (started.reconnect === 'share') {
@@ -442,7 +442,7 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
     case 'logout': {
       const [name] = args;
       if (!name) throw usage('site logout <site>');
-      io.personOnly('share-login', `open-artifacts site logout ${name}`);
+      io.personOnly('share-login', `open-handoff site logout ${name}`);
       const view = await io.call<SitesView>(SITES_ROUTES.signOut, { site: name });
       return out(json ? view : `Signed out of ${name}.`);
     }
@@ -450,18 +450,18 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const force = has(args, 'force');
       const [name] = args;
       if (!name) throw usage('site remove <site> [--force]');
-      io.personOnly('remote-remove', `open-artifacts site remove ${name}${force ? ' --force' : ''}`);
+      io.personOnly('remote-remove', `open-handoff site remove ${name}${force ? ' --force' : ''}`);
       const view = await io.call<SitesView & { unlinked: string[]; autoShareOff?: true }>(SITES_ROUTES.remove, { site: name, ...(force ? { force: true } : {}) });
       if (json) return out(view);
       const lines = [`Removed ${name}.${view.unlinked.length ? ` Local only now: ${view.unlinked.join(', ')}.` : ''}`];
-      if (view.autoShareOff) lines.push(`Automatic publishing is off now: it published to ${name}, the default site (open-artifacts config set sharing.autoShare auto turns it on again once another site is the default).`);
+      if (view.autoShareOff) lines.push(`Automatic publishing is off now: it published to ${name}, the default site (open-handoff config set sharing.autoShare auto turns it on again once another site is the default).`);
       return out(lines.join('\n'));
     }
     case 'default': {
       const clear = has(args, 'clear');
       const [name] = args;
       if (!clear && !name) throw usage('site default <site> | --clear');
-      io.personOnly('remote-default', `open-artifacts site default ${clear ? '--clear' : name}`);
+      io.personOnly('remote-default', `open-handoff site default ${clear ? '--clear' : name}`);
       const view = await io.call<SitesView>(SITES_ROUTES.setDefault, { site: clear ? null : name });
       if (json) return out(view);
       return out(view.defaultSite ? `The default site is ${view.defaultSite}.` : 'No default site: share asks which one (--site <site>).');
@@ -472,13 +472,13 @@ export async function siteCommand(sub: string | undefined, io: ShareCommandIo): 
       const [name] = args;
       if (!name) throw usage(`site ${sub} <site>${sub === 'disable' ? ' [--stop-shares]' : ''}`);
       if (stopShares && sub === 'enable') throw usage('--stop-shares goes with site disable');
-      io.personOnly('config-set', `open-artifacts site ${sub} ${name}${stopShares ? ' --stop-shares' : ''}`);
+      io.personOnly('config-set', `open-handoff site ${sub} ${name}${stopShares ? ' --stop-shares' : ''}`);
       const view = await io.call<SitesView & { stopped?: string[]; failed?: { id: string; message: string }[] }>(SITES_ROUTES.settings, { site: name, enabled: sub === 'enable', ...(stopShares ? { stopShares: true } : {}) });
       if (json) return out(view);
       const lines = [`${name} is turned ${sub === 'enable' ? 'on' : 'off'}.`];
       if (view.stopped?.length) lines.push(`Stopped sharing ${view.stopped.join(', ')} there.`);
       for (const failed of view.failed ?? []) lines.push(`Could not stop ${failed.id}: ${failed.message}`);
-      if (sub === 'disable' && !stopShares) lines.push('What is shared there stays shared: open-artifacts share <id> --stop --site ' + name + ' stops it.');
+      if (sub === 'disable' && !stopShares) lines.push('What is shared there stays shared: open-handoff share <id> --stop --site ' + name + ' stops it.');
       return out(lines.join('\n'));
     }
     default:
@@ -629,7 +629,7 @@ async function siteShareCommand(target: string | undefined, rawSite: string | un
 
   if (statusOnly) {
     const view = await io.call<SharesView>(SHARES_ROUTES.get, undefined, { id: target, fresh: '1' });
-    if (site && ![...view.sites, ...view.lingering].some((c) => c.site.id === site)) throw new OpenArtifactsError(SITE_UNKNOWN, `No site ${site} on this computer.`, { fix: 'open-artifacts site list shows the sites.' });
+    if (site && ![...view.sites, ...view.lingering].some((c) => c.site.id === site)) throw new OpenHandoffError(SITE_UNKNOWN, `No site ${site} on this computer.`, { fix: 'open-handoff site list shows the sites.' });
     return show(only(view));
   }
   if (refresh) {
@@ -647,16 +647,16 @@ async function siteShareCommand(target: string | undefined, rawSite: string | un
   if (stop) {
     const { card } = await sharedOn();
     const live = card?.target?.sync === 'live' && card.site.id !== LOCAL_SITE;
-    io.personOnly(live ? 'unpublish' : 'share-stop', `open-artifacts share ${target} --stop${at}`, live ? card!.site.id : null);
+    io.personOnly(live ? 'unpublish' : 'share-stop', `open-handoff share ${target} --stop${at}`, live ? card!.site.id : null);
     const view = await io.call<SharesView>(SHARES_ROUTES.stop, { id: target, ...(site ? { site } : {}) });
     return show(view, json ? undefined : `Stopped sharing ${view.id}${site ? ` on ${site}` : ''}.`);
   }
   const allowCopy = copy ? true : noCopy ? false : undefined;
   /** A snapshot's automatic updates and copy button, through `shares.settings`. */
   const settings = async (on: string): Promise<SharesView> => {
-    if (auto !== undefined) io.personOnly('share-auto', `open-artifacts share ${target} --auto ${auto} --site ${on}`);
-    if (allowCopy !== undefined) io.personOnly('share-settings', `open-artifacts share ${target} --${allowCopy ? 'copy' : 'no-copy'} --site ${on}`);
-    if (template !== undefined) io.personOnly('share-settings', `open-artifacts share ${target} --template ${template} --site ${on}`);
+    if (auto !== undefined) io.personOnly('share-auto', `open-handoff share ${target} --auto ${auto} --site ${on}`);
+    if (allowCopy !== undefined) io.personOnly('share-settings', `open-handoff share ${target} --${allowCopy ? 'copy' : 'no-copy'} --site ${on}`);
+    if (template !== undefined) io.personOnly('share-settings', `open-handoff share ${target} --template ${template} --site ${on}`);
     return io.call<SharesView>(SHARES_ROUTES.settings, {
       id: target,
       site: on,
@@ -674,7 +674,7 @@ async function siteShareCommand(target: string | undefined, rawSite: string | un
       .filter(Boolean)
       .join(' ');
   if (update) {
-    io.personOnly('share-update', `open-artifacts share ${target} --update${at}`);
+    io.personOnly('share-update', `open-handoff share ${target} --update${at}`);
     const view = await io.call<SharesView>(SHARES_ROUTES.update, { id: target, ...(site ? { site } : {}) });
     return show(view, json ? undefined : 'Updated.');
   }
@@ -689,16 +689,16 @@ async function siteShareCommand(target: string | undefined, rawSite: string | un
   // A first share. The site, and the way, as the daemon will choose them, to ask the right question.
   const sites = await io.call<SitesView>(SITES_ROUTES.list);
   const chosen = site ?? sites.defaultSite ?? undefined;
-  if (!chosen) throw new OpenArtifactsError('invalid_argument', 'No site to share to: name one.', { fix: 'open-artifacts site list shows the sites; pass --site <site>.' });
+  if (!chosen) throw new OpenHandoffError('invalid_argument', 'No site to share to: name one.', { fix: 'open-handoff site list shows the sites; pass --site <site>.' });
   const started = (view: SharesView, said: string): void => {
     const selected = view.sites.filter((card) => card.site.id === chosen);
     const card = selected[0];
     if ((role || access === 'link' || chosen === LOCAL_SITE) && card?.target?.sync !== 'snapshot' && (!card || !invitation(card, role ?? 'viewer'))) {
-      throw new OpenArtifactsError('conflict', `No confirmed ${role ?? 'viewer'} invitation on ${chosen}. Check sharing there before sending a link.`);
+      throw new OpenHandoffError('conflict', `No confirmed ${role ?? 'viewer'} invitation on ${chosen}. Check sharing there before sending a link.`);
     }
     return show({ ...view, sites: selected, lingering: [] }, said, role ?? 'viewer');
   };
-  const command = `open-artifacts share ${target} --site ${chosen}${sync ? ` --sync ${sync}` : ''}${access ? ` --access ${access}` : ''}${role ? ` --role ${role}` : ''}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}${template ? ` --template ${template}` : ''}${withType ? ' --with-type' : ''}${data ? ' --data' : ''}`;
+  const command = `open-handoff share ${target} --site ${chosen}${sync ? ` --sync ${sync}` : ''}${access ? ` --access ${access}` : ''}${role ? ` --role ${role}` : ''}${noCopy ? ' --no-copy' : ''}${auto ? ` --auto ${auto}` : ''}${template ? ` --template ${template}` : ''}${withType ? ' --with-type' : ''}${data ? ' --data' : ''}`;
   if (withType) io.personOnly('type-publish', command);
   if (data) io.personOnly('data', command);
   if (chosen === LOCAL_SITE) {
@@ -710,21 +710,21 @@ async function siteShareCommand(target: string | undefined, rawSite: string | un
   if (facts.convert) {
     // Turning its share there into the other way: the person's, whatever an agent may publish.
     io.personOnly('share-start', command);
-    if (facts.sync === 'live' && !facts.live?.signedIn) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${chosen} for live artifacts.`, { fix: `Sign in first: open-artifacts site login ${chosen} --sync live.` });
+    if (facts.sync === 'live' && !facts.live?.signedIn) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${chosen} for live artifacts.`, { fix: `Sign in first: open-handoff site login ${chosen} --sync live.` });
   } else if (facts.sync === 'live') {
     // A site-specific grant covers a live publish without invitation changes.
     io.personOnly(access || role ? 'share-start' : 'publish', command, chosen);
-    if (!facts.live?.signedIn) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${chosen}.`, { fix: `Sign in first: open-artifacts site login ${chosen}.` });
+    if (!facts.live?.signedIn) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${chosen}.`, { fix: `Sign in first: open-handoff site login ${chosen}.` });
   } else {
     io.personOnly('share-start', command);
     const snapshot = facts.snapshot!;
-    if (!snapshot.signedIn) throw new OpenArtifactsError('unauthorized', `This computer is not signed in to ${chosen} (${snapshot.endpoint}).`, { fix: `Sign in first: open-artifacts site login ${chosen}.` });
-    if (!snapshot.can_share && snapshot.refusal) throw new OpenArtifactsError(snapshot.refusal.code, snapshot.refusal.message);
+    if (!snapshot.signedIn) throw new OpenHandoffError('unauthorized', `This computer is not signed in to ${chosen} (${snapshot.endpoint}).`, { fix: `Sign in first: open-handoff site login ${chosen}.` });
+    if (!snapshot.can_share && snapshot.refusal) throw new OpenHandoffError(snapshot.refusal.code, snapshot.refusal.message);
   }
   if (!yes) {
     const question = facts.convert ? convertText(facts.convert, target, chosen) : facts.sync === 'live' ? liveFactsText(facts, target) : factsText(facts.snapshot!);
     const nothing = facts.convert ? 'Nothing was changed' : 'Nothing was shared';
-    if (!io.interactive) throw new OpenArtifactsError('invalid_argument', `${nothing}: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
+    if (!io.interactive) throw new OpenHandoffError('invalid_argument', `${nothing}: there is no terminal to ask at.\n${question}`, { fix: `Read the above, then run ${command} --yes.` });
     io.say(question);
     const answer = (await io.ask(facts.convert ? 'Turn it? [y/N] ' : 'Share it? [y/N] ')).trim().toLowerCase();
     if (answer !== 'y' && answer !== 'yes') return out(`${nothing}.`);

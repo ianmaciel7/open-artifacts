@@ -9,7 +9,7 @@ import { rowHeightForLinesAtDensity } from './cell-metrics-values.ts';
 import { personChipLinesNeeded } from '../chips/person-chip-lines.ts';
 import { dropdownOptionsOfCell } from '../model/cell-text.ts';
 import { rowHeightForPersonChipLines, type ChipsOf } from './chip-metrics.ts';
-import type { DropdownOption, RowId, SheetId } from '@openartifactsai/sheets-core';
+import type { DropdownOption, RowId, SheetId } from '@openhandoff/sheets-core';
 import type { WholeCellFormat, IndexRunsOfEntry } from '../model/cell-format.ts';
 import type { CellId, RowAsItStands, SheetSummary, WorkbookReads } from '../model/workbook.ts';
 import type { ReadsWithTextMeasurer, TextMeasurer } from '../state/controller.ts';

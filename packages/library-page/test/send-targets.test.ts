@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SEND_ERROR_CODES, SEND_LIBRARY_ROUTES, SEND_PROVIDERS, sendProviderOf, sendTargetProblem, type SendError, type SendErrorCode, type SendListResponse, type SendProviderInfo, type SendTargetView } from '@openartifactsai/protocol';
+import { SEND_ERROR_CODES, SEND_LIBRARY_ROUTES, SEND_PROVIDERS, sendProviderOf, sendTargetProblem, type SendError, type SendErrorCode, type SendListResponse, type SendProviderInfo, type SendTargetView } from '@openhandoff/protocol';
 import { transformSync } from 'esbuild';
 import type { PageApi, SettingsApi, SettingsCall } from '../src/api.ts';
 import { en, ko, ptBR, translator, zh } from '../src/i18n.ts';
@@ -80,7 +80,7 @@ const target = (provider: string, more: Partial<SendTargetView> = {}): SendTarge
   const info = sendProviderOf(provider)!;
   return { name: provider, label: info.label, provider, format: info.format, settings: {}, secrets: {}, fields: info.fields, update: info.update, leaves: info.leaves, ready: true, ...more };
 };
-const CALLBACK = 'http://localhost:4800/api/open-artifacts.send.callback';
+const CALLBACK = 'http://localhost:4800/api/open-handoff.send.callback';
 const WECHAT = target('wechat', { name: 'my-mp', label: 'Field Notes', settings: { appId: 'wx0123' }, secrets: { appSecret: { hint: '9f2c' } } });
 const FEISHU = target('feishu', { settings: { region: 'feishu', appId: 'cli_1' }, secrets: { appSecret: {} }, signIn: { state: 'out', callback: CALLBACK }, ready: false, problem: 'Sign in first.' });
 const GOOGLE = target('google', { settings: { clientId: 'x.apps.googleusercontent.com' }, secrets: { clientSecret: { env: { name: 'DOCS_SECRET', set: true } } }, signIn: { state: 'in', account: 'ana@example.com', callback: CALLBACK } });

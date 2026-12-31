@@ -1,6 +1,6 @@
 /**
  * A local copy of a design canvas, a slide deck, a design system or a page shared on claude.ai, from its link:
- * `open-artifacts import <link>`, the `artifacts.import` route's `{ url }` and `Artifact {action: "import"}`, the way a
+ * `open-handoff import <link>`, the `artifacts.import` route's `{ url }` and `Artifact {action: "import"}`, the way a
  * copy link of a share is copied (`share-copy.ts`, `import-link.ts`).
  *
  * The link is an artifact page of claude.ai (`https://claude.ai/artifact/<id>`, or `…/code/artifact/<id>`), any query
@@ -9,7 +9,7 @@
  * `/_f/current/` redirects to the live version's folder `/_f/<ver>/`, whose `_files.json` lists the version's files.
  * Anyone can read these for an artifact shared publicly; for one that is not, `/_f/current/` refuses (403).
  *
- * Claude's design canvases keep the files of Open Artifacts' design type (`project/canvas.json` and the `.dc.html`
+ * Claude's design canvases keep the files of Open Handoff' design type (`project/canvas.json` and the `.dc.html`
  * artboards beside it), its slide decks those of the slides type (`project/deck.json`, `project/slides/<id>.html`, an
  * installed design system's copy in `project/ds/`), and its design systems those of the design-system type
  * (`project/design-system.json`, `README.md`, `tokens.json`, `components/`, `assets/`, …): {@link CLAUDE_COPIES}. Of
@@ -51,26 +51,26 @@ import {
   CLAUDE_FRAME_DOMAIN,
   CLAUDE_FRAME_UUID,
   MEDIA_TYPES,
-  OpenArtifactsError,
+  OpenHandoffError,
   isLoopbackHostName,
   parseClaudeArtifactLink,
   titleInHtml,
   webSharePathProblem,
   WEB_SHARE_UPLOADS_AT_ONCE,
   type ClaudeArtifactLink,
-} from '@openartifactsai/protocol';
-import { zipBytes, type ArchiveEntry } from '@openartifactsai/server-sdk/zip';
+} from '@openhandoff/protocol';
+import { zipBytes, type ArchiveEntry } from '@openhandoff/server-sdk/zip';
 import { bodyOf, deadline, fetchFailure, plain, SHARE_COPY_ANSWER_MS, SHARE_COPY_FILE_MS, SHARE_COPY_LIMITS, type Deadline, type ShareCopyLimits } from './share-copy.ts';
 import { slugify } from './store.ts';
 
 // The link's reading is the protocol's (claude-link.ts), which the home page runs too; these names stay for callers here.
-export { CLAUDE_FRAME_DOMAIN, CLAUDE_SITE, parseClaudeArtifactLink, type ClaudeArtifactLink } from '@openartifactsai/protocol';
+export { CLAUDE_FRAME_DOMAIN, CLAUDE_SITE, parseClaudeArtifactLink, type ClaudeArtifactLink } from '@openhandoff/protocol';
 
 /** The kind of Claude artifact copied, told by its index file: the type of its copy, and how it is named. */
 export interface ClaudeCopyKind {
   /** The file that only this kind of artifact has, which holds its title (under `project/`; a page's `index.html`). */
   index: string;
-  /** The Open Artifacts type of the copy. */
+  /** The Open Handoff type of the copy. */
   type: string;
   /** What it is, in a word or two (`canvas`), as the copy's errors and notes name it. */
   noun: string;
@@ -173,9 +173,9 @@ const ID_FIELD = /"(blob|id)"(\s*:\s*)"([A-Za-z0-9_-]{1,128})"/g;
 /** Files read for upload references, by extension. */
 const TEXT_FILE = /\.(?:html?|json|css|m?js|svg|md|txt)$/i;
 const JSON_FILE = /\.json$/i;
-/** A page's files that may ask for capabilities, and how they ask: `use(` on `claude` or `openArtifacts`. */
+/** A page's files that may ask for capabilities, and how they ask: `use(` on `claude` or `openHandoff`. */
 const SCRIPT_FILE = /\.(?:html?|m?js)$/i;
-const USES_CAPABILITIES = /\b(?:claude|openArtifacts?)\s*\??\.\s*use\s*\(/;
+const USES_CAPABILITIES = /\b(?:claude|openHandoff?)\s*\??\.\s*use\s*\(/;
 
 /** Where claude.ai's runtime begins and ends in an HTML file it serves. */
 const RUNTIME_OPEN = '<!-- frame-runtime -->';
@@ -187,7 +187,7 @@ const HTML_FILE = /\.html?$/i;
 const OWN_BLOB_ID = /^[0-9a-f]{32}$/;
 
 /** claude.ai's answer cannot make a copy (502): it is not what its pages and content origins answer. */
-const badAnswer = (message: string): OpenArtifactsError => new OpenArtifactsError('download_failed', message, { status: 502 });
+const badAnswer = (message: string): OpenHandoffError => new OpenHandoffError('download_failed', message, { status: 502 });
 
 /** Extensions by media type: the first of the table's extensions for each. */
 const EXTENSION_OF: ReadonlyMap<string, string> = (() => {
@@ -205,7 +205,7 @@ const isLoopbackHttp = (url: URL): boolean => url.protocol === 'http:' && isLoop
 /** Reads a link to an artifact of claude.ai, or refuses it (`invalid_argument`). */
 export function claudeLinkOf(source: string): ClaudeArtifactLink {
   const link = parseClaudeArtifactLink(source);
-  if (!link) throw new OpenArtifactsError('invalid_argument', `${plain(source) || 'That'} is not a link to an artifact shared on claude.ai.`, { fix: CLAUDE_LINK_FIX });
+  if (!link) throw new OpenHandoffError('invalid_argument', `${plain(source) || 'That'} is not a link to an artifact shared on claude.ai.`, { fix: CLAUDE_LINK_FIX });
   return link;
 }
 
@@ -222,8 +222,8 @@ async function request(url: string, d: Deadline, accept: string): Promise<Respon
 const discard = (response: Response): void => void response.body?.cancel().catch(() => undefined);
 
 /** The artifact is not there for anyone with the link: not shared publicly, or gone. */
-const notShared = (link: ClaudeArtifactLink): OpenArtifactsError =>
-  new OpenArtifactsError('not_found', `Nothing is shared publicly at ${link.pageUrl}: the link is wrong, the artifact is gone, or its owner shares it only with people they chose.`, {
+const notShared = (link: ClaudeArtifactLink): OpenHandoffError =>
+  new OpenHandoffError('not_found', `Nothing is shared publicly at ${link.pageUrl}: the link is wrong, the artifact is gone, or its owner shares it only with people they chose.`, {
     fix: 'Ask its owner to share it with anyone who has the link (on claude.ai, its Share menu), then give the link again.',
     status: 404,
   });
@@ -234,7 +234,7 @@ const notShared = (link: ClaudeArtifactLink): OpenArtifactsError =>
  */
 function challenged(response: Response, url: string): void {
   if (response.headers.get('cf-mitigated')?.toLowerCase() !== 'challenge') return;
-  throw new OpenArtifactsError('download_failed', `claude.ai answered ${url} with a check for a browser, which a copy does not take: the artifact cannot be read now.`, {
+  throw new OpenHandoffError('download_failed', `claude.ai answered ${url} with a check for a browser, which a copy does not take: the artifact cannot be read now.`, {
     fix: 'Try again later.',
     status: 502,
   });
@@ -247,7 +247,7 @@ function ok(response: Response, url: string, link: ClaudeArtifactLink): Response
   challenged(response, url);
   if (response.status === 403 || response.status === 404 || response.status === 410) throw notShared(link);
   if (response.status >= 300 && response.status < 400) throw badAnswer(`${url} answered with a redirect (${response.status}), which a copy does not follow.`);
-  throw new OpenArtifactsError('download_failed', `${url} answered ${response.status}.`, { status: 502 });
+  throw new OpenHandoffError('download_failed', `${url} answered ${response.status}.`, { status: 502 });
 }
 
 /** The content origin the artifact page names on its `<html>`, checked: its own uuid's, or on loopback a loopback one. */
@@ -393,11 +393,11 @@ async function heldKindOf(base: string, listed: readonly Listed[], ms: number): 
  * Why the artifact is not copied: what it is, told by its `SKILL.md` when it is one whose content stays on claude.ai
  * (with how to bring it over instead), else from its files.
  */
-async function notCopied(link: ClaudeArtifactLink, base: string, listed: readonly Listed[], paths: ReadonlySet<string>, ms: number): Promise<OpenArtifactsError> {
+async function notCopied(link: ClaudeArtifactLink, base: string, listed: readonly Listed[], paths: ReadonlySet<string>, ms: number): Promise<OpenHandoffError> {
   const held = await heldKindOf(base, listed, ms);
-  if (held) return new OpenArtifactsError('unsupported', `${link.pageUrl} is ${CLAUDE_HELD[held].what}, so it cannot be copied from its link.`, { fix: CLAUDE_HELD[held].fix });
-  const what = typed(paths) ? 'an artifact of a type Open Artifacts does not copy' : 'an artifact with no index.html';
-  return new OpenArtifactsError('unsupported', `${link.pageUrl} is ${what}: Open Artifacts copies Claude's design canvases, slide decks, design systems and pages only.`, {
+  if (held) return new OpenHandoffError('unsupported', `${link.pageUrl} is ${CLAUDE_HELD[held].what}, so it cannot be copied from its link.`, { fix: CLAUDE_HELD[held].fix });
+  const what = typed(paths) ? 'an artifact of a type Open Handoff does not copy' : 'an artifact with no index.html';
+  return new OpenHandoffError('unsupported', `${link.pageUrl} is ${what}: Open Handoff copies Claude's design canvases, slide decks, design systems and pages only.`, {
     fix: 'Give the link of a Claude design canvas, slide deck, design system or page, or ask for the artifact another way.',
   });
 }
@@ -437,22 +437,22 @@ async function fileOf(url: string, listed: { path: string; size?: number; sha256
     discard(response);
     challenged(response, url);
     if (response.status === 403 || response.status === 404 || response.status === 410) return null;
-    throw new OpenArtifactsError('download_failed', `${url} answered ${response.status}${response.status >= 300 && response.status < 400 ? ', a redirect, which a copy does not follow' : ''}.`, { status: 502 });
+    throw new OpenHandoffError('download_failed', `${url} answered ${response.status}${response.status >= 300 && response.status < 400 ? ', a redirect, which a copy does not follow' : ''}.`, { status: 502 });
   }
   // An HTML file comes with the runtime in it, so its listed size does not bound what is read.
   const html = HTML_FILE.test(listed.path);
   const bounded = listed.size !== undefined && !html;
   const served = await bodyOf(response, url, d, bounded ? listed.size! : max, () =>
     !bounded
-      ? new OpenArtifactsError('too_large', `${listed.path} is more than one file of a copy may be (${max} bytes).`, { status: 413 })
-      : new OpenArtifactsError('checksum_mismatch', `${listed.path} came with more than the ${listed.size} bytes its listing gives.`, { status: 502 }),
+      ? new OpenHandoffError('too_large', `${listed.path} is more than one file of a copy may be (${max} bytes).`, { status: 413 })
+      : new OpenHandoffError('checksum_mismatch', `${listed.path} came with more than the ${listed.size} bytes its listing gives.`, { status: 502 }),
   );
   const bytes = html ? withoutClaudeRuntime(served) : served;
   if (listed.size !== undefined && bytes.byteLength !== listed.size) {
-    throw new OpenArtifactsError('checksum_mismatch', `${listed.path} came with ${bytes.byteLength} bytes, not the ${listed.size} its listing gives.`, { status: 502 });
+    throw new OpenHandoffError('checksum_mismatch', `${listed.path} came with ${bytes.byteLength} bytes, not the ${listed.size} its listing gives.`, { status: 502 });
   }
   if (listed.sha256 && createHash('sha256').update(bytes).digest('hex') !== listed.sha256) {
-    throw new OpenArtifactsError('checksum_mismatch', `${listed.path} came with bytes whose sha256 is not the one its listing gives.`, { status: 502 });
+    throw new OpenHandoffError('checksum_mismatch', `${listed.path} came with bytes whose sha256 is not the one its listing gives.`, { status: 502 });
   }
   return { bytes, type: (response.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase() };
 }
@@ -504,7 +504,7 @@ export async function fetchClaudeCopy(source: string, o: ClaudeCopyOptions = {})
   let total = 0;
   const count = (bytes: number): void => {
     total += bytes;
-    if (total > limits.totalBytes) throw new OpenArtifactsError('too_large', `The ${kind.noun} holds more than a copy may hold (${limits.totalBytes} bytes).`, { status: 413 });
+    if (total > limits.totalBytes) throw new OpenHandoffError('too_large', `The ${kind.noun} holds more than a copy may hold (${limits.totalBytes} bytes).`, { status: 413 });
   };
   let wanted = 1;
   if (!listed) {
@@ -523,15 +523,15 @@ export async function fetchClaudeCopy(source: string, o: ClaudeCopyOptions = {})
       const problem = webSharePathProblem(entry.path);
       if (problem) throw badAnswer(`${base}/_files.json lists ${plain(entry.path)}: ${problem}.`);
       if (entry.size !== undefined && entry.size > limits.fileBytes) {
-        throw new OpenArtifactsError('too_large', `${entry.path} is ${entry.size} bytes, more than one file of a copy may be (${limits.fileBytes}).`, { status: 413 });
+        throw new OpenHandoffError('too_large', `${entry.path} is ${entry.size} bytes, more than one file of a copy may be (${limits.fileBytes}).`, { status: 413 });
       }
       kept.set(entry.path, entry);
     }
     wanted = kept.size;
-    if (wanted > limits.files) throw new OpenArtifactsError('too_large', `The ${kind.noun} holds ${wanted} files, more than a copy may hold (${limits.files}).`, { status: 413 });
+    if (wanted > limits.files) throw new OpenHandoffError('too_large', `The ${kind.noun} holds ${wanted} files, more than a copy may hold (${limits.files}).`, { status: 413 });
     await eachAtOnce([...kept.values()], async (entry, stop) => {
       const got = await fileOf(at(base, entry.path), entry, limits.fileBytes, fileMs, stop);
-      if (!got) throw new OpenArtifactsError('download_failed', `${at(base, entry.path)} is listed but not there: the artifact may have changed while it was copied; try again.`, { status: 502 });
+      if (!got) throw new OpenHandoffError('download_failed', `${at(base, entry.path)} is listed but not there: the artifact may have changed while it was copied; try again.`, { status: 502 });
       count(got.bytes.byteLength);
       data.set(entry.path, got.bytes);
     });
@@ -546,7 +546,7 @@ export async function fetchClaudeCopy(source: string, o: ClaudeCopyOptions = {})
     if (JSON_FILE.test(path)) for (const match of text.matchAll(BLOB_FIELD)) if (BLOB_ID.test(match[1]!)) named.add(match[1]!);
   }
   if (wanted + named.size > limits.files) {
-    throw new OpenArtifactsError('too_large', `The ${kind.noun} holds ${wanted} files and ${named.size} uploads, more than a copy may hold (${limits.files}).`, { status: 413 });
+    throw new OpenHandoffError('too_large', `The ${kind.noun} holds ${wanted} files and ${named.size} uploads, more than a copy may hold (${limits.files}).`, { status: 413 });
   }
   const uploads = new Map<string, { id: string; type: string; bytes: Buffer }>();
   const missing: string[] = [];

@@ -37,7 +37,7 @@ describe('whiteboard selection and in-place editing', { skip: skipFor('whiteboar
   let browser, run;
   before(async () => {
     const { dir } = install(typePath('whiteboard'));
-    run = cli(dir, { HOME: tmpDir('wb-copy-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('wb-copy-state') });
+    run = cli(dir, { HOME: tmpDir('wb-copy-home'), OPEN_HANDOFF_TYPE_SERVER_HOME: tmpDir('wb-copy-state') });
     browser = await launch({ width: 1200, height: 800 });
   });
   after(async () => {
@@ -467,7 +467,7 @@ describe('whiteboard selection and in-place editing', { skip: skipFor('whiteboar
     await p.dragMouse([handle.x, handle.y], [handle.x - 30, handle.y]);
     assert.ok(await until(() => item('slot').w > box.w + 8));
     const changed = item('slot');
-    const geometry = () => p.evaluate(`window.__openArtifactsWhiteboard.elements(['slot','star']).map(o=>[o.x,o.y,o.w,o.h].map(n=>Math.round(n*100)/100))`);
+    const geometry = () => p.evaluate(`window.__openHandoffWhiteboard.elements(['slot','star']).map(o=>[o.x,o.y,o.w,o.h].map(n=>Math.round(n*100)/100))`);
     const enlarged = await geometry();
     const patch = { x: changed.x + 45, y: changed.y + 67, color: 'purple' };
     await run.json(['write-db', folder, JSON.stringify([{ op: 'update', path: 'elements/slot', data: patch }])]);

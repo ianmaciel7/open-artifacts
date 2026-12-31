@@ -1,4 +1,4 @@
-import { ARTIFACT_ID, artifactUrl } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, artifactUrl } from '@openhandoff/protocol';
 import type { ArtifactCard } from './model.ts';
 
 export interface CardLink {
@@ -12,7 +12,7 @@ export interface CardLink {
 export function cardLink(value: string, hostOrigin?: string): CardLink | undefined {
   const text = value.trim();
   if (!text || text.length > 512 || /[\s\\\p{Cc}]/u.test(text)) return;
-  const ref = /^open-artifacts?:\/\/artifact\/([^/?#]+)(#.*)?$/u.exec(text);
+  const ref = /^open-handoff:\/\/artifact\/([^/?#]+)(#.*)?$/u.exec(text);
   let id = ref?.[1], hash = ref?.[2] ?? '';
   if (!ref) {
     if (!hostOrigin || !/^(https?:\/\/|\/a\/)/.test(text)) return;

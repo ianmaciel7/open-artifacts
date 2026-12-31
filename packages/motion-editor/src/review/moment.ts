@@ -3,9 +3,9 @@
  * sends, and has the Shell copy a link to the frame at the playhead (More, Review tools, or ⌥⌘L / Ctrl+Alt+L).
  */
 
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { useVersions } from '../versions/store.ts';
-import { momentFragment, readMoment, withinVersion, versionFragment, type Moment } from '@openartifactsai/motion-core';
+import { momentFragment, readMoment, withinVersion, versionFragment, type Moment } from '@openhandoff/motion-core';
 import { goTo, pause } from '../engine/actions.ts';
 import { isInlineDisplay } from '../host/display-mode.ts';
 import { maybeSession } from '../host/session.ts';

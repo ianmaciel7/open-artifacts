@@ -1,4 +1,4 @@
-import { REFACED_MODULE, SCENES_MODULE, parseJsonRecord, readRefacedSlotValues, readSlotFontFiles, slotFontWeights } from '@openartifactsai/motion-core';
+import { REFACED_MODULE, SCENES_MODULE, parseJsonRecord, readRefacedSlotValues, readSlotFontFiles, slotFontWeights } from '@openhandoff/motion-core';
 import type { StageModule } from '../protocol.ts';
 import type { SlotFamilyFaces, StackName } from './fonts.ts';
 

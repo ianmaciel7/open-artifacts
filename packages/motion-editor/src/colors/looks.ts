@@ -1,6 +1,6 @@
 /** Swatches named by how their color looks ("Blue", "Light gray", "Blue 2"), with the code beside the name. */
 
-import { colorLook, formatHex, lookName, toRgba, type ColorLookName } from '@openartifactsai/ui/color';
+import { colorLook, formatHex, lookName, toRgba, type ColorLookName } from '@openhandoff/ui/color';
 import { uiText } from '../i18n/labels.ts';
 
 const NAMES: Readonly<Record<ColorLookName, string>> = {

@@ -1,4 +1,4 @@
-import { boxAround, type PopoverSubject, type ScreenEdges } from '@openartifactsai/ui';
+import { boxAround, type PopoverSubject, type ScreenEdges } from '@openhandoff/ui';
 import { useView } from '../state/view.ts';
 import { activeEditor } from './TextEditor.tsx';
 
@@ -27,9 +27,9 @@ export function stripSubject(): PopoverSubject | null {
   const { selection, textEdit } = useView.getState();
   const editor = activeEditor();
   if (editor && textEdit?.cell) return { box: editor.getBoundingClientRect(), words: wordsBox(editor) };
-  const stage = document.querySelector('[data-open-artifacts-stage]');
-  if (!stage || stage.querySelector('[data-open-artifacts-table-line]')) return null;
-  const elements = selection.flatMap((path) => stage.querySelector(`[data-open-artifacts-path="${path.join('.')}"]`) ?? []);
+  const stage = document.querySelector('[data-open-handoff-stage]');
+  if (!stage || stage.querySelector('[data-open-handoff-table-line]')) return null;
+  const elements = selection.flatMap((path) => stage.querySelector(`[data-open-handoff-path="${path.join('.')}"]`) ?? []);
   const box = boxAround(elements.map((element) => element.getBoundingClientRect()));
   return box && { box, words: elements.length === 1 ? wordsBox(elements[0]!) : null };
 }

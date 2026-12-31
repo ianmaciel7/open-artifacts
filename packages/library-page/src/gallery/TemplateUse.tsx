@@ -18,7 +18,7 @@
  * Installs stay the person's: these dialogs are the page's, never an agent's. On a narrow page (a side panel) each
  * takes the whole page: a bar with back and the name, what scrolls, and a footer with the button that goes on.
  */
-import type { TypePackagePreview } from '@openartifactsai/protocol';
+import type { TypePackagePreview } from '@openhandoff/protocol';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { SettingsApi } from '../api.ts';
 import { Dialog } from '../components/Dialog.tsx';

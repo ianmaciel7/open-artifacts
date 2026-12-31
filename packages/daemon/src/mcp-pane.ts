@@ -91,7 +91,7 @@ function previewPane({shown, failed, busy, watches}) {
   }
   /* Only a passing failure is worth a refresh. */
   function why(code) {
-    if (code === 'no_browser') return tr('Preview unavailable: it needs Chrome, Chromium or Edge on the computer that runs Open Artifacts. Open the artifact in your browser instead.','无法预览：运行 Open Artifacts 的电脑上需要有 Chrome、Chromium 或 Edge。请在浏览器打开。');
+    if (code === 'no_browser') return tr('Preview unavailable: it needs Chrome, Chromium or Edge on the computer that runs Open Handoff. Open the artifact in your browser instead.','无法预览：运行 Open Handoff 的电脑上需要有 Chrome、Chromium 或 Edge。请在浏览器打开。');
     if (code === 'unsupported') return tr('Preview unavailable: this kind of artifact has no preview here. Open it in your browser.','无法预览：这类作品在这里没有预览，请在浏览器打开。');
     if (code === 'not_found') return tr('Preview unavailable: this artifact is no longer in the library.','无法预览：作品库里已经没有这个作品。');
     return tr('Preview unavailable. Refresh or open in your browser.','暂时无法预览，请刷新或在浏览器打开。');

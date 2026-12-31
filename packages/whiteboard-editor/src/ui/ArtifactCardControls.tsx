@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useRef } from 'react';
-import { CardControls } from '@openartifactsai/editor-kit/react';
-import { ARTIFACT_FRAME, artifactAddressParts, elementLayoutBox, isElementLocked, placeResizedLink, type LinkElement } from '@openartifactsai/whiteboard-core';
+import { CardControls } from '@openhandoff/editor-kit/react';
+import { ARTIFACT_FRAME, artifactAddressParts, elementLayoutBox, isElementLocked, placeResizedLink, type LinkElement } from '@openhandoff/whiteboard-core';
 import { requestCardSize, revealCard } from '../services/card-size.ts';
 import { gestureKey } from '../tools/gesture.ts';
 import { canEditBoard, editElements } from '../services/actions.ts';

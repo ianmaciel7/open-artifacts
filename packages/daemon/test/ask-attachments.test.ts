@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createHarness, type Harness } from '@openartifactsai/harness-kit';
-import { ASK_ATTACHMENT_BYTES, HARNESS_FEATURES, type ArtifactDetail, type AskAttachmentResult, type DaemonState, type WakeDeliverParams } from '@openartifactsai/protocol';
+import { createHarness, type Harness } from '@openhandoff/harness-kit';
+import { ASK_ATTACHMENT_BYTES, HARNESS_FEATURES, type ArtifactDetail, type AskAttachmentResult, type DaemonState, type WakeDeliverParams } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { UNSENT_ATTACHMENT_MS, sweepAskAttachments } from '../src/ask-attachments.ts';
@@ -26,10 +26,10 @@ const delivered: WakeDeliverParams[] = [];
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
   harness = await createHarness({ harness: 'attach-app', home: TEST_HOME, autoStart: false, wake: (params) => (delivered.push(params), 'delivered') });
-  workspace = tempDir('open-artifacts-attach-ws-');
+  workspace = tempDir('open-handoff-attach-ws-');
   await harness.attach({ session: 'chat-1', workspace });
 });
 
@@ -47,7 +47,7 @@ const GIF = Buffer.from('R0lGODlhAQABAAAAACw=', 'base64');
 
 /** An image sent as the Shell sends it: its bytes, from the daemon's own page. */
 async function attach(id: string, name: string, bytes: Uint8Array, headers: Record<string, string> = { origin: state.url }) {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.attach?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.attach?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`, {
     method: 'POST',
     headers: { 'content-type': 'application/octet-stream', ...headers },
     body: new Blob([new Uint8Array(bytes)]),
@@ -56,7 +56,7 @@ async function attach(id: string, name: string, bytes: Uint8Array, headers: Reco
 }
 
 async function ask(body: Record<string, unknown>) {
-  const response = await fetch(`${state.url}/api/open-artifacts.artifacts.ask`, {
+  const response = await fetch(`${state.url}/api/open-handoff.artifacts.ask`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url },
     body: JSON.stringify(body),
@@ -97,7 +97,7 @@ test('an image is kept in the agent channel; the message names it, and the agent
   // Sent: kept from now on, however long the message waits.
   assert.ok(existsSync(join(record.root, '_agent', 'attachments', kept.body.attachment, '.sent')));
   // The pages' record of the message names the images, never where they are kept.
-  const detail = (await (await fetch(`${state.url}/api/open-artifacts.artifact?id=${record.id}`, { headers: { origin: state.url } })).json()) as ArtifactDetail;
+  const detail = (await (await fetch(`${state.url}/api/open-handoff.artifact?id=${record.id}`, { headers: { origin: state.url } })).json()) as ArtifactDetail;
   const listed = detail.requests?.find((r) => r.text === 'Match this layout');
   assert.deepEqual(listed?.images, ['Screen shot 1.PNG', 'loop.gif']);
   assert.ok(!JSON.stringify(detail.requests).includes('_agent'), 'no path in what pages read');
@@ -120,9 +120,9 @@ test('only the person adds images: not another origin, not an agent\u2019s sessi
   const record = artifact();
   const page = await attach(record.id, 'a.png', PNG, { origin: 'http://art-x.frame.localhost:1234' });
   assert.equal(page.status, 403);
-  const agent = await attach(record.id, 'a.png', PNG, { origin: state.url, 'x-open-artifacts-agent': '1' });
+  const agent = await attach(record.id, 'a.png', PNG, { origin: state.url, 'x-open-handoff-agent': '1' });
   assert.equal(agent.status, 403);
-  const form = await fetch(`${state.url}/api/open-artifacts.artifacts.attach?id=${record.id}&name=a.png`, { method: 'POST', headers: { 'content-type': 'text/plain', origin: state.url }, body: PNG });
+  const form = await fetch(`${state.url}/api/open-handoff.artifacts.attach?id=${record.id}&name=a.png`, { method: 'POST', headers: { 'content-type': 'text/plain', origin: state.url }, body: PNG });
   assert.equal(form.status, 403, 'a type a cross-site form can send is refused');
 });
 
@@ -147,7 +147,7 @@ test('a message names images of its own artifact only, at most four, each once k
 test('a page\u2019s request cannot hand the agent a file as an image the person attached', async () => {
   const record = artifact();
   const before = delivered.length;
-  const response = await fetch(`${state.url}/api/open-artifacts.type.wake`, {
+  const response = await fetch(`${state.url}/api/open-handoff.type.wake`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${daemon.typeToken('slides')}` },
     body: JSON.stringify({ id: record.id, requests: [{ text: 'Look', attachments: [{ name: 'id_rsa', path: '/Users/me/.ssh/id_rsa', type: 'image/png' }] }] }),

@@ -2,7 +2,7 @@
  * Words the person typed into someone else's suggestion, or right beside it, while editing: when that suggestion is
  * withdrawn, rejected or accepted by someone else and the person's words go with it, the page says so.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import type { Transaction } from 'prosemirror-state';
 import { type Mappable, ReplaceStep } from 'prosemirror-transform';

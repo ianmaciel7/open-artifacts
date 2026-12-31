@@ -1,7 +1,7 @@
 /** What the panel and the toolbar need to change the selected chart. */
 
 import { useMemo } from 'react';
-import type { ChartLook, ChartNode, ChartSpec, NodePath, Slide } from '@openartifactsai/slides-core';
+import type { ChartLook, ChartNode, ChartSpec, NodePath, Slide } from '@openhandoff/slides-core';
 import { useColorGroups, type ColorGroup } from '../components/properties/ColorField.tsx';
 import { chartPaints, type ChartPaints } from '../lib/chart-colors.ts';
 import { chartLookAt } from '../lib/chart-look.ts';

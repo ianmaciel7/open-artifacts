@@ -30,7 +30,7 @@ export const STATISTICS_SCHEMA = 1;
 
 /**
  * Where statistics go: the official service, whatever share service the person's settings name (`share.endpoint`).
- * `OPEN_ARTIFACTS_STATISTICS_ENDPOINT` replaces it, for tests.
+ * `OPEN_HANDOFF_STATISTICS_ENDPOINT` replaces it, for tests.
  */
 export const STATISTICS_ENDPOINT = DEFAULT_SHARE_ENDPOINT;
 
@@ -42,7 +42,7 @@ export const STATISTICS_USAGE_PATH = '/api/v1/stats/usage';
 export const STATISTICS_TEMPLATES_PATH = '/api/v1/stats/templates';
 
 /** The page with the public numbers. */
-export const STATISTICS_PAGE = `${STATISTICS_ENDPOINT}/stats/`;
+export const STATISTICS_PAGE = STATISTICS_ENDPOINT && `${STATISTICS_ENDPOINT}/stats/`;
 
 /** The name of everything that is not in the lists below. */
 export const STATISTICS_OTHER = 'other';
@@ -130,11 +130,11 @@ export type StatisticsReason =
   | 'setting'
   /** `DO_NOT_TRACK` is set in the daemon's environment. */
   | 'do_not_track'
-  /** `OPEN_ARTIFACTS_STATISTICS=off` is set in the daemon's environment. */
+  /** `OPEN_HANDOFF_STATISTICS=off` is set in the daemon's environment. */
   | 'environment'
   /** `CI` is set: continuous integration. */
   | 'ci'
-  /** The marketplaces are read from another address than GitHub's (`OPEN_ARTIFACTS_GITHUB_API`, `_RAW`, `_GIT`). */
+  /** The marketplaces are read from another address than GitHub's (`OPEN_HANDOFF_GITHUB_API`, `_RAW`, `_GIT`). */
   | 'redirected';
 
 /** Whether anything is sent, and why not. */
@@ -160,7 +160,7 @@ export interface SentStatistic {
 /** Where the person was told. */
 export type StatisticsNoticePlace = 'home' | 'terminal' | 'settings';
 
-/** `GET /api/open-artifacts.statistics`, and what each of the other `statistics.*` routes answers. */
+/** `GET /api/open-handoff.statistics`, and what each of the other `statistics.*` routes answers. */
 export interface StatisticsView extends StatisticsGate {
   /** The person's setting; null when they never chose. */
   setting: boolean | null;
@@ -181,12 +181,12 @@ export interface StatisticsView extends StatisticsGate {
   sent: SentStatistic[];
 }
 
-/** `POST /api/open-artifacts.statistics.notice`: the notice is on a page or a terminal a person looks at. */
+/** `POST /api/open-handoff.statistics.notice`: the notice is on a page or a terminal a person looks at. */
 export interface StatisticsNoticeRequest {
   where: StatisticsNoticePlace;
 }
 
-/** `POST /api/open-artifacts.statistics.set`. */
+/** `POST /api/open-handoff.statistics.set`. */
 export interface StatisticsSetRequest {
   on: boolean;
   /** Where the person turned them on: choosing it is being told of them. Default `settings`. */
@@ -318,9 +318,10 @@ const says = (value: string | undefined): boolean => value !== undefined && !/^\
  */
 export function statisticsEnvironment(env: Readonly<Record<string, string | undefined>>): Exclude<StatisticsReason, 'on' | 'notice' | 'setting'> | null {
   if (says(env.DO_NOT_TRACK)) return 'do_not_track';
-  if (env.OPEN_ARTIFACTS_STATISTICS !== undefined && /^\s*(0|false|no|off)\s*$/i.test(env.OPEN_ARTIFACTS_STATISTICS)) return 'environment';
+  if (env.OPEN_HANDOFF_STATISTICS !== undefined && /^\s*(0|false|no|off)\s*$/i.test(env.OPEN_HANDOFF_STATISTICS)) return 'environment';
   if (says(env.CI)) return 'ci';
   // Marketplaces read from somewhere else are a test's or a mirror's: what is installed from them is not the official one.
-  if ((env.OPEN_ARTIFACTS_GITHUB_API || env.OPEN_ARTIFACTS_GITHUB_RAW || env.OPEN_ARTIFACTS_GITHUB_GIT) && !env.OPEN_ARTIFACTS_STATISTICS_ENDPOINT) return 'redirected';
+  if ((env.OPEN_HANDOFF_GITHUB_API || env.OPEN_HANDOFF_GITHUB_RAW || env.OPEN_HANDOFF_GITHUB_GIT) && !env.OPEN_HANDOFF_STATISTICS_ENDPOINT) return 'redirected';
+  if (!(env.OPEN_HANDOFF_STATISTICS_ENDPOINT || STATISTICS_ENDPOINT).trim()) return 'environment';
   return null;
 }

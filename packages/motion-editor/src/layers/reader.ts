@@ -6,10 +6,10 @@
  */
 
 import { videoFlags } from '../host/flags.ts';
-import { findLayer, hitTestLayers, isLayerOnAt, type LayerHitTest } from '@openartifactsai/motion-stage/layers';
-import type { LayerRow, LayersReport, StageToHost } from '@openartifactsai/motion-stage/protocol';
-import { toast } from '@openartifactsai/ui';
-import { EMPTY_LAYER_MOTION_CHOICE, playSeconds, serializeRetouchedRecord } from '@openartifactsai/motion-core';
+import { findLayer, hitTestLayers, isLayerOnAt, type LayerHitTest } from '@openhandoff/motion-stage/layers';
+import type { LayerRow, LayersReport, StageToHost } from '@openhandoff/motion-stage/protocol';
+import { toast } from '@openhandoff/ui';
+import { EMPTY_LAYER_MOTION_CHOICE, playSeconds, serializeRetouchedRecord } from '@openhandoff/motion-core';
 import { filmEngine } from '../engine/engine-context.ts';
 import { goTo } from '../engine/actions.ts';
 import { visibleBox, type Rect } from './place.ts';

@@ -52,7 +52,7 @@ import { cleanNamedViewName } from '../tables/named-view-actions.ts';
 import { graphemesOf } from '../chips/people-list.ts';
 import { GRIP_DOTS_ICON } from '../editor/formula-bar-remount.ts';
 import { DrawnAndSaid } from '../agent/agent-rows.tsx';
-import type { DateOrder } from '@openartifactsai/sheets-core';
+import type { DateOrder } from '@openhandoff/sheets-core';
 import type { IconName } from '../kit/icon.tsx';
 import type { ImportTextOnRow } from './csv-file.tsx';
 import type {

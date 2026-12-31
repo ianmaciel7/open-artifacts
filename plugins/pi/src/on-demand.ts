@@ -1,15 +1,15 @@
 /**
- * Loading on demand in Pi (the rules every adapter keeps are in `@openartifactsai/protocol`'s `on-demand.ts`): the
- * artifact tools are registered but not active, and a session starts with `open_artifacts` in their place.
+ * Loading on demand in Pi (the rules every adapter keeps are in `@openhandoff/protocol`'s `on-demand.ts`): the
+ * artifact tools are registered but not active, and a session starts with `open_handoff` in their place.
  *
  * Which tools a session has is Pi's own record, the active set, and nothing is kept beside it: Pi writes the set down in
  * the session and restores it when the session is resumed, forked or moved to another branch, and `--tools` and
  * `--exclude-tools` act on it. Tools added during a turn are in its next request.
  *
  * Pi puts the prompt's sections together when a turn starts, so tools that come during one bring their instructions in
- * `open_artifacts`'s answer. While that answer is in the conversation, the section stays the short one.
+ * `open_handoff`'s answer. While that answer is in the conversation, the section stays the short one.
  */
-import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, onDemandPrompt, sessionPrompt } from '@openartifactsai/protocol';
+import { ENTRY_TOOL, ENTRY_TOOL_DEFINITION, entryToolAnswer, onDemandPrompt, sessionPrompt } from '@openhandoff/protocol';
 import type { PiContext, PiExtensionAPI } from './pi.ts';
 
 /** What {@link ENTRY_TOOL}'s result keeps in the session beside its text. */
@@ -59,7 +59,7 @@ export function onDemand(pi: PiExtensionAPI, options: { prompt: () => string }):
 
   pi.registerTool({
     name: ENTRY_TOOL,
-    label: 'Open Artifacts',
+    label: 'Open Handoff',
     description: ENTRY_TOOL_DEFINITION.description,
     parameters: ENTRY_TOOL_DEFINITION.inputSchema,
     defaultActive: false,
@@ -86,7 +86,7 @@ export function onDemand(pi: PiExtensionAPI, options: { prompt: () => string }):
       if (offered || had(now).length) return;
       const tools = allowed();
       if (!tools.length) return;
-      // Where the entry tool is left out (`--exclude-tools open_artifacts`), the session has the others from its start.
+      // Where the entry tool is left out (`--exclude-tools open_handoff`), the session has the others from its start.
       const entry = pi.getAllTools().some((tool) => tool.name === ENTRY_TOOL);
       pi.setActiveTools([...now, ...(entry ? [ENTRY_TOOL] : tools)]);
     },

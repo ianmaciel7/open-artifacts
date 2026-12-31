@@ -5,9 +5,9 @@
  * waits, with the film whole, reads as finished, so the person can edit what it made while they answer.
  */
 
-import type { AgentCapability, AgentStatus } from '@openartifactsai/runtime';
-import { watchAgentStatus } from '@openartifactsai/editor-kit';
-import { missingScenes } from '@openartifactsai/motion-core';
+import type { AgentCapability, AgentStatus } from '@openhandoff/runtime';
+import { watchAgentStatus } from '@openhandoff/editor-kit';
+import { missingScenes } from '@openhandoff/motion-core';
 import { useFilm } from '../stores/film.ts';
 import { useWorking } from '../stores/working.ts';
 

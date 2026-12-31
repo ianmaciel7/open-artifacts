@@ -3,7 +3,7 @@
  * the face grows from there, its far corner staying put, so it grows away from the edges it is near.
  */
 
-import { fitFacePlace, type FacePlace, type FrameSize } from '@openartifactsai/motion-core';
+import { fitFacePlace, type FacePlace, type FrameSize } from '@openhandoff/motion-core';
 
 /** Which way the face grows on each axis: 1 right or down, -1 left or up. */
 export interface FaceSide {

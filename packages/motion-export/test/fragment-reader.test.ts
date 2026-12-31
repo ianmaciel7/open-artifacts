@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { boxesIn } from '@openartifactsai/editor-kit/video-codecs';
+import { boxesIn } from '@openhandoff/editor-kit/video-codecs';
 import { seekableMovie } from '../src/clip/fragment-reader.ts';
 
 function words(...values: number[]): Buffer<ArrayBuffer> {

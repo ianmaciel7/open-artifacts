@@ -4,7 +4,7 @@
  * `CommentPins` draws them, and lays them out (stacks, edge tabs, cards) by these widths.
  */
 
-import type { CommentAuthor, CommentThread } from '@openartifactsai/runtime';
+import type { CommentAuthor, CommentThread } from '@openhandoff/runtime';
 import { inkOnPeerColor, peerColorFromId } from './peer-colors.ts';
 
 /** A pin's height and width, its white rim included. */

@@ -1,6 +1,6 @@
 /** Links to artifacts that stand by themselves in the text: shown in the page when their address says so, with the way there and back beside them. */
-import { editorInCard } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { editorInCard } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { type EditorState, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
 import { redo, undo } from '../editor/edit-history.ts';

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { afterEach, describe, it, mock } from 'node:test';
 import vm from 'node:vm';
-import { MAX_EMBED_EMIT_BYTES, MAX_EMBED_HEIGHT, MAX_EMBED_INPUT_BYTES } from '@openartifactsai/protocol';
+import { MAX_EMBED_EMIT_BYTES, MAX_EMBED_HEIGHT, MAX_EMBED_INPUT_BYTES } from '@openhandoff/protocol';
 import { clientScriptFromSource } from '../src/frame/local.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -21,7 +21,7 @@ type Listener = (event: Any) => void;
 const RUNTIME = clientScriptFromSource(join(import.meta.dirname, '..', 'src', 'frame', 'client', 'runtime.ts'));
 const SHELL = 'http://127.0.0.1:1';
 const OUTER = 'http://127.0.0.1:4801';
-const FRAME_URL = `${OUTER}/a/art_b?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read#totals`;
+const FRAME_URL = `${OUTER}/a/art_b?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read#totals`;
 const DECK = { id: 'art_b', type: 'data', title: 'Sales', url: FRAME_URL, open: `${OUTER}/a/art_b#totals` };
 
 const plain = (value: unknown): Any => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
@@ -259,7 +259,7 @@ function page(opts: { grants?: string[]; capabilities?: Record<string, unknown>;
   const noop = (): void => undefined;
   const grants = opts.grants ?? ['artifact', 'embed'];
   const win: Record<string, Any> = {
-    __OPEN_ARTIFACTS_FRAME: { shellOrigin: SHELL, id: 'art_a', grants, stubs: [], contract: '0.2.92' },
+    __OPEN_HANDOFF_FRAME: { shellOrigin: SHELL, id: 'art_a', grants, stubs: [], contract: '0.2.92' },
     parent,
     location: { pathname: '/_f/abc/' },
     document: {
@@ -368,7 +368,7 @@ function page(opts: { grants?: string[]; capabilities?: Record<string, unknown>;
       assert.ok(last, 'a resolve call was posted');
       p.shell({ __frame_cap_r: true, id: last.id, ...reply });
     },
-    embed: win.openArtifacts.embed,
+    embed: win.openHandoff.embed,
   };
   pages.push(p);
   // `init: false`: the inner shell has not answered yet.
@@ -405,7 +405,7 @@ function fromFrame(p: Page, el: FakeElement, data: unknown, from: { source?: unk
 }
 
 /** What a frame's window got, by kind. */
-const toFrame = (el: FakeElement, kind: string): Any[] => (frameOf(el)?.contentWindow?.sent ?? []).filter((s) => s.message.openArtifacts === kind);
+const toFrame = (el: FakeElement, kind: string): Any[] => (frameOf(el)?.contentWindow?.sent ?? []).filter((s) => s.message.openHandoff === kind);
 
 async function outcome(run: () => unknown): Promise<{ ok: true; value: Any } | { ok: false; code: string }> {
   try {
@@ -423,14 +423,14 @@ afterEach(() => {
 describe('use("embed")', () => {
   it('is null without the grant', async () => {
     const p = page({ grants: ['artifact'] });
-    assert.equal(await p.win.openArtifacts.use('embed'), null);
-    assert.equal(p.win.openArtifacts.embed, undefined);
+    assert.equal(await p.win.openHandoff.use('embed'), null);
+    assert.equal(p.win.openHandoff.embed, undefined);
   });
 
   it('is the granted namespace, and starts nothing until a page uses it or is embedded', async () => {
     const p = page();
     const before = p.listeners.get('message')?.size;
-    const embed = await p.win.openArtifacts.use('embed');
+    const embed = await p.win.openHandoff.use('embed');
     assert.equal(embed, p.embed);
     assert.ok(Object.isFrozen(embed));
     assert.deepEqual(Object.keys(embed).sort(), ['embedded', 'emit', 'fit', 'host', 'input', 'onInput', 'render']);
@@ -650,12 +650,12 @@ describe('embed.render', () => {
     await turns();
     p.answer({ result: DECK });
     const view = await pending;
-    fromFrame(p, el, { openArtifacts: 'shell_hello', protocol: 1 });
+    fromFrame(p, el, { openHandoff: 'shell_hello', protocol: 1 });
     const frame = frameOf(el)!;
     const states: unknown[] = [];
     view.onStatus((state: unknown) => states.push(plain(state)));
 
-    fromFrame(p, el, { openArtifacts: 'embed_part', found: false });
+    fromFrame(p, el, { openHandoff: 'embed_part', found: false });
     assert.deepEqual(plain(states), [{ status: 'live' }, { status: 'blocked', reason: 'part_missing' }]);
     assert.equal(frameOf(el), frame, 'the frame stays');
     assert.equal(byClass(el.shadow, 'box')!.getAttribute('data-away'), 'true');
@@ -665,7 +665,7 @@ describe('embed.render', () => {
     open.dispatch('click');
     assert.equal(p.sent.filter((s) => s.message.__frame_nav === true).length, 1);
 
-    fromFrame(p, el, { openArtifacts: 'embed_part', found: true });
+    fromFrame(p, el, { openHandoff: 'embed_part', found: true });
     assert.equal(view.status, 'live');
     assert.equal(byClass(el.shadow, 'box')!.getAttribute('data-away'), 'false');
     assert.equal(byClass(el.shadow, 'notice missing'), undefined);
@@ -706,25 +706,25 @@ describe('embed.render', () => {
     const states: unknown[] = [];
     view.onStatus((state: unknown) => states.push(plain(state)));
     // Not its window, or not its origin: nothing.
-    fromFrame(p, el, { openArtifacts: 'shell_hello' }, { source: {} });
-    fromFrame(p, el, { openArtifacts: 'shell_hello' }, { origin: 'http://127.0.0.1:9999' });
-    fromFrame(p, el, { openArtifacts: 'shell_hello' }, { source: p.win.parent, origin: SHELL });
+    fromFrame(p, el, { openHandoff: 'shell_hello' }, { source: {} });
+    fromFrame(p, el, { openHandoff: 'shell_hello' }, { origin: 'http://127.0.0.1:9999' });
+    fromFrame(p, el, { openHandoff: 'shell_hello' }, { source: p.win.parent, origin: SHELL });
     assert.equal(view.status, 'loading');
     assert.equal(toFrame(el, 'host_hello').length, 0);
 
-    fromFrame(p, el, { openArtifacts: 'shell_hello', version: '1', protocol: 1, artifact: 'art_b', id: 'art_b', title: 'Sales', type: 'data' });
+    fromFrame(p, el, { openHandoff: 'shell_hello', version: '1', protocol: 1, artifact: 'art_b', id: 'art_b', title: 'Sales', type: 'data' });
     assert.equal(view.status, 'live');
     assert.deepEqual(states, [{ status: 'loading' }, { status: 'live' }]);
-    assert.deepEqual(toFrame(el, 'host_hello'), [{ target: OUTER, message: { openArtifacts: 'host_hello', openArtifact: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'light' } } }]);
-    assert.deepEqual(toFrame(el, 'embed_input'), [{ target: OUTER, message: { openArtifacts: 'embed_input', openArtifact: 'embed_input', input: { region: 'EU' } } }]);
+    assert.deepEqual(toFrame(el, 'host_hello'), [{ target: OUTER, message: { openHandoff: 'host_hello', protocol: 1, caps: {}, theme: { scheme: 'light' } } }]);
+    assert.deepEqual(toFrame(el, 'embed_input'), [{ target: OUTER, message: { openHandoff: 'embed_input', input: { region: 'EU' } } }]);
     // The Shell loaded again (the older key only): it hears both again.
-    fromFrame(p, el, { openArtifact: 'shell_hello' });
+    fromFrame(p, el, { openHandoff: 'shell_hello' });
     assert.equal(toFrame(el, 'host_hello').length, 2);
     assert.equal(toFrame(el, 'embed_input').length, 2);
     assert.deepEqual(states, [{ status: 'loading' }, { status: 'live' }], 'still live: no change');
 
     for (const [height, shown] of [[900, '900px'], [5, '40px'], [50_000, '20000px'], ['tall', '20000px'], [null, '480px']] as const) {
-      fromFrame(p, el, { openArtifacts: 'embed_size', height });
+      fromFrame(p, el, { openHandoff: 'embed_size', height });
       assert.equal(frame.style.height, shown, String(height));
     }
 
@@ -733,8 +733,8 @@ describe('embed.render', () => {
       throw new Error('a listener that throws');
     });
     const stop = view.onMessage((data: unknown) => messages.push(plain(data)));
-    fromFrame(p, el, { openArtifacts: 'embed_emit', data: { total: 42 } });
-    fromFrame(p, el, { openArtifacts: 'embed_emit', data: { total: 1 } }, { origin: 'http://evil.example' });
+    fromFrame(p, el, { openHandoff: 'embed_emit', data: { total: 42 } });
+    fromFrame(p, el, { openHandoff: 'embed_emit', data: { total: 1 } }, { origin: 'http://evil.example' });
     assert.deepEqual(messages, [{ total: 42 }]);
     assert.equal(p.errors.length, 1);
     assert.match(String(p.errors[0]![0]), /onMessage listener threw/);
@@ -757,14 +757,14 @@ describe('embed.render', () => {
     await turns();
     assert.deepEqual(p.resolves().at(-1).args, [{ link: 'art_c', editable: true }]);
     assert.equal(frameOf(el), frame, 'the artifact shown stays until the next one is found');
-    p.answer({ result: { id: 'art_c', type: 'slides', title: '', url: `${OUTER}/a/art_c?toolbar=0&ask=0&open_artifacts_embed=1`, open: `${OUTER}/a/art_c` } });
+    p.answer({ result: { id: 'art_c', type: 'slides', title: '', url: `${OUTER}/a/art_c?toolbar=0&ask=0&open_handoff_embed=1`, open: `${OUTER}/a/art_c` } });
     await next;
     assert.notEqual(frameOf(el), frame);
     assert.equal(view.status, 'loading');
     assert.deepEqual(states.at(-1), { status: 'loading' });
     assert.equal(frameOf(el)!.getAttribute('title'), 'Deck', 'no title: the kind');
     // The old frame's window is no longer heard.
-    p.receive({ openArtifacts: 'shell_hello' }, { source: frame.contentWindow, origin: OUTER });
+    p.receive({ openHandoff: 'shell_hello' }, { source: frame.contentWindow, origin: OUTER });
     assert.equal(view.status, 'loading');
 
     view.remove();
@@ -782,7 +782,7 @@ describe('embed.render', () => {
     const el = element(p);
     const view = await rendered(p, el, { server: 'ignored', tool: 'render_artifact', input: { slug: 'art_b', input: { n: 1 } }, theme: 'dark' });
     assert.deepEqual(p.resolves()[0].args, [{ link: 'art_b', editable: true }]);
-    fromFrame(p, el, { openArtifacts: 'shell_hello' });
+    fromFrame(p, el, { openHandoff: 'shell_hello' });
     assert.equal(view.status, 'live');
     assert.deepEqual(toFrame(el, 'embed_input')[0].message.input, { n: 1 });
     assert.deepEqual(toFrame(el, 'host_hello')[0].message.theme, { scheme: 'dark' });
@@ -800,7 +800,7 @@ describe('embed.render', () => {
     const rendering = p.embed.render(el, { server: 'board', tool: 'show_board', input: { of: 'team' }, theme: 'dark' });
     await turns();
     // The page side of `mcp`, as its script registers it.
-    p.win.__openArtifactsMcp(() => ({
+    p.win.__openHandoffMcp(() => ({
       pagehide: () => undefined,
       app: (...args: unknown[]) => {
         const run = { args: plain(args.slice(0, 3)) as unknown[], view: args[3], closed: 0, schemes: 0 };
@@ -938,7 +938,7 @@ describe('embed.render', () => {
       assert.deepEqual([view.status, view.reason], ['blocked', 'timeout']);
       assert.deepEqual(states, [{ status: 'loading' }, { status: 'blocked', reason: 'timeout' }]);
       assert.deepEqual(shape(el), ['style', 'div.notice', 'slot', 'a.link']);
-      p.receive({ openArtifacts: 'shell_hello' }, { source: frame.contentWindow, origin: OUTER });
+      p.receive({ openHandoff: 'shell_hello' }, { source: frame.contentWindow, origin: OUTER });
       assert.equal(view.status, 'blocked', 'a late hello from a frame that is gone is not heard');
 
       // A frame out of view loads lazily: the wait starts when it comes into view.
@@ -949,7 +949,7 @@ describe('embed.render', () => {
       assert.equal(later.status, 'loading');
       q.win.IntersectionObserver.last.callback([{ isIntersecting: true }]);
       t.mock.timers.tick(29_999);
-      fromFrame(q, lazy, { openArtifacts: 'shell_hello' });
+      fromFrame(q, lazy, { openHandoff: 'shell_hello' });
       t.mock.timers.tick(10_000);
       assert.equal(later.status, 'live');
     } finally {
@@ -963,7 +963,7 @@ describe('embed.render', () => {
     const first = await rendered(p, el, { slug: 'art_b' });
     const states: unknown[] = [];
     first.onStatus((state: unknown) => states.push(plain(state)));
-    fromFrame(p, el, { openArtifacts: 'shell_hello' });
+    fromFrame(p, el, { openHandoff: 'shell_hello' });
     const firstFrame = frameOf(el)!;
     const second = await rendered(p, el, { slug: 'art_c' }, { result: { ...DECK, id: 'art_c', title: 'Plan' } });
     assert.deepEqual([first.status, first.reason], ['fallback', 'replaced']);
@@ -989,8 +989,8 @@ describe('embed.render', () => {
     assert.ok(views.slice(0, 12).every((v) => v.status === 'loading'));
     assert.deepEqual([views[12].status, views[12].reason], ['fallback', 'over_cap'], 'out of view, as far as is known');
     assert.equal(p.resolves().length, 12, 'not looked up yet');
-    fromFrame(p, els[0]!, { openArtifacts: 'shell_hello' });
-    fromFrame(p, els[0]!, { openArtifacts: 'embed_size', height: 900 });
+    fromFrame(p, els[0]!, { openHandoff: 'shell_hello' });
+    fromFrame(p, els[0]!, { openHandoff: 'embed_size', height: 900 });
 
     // The first two are in view: the thirteenth starts too, once it is near.
     p.see(true, els[0]!, els[1]!, els[12]!);
@@ -1035,11 +1035,11 @@ describe('embed.render', () => {
     el.addEventListener('load', () => loads++);
     await rendered(first, el, { slug: 'art_b' });
     assert.equal(frameOf(el)!.style.height, '480px');
-    fromFrame(first, el, { openArtifacts: 'embed_size', height: 612 });
+    fromFrame(first, el, { openHandoff: 'embed_size', height: 612 });
     assert.equal(loads, 1, 'the element says it was laid out');
     const tall = element(first);
     await rendered(first, tall, { slug: 'art_c' });
-    fromFrame(first, tall, { openArtifacts: 'embed_size', height: null, fills: true });
+    fromFrame(first, tall, { openHandoff: 'embed_size', height: null, fills: true });
     assert.equal(frameOf(tall)!.style.height, 'max(320px, 80vh)');
 
     const again = page({ storage });
@@ -1049,7 +1049,7 @@ describe('embed.render', () => {
     const filling = element(again);
     await rendered(again, filling, { slug: 'art_c' });
     assert.equal(frameOf(filling)!.style.height, 'max(320px, 80vh)');
-    const broken = page({ storage: new Map([['open-artifacts:embed-sizes', '[1']]) });
+    const broken = page({ storage: new Map([['open-handoff:embed-sizes', '[1']]) });
     const plainEl = element(broken);
     await rendered(broken, plainEl, { slug: 'art_b' });
     assert.equal(frameOf(plainEl)!.style.height, '480px');
@@ -1073,7 +1073,7 @@ describe('embed.render', () => {
     }
     const running = element(p);
     const live = await rendered(p, running, { slug: 'art_b' });
-    fromFrame(p, running, { openArtifacts: 'shell_hello' });
+    fromFrame(p, running, { openHandoff: 'shell_hello' });
     report('http');
     assert.equal(live.status, 'live');
   });
@@ -1110,10 +1110,10 @@ describe('embed.render', () => {
       assert.equal(view.status, 'loading');
       assert.equal(missing.status, 'blocked');
 
-      fromFrame(p, el, { openArtifacts: 'shell_hello' });
+      fromFrame(p, el, { openHandoff: 'shell_hello' });
       const fixed = element(p);
       await rendered(p, fixed, { slug: 'art_b', theme: 'light' });
-      fromFrame(p, fixed, { openArtifacts: 'shell_hello' });
+      fromFrame(p, fixed, { openHandoff: 'shell_hello' });
       p.body.background = 'rgb(10, 10, 10)';
       p.mutate();
       t.mock.timers.tick(399);
@@ -1291,10 +1291,10 @@ describe('embed.render on a site', () => {
     box.visible = true;
 
     // Comment mode: the embed takes no pointer.
-    p.shell({ __open_artifacts_comments: true, op: 'mode', on: true });
+    p.shell({ __open_handoff_comments: true, op: 'mode', on: true });
     p.frames();
     assert.equal(lastPlace(p).inert, true);
-    p.shell({ __open_artifacts_comments: true, op: 'mode', on: false });
+    p.shell({ __open_handoff_comments: true, op: 'mode', on: false });
     p.frames();
     assert.equal(lastPlace(p).inert, false);
     assert.ok(posted(p, '__frame_embed_place').every((m) => m.key === KEY));

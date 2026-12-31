@@ -1,4 +1,4 @@
-import type { ColumnId, NamedView } from '@openartifactsai/sheets-core';
+import type { ColumnId, NamedView } from '@openhandoff/sheets-core';
 import { keepFilterClausesWhereColumns } from './filter-model.ts';
 import type { FilterTerm } from './filter-model.ts';
 import { isSameJsonValue } from '../model/same-json.ts';

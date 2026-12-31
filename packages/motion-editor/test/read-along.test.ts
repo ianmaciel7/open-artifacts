@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { unhushedSpans } from '@openartifactsai/motion-audio';
-import { mergeLaid, parseLaidRecord, setLaidVoice } from '@openartifactsai/motion-core';
+import { unhushedSpans } from '@openhandoff/motion-audio';
+import { mergeLaid, parseLaidRecord, setLaidVoice } from '@openhandoff/motion-core';
 import { READ_ALONG_LEAD, readAlongAt, readAlongLines, readAlongTail, splitSaidWords } from '../src/recording/read-along.ts';
 
 describe('reading along while a voiceover records', () => {
@@ -82,14 +82,14 @@ describe('the agent narration under recorded takes', () => {
 
 describe('silencing what a take no longer plays', () => {
   it('finds the frames of a sample inside the owed spans', async () => {
-    const { silentFrames } = await import('@openartifactsai/motion-export');
+    const { silentFrames } = await import('@openhandoff/motion-export');
     assert.deepEqual(silentFrames(1, 48000, 48000, [[1.5, 1.75]]), [[24000, 36000]]);
     assert.deepEqual(silentFrames(1, 48000, 48000, [[0, 0.5], [3, 4]]), []);
     assert.deepEqual(silentFrames(1, 48000, 48000, [[0, 1.25]]), [[0, 12000]]);
   });
 
   it('swaps the silenced file in and forgets what it owed', async () => {
-    const { swapTakeFile } = await import('@openartifactsai/motion-core');
+    const { swapTakeFile } = await import('@openhandoff/motion-core');
     const record = parseLaidRecord({
       v: 1,
       items: [{ id: 'a1', kind: 'sound', asset: 'voice-aaaaaa.mp4', scene: 's', at: 0, dur: 2 }],

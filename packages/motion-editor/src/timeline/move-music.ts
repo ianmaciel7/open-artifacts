@@ -4,7 +4,7 @@
  * `was`) is timed by where its pictures went: the scene that took its place, or the one after it.
  */
 
-import { SCORE_MODULE, isExtraScoreTakeModule, type FilmModule, type LaidItem } from '@openartifactsai/motion-core';
+import { SCORE_MODULE, isExtraScoreTakeModule, type FilmModule, type LaidItem } from '@openhandoff/motion-core';
 import type { MovedScene } from './move-voice.ts';
 
 const NEAR = 1e-3;

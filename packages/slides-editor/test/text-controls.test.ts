@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, textSubject, type SlideNode } from '@openartifactsai/slides-core';
+import { compileSlide, textSubject, type SlideNode } from '@openhandoff/slides-core';
 import { allMarked, canSitLower, fitChoices, markText, placeDown, readoutName, runDown, shownSize, sideNames } from '../src/lib/text-controls.ts';
 
 const nodesOf = (body: string): SlideNode[] => compileSlide(`<section id="s">${body}</section>`, { faces: new Set(), lints: false }).slide.children;

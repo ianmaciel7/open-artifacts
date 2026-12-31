@@ -1,5 +1,5 @@
 {
-  "name": "@openartifactsai/docs-editor",
+  "name": "@openhandoff/docs-editor",
   "version": "0.43.2",
   "private": true,
   "type": "module",
@@ -9,11 +9,11 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@openartifactsai/docs-core": "0.43.2",
-    "@openartifactsai/editor-kit": "0.43.2",
-    "@openartifactsai/export-kit": "0.43.2",
-    "@openartifactsai/runtime": "0.43.2",
-    "@openartifactsai/ui": "0.43.2",
+    "@openhandoff/docs-core": "0.43.2",
+    "@openhandoff/editor-kit": "0.43.2",
+    "@openhandoff/export-kit": "0.43.2",
+    "@openhandoff/runtime": "0.43.2",
+    "@openhandoff/ui": "0.43.2",
     "gemoji": "8.1.0",
     "highlight.js": "11.11.1",
     "katex": "0.16.27",
@@ -33,7 +33,7 @@
   },
   "license": "Apache-2.0",
   "devDependencies": {
-    "@openartifactsai/type-server": "0.43.2",
+    "@openhandoff/type-server": "0.43.2",
     "@types/katex": "0.16.7"
   }
 }

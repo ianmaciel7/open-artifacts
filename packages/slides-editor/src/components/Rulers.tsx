@@ -9,8 +9,8 @@
  */
 
 import { useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openartifactsai/slides-core';
-import { announce } from '@openartifactsai/editor-kit';
+import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@openhandoff/slides-core';
+import { announce } from '@openhandoff/editor-kit';
 import { uiText } from '../i18n/locale.ts';
 import { addGuide, moveGuide, readGuides, rulerLabel, rulerStep } from '../services/rulers.ts';
 import { stageRoot } from '../services/stage-measure.ts';

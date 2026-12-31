@@ -1,8 +1,8 @@
 /** Lists on a selected item or on the lines being edited. */
 import { Ban } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { chordLabel } from '@openartifactsai/ui/key-chord';
-import { isElementLocked } from '@openartifactsai/whiteboard-core';
+import { chordLabel } from '@openhandoff/ui/key-chord';
+import { isElementLocked } from '@openhandoff/whiteboard-core';
 import type { RichTextItem } from '../elements/mark-across.ts';
 import { LIST_PRESS_EVENT, needsWholeBulletToggle, selectionListChoice, type ListPress } from '../elements/rich-dom.ts';
 import { textListChoice, type ListChoice } from '../elements/rich-text.ts';

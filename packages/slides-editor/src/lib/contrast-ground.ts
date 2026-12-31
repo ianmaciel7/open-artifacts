@@ -3,7 +3,7 @@
 import {
   allRuns, composite, inPaintOrder, isPinned, nodeAt, parseBackground, parseShadows, pinnedRectOf, rotationOf, SLIDE_HEIGHT, SLIDE_WIDTH, toRgba,
   type NodePath, type Rect, type Rgba, type Slide, type SlideNode, type StyleMap,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 
 export interface Ground {
   color: Rgba;

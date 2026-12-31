@@ -1,5 +1,5 @@
 {
-  "name": "@openartifactsai/design-core",
+  "name": "@openhandoff/design-core",
   "version": "0.43.2",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@openartifactsai/dc": "0.43.2"
+    "@openhandoff/dc": "0.43.2"
   },
   "license": "Apache-2.0"
 }

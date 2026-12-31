@@ -1,6 +1,6 @@
 /** Asks before a past version replaces the tab's text. */
-import { ConfirmDialog } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ConfirmDialog } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type ReactNode } from 'react';
 import { useDocs } from '../app/store.ts';
 import { joinSentences } from '../suggest/summary.ts';

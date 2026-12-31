@@ -1,5 +1,5 @@
 /** What others changed in a tab while the page could not be reached, for the list the page shows once it is back. Pure. */
-import { type Block, type DocState, type Inline, blockText, committed, isAtom, walk } from '@openartifactsai/docs-core';
+import { type Block, type DocState, type Inline, blockText, committed, isAtom, walk } from '@openhandoff/docs-core';
 
 /** One change: `was` and `text` the words before and now (either may be empty), `block` where a press goes. */
 export interface Change {

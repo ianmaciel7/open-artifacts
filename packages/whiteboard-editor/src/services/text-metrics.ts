@@ -5,7 +5,7 @@
  * geometry uses for size estimates and spoken labels.
  */
 
-import { installGeometryHooks, resetTextMetrics, setTextMeasurer, textProfileForElement, textWithListPrefixes, type TextFont } from '@openartifactsai/whiteboard-core';
+import { installGeometryHooks, resetTextMetrics, setTextMeasurer, textProfileForElement, textWithListPrefixes, type TextFont } from '@openhandoff/whiteboard-core';
 import { rasterSpanFont } from '../export/text-layout.ts';
 import { boardFont, onBoardFontsLoaded } from '../lib/fonts.ts';
 

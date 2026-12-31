@@ -1,11 +1,11 @@
 /**
  * Sorting, filtering and searching the list: pure functions of the artifacts and what the person picked.
  */
-import { DATE_RANGES, inDateRange, NO_PROJECT, type DateRange, type Sharing } from '@openartifactsai/protocol';
+import { DATE_RANGES, inDateRange, NO_PROJECT, type DateRange, type Sharing } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import type { PageArtifact } from './library/routes.ts';
 
-export { NO_PROJECT, projectChoices, projectName, SHARINGS, type DateRange, type ProjectChoice, type Sharing } from '@openartifactsai/protocol';
+export { NO_PROJECT, projectChoices, projectName, SHARINGS, type DateRange, type ProjectChoice, type Sharing } from '@openhandoff/protocol';
 
 /** What the list is sorted by. */
 export type Sort = 'opened' | 'updated' | 'created' | 'name';

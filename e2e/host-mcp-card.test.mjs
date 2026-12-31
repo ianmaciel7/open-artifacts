@@ -1,4 +1,4 @@
-// End-to-end test of the MCP Apps card a cloud host's `/mcp` serves (`ui://open-artifacts/card.html`,
+// End-to-end test of the MCP Apps card a cloud host's `/mcp` serves (`ui://open-handoff/card.html`,
 // `packages/protocol/src/mcp-card.ts`), in Chrome: the real host on a free port with an imported deck and whiteboard, one MCP
 // connection of the owner, and a chat app's page that frames the card, sandboxed and under the content policy the card's
 // `_meta.ui.csp` asks for, and speaks the host side of MCP Apps.
@@ -25,8 +25,8 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 const T = { timeout: 90000 };
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
 const SAMPLES = { slides: 'slides/ferry', whiteboard: 'whiteboard/elements' };
-const CARD_URI = 'ui://open-artifacts/card.html';
-const PAGE = 'open-artifacts/page';
+const CARD_URI = 'ui://open-handoff/card.html';
+const PAGE = 'open-handoff/page';
 /** In the card's frame, and in the artifact's page inside it. */
 const IN_CARD = "location.pathname === '/card.html'";
 const IN_PAGE = "location.hostname.endsWith('.content.localhost')";
@@ -111,7 +111,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
     assert.equal(tools.find(tool => tool.name === 'ShowArtifact')._meta.ui.resourceUri, CARD_URI);
     ctx.card = (await ctx.mcp.rpc('resources/read', { uri: CARD_URI })).contents[0];
     for (const [type, id] of Object.entries(ctx.ids)) {
-      ctx.shown[type] = await ctx.mcp.rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${id}` } });
+      ctx.shown[type] = await ctx.mcp.rpc('tools/call', { name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${id}` } });
       assert.ok(!ctx.shown[type].isError, JSON.stringify(ctx.shown[type]));
     }
 
@@ -177,7 +177,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
     try {
       assert.ok(await page.waitFor(`${IN_PAGE} && document.body.innerText.includes('The evening ferry')`, 15000), 'the first slide does not show');
       await shots(page, 'site-card-slides.png');
-      const next = (await page.evaluateAll(`${IN_PAGE} ? !!document.querySelector('[data-open-artifacts-inline-view]') : undefined`)).find(v => v !== undefined);
+      const next = (await page.evaluateAll(`${IN_PAGE} ? !!document.querySelector('[data-open-handoff-inline-view]') : undefined`)).find(v => v !== undefined);
       assert.equal(next, true, 'the deck is not at its inline view');
       // A press in the page reaches it (the card's stage is no link here), and the arrow key turns to the next slide.
       await clickInCard(page, 'stage');
@@ -210,7 +210,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
   it('asks for a new address when the one in the result ran out', T, async () => {
     const page = await open('slides', shownStage, 'expired');
     try {
-      assert.deepEqual(await asked(page, 'tools/call'), [{ name: 'ShowArtifact', arguments: { url: `open-artifacts://artifact/${ctx.ids.slides}` } }]);
+      assert.deepEqual(await asked(page, 'tools/call'), [{ name: 'ShowArtifact', arguments: { url: `open-handoff://artifact/${ctx.ids.slides}` } }]);
     } finally {
       await page.close();
     }
@@ -229,7 +229,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
   });
 
   it('a snapshot address for the agent\'s own browser stays out of frames', T, async () => {
-    const snapshot = await ctx.mcp.tool('Artifact', { action: 'call', url: `open-artifacts://artifact/${ctx.ids.slides}`, name: 'snapshot' });
+    const snapshot = await ctx.mcp.tool('Artifact', { action: 'call', url: `open-handoff://artifact/${ctx.ids.slides}`, name: 'snapshot' });
     const framed = async of => {
       const page = await ctx.browser.load(`${ctx.chat}/frame?of=${encodeURIComponent(of)}`, { ignore: [/favicon\.ico/, ...REFUSED], settle: 1500 });
       try {
@@ -245,7 +245,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
   // The address answered 403 for every page (#219).
   it('a page\'s snapshot address opens for the agent\'s own browser, drawn as asked, and writes nothing', T, async () => {
     const artifact = args => ctx.mcp.tool('Artifact', args);
-    const made = await artifact({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Team poll', capabilities: { db: { rules: [{ path: 'votes', write: 'view' }] }, comments: true, user: true, artifact: true, sample: {} } });
+    const made = await artifact({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Team poll', capabilities: { db: { rules: [{ path: 'votes', write: 'view' }] }, comments: true, user: true, artifact: true, sample: {} } });
     const fixture = name => fs.readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'page-site', name), 'utf8');
     const index = fixture('index.html').replace('</style>', '@media (prefers-color-scheme: dark) { body { background: rgb(20, 24, 32); color: rgb(230, 232, 238); } }</style>');
     const wrote = await artifact({ action: 'publish', url: made.url, files: { 'index.html': index, 'logo.svg': fixture('logo.svg') } });
@@ -265,7 +265,7 @@ describe('cloud host: the chat card of a remote MCP connection', { skip: skip() 
         assert.notEqual(await inPage(page, "pageTest.vote('look', 'soup')"), 'ok');
         assert.equal(await inPage(page, "document.querySelector('[data-vote=look]')"), undefined);
         // Nor does it ask a model: refused at once, with nobody's key around it to wait for.
-        assert.equal(await inPage(page, "window.openArtifacts.use('sample').then(sample => sample('hi')).then(() => 'answered', e => e?.code)"), 'capability_disabled');
+        assert.equal(await inPage(page, "window.openHandoff.use('sample').then(sample => sample('hi')).then(() => 'answered', e => e?.code)"), 'capability_disabled');
         await shots(page, `site-page-snapshot-${scheme}.png`);
       } finally {
         await page.close();

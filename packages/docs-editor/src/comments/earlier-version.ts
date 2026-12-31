@@ -2,7 +2,7 @@
  * The words of a comment that waited for the connection, found again in the doc as it is once the comment can go out:
  * where they were, or what someone wrote in their place meanwhile. Then the comment says it is about what was there.
  */
-import { type Block, type DocState, isAtom, isText, walk } from '@openartifactsai/docs-core';
+import { type Block, type DocState, isAtom, isText, walk } from '@openhandoff/docs-core';
 import { isEmoji } from './threads.ts';
 
 /** Words a comment is on, with what stood beside them in their line. */

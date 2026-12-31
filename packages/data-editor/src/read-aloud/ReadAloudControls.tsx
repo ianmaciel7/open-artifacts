@@ -10,9 +10,9 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import type { DashboardFile } from '@openartifactsai/data-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, IconButton, Menu, MenuCheckboxItem, Tooltip, toast } from '@openartifactsai/ui';
+import type { DashboardFile } from '@openhandoff/data-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, IconButton, Menu, MenuCheckboxItem, Tooltip, toast } from '@openhandoff/ui';
 import { ChevronLeft, ChevronRight, Pause, Play, Volume2, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type ReactElement, type Ref } from 'react';
 import { getScrollContainer } from '../edit/pieces.ts';

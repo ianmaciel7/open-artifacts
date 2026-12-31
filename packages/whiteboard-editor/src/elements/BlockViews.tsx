@@ -40,7 +40,7 @@ import {
   type NoteElement,
   type ShapeElement,
   type TextElement,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { paperTextColor, textAlignOf, textInkColor } from '../export/look.ts';
 import { maybeSession } from '../services/session.ts';
 import { useBoard } from '../state/board.ts';

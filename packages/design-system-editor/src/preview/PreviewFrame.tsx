@@ -17,8 +17,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { compileTokensCss, parseCardMarker, type Library } from '@openartifactsai/design-system-core';
-import { Button, cn } from '@openartifactsai/ui';
+import { compileTokensCss, parseCardMarker, type Library } from '@openhandoff/design-system-core';
+import { Button, cn } from '@openhandoff/ui';
 import { useModel, type SystemModel } from '../model/model.ts';
 import { projectUrl } from '../colors/color.ts';
 import { askToFixPreview } from '../agent/agent.ts';
@@ -52,7 +52,7 @@ const attr = (text: string): string => text.replace(/&/g, '&amp;').replace(/"/g,
  */
 export function previewDocument(address: string, preview: string, head: string, id: string, { bare = false, first = '' } = {}): string {
   const base = `<base href="${attr(address)}">`;
-  const report = `<script>(function(){var id=${JSON.stringify(id)};function send(m){try{parent.postMessage({openArtifactsPreviewError:String(m).slice(0,600),id:id},'*')}catch(e){}}addEventListener('error',function(e){send(e.message||'Error')});addEventListener('unhandledrejection',function(e){send(e.reason&&e.reason.message||e.reason)});})();</script>`;
+  const report = `<script>(function(){var id=${JSON.stringify(id)};function send(m){try{parent.postMessage({openHandoffPreviewError:String(m).slice(0,600),id:id},'*')}catch(e){}}addEventListener('error',function(e){send(e.message||'Error')});addEventListener('unhandledrejection',function(e){send(e.reason&&e.reason.message||e.reason)});})();</script>`;
   // Browsers leave backgrounds off paper unless the page asks to keep its colors.
   const reset = bare
     ? ''
@@ -187,10 +187,10 @@ export function PreviewFrame({ component, designWidth, height, className, eager 
   const onLink = page?.onLink;
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
-      const data = event.data as { openArtifactsPreviewError?: string; openArtifactsPageLink?: PageLinkMessage; id?: string } | null;
+      const data = event.data as { openHandoffPreviewError?: string; openHandoffPageLink?: PageLinkMessage; id?: string } | null;
       if (event.source !== frame.current?.contentWindow || !data || data.id !== id) return;
-      if (data.openArtifactsPageLink) onLink?.(data.openArtifactsPageLink);
-      else if (typeof data.openArtifactsPreviewError === 'string') setError(data.openArtifactsPreviewError);
+      if (data.openHandoffPageLink) onLink?.(data.openHandoffPageLink);
+      else if (typeof data.openHandoffPreviewError === 'string') setError(data.openHandoffPreviewError);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -264,13 +264,13 @@ export function LivePropsFrame({ component, props, height = 160, className }: { 
   const srcDoc = useMemo(() => previewDocument(projectUrl(`components/${component}/`), `<div id="root" style="padding:16px"></div>${liveScript(namespace, component, latest.current, id)}`, head, id), [component, namespace, head, id]);
   useEffect(() => {
     setError(null);
-    frame.current?.contentWindow?.postMessage({ id, openArtifactsProps: props }, '*');
+    frame.current?.contentWindow?.postMessage({ id, openHandoffProps: props }, '*');
   }, [props, id]);
   useEffect(() => {
     const onMessage = (event: MessageEvent): void => {
-      const data = event.data as { openArtifactsPreviewError?: string; id?: string } | null;
-      if (event.source !== frame.current?.contentWindow || !data || data.id !== id || typeof data.openArtifactsPreviewError !== 'string') return;
-      setError(data.openArtifactsPreviewError);
+      const data = event.data as { openHandoffPreviewError?: string; id?: string } | null;
+      if (event.source !== frame.current?.contentWindow || !data || data.id !== id || typeof data.openHandoffPreviewError !== 'string') return;
+      setError(data.openHandoffPreviewError);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

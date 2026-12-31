@@ -1,6 +1,6 @@
 /** Tells what kind of letters a font has by drawing a few. */
 
-import { formatFamilies } from '@openartifactsai/slides-core';
+import { formatFamilies } from '@openhandoff/slides-core';
 import type { Generic } from './fonts.ts';
 
 /** What some drawn letters measure: widths of narrow and wide ones, and the ink across an H at its foot and further up. */

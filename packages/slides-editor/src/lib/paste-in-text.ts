@@ -1,4 +1,4 @@
-import { isSafeHref, type Run, type TextBlock } from '@openartifactsai/slides-core';
+import { isSafeHref, type Run, type TextBlock } from '@openhandoff/slides-core';
 import { keepSpaces, type CopiedWords } from './copy-words.ts';
 import { outermostLink } from './editor-link.ts';
 import { blocksOfLines, lineText, runsOfLines, type PasteLine } from './paste-lines.ts';
@@ -48,7 +48,7 @@ function spotAt(el: HTMLElement, node: Node): PasteSpot {
   if (list?.tagName === 'UL' || list?.tagName === 'OL') {
     return { kind: 'item', tag: list.tagName === 'OL' ? 'ol' : 'ul', level: item ? itemLevel(item) : 0, empty: !item?.textContent };
   }
-  return { kind: el.classList.contains('open-artifacts-textbox') ? 'block' : 'words' };
+  return { kind: el.classList.contains('open-handoff-textbox') ? 'block' : 'words' };
 }
 
 /** A caret at the end of a link stands after it: what goes in there is not part of the link. */

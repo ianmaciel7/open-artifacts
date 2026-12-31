@@ -3,7 +3,7 @@
  * cloud host, or a computer without Chrome), and for Copy HTML. The page they are drawn in is the one the export's
  * Chrome uses (code/draw-page.ts), in a frame out of sight.
  */
-import { type DrawnCode, type DrawnPage, leftToDraw, pageToDraw, placeDrawings } from '@openartifactsai/docs-core';
+import { type DrawnCode, type DrawnPage, leftToDraw, pageToDraw, placeDrawings } from '@openhandoff/docs-core';
 import type { ExportDrawing } from '../code/draw-page.ts';
 
 const DRAW_TIMEOUT_MS = 60_000;

@@ -11,7 +11,7 @@
  *
  * Pure, as `merge.ts` is.
  */
-import { docFileMemory, docFileMemoryBefore, docFileMemoryRefused, type StoreSplitRequest, type StoreSplitResult } from '@openartifactsai/protocol';
+import { docFileMemory, docFileMemoryBefore, docFileMemoryRefused, type StoreSplitRequest, type StoreSplitResult } from '@openhandoff/protocol';
 import { bytesOf, jsonOf } from '../store-merge.ts';
 import { DELETED_DIR, DOC_DIR, type Manifest, MANIFEST_FILE, TABS_DIR } from './store.ts';
 

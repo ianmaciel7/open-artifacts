@@ -40,7 +40,7 @@ any change to a drawing stay drawn.
 - **No `image`, but another image tool of yours,** or one the person names: make it with that, then upload the file
   (SKILL.md) and place it the same way.
 - **Neither:** draw it, as this page says. Say in one line that an image source can be set up in Settings → Models
-  on the Open Artifacts home page.
+  on the Open Handoff home page.
 
 A refusal is `{error: {code, message, fix?}}`: say why in a few plain words, with its `fix`, and go on without that
 picture (`session_expired` and `rate_limited` are the person's to fix in Settings → Models). A slow call answers
@@ -73,7 +73,7 @@ Group the artwork with `g`. Combine `circle`, `ellipse` and `rect` with `line`, 
 `path` and short runs of `text`. Both `<desc>` and `<title>` take plain text. Give each attribute once, and keep to geometry, `fill`, `stroke`, `stroke-width`,
 `fill-opacity`, `stroke-linecap`, `stroke-linejoin` and `stroke-dasharray`. A named figure group also takes `data-person`.
 Any of these keeps the whole picture from
-showing: the page puts a grey box or an empty frame in its place without saying why, and `open-artifacts check` names
+showing: the page puts a grey box or an empty frame in its place without saying why, and `open-handoff check` names
 the problem.
 
 - a `<tspan>`, `<image>`, `<use>`,
@@ -179,7 +179,7 @@ picture and leave the pin to the person using the Style menu.
 
 A drawing is an `image` element with `"by": "agent"`, a `style` (`watercolor`, `comic`, `draft`, `paper`,
 `blueprint`, `marker` or `plain`) and a `src` of `data:image/svg+xml,` followed by the SVG, with a `w` and `h` in its
-viewBox's ratio, and its `alt`. The page paints the SVG in that style; `open-artifacts check` reports any other
+viewBox's ratio, and its `alt`. The page paints the SVG in that style; `open-handoff check` reports any other
 `style` word as an error, and the page draws such a drawing plain. Give every `image` you add, uploads included, an `alt`:
 a brief, plain sentence a screen reader can say, written in the person's language.
 
@@ -188,7 +188,7 @@ The SVG sits in a JSON string, so write it on one line, with single quotes round
 as `&amp;`. Line breaks and tabs are dropped before the SVG is read, so a break never stands in for a space. Nothing
 may stand between the comma and `<svg`, or after `</svg>`. A picture that breaks one of these, or the limits in
 `reference/drawing.md`, doesn't show (a grey box or an empty frame takes its place), and the page does not tell you;
-`open-artifacts check` does, sizes included. With `write-db`, `"src": {"$file": "drawing.txt"}` takes the whole URI
+`open-handoff check` does, sizes included. With `write-db`, `"src": {"$file": "drawing.txt"}` takes the whole URI
 from a file.
 
 An arrow attached to a drawing follows it, while one that ends at a point stays where it is. People move, resize and

@@ -1,7 +1,7 @@
 /** What a code block's bar and menu do to it: set its language, copy its source, save its picture, take it out. */
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { type Node as PMNode } from 'prosemirror-model';
 import { Selection, TextSelection } from 'prosemirror-state';
 import { closeHistory } from 'prosemirror-history';

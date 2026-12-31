@@ -1,14 +1,14 @@
 /**
  * The page side of the Shell's capability broker.
  *
- * Inside the Open Artifacts Shell, `window.openartifacts` does not call its
+ * Inside the Open Handoff Shell, `window.openhandoff` does not call its
  * backend itself: every call goes to the Shell by `postMessage`, the Shell
  * runs it and answers, and it lets
  * the Shell see and mediate what a page does: an agent turn needs a click,
  * one event connection serves the page, and a page whose broker was
  * rewired learns which calls may not have run.
  *
- * The messages are `cap_*` in `@openartifactsai/protocol`'s `shell.ts`:
+ * The messages are `cap_*` in `@openhandoff/protocol`'s `shell.ts`:
  *
  *   page → Shell  cap_want {cap, protocol, base}         once per capability
  *   Shell → page  cap_grant {cap, ok, gen, config?}
@@ -20,18 +20,7 @@
  * page on its fallback provider, the local type server.
  */
 
-import {
-  CAP_NAME,
-  CAP_PROTOCOL,
-  REWIRED_MESSAGE,
-  adoptLegacyEnvelope,
-  withLegacyEnvelope,
-  type CapError,
-  type CapToPage,
-  type CapToShell,
-  type PageToShell,
-  type SamplePermissionState,
-} from '@openartifactsai/protocol';
+import { CAP_NAME, CAP_PROTOCOL, REWIRED_MESSAGE, type CapError, type CapToPage, type CapToShell, type PageToShell, type SamplePermissionState } from '@openhandoff/protocol';
 import {
   ARTIFACT_PICTURE_TIMEOUT_MS,
   ArtifactError,
@@ -64,8 +53,8 @@ import type { CapabilityProvider } from './client.ts';
 import { createLocalProvider } from './local-provider.ts';
 import { MEDIA_TRANSPORT_METHODS, createMediaCapability, type MediaEndEvent, type MediaTransport } from './media.ts';
 import { SAMPLE_TRANSPORT_METHODS, createSampleFunction, type SampleEndEvent, type SampleGrantState, type SampleTransport } from './sample.ts';
-import { PendingCalls } from '@openartifactsai/protocol/pending';
-import { SAMPLE_ACKED_WAIT_MS } from '@openartifactsai/protocol/sample';
+import { PendingCalls } from '@openhandoff/protocol/pending';
+import { SAMPLE_ACKED_WAIT_MS } from '@openhandoff/protocol/sample';
 import { shellOrigin } from './shell.ts';
 
 /**
@@ -185,14 +174,14 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
   let gen = 0;
   let roomOnline: boolean | undefined;
   const pending = new PendingCalls<string, unknown, CallMeta>();
-  const grants = new Map<string, Array<(grant: Extract<CapToPage, { openArtifacts: 'cap_grant' }> | null) => void>>();
+  const grants = new Map<string, Array<(grant: Extract<CapToPage, { openHandoff: 'cap_grant' }> | null) => void>>();
   const listeners = new Map<string, Set<(data: unknown) => void>>();
 
   const post = (message: CapToShell, gesture = false): void => {
     // `includeUserActivation` lets the Shell see a click behind the call
     // (Chromium); other browsers ignore the option.
-    // Both envelope keys: a Shell from before the rename reads `openArtifact`.
-    target.postMessage(withLegacyEnvelope(message), gesture ? ({ targetOrigin: origin, includeUserActivation: true } as WindowPostMessageOptions) : { targetOrigin: origin });
+    // Both envelope keys: a Shell from before the rename reads `openHandoff`.
+    target.postMessage(message, gesture ? ({ targetOrigin: origin, includeUserActivation: true } as WindowPostMessageOptions) : { targetOrigin: origin });
   };
 
   /** Ends a call that will get no answer. */
@@ -217,21 +206,21 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
         resolve(state === 'granted' || state === 'denied' ? state : state === 'prompt' ? 'none' : null);
       };
       permissionAsks.set(id, done);
-      const message: PageToShell = { openArtifacts: 'sample_permission', id, op: 'request' };
-      target.postMessage(withLegacyEnvelope(message), { targetOrigin: origin, includeUserActivation: true } as WindowPostMessageOptions);
+      const message: PageToShell = { openHandoff: 'sample_permission', id, op: 'request' };
+      target.postMessage(message, { targetOrigin: origin, includeUserActivation: true } as WindowPostMessageOptions);
     });
 
   const onMessage = (event: MessageEvent): void => {
     if (event.source !== target || event.origin !== origin) return;
-    const data = adoptLegacyEnvelope(event.data) as CapToPage | null;
-    const answer = data as { openArtifacts?: unknown; id?: unknown; state?: unknown } | null;
-    if (answer?.openArtifacts === 'sample_permission_r' && typeof answer.id === 'string') {
+    const data = event.data as CapToPage | null;
+    const answer = data as { openHandoff?: unknown; id?: unknown; state?: unknown } | null;
+    if (answer?.openHandoff === 'sample_permission_r' && typeof answer.id === 'string') {
       const state = answer.state;
       permissionAsks.get(answer.id)?.(state === 'granted' || state === 'prompt' || state === 'denied' ? state : null);
       return;
     }
-    if (!data || typeof data !== 'object' || typeof data.openArtifacts !== 'string' || !data.openArtifacts.startsWith('cap_')) return;
-    switch (data.openArtifacts) {
+    if (!data || typeof data !== 'object' || typeof data.openHandoff !== 'string' || !data.openHandoff.startsWith('cap_')) return;
+    switch (data.openHandoff) {
       case 'cap_grant': {
         brokered = true;
         if (typeof data.gen === 'number' && Number.isInteger(data.gen) && data.gen >= 0) gen = data.gen;
@@ -283,7 +272,7 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
   };
   window.addEventListener('message', onMessage);
 
-  const want = (cap: CapabilityName): Promise<Extract<CapToPage, { openArtifacts: 'cap_grant' }> | null> =>
+  const want = (cap: CapabilityName): Promise<Extract<CapToPage, { openHandoff: 'cap_grant' }> | null> =>
     new Promise((resolve) => {
       let slices = WANT_SLICES;
       const elapsed = (): void => {
@@ -301,14 +290,14 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
         resolve(null);
       };
       let timer = setTimeout(elapsed, wantTimeoutMs / WANT_SLICES);
-      const done = (grant: Extract<CapToPage, { openArtifacts: 'cap_grant' }> | null): void => {
+      const done = (grant: Extract<CapToPage, { openHandoff: 'cap_grant' }> | null): void => {
         clearTimeout(timer);
         resolve(grant);
       };
       const list = grants.get(cap) ?? [];
       list.push(done);
       grants.set(cap, list);
-      post({ openArtifacts: 'cap_want', cap, protocol: CAP_PROTOCOL, base });
+      post({ openHandoff: 'cap_want', cap, protocol: CAP_PROTOCOL, base });
     });
 
   const call = (cap: CapabilityName, method: string, args: unknown[], gesture = false, timeoutMs?: number, signal?: AbortSignal): Promise<unknown> => {
@@ -325,7 +314,7 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
     // A call aborted already is not sent.
     if (!pending.has(id)) return answer;
     try {
-      post({ openArtifacts: 'cap', id, cap, method, args, gen }, gesture);
+      post({ openHandoff: 'cap', id, cap, method, args, gen }, gesture);
     } catch (error) {
       // Arguments the structured clone refuses: the call fails with that error.
       pending.reject(id, error);

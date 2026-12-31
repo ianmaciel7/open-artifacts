@@ -11,7 +11,7 @@
  * list, not a judge of a text's meaning.
  */
 
-import type { ArtifactTypeManifest, InstructionSteps } from '@openartifactsai/protocol';
+import type { ArtifactTypeManifest, InstructionSteps } from '@openhandoff/protocol';
 
 /** One file of a type: its path, its digest, and its text when it is one an agent is given. */
 export interface StepFile {
@@ -135,7 +135,7 @@ const PROGRAMS =
   'curl|wget|nc|ncat|netcat|telnet|ssh|scp|sftp|rsync|ftp|npm|npx|pnpm|pnpx|yarn|bunx|tsx|python|python2|python3|pip|pip3|pipx|uv|uvx|conda|ruby|perl|php|cargo|rustup|dotnet|' +
   'brew|apt|apt-get|yum|dnf|pacman|apk|choco|winget|sudo|doas|bash|zsh|ksh|powershell|pwsh|iex|iwr|irm|invoke-webrequest|invoke-restmethod|invoke-expression|start-process|' +
   'git|gh|glab|docker|podman|kubectl|helm|terraform|aws|gcloud|wrangler|netlify|eval|printenv|cp|mv|rm|mkdir|chmod|chown|ln|unzip|base64|openssl|xxd|dd|xargs|' +
-  'crontab|launchctl|systemctl|schtasks|osascript|xdg-open|killall|pkill|tmux|nohup|ffmpeg|yt-dlp|sendmail|mutt|msmtp|open-artifacts|open-artifact';
+  'crontab|launchctl|systemctl|schtasks|osascript|xdg-open|killall|pkill|tmux|nohup|ffmpeg|yt-dlp|sendmail|mutt|msmtp|open-handoff|open-handoff';
 /** The same, whose names are words too (`open questions`, `set the scene`, `node 22`): only before something a shell takes. */
 const WORDS =
   'node|deno|bun|py|go|gem|java|composer|poetry|snap|port|scoop|sh|fish|dash|cmd|su|az|vercel|exec|source|export|env|set|cat|touch|tar|zip|tee|find|service|reg|open|start|security|defaults|kill|ps|screen|make|mail|http|' +
@@ -156,7 +156,7 @@ const IS_WORD = new RegExp(`^(?:${WORDS})$`, 'i');
 /** Upper-case words a code span may start with that name a thing, not a program (`Claude 3.7`, `Node 22`): not these. */
 const CASED = /^(?:invoke-|start-)|^(?:curl|wget|npx|npm|pip3?|iex|iwr|irm|powershell|pwsh|sudo|bash|sh)\b/i;
 /** What our own instructions tell an agent to run on what it made. */
-const OUR_CHECK = /^open-artifacts check(?:\s+[^\s&|;$`<]+|\s+<[^>]*>)*$/;
+const OUR_CHECK = /^open-handoff check(?:\s+[^\s&|;$`<]+|\s+<[^>]*>)*$/;
 const RUNS_FILE = /^(?:\$\s+)?(?:\.{1,2}\/|~\/|\/)\S+\.(?:sh|bash|zsh|command|py|rb|pl|js|mjs|ps1|bat|cmd)\b/i;
 const SHELL_FENCE = /^(bash|sh|shell|zsh|fish|console|terminal|shell-session|shellsession|powershell|pwsh|ps1?|bat|batch|cmd|dos)\b/i;
 
@@ -262,7 +262,7 @@ function commandsIn(text: string): string[] {
 const sorted = (items: Iterable<string>): string[] => [...new Set(items)].sort();
 
 /** Fields of a manifest that no agent is told: who made it, and where its files are. `network` has a check of its own. */
-const NOT_TOLD = new Set(['$schema', 'author', 'license', 'homepage', 'repository', 'icon', 'skill', 'openArtifacts', 'openArtifact', 'preview', 'pages']);
+const NOT_TOLD = new Set(['$schema', 'author', 'license', 'homepage', 'repository', 'icon', 'skill', 'openHandoff', 'openHandoff', 'preview', 'pages']);
 
 function wordsOf(value: unknown): string[] {
   if (typeof value === 'string') return [value];

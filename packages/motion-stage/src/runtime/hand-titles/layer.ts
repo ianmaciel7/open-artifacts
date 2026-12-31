@@ -4,7 +4,7 @@
  * on show and the second of it, so a frame pulled for an export shows the same as the stage.
  */
 
-import { fitTitleTimes, handTitleShows, parseHandTitles, titlesOnScene, type HandTitle } from '@openartifactsai/motion-core';
+import { fitTitleTimes, handTitleShows, parseHandTitles, titlesOnScene, type HandTitle } from '@openhandoff/motion-core';
 import { fittedSize, rgbText, titleBox, titleEdge, titlePlate } from './place.ts';
 
 export const TITLE_LAYER_ATTRIBUTE = 'data-film-title';

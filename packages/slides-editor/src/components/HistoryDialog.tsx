@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { deckReading, LIMITS, readDeckSlide, slideDimensions, slidePath, type Slide } from '@openartifactsai/slides-core';
-import { Dialog, HistoryPanel } from '@openartifactsai/ui';
+import { deckReading, LIMITS, readDeckSlide, slideDimensions, slidePath, type Slide } from '@openhandoff/slides-core';
+import { Dialog, HistoryPanel } from '@openhandoff/ui';
 import { SlideView, useElementSize } from '../render/SlideView.tsx';
 import { slideHistory } from '../services/history.ts';
 import { resolveSrc, session } from '../services/session.ts';

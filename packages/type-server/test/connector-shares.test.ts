@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { roleMay } from '@openartifactsai/runtime/roles';
-import { API } from '@openartifactsai/runtime/http-api';
+import { roleMay } from '@openhandoff/runtime/roles';
+import { API } from '@openhandoff/runtime/http-api';
 import { ConnectorShares, SHARED_RESULT_FLOOR_MS, SHARED_RESULT_MAX_BYTES, SHARED_RESULTS_KEPT, sharedCallKey } from '../src/connector-shares.ts';
 import { ConnectorsHost, createTypeServer, type TypeServer } from '../src/index.ts';
 
@@ -35,7 +35,7 @@ describe('ConnectorShares', () => {
     });
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-connector-shares-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-connector-shares-'));
   });
   after(async () => {
     await rm(dir, { recursive: true, force: true });
@@ -206,7 +206,7 @@ describe('the shared connector routes', () => {
   const echo = { connector: 'fake', tool: 'echo', call: true as const, args: { region: '{{region}}' } };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-shared-routes-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-shared-routes-'));
     const assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'data'), { recursive: true });
     await writeFile(join(assets, 'editors', 'data', 'index.html'), '<!doctype html><title>Data</title>');
@@ -217,7 +217,7 @@ describe('the shared connector routes', () => {
     await server.listen();
     const opened = await server.open({ root: join(dir, 'Sales'), type: 'data', title: 'Sales' });
     page = opened.url;
-    const res = await fetch(new URL('/__open-artifacts/share', page), {
+    const res = await fetch(new URL('/__open-handoff/share', page), {
       method: 'POST',
       headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
       body: JSON.stringify({ id: opened.id, lan: true }),

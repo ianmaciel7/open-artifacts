@@ -2,7 +2,7 @@
  * Comments the server turned down (not the connection: those wait in the outbox). The person is told why and what to
  * do, and gets the words back: Copy draft puts them on the clipboard, or shows them to select by hand.
  */
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import { create } from 'zustand';
 
 /** Why the server said no, as far as the person can act on it. */

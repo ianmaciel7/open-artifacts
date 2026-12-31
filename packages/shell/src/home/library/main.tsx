@@ -4,7 +4,6 @@
  * runtime's update offer (the home page's, RuntimeUpdate.tsx), and the settings view on the daemon's settings routes,
  * kept in step with the address.
  */
-import '../../lib/legacy-storage.ts';
 import {
   ArtifactsPage,
   createPageStore,
@@ -16,8 +15,8 @@ import {
   UPDATE_CSS,
   type PageEnv,
   type Translate,
-} from '@openartifactsai/library-page';
-import { withLegacyEnvelope, type HomeToHost } from '@openartifactsai/protocol';
+} from '@openhandoff/library-page';
+import { type HomeToHost } from '@openhandoff/protocol';
 import { StrictMode, useMemo, useRef, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { offerUndo } from '../../lib/trash-notice.ts';
@@ -101,8 +100,8 @@ const store = createPageStore({
   t,
   host: libraryHost({
     app: () => app,
-    // Both envelope keys: an app on an older harness-kit reads `openArtifact`.
-    toApp: (message: HomeToHost, origin: string) => window.parent.postMessage(withLegacyEnvelope(message), origin),
+    // Both envelope keys: an app on an older harness-kit reads `openHandoff`.
+    toApp: (message: HomeToHost, origin: string) => window.parent.postMessage(message, origin),
     navigate: (url) => location.assign(url),
     opening: (id, from) => {
       if (window.parent === window) noteOpening(window, id, from);
@@ -154,11 +153,11 @@ window.addEventListener('message', (event) => {
       return;
     }
     setApp(next);
-    window.parent.postMessage(withLegacyEnvelope({ openArtifacts: 'home_ready' } satisfies HomeToHost), event.origin);
+    window.parent.postMessage({ openHandoff: 'home_ready' } satisfies HomeToHost, event.origin);
     followHomeLanguage(next.language);
   });
 });
-if (framed) window.parent.postMessage(withLegacyEnvelope({ openArtifacts: 'home_hello' } satisfies HomeToHost), '*');
+if (framed) window.parent.postMessage({ openHandoff: 'home_hello' } satisfies HomeToHost, '*');
 
 const dark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 function subscribeTheme(listener: () => void): () => void {
@@ -197,7 +196,7 @@ syncSettingsHash(store, browserAddress(window));
 syncFolderHash(store, browserAddress(window));
 if (window === window.top) offerUndo(null, t, store.getState().showToast);
 
-injectStyles('open-artifacts-library/page.css', TOKEN_CSS + PAGE_CSS + UPDATE_CSS);
+injectStyles('open-handoff-library/page.css', TOKEN_CSS + PAGE_CSS + UPDATE_CSS);
 void loadRuntimeStatus({ forceCheck: true });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { attributeValue, parseHtml, walkElements, type HtmlElement } from '@openartifactsai/dc/html';
+import { attributeValue, parseHtml, walkElements, type HtmlElement } from '@openhandoff/dc/html';
 
 import {
   compileSlide,

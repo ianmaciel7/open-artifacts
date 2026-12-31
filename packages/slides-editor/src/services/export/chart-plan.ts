@@ -26,7 +26,7 @@ import {
   type ChartLook,
   type ChartSpec,
   type TextWidth,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import type { WrittenFont } from './font-cuts.ts';
 
 /** How the slide shows a chart. */

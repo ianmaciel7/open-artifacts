@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { ownStorePath, serverWrittenPath, type ReplicaConflict } from '@openartifactsai/protocol';
+import { ownStorePath, serverWrittenPath, type ReplicaConflict } from '@openhandoff/protocol';
 import { TypeRegistry } from '../src/types.ts';
 import { FakeHost } from './fake-host.ts';
 import { Computer, type ComputerOptions } from './replica-rig.ts';

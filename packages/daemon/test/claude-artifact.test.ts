@@ -5,8 +5,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer, request, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { LIBRARY_ROUTES, type DaemonState, type ToolCallResult } from '@openartifactsai/protocol';
-import { readZip } from '@openartifactsai/server-sdk/zip';
+import { LIBRARY_ROUTES, type DaemonState, type ToolCallResult } from '@openhandoff/protocol';
+import { readZip } from '@openhandoff/server-sdk/zip';
 import { CLAUDE_PAGE_CAPABILITIES_NOTE, claudeKindOf, fetchClaudeCopy, parseClaudeArtifactLink, skillNameOf, withoutClaudeRuntime } from '../src/claude-artifact.ts';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
@@ -26,7 +26,7 @@ import { files as paths } from '../src/paths.ts';
  * right type of it.
  */
 
-const workspace = tempDir('open-artifacts-claude-ws-');
+const workspace = tempDir('open-handoff-claude-ws-');
 
 let daemon: Daemon;
 let state: DaemonState;
@@ -349,7 +349,7 @@ function post(name: string, body: unknown): Promise<{ status: number; body: Reco
       {
         host: '127.0.0.1',
         port: daemon.port,
-        path: `/api/open-artifacts.${name}`,
+        path: `/api/open-handoff.${name}`,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Host: `127.0.0.1:${daemon.port}`, Authorization: `Bearer ${state.token}` },
       },
@@ -378,7 +378,7 @@ const listAll = (dir: string): string[] =>
 before(async () => {
   writeFileSync(paths.settings(), JSON.stringify({ homeWorkspace: workspace }));
   await claudeSite();
-  const shellDir = tempDir('open-artifacts-shell-');
+  const shellDir = tempDir('open-handoff-shell-');
   daemon = await startDaemon({ port: 0, quiet: true, shellDir, homeDir: join(shellDir, 'no-home') });
   state = (await readDaemon())!;
 });
@@ -424,7 +424,7 @@ describe('a claude.ai link', () => {
   });
 
   test('a copy link of a share and a claude.ai link are both import links; anything else is refused with a fix', () => {
-    assert.equal(importLinkOf('https://openartifacts.net/a/abcdefghij0123456789/copy'), 'share');
+    assert.equal(importLinkOf('https://artifacts.example.com/a/abcdefghij0123456789/copy'), 'share');
     assert.equal(importLinkOf('https://claude.ai/artifact/Dzm1D2F2hB1Eg4wwGtfua2'), 'claude');
     assert.throws(() => importLinkOf('https://example.com/x'), (error: any) => error.code === 'invalid_argument' && /claude\.ai/.test(error.fix));
   });
@@ -481,7 +481,7 @@ describe('a copy of a Claude design canvas', () => {
     other.files['SKILL.md'] = Buffer.from('---\nname: kanban\n---\n# Kanban\n');
     await assert.rejects(fetchClaudeCopy(await serve(other)), (error: any) =>
       error.code === 'unsupported' &&
-      /is an artifact of a type Open Artifacts does not copy: Open Artifacts copies Claude's design canvases, slide decks, design systems and pages only\./.test(error.message) &&
+      /is an artifact of a type Open Handoff does not copy: Open Handoff copies Claude's design canvases, slide decks, design systems and pages only\./.test(error.message) &&
       /design canvas, slide deck, design system or page/.test(error.fix),
     );
     const nothing = { id: 'noPageInIt001', version: '1-1', files: { 'notes.txt': Buffer.from('hi') } };
@@ -495,9 +495,9 @@ describe('a copy of a Claude design canvas', () => {
     );
     // Another type's viewer, or a SKILL.md that cannot be read: refused all the same, saying less.
     const other = viewer('---\nname: kanban\n---\n');
-    await assert.rejects(fetchClaudeCopy(await serve(other)), (error: any) => error.code === 'unsupported' && /a type Open Artifacts does not copy/.test(error.message) && !/Claude doc/.test(error.message));
+    await assert.rejects(fetchClaudeCopy(await serve(other)), (error: any) => error.code === 'unsupported' && /a type Open Handoff does not copy/.test(error.message) && !/Claude doc/.test(error.message));
     const unread = { ...viewer('---\nname: pages\n---\n'), redirectFile: 'SKILL.md' };
-    await assert.rejects(fetchClaudeCopy(await serve(unread)), (error: any) => error.code === 'unsupported' && /a type Open Artifacts does not copy/.test(error.message));
+    await assert.rejects(fetchClaudeCopy(await serve(unread)), (error: any) => error.code === 'unsupported' && /a type Open Handoff does not copy/.test(error.message));
   });
 
   test('a spreadsheet, a whiteboard and a dashboard are unsupported, each saying what it is and how to bring it over', async () => {
@@ -763,7 +763,7 @@ describe('a copy of a Claude page', () => {
       'help/about.htm': Buffer.from('<html><head><title>About</title></head><body><p>About</p></body></html>'),
       // A file written without a <head>: claude.ai puts its runtime at its very start.
       'help/fragment.html': Buffer.from('<title>Fragment</title>\n<style>body{margin:0}</style>\n<p>Fragment</p>\n'),
-      'app.js': Buffer.from('const store = await openArtifacts.use("db");\n'),
+      'app.js': Buffer.from('const store = await openHandoff.use("db");\n'),
       'images/logo.svg': SVG,
     };
     for (const detailed of [true, false]) {
@@ -779,7 +779,7 @@ describe('a copy of a Claude page', () => {
       // Each HTML file is the one the listing gives, byte for byte: the runtime it was served with is left out.
       for (const [path, bytes] of Object.entries(files)) assert.deepEqual(got.files.get(path), bytes, `${path} (${detailed ? 'sizes and sha256' : 'paths'} listed)`);
       assert.equal(copy.bytes, Object.values(files).reduce((sum, bytes) => sum + bytes.byteLength, 0));
-      assert.deepEqual(copy.notes, [CLAUDE_PAGE_CAPABILITIES_NOTE], 'its script asks openArtifacts for a capability');
+      assert.deepEqual(copy.notes, [CLAUDE_PAGE_CAPABILITIES_NOTE], 'its script asks openHandoff for a capability');
     }
     // An HTML file that, without the runtime, is still not what the listing gives is refused.
     const changed = Buffer.from(files['index.html'].toString().replace('Board', 'Bored'));
@@ -817,7 +817,7 @@ describe('importing a copy from a claude.ai link', () => {
     const r = await tool(caller, { action: 'import', source: await serve(canvas()), open: 'never' });
     assert.equal(r.error, undefined, JSON.stringify(r.error));
     assert.equal(r.type, 'design');
-    assert.equal(r.type_url, 'open-artifacts://type/design');
+    assert.equal(r.type_url, 'open-handoff://type/design');
     assert.equal(r.title, 'Spring Menu Poster');
     assert.match(String(r.note), /A copy of .*\/artifact\//);
     assert.ok((r.notes as string[]).some((note) => /gone_1/.test(note)));
@@ -843,7 +843,7 @@ describe('importing a copy from a claude.ai link', () => {
     const t = await tool(caller, { action: 'import', source: await serve(deck()), open: 'never' });
     assert.equal(t.error, undefined, JSON.stringify(t.error));
     assert.equal(t.type, 'slides');
-    assert.equal(t.type_url, 'open-artifacts://type/slides');
+    assert.equal(t.type_url, 'open-handoff://type/slides');
     assert.equal(t.title, 'Quarterly Review');
     const record = daemon.store.get(String(t.url).split('/').pop()!)!;
     assert.equal(record.owner?.session, 'claude-3');
@@ -868,7 +868,7 @@ describe('importing a copy from a claude.ai link', () => {
     const t = await tool(caller, { action: 'import', source: await serve(a), open: 'never' });
     assert.equal(t.error, undefined, JSON.stringify(t.error));
     assert.equal(t.type, 'page');
-    assert.equal(t.type_url, 'open-artifacts://type/page');
+    assert.equal(t.type_url, 'open-handoff://type/page');
     assert.equal(t.title, 'Q&A board');
     assert.ok((t.notes as string[]).includes(CLAUDE_PAGE_CAPABILITIES_NOTE), JSON.stringify(t.notes));
     const record = daemon.store.get(String(t.url).split('/').pop()!)!;

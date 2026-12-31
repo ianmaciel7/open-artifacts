@@ -1,11 +1,11 @@
-import type { PageArtifact } from '@openartifactsai/library-page';
+import type { PageArtifact } from '@openhandoff/library-page';
 import type { DesktopState } from '../../src/contracts.ts';
 import type { TabSnapshot } from '../../src/tabs.ts';
 import { errorInfo } from '../../src/errors.ts';
 // The window's page: the sidebar, the tab bar, and the home page (the shared `ArtifactsPage`). The home page stays
 // mounted while an artifact's tab is in front (its view covers this part of the window), so its list keeps following
 // the library and the sidebar keeps showing it. The home tab shows the Agent plugins page in its place while that is open.
-import { AddSiteDialog, ArtifactsPage, EMPTY_SESSIONS, EnvProvider, StoreProvider, createPageStore, type AddSiteDone } from '@openartifactsai/library-page';
+import { AddSiteDialog, ArtifactsPage, EMPTY_SESSIONS, EnvProvider, StoreProvider, createPageStore, type AddSiteDone } from '@openhandoff/library-page';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AgentAppsPage, agentsUpdates, useAgents } from './AgentApps.tsx';
 import { InstallAppDialog } from './InstallAppDialog.tsx';
@@ -168,7 +168,7 @@ export function App({ initial }: { initial: DesktopState }) {
       }),
     [store],
   );
-  // An install link (`open-artifacts://install?entry=…`): the home tab's gallery at the entry, its details
+  // An install link (`open-handoff://install?entry=…`): the home tab's gallery at the entry, its details
   // open. Nothing installs until the person clicks Install there.
   const openGalleryEntry = useCallback(
     (entry: string, install: boolean) => {
@@ -305,7 +305,7 @@ export function App({ initial }: { initial: DesktopState }) {
   useEffect(() => {
     const tab = state.tabs.find((x) => x.id === state.current);
     const title = tab ? store.getState().artifacts.find((a) => a.id === tab.id)?.title || tab.title : '';
-    document.title = title ? `${title} — Open Artifacts` : 'Open Artifacts';
+    document.title = title ? `${title} — Open Handoff` : 'Open Handoff';
   }, [state, store]);
 
   // Thumbnails can be taken again once the window is on screen: the list's reload starts them.

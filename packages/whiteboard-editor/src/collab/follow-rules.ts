@@ -5,13 +5,13 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { followViewArea, type Box } from '@openartifactsai/whiteboard-core';
+import { followViewArea, type Box } from '@openhandoff/whiteboard-core';
 import type { CollabPeer } from './peers.ts';
 
 /** How often a leader publishes its serial again (ms), for late joiners. */
 export const LEADING_REBROADCAST_MS = 3000;
 
-export { AUTO_FOLLOW_WINDOW_MS, FOLLOW_LOOP_GRACE_MS, MAX_AUTO_FOLLOWS, allowAutoFollow, followerCount, followsBack } from '@openartifactsai/editor-kit';
+export { AUTO_FOLLOW_WINDOW_MS, FOLLOW_LOOP_GRACE_MS, MAX_AUTO_FOLLOWS, allowAutoFollow, followerCount, followsBack } from '@openhandoff/editor-kit';
 
 /** The board area a peer sees: their published view, else their camera and viewport. */
 export function peerViewArea(peer: CollabPeer): Box | undefined {

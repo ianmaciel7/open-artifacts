@@ -16,7 +16,7 @@ function fakeFetch(answers: Record<string, { status?: number; body: unknown }>) 
 
 describe('createLibraryApi', () => {
   it('reads with GET and no-store, and unwraps the artifact list', async () => {
-    const { fetch, calls } = fakeFetch({ '/api/open-artifacts.artifacts': { body: { artifacts: [{ id: 'art_1' }] } } });
+    const { fetch, calls } = fakeFetch({ '/api/open-handoff.artifacts': { body: { artifacts: [{ id: 'art_1' }] } } });
     const api = createLibraryApi({ fetch });
     const list = await api.artifacts();
     assert.deepEqual(list, [{ id: 'art_1' }]);
@@ -25,37 +25,37 @@ describe('createLibraryApi', () => {
   });
 
   it('puts the id in the query of one-artifact reads', async () => {
-    const { fetch, calls } = fakeFetch({ '/api/open-artifacts.artifact': { body: { id: 'art_1', bytes: 10 } } });
+    const { fetch, calls } = fakeFetch({ '/api/open-handoff.artifact': { body: { id: 'art_1', bytes: 10 } } });
     await createLibraryApi({ fetch }).artifact('art_1');
-    assert.equal(calls[0]!.url, '/api/open-artifacts.artifact?id=art_1');
+    assert.equal(calls[0]!.url, '/api/open-handoff.artifact?id=art_1');
   });
 
   it('writes with POST and a JSON body', async () => {
-    const { fetch, calls } = fakeFetch({ 'http://127.0.0.1:4800/api/open-artifacts.artifacts.update': { body: { id: 'art_1', title: 'New' } } });
+    const { fetch, calls } = fakeFetch({ 'http://127.0.0.1:4800/api/open-handoff.artifacts.update': { body: { id: 'art_1', title: 'New' } } });
     const out = await createLibraryApi({ fetch, base: 'http://127.0.0.1:4800/' }).update({ id: 'art_1', title: 'New' });
     assert.equal(out.title, 'New');
-    assert.equal(calls[0]!.url, 'http://127.0.0.1:4800/api/open-artifacts.artifacts.update');
+    assert.equal(calls[0]!.url, 'http://127.0.0.1:4800/api/open-handoff.artifacts.update');
     assert.equal(calls[0]!.init?.method, 'POST');
     assert.deepEqual(JSON.parse(String(calls[0]!.init?.body)), { id: 'art_1', title: 'New' });
   });
 
   it('routes share reads and writes to artifact.share', async () => {
     const view = { lan: false, links: { viewer: { on: true, url: 'http://x/v' } } };
-    const { fetch, calls } = fakeFetch({ '/api/open-artifacts.artifact.share': { body: view } });
+    const { fetch, calls } = fakeFetch({ '/api/open-handoff.artifact.share': { body: view } });
     const api = createLibraryApi({ fetch });
     assert.deepEqual(await api.share('art_1'), view);
     await api.setShare({ id: 'art_1', lan: true });
-    assert.equal(calls[0]!.url, '/api/open-artifacts.artifact.share?id=art_1');
+    assert.equal(calls[0]!.url, '/api/open-handoff.artifact.share?id=art_1');
     assert.equal(calls[1]!.init?.method, 'POST');
   });
 
   it('builds the folder zip address on artifact.archive', () => {
-    assert.equal(createLibraryApi({ fetch: fakeFetch({}).fetch }).archiveUrl('art_1'), '/api/open-artifacts.artifact.archive?id=art_1');
-    assert.equal(createLibraryApi({ fetch: fakeFetch({}).fetch, base: 'http://127.0.0.1:4800/' }).archiveUrl('a b'), 'http://127.0.0.1:4800/api/open-artifacts.artifact.archive?id=a+b');
+    assert.equal(createLibraryApi({ fetch: fakeFetch({}).fetch }).archiveUrl('art_1'), '/api/open-handoff.artifact.archive?id=art_1');
+    assert.equal(createLibraryApi({ fetch: fakeFetch({}).fetch, base: 'http://127.0.0.1:4800/' }).archiveUrl('a b'), 'http://127.0.0.1:4800/api/open-handoff.artifact.archive?id=a+b');
   });
 
   it('throws ApiError with the daemon code, message and fix', async () => {
-    const { fetch } = fakeFetch({ '/api/open-artifacts.artifact.share': { status: 409, body: { code: 'unsupported', message: 'No sharing.', fix: 'Use a server.' } } });
+    const { fetch } = fakeFetch({ '/api/open-handoff.artifact.share': { status: 409, body: { code: 'unsupported', message: 'No sharing.', fix: 'Use a server.' } } });
     await assert.rejects(createLibraryApi({ fetch }).share('art_1'), (error: unknown) => {
       assert.ok(error instanceof ApiError);
       assert.equal(error.code, 'unsupported');
@@ -79,43 +79,43 @@ describe('createLibraryApi', () => {
   });
 
   it('defaults missing lists in types()', async () => {
-    const { fetch } = fakeFetch({ '/api/open-artifacts.types': { body: {} } });
+    const { fetch } = fakeFetch({ '/api/open-handoff.types': { body: {} } });
     assert.deepEqual(await createLibraryApi({ fetch }).types(), { roots: [], types: [] });
   });
 
   it('passes the projects of types() through, and posts the types.* routes', async () => {
     const project = { dir: '/p', root: '/p/.agents/artifact-types', trusted: false, types: [] };
     const { fetch, calls } = fakeFetch({
-      '/api/open-artifacts.types': { body: { roots: [], types: [], projects: [project] } },
-      '/api/open-artifacts.types.disable': { body: { ok: true, disabledTypes: ['x'], trustedProjects: [] } },
-      '/api/open-artifacts.types.trust': { body: { ok: true, disabledTypes: [], trustedProjects: ['/p'] } },
+      '/api/open-handoff.types': { body: { roots: [], types: [], projects: [project] } },
+      '/api/open-handoff.types.disable': { body: { ok: true, disabledTypes: ['x'], trustedProjects: [] } },
+      '/api/open-handoff.types.trust': { body: { ok: true, disabledTypes: [], trustedProjects: ['/p'] } },
     });
     const api = createLibraryApi({ fetch });
     assert.deepEqual((await api.types()).projects, [project]);
     assert.deepEqual((await api.typesEnable('x', false)).disabledTypes, ['x']);
     assert.deepEqual((await api.typesTrust('/p', true)).trustedProjects, ['/p']);
-    assert.ok(calls.some((c) => c.url.endsWith('/api/open-artifacts.types.trust') && JSON.parse(String(c.init?.body)).dir === '/p'));
+    assert.ok(calls.some((c) => c.url.endsWith('/api/open-handoff.types.trust') && JSON.parse(String(c.init?.body)).dir === '/p'));
   });
 });
 
 describe('sending to another service', () => {
   it('asks for one part of the doc, sends a picture as bytes, and keeps what a refusal carries', async () => {
     const { fetch, calls } = fakeFetch({
-      '/api/open-artifacts.send.facts': { body: { facts: {}, targets: [], last: {}, runs: {} } },
-      '/api/open-artifacts.send.upload': { body: { ref: 'upload/1' } },
-      '/api/open-artifacts.send.start': { status: 400, body: { code: 'too_large', message: 'Too long.', data: { field: 'title', limit: 32, actual: 40 } } },
+      '/api/open-handoff.send.facts': { body: { facts: {}, targets: [], last: {}, runs: {} } },
+      '/api/open-handoff.send.upload': { body: { ref: 'upload/1' } },
+      '/api/open-handoff.send.start': { status: 400, body: { code: 'too_large', message: 'Too long.', data: { field: 'title', limit: 32, actual: 40 } } },
     });
     const api = createLibraryApi({ fetch });
     await api.sendFacts('art_1', 'all');
     await api.sendFacts('art_1');
-    assert.deepEqual(calls.map((call) => call.url), ['/api/open-artifacts.send.facts?artifact=art_1&tab=all&probe=1', '/api/open-artifacts.send.facts?artifact=art_1&probe=1']);
+    assert.deepEqual(calls.map((call) => call.url), ['/api/open-handoff.send.facts?artifact=art_1&tab=all&probe=1', '/api/open-handoff.send.facts?artifact=art_1&probe=1']);
     // One that cannot be sent is a rejection here, though the daemon answered.
-    const deck = createLibraryApi({ fetch: fakeFetch({ '/api/open-artifacts.send.facts': { body: { unsupported: 'Not this kind.' } } }).fetch });
+    const deck = createLibraryApi({ fetch: fakeFetch({ '/api/open-handoff.send.facts': { body: { unsupported: 'Not this kind.' } } }).fetch });
     await assert.rejects(deck.sendFacts('art_2'), (error: ApiError) => error.code === 'unsupported' && error.message === 'Not this kind.');
     const cover = new Blob(['png'], { type: 'image/png' });
     assert.deepEqual(await api.sendUpload(cover), { ref: 'upload/1' });
     assert.deepEqual([(calls[2]!.init!.headers as Record<string, string>)['Content-Type'], calls[2]!.init!.body], ['image/png', cover]);
-    assert.equal(api.sendPictureUrl('art_1', 'blob:a/b'), '/api/open-artifacts.send.picture?artifact=art_1&ref=blob%3Aa%2Fb');
+    assert.equal(api.sendPictureUrl('art_1', 'blob:a/b'), '/api/open-handoff.send.picture?artifact=art_1&ref=blob%3Aa%2Fb');
     await assert.rejects(api.sendStart({ artifact: 'art_1', to: 'mp' }), (error: unknown) => error instanceof ApiError && error.code === 'too_large' && (error.current as { limit?: unknown } | undefined)?.limit === 32);
   });
 });
@@ -145,12 +145,12 @@ describe('library events', () => {
       }
     }
     const seen: unknown[] = [];
-    const stop = subscribeLibraryEvents((event) => seen.push(event), { url: '/api/open-artifacts.events', EventSource: FakeSource });
+    const stop = subscribeLibraryEvents((event) => seen.push(event), { url: '/api/open-handoff.events', EventSource: FakeSource });
     instance!.onmessage!({ data: '{"type":"types/changed"}' } as MessageEvent<string>);
     instance!.onmessage!({ data: 'garbage' } as MessageEvent<string>);
     stop();
     assert.deepEqual(seen, [{ type: 'types/changed' }]);
-    assert.equal(instance!.url, '/api/open-artifacts.events');
+    assert.equal(instance!.url, '/api/open-handoff.events');
     assert.equal(instance!.closed, true);
   });
 });

@@ -6,7 +6,7 @@
  * the toasts' own time.
  */
 
-import type { AgentResultMessage } from '@openartifactsai/editor-kit';
+import type { AgentResultMessage } from '@openhandoff/editor-kit';
 
 /** How long the notice of a request that got through stays. */
 export const SENT_NOTICE_MS = 6000;

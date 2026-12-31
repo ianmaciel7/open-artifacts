@@ -1,6 +1,6 @@
 /**
  * The type server protocol: how the daemon starts and drives a local type
- * server (`entry.start`), and the Type API (`/api/open-artifacts.type.*`) the server
+ * server (`entry.start`), and the Type API (`/api/open-handoff.type.*`) the server
  * calls back.
  *
  * Start-up:
@@ -9,11 +9,11 @@
  *    {@link TypeServerEnv} variables.
  * 2. Within {@link READY_TIMEOUT_MS} the server prints one
  *    {@link ReadyLine} to stdout.
- * 3. The daemon probes `GET /__open-artifacts/health` every {@link HEALTH_INTERVAL_MS};
+ * 3. The daemon probes `GET /__open-handoff/health` every {@link HEALTH_INTERVAL_MS};
  *    after {@link HEALTH_MISSES} misses the server counts as stopped and is
  *    restarted with back-off, up to {@link MAX_RESTARTS} failures.
  *
- * Every `/__open-artifacts/*` call carries `Authorization: Bearer <OPEN_ARTIFACTS_SECRET>`.
+ * Every `/__open-handoff/*` call carries `Authorization: Bearer <OPEN_HANDOFF_SECRET>`.
  */
 
 import type { ArtifactRequest, WakeRequestItem, WakeStatus, WakeThread, WakeVia } from './wake.ts';
@@ -30,39 +30,39 @@ export const MAX_RESTARTS = 5;
 /** Environment variables the daemon passes to a type server. */
 export interface TypeServerEnv {
   /** Protocol version, `1`. */
-  OPEN_ARTIFACTS_PROTOCOL: string;
+  OPEN_HANDOFF_PROTOCOL: string;
   /** Type id. */
-  OPEN_ARTIFACTS_TYPE: string;
+  OPEN_HANDOFF_TYPE: string;
   /** Absolute path of the type folder. */
-  OPEN_ARTIFACTS_TYPE_DIR: string;
+  OPEN_HANDOFF_TYPE_DIR: string;
   /** Port to listen on (`0`: pick one). */
-  OPEN_ARTIFACTS_PORT: string;
-  /** Bearer secret of the `/__open-artifacts/*` routes. */
-  OPEN_ARTIFACTS_SECRET: string;
+  OPEN_HANDOFF_PORT: string;
+  /** Bearer secret of the `/__open-handoff/*` routes. */
+  OPEN_HANDOFF_SECRET: string;
   /** Base URL of the daemon. */
-  OPEN_ARTIFACTS_DAEMON_URL: string;
+  OPEN_HANDOFF_DAEMON_URL: string;
   /**
    * The daemon's process id. A server ends itself once that process is gone: on Windows a daemon that is stopped from
    * outside gets no chance to stop its servers. Left out by a daemon older than this variable.
    */
-  OPEN_ARTIFACTS_DAEMON_PID?: string;
+  OPEN_HANDOFF_DAEMON_PID?: string;
   /** Bearer token of the Type API. */
-  OPEN_ARTIFACTS_TYPE_TOKEN: string;
+  OPEN_HANDOFF_TYPE_TOKEN: string;
   /** Folder the server may keep state in. */
-  OPEN_ARTIFACTS_STATE_DIR: string;
+  OPEN_HANDOFF_STATE_DIR: string;
   /** The scope the type was found in (`TypeScope`). */
-  OPEN_ARTIFACTS_TYPE_SCOPE?: string;
+  OPEN_HANDOFF_TYPE_SCOPE?: string;
   /**
    * `1` for a type whose root is not trusted (installed, or a project not trusted yet), else `0`. frame-host serves a
    * restricted type's page with a Content-Security-Policy that keeps it to its own origin and the manifest's
-   * `openArtifacts.network`, and frames it with a `sandbox` (no popups, no top navigation).
+   * `openHandoff.network`, and frames it with a `sandbox` (no popups, no top navigation).
    */
-  OPEN_ARTIFACTS_TYPE_RESTRICTED?: string;
+  OPEN_HANDOFF_TYPE_RESTRICTED?: string;
 }
 
 /** The line a type server prints to stdout once it listens. */
 export interface ReadyLine {
-  openArtifacts: 'ready';
+  openHandoff: 'ready';
   /** Base URL of the server, e.g. `http://127.0.0.1:4721`. */
   url: string;
   /**
@@ -74,28 +74,28 @@ export interface ReadyLine {
   localNames?: boolean;
 }
 
-/** `/__open-artifacts/*` route paths on a type server. */
+/** `/__open-handoff/*` route paths on a type server. */
 export const TYPE_SERVER_ROUTES = {
-  health: '/__open-artifacts/health',
-  open: '/__open-artifacts/open',
-  rename: '/__open-artifacts/rename',
-  close: '/__open-artifacts/close',
-  share: '/__open-artifacts/share',
-  actions: '/__open-artifacts/actions/',
-  summary: '/__open-artifacts/summary',
-  archive: '/__open-artifacts/archive',
+  health: '/__open-handoff/health',
+  open: '/__open-handoff/open',
+  rename: '/__open-handoff/rename',
+  close: '/__open-handoff/close',
+  share: '/__open-handoff/share',
+  actions: '/__open-handoff/actions/',
+  summary: '/__open-handoff/summary',
+  archive: '/__open-handoff/archive',
 } as const;
 
-/** `GET /__open-artifacts/health`. */
+/** `GET /__open-handoff/health`. */
 export interface TypeServerHealth {
-  openArtifacts: 1;
+  openHandoff: 1;
   type: string;
   version?: string;
   /** Artifacts with an open page. */
   open?: number;
 }
 
-/** `POST /__open-artifacts/open`: open (or find) the page of one artifact. */
+/** `POST /__open-handoff/open`: open (or find) the page of one artifact. */
 export interface OpenRequest {
   id: string;
   /**
@@ -132,7 +132,7 @@ export interface OpenRequest {
 /** What {@link OpenRequest.page} may be. */
 export const PAGE_NAME = /^[A-Za-z0-9_-]{22,64}$/;
 
-/** `POST /__open-artifacts/open` answer. */
+/** `POST /__open-handoff/open` answer. */
 export interface OpenResult {
   /** The page to frame (absolute, may carry a capability token). */
   url: string;
@@ -140,12 +140,12 @@ export interface OpenResult {
   page_url?: string;
 }
 
-/** `POST /__open-artifacts/close`. */
+/** `POST /__open-handoff/close`. */
 export interface CloseRequest {
   id: string;
 }
 
-/** `POST /__open-artifacts/share`: change LAN sharing. `GET /__open-artifacts/share?id=` reads it. */
+/** `POST /__open-handoff/share`: change LAN sharing. `GET /__open-handoff/share?id=` reads it. */
 export interface ShareRequest {
   id: string;
   /** Open (`true`) or stop (`false`) sharing on the local network. */
@@ -267,7 +267,7 @@ export interface ShareView {
 }
 
 /**
- * `GET /__open-artifacts/archive?id=`: the artifact's whole folder as one
+ * `GET /__open-handoff/archive?id=`: the artifact's whole folder as one
  * `.zip` (`Content-Disposition` names it), streamed; `HEAD` answers the same
  * headers without zipping, or 413 `too_large` for a folder over what a plain
  * zip holds (4 GiB, 65 535 files). The daemon passes it on as the Library
@@ -276,7 +276,7 @@ export interface ShareView {
 export const ARCHIVE_CONTENT_TYPE = 'application/zip';
 
 /** Internal, local-only picture for an MCP App. No file is written. */
-export const PREVIEW_ACTION = 'open-artifacts.preview';
+export const PREVIEW_ACTION = 'open-handoff.preview';
 
 /**
  * Reserved action names a server with `actions: true` may implement; the
@@ -284,12 +284,12 @@ export const PREVIEW_ACTION = 'open-artifacts.preview';
  * server owns those stores. Other names are the type's own (`check`,
  * `upload`…). An unknown name answers 404 `unknown_action`.
  */
-export const RESERVED_ACTIONS = ['open-artifacts.db.read', 'open-artifacts.db.write', 'open-artifacts.comments.read', 'open-artifacts.comments.reply', 'open-artifacts.comments.resolve'] as const;
+export const RESERVED_ACTIONS = ['open-handoff.db.read', 'open-handoff.db.write', 'open-handoff.comments.read', 'open-handoff.comments.reply', 'open-handoff.comments.resolve'] as const;
 
 /** A reserved action name. */
 export type ReservedAction = (typeof RESERVED_ACTIONS)[number];
 
-/** `POST /__open-artifacts/actions/<name>` body. */
+/** `POST /__open-handoff/actions/<name>` body. */
 export interface ActionRequest {
   id: string;
   /** Absolute path of the artifact folder; left out for a remote type, as in {@link OpenRequest.root}. */
@@ -297,14 +297,14 @@ export interface ActionRequest {
   args: Record<string, unknown>;
 }
 
-/** `GET /__open-artifacts/summary?id=`: a short text summary of an artifact for agents. */
+/** `GET /__open-handoff/summary?id=`: a short text summary of an artifact for agents. */
 export interface SummaryResult {
   text: string;
 }
 
 // ---- Type API ----------------------------------------------------------------------------------------------------
 
-/** Type API route names, after `/api/open-artifacts.type.`. Bearer `OPEN_ARTIFACTS_TYPE_TOKEN`, loopback only. */
+/** Type API route names, after `/api/open-handoff.type.`. Bearer `OPEN_HANDOFF_TYPE_TOKEN`, loopback only. */
 export const TYPE_API_ROUTES = {
   artifact: 'artifact',
   wake: 'wake',
@@ -389,7 +389,7 @@ export const TYPE_API_ROUTES = {
 /** The most links one `artifact.info` call looks up. */
 export const ARTIFACT_INFO_MAX_LINKS = 200;
 
-/** `POST /api/open-artifacts.type.artifact.info`: `id` is the asking artifact, `links` the addresses on it. */
+/** `POST /api/open-handoff.type.artifact.info`: `id` is the asking artifact, `links` the addresses on it. */
 export interface TypeApiArtifactInfoRequest {
   id: string;
   links: string[];
@@ -409,7 +409,7 @@ export interface TypeApiArtifactInfo {
   artifacts: Record<string, LinkedArtifactInfo>;
 }
 
-/** `POST /api/open-artifacts.type.artifact.search`: `id` is the asking artifact, which is never among the results. */
+/** `POST /api/open-handoff.type.artifact.search`: `id` is the asking artifact, which is never among the results. */
 export interface TypeApiArtifactSearchRequest {
   id: string;
   query: string;
@@ -423,7 +423,7 @@ export const ARTIFACT_PICTURE_MAX_SCALE = 3;
 /** The most device pixels in an `artifact.picture`: a larger one is taken at a smaller scale. */
 export const ARTIFACT_PICTURE_MAX_PIXELS = 40_000_000;
 
-/** `POST /api/open-artifacts.type.artifact.picture`: `id` is the asking artifact, `link` the address on it, with its place. */
+/** `POST /api/open-handoff.type.artifact.picture`: `id` is the asking artifact, `link` the address on it, with its place. */
 export interface TypeApiArtifactPictureRequest {
   id: string;
   link: string;
@@ -434,7 +434,7 @@ export interface TypeApiArtifactPictureRequest {
   scale?: number;
 }
 
-/** `POST /api/open-artifacts.type.system.source`: `id` is the asking design or deck, `source` a record's `artifact`. */
+/** `POST /api/open-handoff.type.system.source`: `id` is the asking design or deck, `source` a record's `artifact`. */
 export interface TypeApiSystemSourceRequest {
   id: string;
   source: string;
@@ -445,7 +445,7 @@ export type TypeApiSystemSource =
   | { found: false }
   | {
       found: true;
-      /** Its address (`open-artifacts://artifact/<id>`). */
+      /** Its address (`open-handoff://artifact/<id>`). */
       url: string;
       title: string;
       /** Its folder (its files are under `project/`). */
@@ -456,7 +456,7 @@ export type TypeApiSystemSource =
       published?: boolean;
     };
 
-/** `GET /api/open-artifacts.type.artifact?id=`. */
+/** `GET /api/open-handoff.type.artifact?id=`. */
 export interface TypeApiArtifact {
   id: string;
   url: string;
@@ -467,7 +467,7 @@ export interface TypeApiArtifact {
   view_url: string;
   /**
    * A newer release of the type wrote the artifact than the one installed here: its pages open it view-only (every
-   * role becomes `viewer`) until Open Artifacts is updated. Left out by an older daemon (read as writable).
+   * role becomes `viewer`) until Open Handoff is updated. Left out by an older daemon (read as writable).
    */
   read_only?: boolean;
   type_release?: string | null;
@@ -481,7 +481,7 @@ export interface TypeApiArtifact {
   restricted?: { network: string[]; capabilities: string[] } | null;
 }
 
-/** `POST /api/open-artifacts.type.wake`. */
+/** `POST /api/open-handoff.type.wake`. */
 export interface TypeApiWakeRequest {
   id: string;
   threads?: WakeThread[];
@@ -493,7 +493,7 @@ export interface TypeApiWakeRequest {
   stage?: boolean;
 }
 
-/** `POST /api/open-artifacts.type.wake` answer. */
+/** `POST /api/open-handoff.type.wake` answer. */
 export interface TypeApiWakeResult {
   status: WakeStatus;
   via: WakeVia;
@@ -506,7 +506,7 @@ export interface TypeApiWakeResult {
   ids?: string[];
 }
 
-/** Whether an agent is there to receive. `GET /api/open-artifacts.type.presence?id=`. */
+/** Whether an agent is there to receive. `GET /api/open-handoff.type.presence?id=`. */
 export interface TypeApiPresence {
   /** `online`: the owner's adapter is connected; `offline`: it is not; `none`: no owner. */
   presence: 'online' | 'offline' | 'none';
@@ -557,12 +557,12 @@ export interface AgentSessionInfo {
   effort?: string;
 }
 
-/** Events of `GET /api/open-artifacts.type.events?ids=<id,id>` (server-sent, `event:` is the type). */
+/** Events of `GET /api/open-handoff.type.events?ids=<id,id>` (server-sent, `event:` is the type). */
 export type TypeApiEvent =
   | ({ type: 'presence'; id: string } & TypeApiPresence)
   | { type: 'artifact'; id: string; title?: string; removed?: boolean };
 
-/** `POST /api/open-artifacts.type.touch`: the page wrote files. */
+/** `POST /api/open-handoff.type.touch`: the page wrote files. */
 export interface TypeApiTouch {
   id: string;
   /** Who wrote: a viewer name or `agent`. */
@@ -578,7 +578,7 @@ export interface TypeApiTouch {
 }
 
 /**
- * `POST /api/open-artifacts.type.task`: progress and end of a long action (one that
+ * `POST /api/open-handoff.type.task`: progress and end of a long action (one that
  * answered `{task, pending: true}`). With `done`, the daemon hands `result`
  * (or `error`) to the session that called the action, as a message that
  * starts with {@link TASK_HEADER}.

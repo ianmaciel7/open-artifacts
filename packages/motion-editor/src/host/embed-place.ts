@@ -1,5 +1,5 @@
-import { frameHeight } from '@openartifactsai/editor-kit/frame-height';
-import { readMoment, withinVersion } from '@openartifactsai/motion-core';
+import { frameHeight } from '@openhandoff/editor-kit/frame-height';
+import { readMoment, withinVersion } from '@openhandoff/motion-core';
 
 export function placeFrom(input: unknown): string | null {
   if (!input || typeof input !== 'object' || !('place' in input) || typeof input.place !== 'string') return null;

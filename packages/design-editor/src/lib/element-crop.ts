@@ -1,4 +1,4 @@
-import type { NoteCrop } from '@openartifactsai/design-core';
+import type { NoteCrop } from '@openhandoff/design-core';
 import { coverScale, cropFromPosition, cropZoomLimit, panPicture, pictureRect, zoomPicture, type Box, type Size } from './note-crop.ts';
 
 /** A percentage inset describes the visible part of the natural image, before object-fit. */

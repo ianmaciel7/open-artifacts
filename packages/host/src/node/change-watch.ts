@@ -21,7 +21,7 @@
 import { lstatSync, type Stats } from 'node:fs';
 import { appendFile, lstat, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ARTIFACT_ID, linkSynced, ownStorePath } from '@openartifactsai/protocol';
+import { ARTIFACT_ID, linkSynced, ownStorePath } from '@openhandoff/protocol';
 import type { Catalog } from '../core/catalog/catalog.ts';
 
 /** How long after a hint a folder is looked at, ms: a page's grouped reports (a second) come first. */

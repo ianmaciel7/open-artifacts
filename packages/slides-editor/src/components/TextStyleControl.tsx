@@ -3,9 +3,9 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Check, ChevronDown } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
-import { pathKey, type NodePath, type SlideNode } from '@openartifactsai/slides-core';
-import { cn, isComposingKey, watchPopup } from '@openartifactsai/ui';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, POPUP } from '@openartifactsai/editor-kit/react';
+import { pathKey, type NodePath, type SlideNode } from '@openhandoff/slides-core';
+import { cn, isComposingKey, watchPopup } from '@openhandoff/ui';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, POPUP } from '@openhandoff/editor-kit/react';
 import { uiText } from '../i18n/locale.ts';
 import type { TextSpan } from '../lib/caret-offset.ts';
 import { readoutName, shownSize } from '../lib/text-controls.ts';
@@ -189,7 +189,7 @@ export function SizeButton(change: SizeChange): ReactNode {
       />
       <BasePopover.Portal>
         <BasePopover.Positioner side="bottom" align="start" sideOffset={10} collisionPadding={8} className="z-[1000]">
-          <BasePopover.Popup ref={watchPopup} data-open-artifacts-format-bar="" aria-label={uiText('Font size')} initialFocus={() => !isCoarsePointer()} className={cn(POPUP, SIZE_POPUP)}>
+          <BasePopover.Popup ref={watchPopup} data-open-handoff-format-bar="" aria-label={uiText('Font size')} initialFocus={() => !isCoarsePointer()} className={cn(POPUP, SIZE_POPUP)}>
             <SizePanel {...change} close={() => turn(false)} />
           </BasePopover.Popup>
         </BasePopover.Positioner>
@@ -295,7 +295,7 @@ export function TextStyleControl({ target }: { target: Target }): ReactNode {
           <BasePopover.Positioner anchor={panel === 'size' ? sizePart : button} side="bottom" align="start" sideOffset={panel === 'size' ? 10 : 6} collisionPadding={8} className="z-[1000]">
             <BasePopover.Popup
               ref={watchPopup}
-              data-open-artifacts-format-bar=""
+              data-open-handoff-format-bar=""
               aria-label={panel === 'size' ? uiText('Font size') : uiText('Text style')}
               initialFocus={() => panel !== 'size' || !isCoarsePointer()}
               className={cn(POPUP, panel === 'size' ? SIZE_POPUP : 'w-72 !px-0')}

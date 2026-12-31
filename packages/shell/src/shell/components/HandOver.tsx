@@ -6,10 +6,10 @@
  * Ask pane both show it.
  */
 
-import type { HandedTo, SessionModelsResult } from '@openartifactsai/protocol';
+import type { HandedTo, SessionModelsResult } from '@openhandoff/protocol';
 import { Copy, ExternalLink, Send, UserCheck } from 'lucide-react';
 import { useEffect, useState, type MutableRefObject } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { api } from '../../lib/api.ts';
 import { ago, copyText } from '../../lib/format.ts';
 import { t } from '../../lib/i18n.ts';

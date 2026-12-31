@@ -1,6 +1,6 @@
 /**
  * The live dashboard document, free of the page: the shared live store
- * (`@openartifactsai/live-store`) bound to the dashboard's documents, the
+ * (`@openhandoff/live-store`) bound to the dashboard's documents, the
  * writes the page makes, and what the document state shows of a snapshot.
  *
  * Every write goes through the store: it shows at once, is debounced and
@@ -22,7 +22,7 @@ import {
   type DashboardContent,
   type DocumentEditStamp,
   type UnknownRecord,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import {
   LIVE_MESSAGES,
   LiveWriteError,
@@ -35,7 +35,7 @@ import {
   type SyncErrorCode,
   type SyncTimers,
   type SyncTransport,
-} from '@openartifactsai/live-store';
+} from '@openhandoff/live-store';
 import { createDataLiveCodec, dataCollections, ownCollection, type DataDocuments } from './codec.ts';
 import { applyStorePatch } from './patch.ts';
 

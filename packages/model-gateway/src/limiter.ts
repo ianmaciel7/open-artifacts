@@ -9,7 +9,7 @@ import {
   SAMPLE_MAX_RUNNING,
   SAMPLE_MAX_RUNNING_WITH_IMAGES,
   SAMPLE_MAX_WAITING,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { cancelled, SampleFailure } from './failure.ts';
 
 const HOUR_MS = 3_600_000;

@@ -2,7 +2,7 @@
 
 [中文](security.zh-CN.md)
 
-After reading this you know what Open Artifacts protects, what it leaves to your app, and the mistakes that would let a
+After reading this you know what Open Handoff protects, what it leaves to your app, and the mistakes that would let a
 web page or another person speak for the owner.
 
 ## What runs where
@@ -70,7 +70,7 @@ When your caps declare `mcp`, a page can call the servers your app is connected 
   `readOnlyHint: true` then runs; any other call opens a confirmation that shows the tool and its arguments (and a
   warning when you mark it `destructiveHint`), unless the person chose to remember it (this tool, or all declared
   tools). A `watchTool` poll never asks: a call that would need the person fails instead. Where no Shell shows the
-  page, the call waits on a link to answer in Open Artifacts.
+  page, the call waits on a link to answer in Open Handoff.
 - **What the daemon keeps:** the declaration check, the permissions (`grants.json`, artifact tier only, "Stop allowing"
   in the Shell's panel), the counts (connector and tool, never arguments or results), the 120-second limit and the
   page's cache. A connector's answer goes to the page as data; nothing in it reaches your agent.
@@ -103,7 +103,7 @@ no.
 4. **Allow exactly the listed origins.** Never all of loopback: other programs serve it too. A host that keeps its own
    navigation allowlist admits a remote type's origin only after the person agrees (`embed.remote: 'ask'`, the
    default), only for that view, or never (`deny`). `allow` is for a host whose pane is already a general browser with
-   no allowlist; choosing it is that host's decision, and `open-artifacts doctor` shows it.
+   no allowlist; choosing it is that host's decision, and `open-handoff doctor` shows it.
 5. **Never host the Shell on `file://`.** Its origin is `null` and cannot be declared.
 6. **Confirm by kind.** Use the tools' action kinds for approval prompts (`remove` and `person` at least), not a list of
    names that goes stale.
@@ -120,7 +120,7 @@ no.
   the day (500 for models). See [Where your keys are kept](../settings.md#where-your-keys-are-kept).
 - A key goes only to the service it is for. A blog's token goes to the endpoint the person gave, and to the host that
   endpoint names for files, which the person saw in a test. A redirect is never followed
-  ([what a site is sent](blog-endpoint.md#what-open-artifacts-sends)).
+  ([what a site is sent](blog-endpoint.md#what-open-handoff-sends)).
 - **No server ever keeps a person's keys**: no site has a route that takes, stores or answers one
   ([the project's rule](../../AGENTS.md#security-rules-that-stay)). If your app adds a service of its own, keep them out
   of it as well.
@@ -129,7 +129,7 @@ no.
   instructions".
 - Page context (`view.context`) starts with a line saying it is data from the page. Only the owner session may read it.
 - An adapter cannot set the profile fields that run commands or point at files: `nudge`, `mcp`, `skillsDir`,
-  `sessionWorkspace`, `sessionInfo` come only from a profile that ships with Open Artifacts or that the person added.
+  `sessionWorkspace`, `sessionInfo` come only from a profile that ships with Open Handoff or that the person added.
 - A nudge runs without a shell, its arguments filled in as separate words. On Windows only an `.exe` runs.
 - A remote type never gets a path on this computer, a secret, or a followed redirect, and its answers are size-capped.
 - Runtime updates are refused unless their sha512 matches the registry's integrity digest.
@@ -142,7 +142,7 @@ no.
 ### A sandboxed agent: workspace folders only
 
 The daemon runs as the person, so an agent that may only see its workspace could otherwise reach other files through
-it. An app that sandboxes its agents starts the daemon with `OPEN_ARTIFACTS_WORKSPACE_FOLDERS_ONLY=1` (`startDaemon`'s
+it. An app that sandboxes its agents starts the daemon with `OPEN_HANDOFF_WORKSPACE_FOLDERS_ONLY=1` (`startDaemon`'s
 `workspaceFoldersOnly`). Then:
 
 - **Every call needs a workspace.** A caller without one is refused (`not_granted`). New artifacts go under it, and a
@@ -167,7 +167,7 @@ predictable temporary name is never written through.
 
 ### Type packages
 
-A type package (`.zip`, `types install`) and an artifact archive (`open-artifacts import`) may come from anyone:
+A type package (`.zip`, `types install`) and an artifact archive (`open-handoff import`) may come from anyone:
 
 - **Unpacking.** The zip is read whole before anything is written: one top folder, plain files only (no symbolic link,
   device or FIFO by its Unix mode), no absolute path, `..`, backslash, NUL or control character, no two names that
@@ -183,9 +183,9 @@ A type package (`.zip`, `types install`) and an artifact archive (`open-artifact
   below until the project is trusted. The note an agent gets with such a type's instructions tells it not to run any
   of the type's files (its `scripts/` included) with node or a shell, and never names a script to run.
 - **The page.** Restrictions follow trust: a type of an untrusted root (installed, or a project not trusted yet) is
-  served by frame-host (told by `OPEN_ARTIFACTS_TYPE_RESTRICTED=1`) or as files by the daemon with a
+  served by frame-host (told by `OPEN_HANDOFF_TYPE_RESTRICTED=1`) or as files by the daemon with a
   Content-Security-Policy on its page documents and files: its own origin, `data:`, `blob:` and the `https://` origins
-  of `openArtifacts.network`. Its frame is sandboxed (`allow-scripts allow-same-origin allow-forms allow-modals
+  of `openHandoff.network`. Its frame is sandboxed (`allow-scripts allow-same-origin allow-forms allow-modals
   allow-downloads`): frame-host's outer page sets that on the inner frame, and the Shell on a static page's frame, the
   Shell's own document then sending `frame-src http://*.frame.localhost:<port>`. Trusted types are unchanged, and
   trusting a project restarts its running frame-host without any of it. Measured in Chrome with a page trying each
@@ -198,8 +198,8 @@ A type package (`.zip`, `types install`) and an artifact archive (`open-artifact
 - **An artifact made with somebody else's template** brings that template's files. A page of one runs as the restricted
   pages above. A design's artboards and a design system's previews run their scripts in frames of the editor's own
   origin, so the editor itself is served with a policy (`restrictedEditorCsp`): its own origin, the template's
-  `openArtifacts.network` and Google Fonts, in a sandbox without popups or navigation of the page above. The person
-  lifts it (`open-artifacts unrestrict <id>`). It also registers no service worker, and no other address of its server is a
+  `openHandoff.network` and Google Fonts, in a sandbox without popups or navigation of the page above. The person
+  lifts it (`open-handoff unrestrict <id>`). It also registers no service worker, and no other address of its server is a
   page to frame. The restriction is this computer's: a design published to a site is served there by the site's own rules. A guest on the local network who opens a design system's address directly
   gets the policy without the Shell's sandbox.
 - **Links and names.** A link inside a type's or an artifact's folder that leads out of it is neither served (the
@@ -208,13 +208,13 @@ A type package (`.zip`, `types install`) and an artifact archive (`open-artifact
   (`index.html`, `SKILL.md`, `artifact-type/`, `comments.json`, `db/`, `history/`, `*.lock`, `_blobs/`) are matched
   without case, and a name over 255 bytes is refused. A package installs as plain files, mode `0644`. An artifact
   archive keeps its files' modes (at most `0755`, never setuid): nothing runs an artifact's files. A Motion film's
-  source ZIP (`open-artifacts import <file.zip>`, `artifacts.import`) is held to an archive's limits, nothing in it is
+  source ZIP (`open-handoff import <file.zip>`, `artifacts.import`) is held to an archive's limits, nothing in it is
   run, and the archive made from it goes through the same import checks.
 - **Fetching.** `types install <url>` takes `https://` (plain `http://` only to loopback), sends no cookies or
   credentials and refuses an address with a user or password, follows at most five redirects and only to the same
   scheme, stops at the size cap while reading and after a timeout. The sha256 of the bytes and their source are
   recorded in `<home>/types.json`; the home page installs exactly the bytes it previewed. A copy from a copy link
-  (`Artifact import`, `open-artifacts import <copy link>`) takes the same schemes, follows no redirect at all, sends
+  (`Artifact import`, `open-handoff import <copy link>`) takes the same schemes, follows no redirect at all, sends
   nothing but the requests (no token, no cookie), reads files only from the content origin the share service names,
   checks each file's size and sha256 against the share's manifest, and writes nothing unless every file arrived; the
   copy then goes through an archive import's checks. A copy of a design canvas, a slide deck, a design system or a page

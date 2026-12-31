@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it, test } from 'node:test';
-import { SITE_MEDIA_ROUTE, SITE_MEDIA_VIDEO_FIX, SITE_MEDIA_VIDEO_REASON, siteMediaBase64, siteMediaBytes, type SiteMediaHourResponse, type SiteMediaMakeResponse } from '@openartifactsai/protocol';
+import { SITE_MEDIA_ROUTE, SITE_MEDIA_VIDEO_FIX, SITE_MEDIA_VIDEO_REASON, siteMediaBase64, siteMediaBytes, type SiteMediaHourResponse, type SiteMediaMakeResponse } from '@openhandoff/protocol';
 import { mediaConnectSrc } from '../src/core/app/security.ts';
 import { siteMakesMedia, siteMediaConfig } from '../src/core/app/site-media.ts';
 import { ConfigError, mediaSummary, parseConfig } from '../src/core/config.ts';
@@ -112,7 +112,7 @@ describe('the site’s own media source', () => {
     const board = await app.artifact(ada.user, { title: 'Poster' });
     const shell = bootOf(await (await app.fetch(`/a/${board.id}`, { cookie: ada.cookie })).text()) as { cloud?: { media?: unknown } };
     assert.deepEqual(shell.cloud?.media, told);
-    const home = bootOf(await (await app.fetch('/', { cookie: ada.cookie })).text(), '__OPEN_ARTIFACTS_HOME__') as { cloud?: { media?: unknown } };
+    const home = bootOf(await (await app.fetch('/', { cookie: ada.cookie })).text(), '__OPEN_HANDOFF_HOME__') as { cloud?: { media?: unknown } };
     assert.deepEqual(home.cloud?.media, told);
   });
 

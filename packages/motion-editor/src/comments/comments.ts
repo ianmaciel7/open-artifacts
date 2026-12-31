@@ -10,8 +10,8 @@
 
 import { create } from 'zustand';
 import { draftFocus } from './return-to-text.ts';
-import { toast } from '@openartifactsai/ui';
-import { canSendComment, createComments, openMessageCount, type AnnotateTool, type CommentsController } from '@openartifactsai/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { canSendComment, createComments, openMessageCount, type AnnotateTool, type CommentsController } from '@openhandoff/editor-kit';
 import {
   ANCHOR_ROOT,
   decodeAnimationAnchor,
@@ -29,7 +29,7 @@ import {
   withInkWords,
   type AnchorClock,
   type CommentAnchor,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { goTo, pause } from '../engine/actions.ts';
 import { maybeSession } from '../host/session.ts';
 import { onShellCommand, setShellReport } from '../host/shell.ts';

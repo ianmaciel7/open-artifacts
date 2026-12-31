@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileSlide, insertTableRow, removeTableRow, serializeNode, setCellRuns, setHeaderRow, newTable, type TableNode } from '@openartifactsai/slides-core';
+import { compileSlide, insertTableRow, removeTableRow, serializeNode, setCellRuns, setHeaderRow, newTable, type TableNode } from '@openhandoff/slides-core';
 import {
   cellAfterLineChange, cellBox, copyLines, edgeCells, lineAt, lineMoves, lineRuns, lineWords, nearestEdge, pickLine, picksPart, spreadEdges, tableStamp,
 } from '../src/lib/table-lines.ts';

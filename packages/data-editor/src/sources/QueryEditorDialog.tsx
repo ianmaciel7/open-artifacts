@@ -1,9 +1,9 @@
 import { uiFormat } from '../i18n/locale.ts';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactElement } from 'react';
 import { CircleAlert, History } from 'lucide-react';
-import { announce } from '@openartifactsai/editor-kit';
-import { Button, Dialog, IconButton, INPUT_CLASS, TextInput, Tooltip, cn } from '@openartifactsai/ui';
-import { getDatasetQuery, type Dataset, type LoadResult, type Parameters, type QuerySource, type Table } from '@openartifactsai/data-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Button, Dialog, IconButton, INPUT_CLASS, TextInput, Tooltip, cn } from '@openhandoff/ui';
+import { getDatasetQuery, type Dataset, type LoadResult, type Parameters, type QuerySource, type Table } from '@openhandoff/data-core';
 import { describeLoadFailure } from '../data/status.ts';
 import { stableStringify } from '../data/util.ts';
 import { CANCEL_LABEL, DISCARD_LABEL, KEEP_EDITING_LABEL, SAVED_LABEL, SAVE_LABEL, SAVING_LABEL } from '../drafts/words.ts';

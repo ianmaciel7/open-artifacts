@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ConnectorNode } from '@openartifactsai/slides-core';
+import type { ConnectorNode } from '@openhandoff/slides-core';
 import { onRoute, shownRoute, startingAt } from '../src/lib/connector-route.ts';
 
 const line = (over: Partial<ConnectorNode> = {}): ConnectorNode => ({ kind: 'connector', route: 'straight', headStart: 'none', headEnd: 'filled', style: {}, ...over });

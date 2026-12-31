@@ -11,7 +11,7 @@
  * every ink legible on the ground it sits on. Pure: no store, no DOM.
  */
 
-import { formatFamilies, nodeText, parseFontFamily, type DeckIndex, type Slide, type SlideNode, type StyleMap } from '@openartifactsai/slides-core';
+import { formatFamilies, nodeText, parseFontFamily, type DeckIndex, type Slide, type SlideNode, type StyleMap } from '@openhandoff/slides-core';
 import { changeInnerStacks } from '../../lib/font-use.ts';
 import { contrast, isChromatic, legibleOn, mix, withAlphaOf } from './color.ts';
 import { familyKeyOf, isHeadingNode, slotRole, useKey, type PaletteSlot } from './analysis.ts';

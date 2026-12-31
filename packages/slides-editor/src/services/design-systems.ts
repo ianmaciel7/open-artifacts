@@ -13,15 +13,15 @@
  * under `project/ds/` changes.
  */
 
-import { styleDeclarations, styleTag, type NormalizedStyle, type NormalizedTokens } from '@openartifactsai/design-system-core';
-import { createSystemsLoader } from '@openartifactsai/editor-kit';
+import { styleDeclarations, styleTag, type NormalizedStyle, type NormalizedTokens } from '@openhandoff/design-system-core';
+import { createSystemsLoader } from '@openhandoff/editor-kit';
 import {
   parseColor,
   parseFontFamily,
   type DesignSystemRecord,
   type StyleMap,
   type TextStyle,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { create } from 'zustand';
 import { useDeck } from '../state/deck.ts';
 import { maybeSession } from './session.ts';
@@ -150,7 +150,7 @@ const loader = createSystemsLoader<DesignSystemRecord, InstalledSystem>({
   loaded: ({ systems }) => useDesignSystems.setState({ systems }),
 });
 
-/** Loads the installed systems and keeps them current (`createSystemsLoader`, `@openartifactsai/editor-kit`). Call once the deck is loaded. */
+/** Loads the installed systems and keeps them current (`createSystemsLoader`, `@openhandoff/editor-kit`). Call once the deck is loaded. */
 export function startDesignSystems(): void {
   loader.start();
 }

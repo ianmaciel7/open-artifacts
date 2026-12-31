@@ -1,7 +1,7 @@
 import { useMemo, type ReactElement } from 'react';
-import { SwitchInput } from '@openartifactsai/ui';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ShortcutsSheet } from '@openartifactsai/editor-kit/react';
+import { SwitchInput } from '@openhandoff/ui';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ShortcutsSheet } from '@openhandoff/editor-kit/react';
 import { steppableArtboards } from '../lib/artboard-steps.ts';
 import { KEYBOARD_SHORTCUTS, SINGLE_KEY_SHORTCUTS, shownGroups } from '../lib/shortcut-sheet.ts';
 import { canComment, useComments } from '../services/comments.ts';

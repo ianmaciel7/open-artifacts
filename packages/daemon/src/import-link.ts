@@ -1,11 +1,11 @@
 /**
- * A local copy of an artifact from a link (`open-artifacts import <link>`, the `artifacts.import` route's `{ url }`,
+ * A local copy of an artifact from a link (`open-handoff import <link>`, the `artifacts.import` route's `{ url }`,
  * `Artifact {action: "import"}`): the copy link of an artifact shared to the web (`share-copy.ts`), or the link of a
  * design canvas, a slide deck, a design system or a page shared on claude.ai (`claude-artifact.ts`). Either way the
  * result is an artifact archive in memory, which the caller imports as it imports any archive.
  */
 
-import { importLinkKind, OpenArtifactsError } from '@openartifactsai/protocol';
+import { importLinkKind, OpenHandoffError } from '@openhandoff/protocol';
 import { fetchClaudeCopy } from './claude-artifact.ts';
 import { fetchSharedCopy, plain, type SharedCopyOptions } from './share-copy.ts';
 
@@ -36,7 +36,7 @@ export interface LinkedCopy {
 export function importLinkOf(source: string): 'share' | 'claude' {
   const kind = importLinkKind(source);
   if (kind) return kind;
-  throw new OpenArtifactsError('invalid_argument', `${plain(source) || 'That'} is not a link Open Artifacts can copy an artifact from.`, { fix: IMPORT_LINK_FIX });
+  throw new OpenHandoffError('invalid_argument', `${plain(source) || 'That'} is not a link Open Handoff can copy an artifact from.`, { fix: IMPORT_LINK_FIX });
 }
 
 /**

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ImageNode, VideoSpec } from '@openartifactsai/slides-core';
+import type { ImageNode, VideoSpec } from '@openhandoff/slides-core';
 import { ZipArchive } from '../src/import/zip-read.ts';
 import { AssetCache } from '../src/services/export/assets.ts';
 import { sizeLimit, type FileSaver } from '../src/services/export/files.ts';

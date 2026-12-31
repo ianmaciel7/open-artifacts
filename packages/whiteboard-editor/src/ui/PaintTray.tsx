@@ -9,7 +9,7 @@
 
 import { Eye, EyeOff, Palette, SquarePen, Trash2 } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import type { DrawingStrokeStyle, DrawingStrokeTool, FillShape, ImageElement } from '@openartifactsai/whiteboard-core';
+import type { DrawingStrokeStyle, DrawingStrokeTool, FillShape, ImageElement } from '@openhandoff/whiteboard-core';
 import { PAINT_MESSAGES, SHAPES_HINT, paintToolName, paletteColorName, shapeLabel } from '../lib/drawing-paint.ts';
 import { PEN_HEIGHTS, SIZE_LABEL, COLOR_LABEL } from '../lib/pen-case.ts';
 import { SIZE_NAMES, SIZE_STEPS, type PenSlot } from '../lib/pen-kit.ts';

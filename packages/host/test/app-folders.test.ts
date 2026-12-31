@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FOLDER_LIMITS, type ArtifactView, type FolderView } from '@openartifactsai/protocol';
+import { FOLDER_LIMITS, type ArtifactView, type FolderView } from '@openhandoff/protocol';
 import { loadPrincipal } from '../src/core/authz/access.ts';
 import { explainAccess } from '../src/core/authz/explain.ts';
 import { checkArtifactMove, checkFolderCreate, checkFolderMove, checkFolderOwner, folderRole, folderViews, movePreview } from '../src/core/authz/folders.ts';
@@ -49,7 +49,7 @@ async function artifactRole(app: TestApp, artifactId: string, user: UserRecord):
 }
 
 async function list(app: TestApp, cookie: string): Promise<ArtifactView[]> {
-  const response = await app.fetch('/api/open-artifacts.artifacts', { cookie });
+  const response = await app.fetch('/api/open-handoff.artifacts', { cookie });
   assert.equal(response.status, 200, await response.clone().text());
   return ((await response.json()) as { artifacts: ArtifactView[] }).artifacts;
 }

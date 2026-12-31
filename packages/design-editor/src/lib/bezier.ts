@@ -11,7 +11,7 @@
  * All coordinates are relative to the note's `x`,`y`.
  */
 
-import type { CanvasNote } from '@openartifactsai/design-core';
+import type { CanvasNote } from '@openhandoff/design-core';
 
 /** An anchor and its control handles (offsets from the anchor). */
 export interface BezierNode {

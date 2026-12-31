@@ -4,7 +4,7 @@
  * Notes near an artboard travel with it.
  */
 
-import { intersects, pageOf, type Canvas, type CanvasNote, type Rect } from '@openartifactsai/design-core';
+import { intersects, pageOf, type Canvas, type CanvasNote, type Rect } from '@openhandoff/design-core';
 
 /** Gaps Tidy up leaves between artboards side by side, and between rows. */
 export const TIDY_GAP = { x: 80, y: 120 } as const;

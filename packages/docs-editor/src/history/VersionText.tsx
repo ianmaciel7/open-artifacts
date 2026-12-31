@@ -1,6 +1,6 @@
 /** A version's text, drawn read-only in the page's schema, with what it changed highlighted when asked. */
-import type { DocState } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import type { DocState } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';

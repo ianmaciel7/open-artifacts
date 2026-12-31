@@ -7,8 +7,8 @@
  */
 
 import { create } from 'zustand';
-import type { ArrowRoute, FillColor, HexColor, ImageElement, InkColor, NoteColor, ShapeKind, StickerDrawing } from '@openartifactsai/whiteboard-core';
-import { ARROW_STROKE, NEW_NOTE_TILT_RANGE, arrowRouteBow } from '@openartifactsai/whiteboard-core';
+import type { ArrowRoute, FillColor, HexColor, ImageElement, InkColor, NoteColor, ShapeKind, StickerDrawing } from '@openhandoff/whiteboard-core';
+import { ARROW_STROKE, NEW_NOTE_TILT_RANGE, arrowRouteBow } from '@openhandoff/whiteboard-core';
 import { DEFAULT_PEN_KIT, withPen, withoutKitInk, type PenKit, type PenSlot } from '../lib/pen-kit.ts';
 import { loadPenPrefs, savePenPrefs, withOwnInk } from '../lib/pen-prefs.ts';
 import type { ToolName, ToolPick } from '../lib/tools.ts';

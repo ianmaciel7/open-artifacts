@@ -6,7 +6,7 @@ and `--at` are reads of a tab, and `restore` is an op of an update: `SKILL.md` h
 Every write lands in its tab's history, marked by who made it: `agent` (you: one version per call of the script),
 `human` (the person, typing in the page: edits close together are one version, until a 30-second pause or 5
 minutes) or `system` (what the tab held before its history began). The page's History panel shows the same, with
-Restore. The newest 500 versions of each tab are kept. (`open-artifacts history` is the other types' history; a
+Restore. The newest 500 versions of each tab are kept. (`open-handoff history` is the other types' history; a
 doc's versions are per tab, below.)
 
 - `read <root> <tab> --history` → the versions, newest first: `rev`, `by`, `user` (for a person), `at`,

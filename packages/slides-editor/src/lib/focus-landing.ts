@@ -150,11 +150,11 @@ const FIELD = 'input, textarea, select, [contenteditable="true"]';
 const PLACE = 'h1, h2, h3, h4, h5, h6, [role="heading"], main, nav, aside, [role="main"], [role="navigation"], [role="complementary"], [role="region"][aria-label], [role="group"][aria-label], section[aria-label], fieldset';
 
 /** Marks a properties row for the search. */
-export const ROW_ATTRIBUTE = 'data-open-artifacts-row';
+export const ROW_ATTRIBUTE = 'data-open-handoff-row';
 /** A row's reset or remove button: never landed on, since a second press would reset or remove the next row too. */
-export const NO_LANDING_ATTRIBUTE = 'data-open-artifacts-no-landing';
+export const NO_LANDING_ATTRIBUTE = 'data-open-handoff-no-landing';
 /** A button that shows where a remove button was once nothing is left to remove: landed on first when it appears. */
-export const ARRIVAL_ATTRIBUTE = 'data-open-artifacts-arrival';
+export const ARRIVAL_ATTRIBUTE = 'data-open-handoff-arrival';
 
 /** Props marking a properties row, a button never landed on, and one that comes in a removed one's place. */
 export const ROW_MARK = { [ROW_ATTRIBUTE]: '' } as const;
@@ -252,7 +252,7 @@ export function landAfterDismissPress(event: MouseEvent, within: HTMLElement): v
 
 /** A keyboard destination when a transient control goes away. */
 export function stageDestination(): HTMLElement | undefined {
-  const stage = document.querySelector<HTMLElement>('[data-open-artifacts-stage]');
+  const stage = document.querySelector<HTMLElement>('[data-open-handoff-stage]');
   if (!stage) return;
   if (!stage.hasAttribute('tabindex')) {
     stage.setAttribute('tabindex', '-1');

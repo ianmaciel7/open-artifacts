@@ -5,11 +5,11 @@
  * The connection alone does not say the last one. A session that was closed, or that no longer listens, takes what is
  * sent only on its next turn, which the person has to start. The computer knows, and says so of each artifact it
  * published (`link.agents`, `Catalog.reportAgents`); its last word counts while it is connected. A computer that said
- * nothing (an older Open Artifacts) is taken to wake its agent. One that keeps its own copy and syncs it from time to
+ * nothing (an older Open Handoff) is taken to wake its agent. One that keeps its own copy and syncs it from time to
  * time is not connected in between: pages are told when it last synced (`syncedAt`).
  */
 
-import type { TypeApiPresence } from '@openartifactsai/protocol';
+import type { TypeApiPresence } from '@openhandoff/protocol';
 import type { Catalog } from '../catalog/catalog.ts';
 import { MCP_HARNESS, MCP_PRESENT_MS } from '../mcp/oauth.ts';
 import type { AgentTokenRecord, ArtifactRow } from '../types.ts';

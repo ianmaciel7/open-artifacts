@@ -1,9 +1,9 @@
 /** Small dots on a tab in the tab list, one per person (and the agent) on it, named in a tooltip. */
-import { Tip } from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+import { Tip } from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { type ReactNode } from 'react';
 import { usePeersOnTab } from './hooks.ts';
-import { uiFormat, uiLocale } from '@openartifactsai/ui/language';
+import { uiFormat, uiLocale } from '@openhandoff/ui/language';
 
 /** Most dots drawn on one tab. */
 const MAX_DOTS = 3;

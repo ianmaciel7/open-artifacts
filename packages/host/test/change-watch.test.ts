@@ -84,7 +84,7 @@ describe('the look for changes', () => {
   };
 
   before(async () => {
-    top = await mkdtemp(join(tmpdir(), 'open-artifacts-change-watch-'));
+    top = await mkdtemp(join(tmpdir(), 'open-handoff-change-watch-'));
   });
   beforeEach(async () => {
     dir = await mkdtemp(join(top, 'data-'));

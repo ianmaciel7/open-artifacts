@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { AudioLines, Pause, Play, Plus, Trash2 } from 'lucide-react';
-import { Button, IconButton } from '@openartifactsai/ui';
-import { soundStem, type FilmAsset } from '@openartifactsai/motion-core';
+import { Button, IconButton } from '@openhandoff/ui';
+import { soundStem, type FilmAsset } from '@openhandoff/motion-core';
 import { pause } from '../engine/actions.ts';
 import { assetUrl } from '../host/assets.ts';
 import { WAVE_BAR_PX, waveBars, wavePath } from '../laid/model.ts';

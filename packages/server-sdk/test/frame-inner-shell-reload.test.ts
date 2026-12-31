@@ -170,12 +170,12 @@ describe('the request the person waits for', () => {
   it('is told to the page as the Shell names it, and to each new version', async () => {
     const { shell, pass } = await up({ outer: true });
     assert.deepEqual([asked(shell), atStart(shell)], [[], undefined], 'a Shell that did not greet says nothing of it');
-    shell.outer({ openArtifacts: 'chrome_hello', draws: [], asked: 'r1' });
+    shell.outer({ openHandoff: 'chrome_hello', draws: [], asked: 'r1' });
     assert.deepEqual(asked(shell), ['r1']);
     await next(shell, pass);
     shell.page({ __frame_connect: true });
     assert.equal(atStart(shell), 'r1');
-    shell.outer({ openArtifacts: 'chrome_hello', draws: [] });
+    shell.outer({ openHandoff: 'chrome_hello', draws: [] });
     assert.equal(asked(shell).at(-1), null);
   });
 });

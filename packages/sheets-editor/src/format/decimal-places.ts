@@ -13,7 +13,7 @@ import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { CellArea } from '../selection/model.ts';
 import type { LineSpan } from '../model/line-ids.ts';
 import type { PageState } from '../state/initial-state.ts';
-import type { Edit, NumberFormatKind, SharedCellFormat, SheetId } from '@openartifactsai/sheets-core';
+import type { Edit, NumberFormatKind, SharedCellFormat, SheetId } from '@openhandoff/sheets-core';
 /** The selection whose decimal places are stepped: its ranges on a sheet, its active cell, and the format its cells share. */
 export interface SelectionForDecimalPlaces {
   sheetId: SheetId;

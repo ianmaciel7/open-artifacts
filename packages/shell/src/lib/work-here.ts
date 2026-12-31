@@ -3,9 +3,9 @@
  * to a local copy there: the daemon's address and a key per artifact, in this browser, for the person signed in. Pure
  * but for the storage it is given.
  */
-import { hereOrigin, USUAL_HERE, workLocalAddress, type WorkHere } from '@openartifactsai/protocol';
+import { hereOrigin, USUAL_HERE, workLocalAddress, type WorkHere } from '@openhandoff/protocol';
 
-export const HERE_KEY = 'open-artifacts.here';
+export const HERE_KEY = 'open-handoff.here';
 /** Keys kept, the oldest dropped first: one that is gone costs the person a press on the daemon's page. */
 const KEYS_KEPT = 50;
 

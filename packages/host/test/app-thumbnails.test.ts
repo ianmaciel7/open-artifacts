@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
-import type { ArtifactView } from '@openartifactsai/protocol';
+import type { ArtifactView } from '@openhandoff/protocol';
 import { FakePictures, makeApp, type TestApp } from './app-fixture.ts';
 
 /** As `PAGES_PER_LOOK`: said again here, for this file runs on the Worker's fixture too. */
@@ -19,7 +19,7 @@ async function site(t: TestContext, pictures = new FakePictures()): Promise<{ ap
 }
 
 async function list(app: TestApp, cookie: string, query = ''): Promise<ArtifactView[]> {
-  const response = await app.fetch(`/api/open-artifacts.artifacts${query}`, { cookie });
+  const response = await app.fetch(`/api/open-handoff.artifacts${query}`, { cookie });
   assert.equal(response.status, 200);
   return ((await response.json()) as { artifacts: ArtifactView[] }).artifacts;
 }
@@ -65,7 +65,7 @@ test("a page's own picture is in the list, light and dark; a page that names non
   assert.deepEqual(await get(`${views.get(both.id)!.thumbnail}&scheme=dark`), ['moon', 'image/png', kept]);
   assert.deepEqual(await get(`${views.get(one.id)!.thumbnail}&scheme=dark`), ['river', 'image/png', kept]);
   // The artifact alone says the same (the Shell's Settings).
-  const detail = (await (await app.fetch(`/api/open-artifacts.artifact?id=${both.id}`, { cookie: ada.cookie })).json()) as { artifact?: ArtifactView } & ArtifactView;
+  const detail = (await (await app.fetch(`/api/open-handoff.artifact?id=${both.id}`, { cookie: ada.cookie })).json()) as { artifact?: ArtifactView } & ArtifactView;
   assert.equal((detail.artifact ?? detail).thumbnail, views.get(both.id)!.thumbnail);
 });
 
@@ -115,7 +115,7 @@ test('an open library is told to read again when a picture is not what it showed
   const hears = async (cookie: string) => {
     const abort = new AbortController();
     t.after(() => abort.abort());
-    const response = await app.fetch('/api/open-artifacts.events', { cookie, signal: abort.signal });
+    const response = await app.fetch('/api/open-handoff.events', { cookie, signal: abort.signal });
     let text = '';
     void (async () => {
       const decoder = new TextDecoder();
@@ -215,6 +215,6 @@ test('a site without pages shows no pictures', async (t) => {
   const ada = await app.person('Ada');
   const { id } = await page(app, ada.user, 'From another time');
   assert.equal((await list(app, ada.cookie))[0]!.thumbnail, null);
-  assert.equal((await app.fetch(`/api/open-artifacts.artifacts.thumbnail?id=${id}`, { cookie: ada.cookie })).status, 404);
+  assert.equal((await app.fetch(`/api/open-handoff.artifacts.thumbnail?id=${id}`, { cookie: ada.cookie })).status, 404);
   assert.equal((await app.catalog.getArtifact(id))!.thumbnailChange, undefined);
 });

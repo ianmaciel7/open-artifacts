@@ -1,5 +1,5 @@
-import { MAX_ASSETS, type VoiceoverChange } from '@openartifactsai/motion-core';
-import type { MediaProvenance } from '@openartifactsai/runtime';
+import { MAX_ASSETS, type VoiceoverChange } from '@openhandoff/motion-core';
+import type { MediaProvenance } from '@openhandoff/runtime';
 import type { RecordedChange } from './retake-write.ts';
 
 export type VoiceDraft = { key: string; change: VoiceoverChange };

@@ -1,5 +1,5 @@
 /**
- * `open-artifacts harness --stdio --harness <name>`: the Harness API over a host's stdin and stdout (design 11), for a
+ * `open-handoff harness --stdio --harness <name>`: the Harness API over a host's stdin and stdout (design 11), for a
  * host that would rather spawn a process than open a WebSocket or read `daemon.json`.
  *
  * Framing. Each message is one JSON-RPC 2.0 object, UTF-8, on one line ended by `\n` (a `\r` before it is ignored);
@@ -7,7 +7,7 @@
  * Batches (arrays) are not accepted. A line that is not JSON is answered `{"jsonrpc":"2.0","id":null,"error":{"code":
  * -32700,…}}`; a line over 64 MiB ends the bridge. stderr carries the bridge's log, never protocol.
  *
- * Methods. The same as the WebSocket Harness API (`AdapterToDaemon`, `DaemonToAdapter` in `@openartifactsai/protocol`),
+ * Methods. The same as the WebSocket Harness API (`AdapterToDaemon`, `DaemonToAdapter` in `@openhandoff/protocol`),
  * in both directions:
  *  - host → bridge: requests (`id` a string or number) `hello`, `session.*`, `tools.*`, `subscribe`, `runtime.*`, …;
  *    each is answered with the same `id`. `hello` comes first and carries no `token` (the bridge reads `daemon.json`
@@ -33,7 +33,7 @@ import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
 import {
   HARNESS_NAME,
-  OpenArtifactsError,
+  OpenHandoffError,
   adapterMediaKinds,
   rpcErrorCode,
   errorBody,
@@ -46,8 +46,8 @@ import {
   type HelloResult,
   type SessionParams,
   type SessionStatus,
-} from '@openartifactsai/protocol';
-import { NO_REPLY, type ClientCallHandlers, type EnsureDaemonOptions, type HelloExtras as HelloExtrasLike } from '@openartifactsai/harness-kit';
+} from '@openhandoff/protocol';
+import { NO_REPLY, type ClientCallHandlers, type EnsureDaemonOptions, type HelloExtras as HelloExtrasLike } from '@openhandoff/harness-kit';
 import { HarnessClient, ownRuntime } from './client.ts';
 
 /** The longest line read, bytes. */
@@ -87,7 +87,7 @@ const DAEMON_CALLS = ['wake.deliver', 'host.open', 'shell.event', 'sample.create
 /** Runs the bridge until `input` ends. */
 export async function runStdioBridge(options: StdioBridgeOptions): Promise<void> {
   const { harness, output, log } = options;
-  if (!HARNESS_NAME.test(harness)) throw new OpenArtifactsError('invalid_argument', `--harness ${harness}: a harness name is lowercase letters, digits, . _ -.`);
+  if (!HARNESS_NAME.test(harness)) throw new OpenHandoffError('invalid_argument', `--harness ${harness}: a harness name is lowercase letters, digits, . _ -.`);
   const write = (message: object): void => void output.write(`${JSON.stringify({ jsonrpc: '2.0', ...message })}\n`);
   const fail = (id: Id | null, error: unknown): void => {
     const body = errorBody(error);
@@ -111,7 +111,7 @@ export async function runStdioBridge(options: StdioBridgeOptions): Promise<void>
   let subscribed = false;
 
   const start = async (params: Record<string, unknown>): Promise<HelloResult> => {
-    if (params.harness !== undefined && params.harness !== harness) throw new OpenArtifactsError('invalid_argument', `hello.harness is ${String(params.harness)}, but this bridge is --harness ${harness}.`);
+    if (params.harness !== undefined && params.harness !== harness) throw new OpenHandoffError('invalid_argument', `hello.harness is ${String(params.harness)}, but this bridge is --harness ${harness}.`);
     if ('token' in params) log('stdio: hello carried a token; ignored (the bridge reads daemon.json)');
     const { harness: _h, token: _t, caps, ...extras } = params as { harness?: unknown; token?: unknown; caps?: AdapterCaps } & HelloExtrasLike;
     // A host that names no runtime of its own: this command's runtime folder, so the daemon knows it.
@@ -214,11 +214,11 @@ export async function runStdioBridge(options: StdioBridgeOptions): Promise<void>
 
   const handle = async (method: string, params: Record<string, unknown>): Promise<unknown> => {
     if (method === 'hello') {
-      if (hello) throw new OpenArtifactsError('conflict', 'hello was said already on this bridge.');
+      if (hello) throw new OpenHandoffError('conflict', 'hello was said already on this bridge.');
       hello = await start(params);
       return hello;
     }
-    if (!client || !hello) throw new OpenArtifactsError('unauthorized', 'Say hello first.');
+    if (!client || !hello) throw new OpenHandoffError('unauthorized', 'Say hello first.');
     const c: HarnessClient = client;
     switch (method) {
       case 'session.attach':
@@ -245,19 +245,19 @@ export async function runStdioBridge(options: StdioBridgeOptions): Promise<void>
     try {
       message = JSON.parse(text) as Incoming;
     } catch {
-      return fail(null, new OpenArtifactsError('parse_error', 'Not a JSON line.'));
+      return fail(null, new OpenHandoffError('parse_error', 'Not a JSON line.'));
     }
-    if (!message || typeof message !== 'object' || Array.isArray(message)) return fail(null, new OpenArtifactsError('invalid_argument', 'One JSON-RPC object per line; batches are not accepted.'));
+    if (!message || typeof message !== 'object' || Array.isArray(message)) return fail(null, new OpenHandoffError('invalid_argument', 'One JSON-RPC object per line; batches are not accepted.'));
     // The host's answer to one of the daemon's calls.
     if (message.method === undefined && message.id !== undefined && message.id !== null) {
       const pending = waiting.get(String(message.id));
       if (!pending) return log(`stdio: an answer to ${String(message.id)}, which was not asked`);
       waiting.delete(String(message.id));
-      if (message.error) pending.reject(new OpenArtifactsError(message.error.data?.code ?? 'error', message.error.message ?? 'The host failed.', message.error.data?.fix ? { fix: message.error.data.fix } : {}));
+      if (message.error) pending.reject(new OpenHandoffError(message.error.data?.code ?? 'error', message.error.message ?? 'The host failed.', message.error.data?.fix ? { fix: message.error.data.fix } : {}));
       else pending.resolve(message.result ?? null);
       return;
     }
-    if (typeof message.method !== 'string') return fail(message.id ?? null, new OpenArtifactsError('invalid_argument', 'A request needs a method.'));
+    if (typeof message.method !== 'string') return fail(message.id ?? null, new OpenHandoffError('invalid_argument', 'A request needs a method.'));
     const params = message.params && typeof message.params === 'object' && !Array.isArray(message.params) ? (message.params as Record<string, unknown>) : {};
     const id = message.id;
     if (message.method === 'sample.delta' && (id === undefined || id === null)) {
@@ -300,7 +300,7 @@ export async function runStdioBridge(options: StdioBridgeOptions): Promise<void>
     });
     lines.on('close', resolve);
   });
-  for (const pending of waiting.values()) pending.reject(new OpenArtifactsError('disconnected', 'The host closed stdin.'));
+  for (const pending of waiting.values()) pending.reject(new OpenHandoffError('disconnected', 'The host closed stdin.'));
   waiting.clear();
   (client as HarnessClient | null)?.close();
 }

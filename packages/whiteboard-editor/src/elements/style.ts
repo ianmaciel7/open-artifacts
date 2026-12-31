@@ -9,7 +9,7 @@ import {
   DEFAULT_TEXT_STYLE, HANG_CSS_VAR, TEXT_SIZE_STYLES,
   textStyleForSize, elementTurn, shapeFillPaint, shapeOutlineColor, shapeStrokePaint, shapeTextInsets, shapeTextLineCount,
   type BoardElement, type ColorScheme, type ShapeElement, type TextAlign, type BoardTextSize,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 
 /** Inline style with CSS custom properties. */
 export type ViewStyle = CSSProperties & { [variable: `--${string}`]: string | number | undefined };

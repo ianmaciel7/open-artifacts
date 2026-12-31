@@ -56,9 +56,9 @@ import {
   Underline,
   Unlink,
 } from 'lucide-react';
-import { LIMITS, isTextual, lineAligns, nodeAt, nodeHasMark, nodeUniformLink, resizeTable, changeList, textSubject, setNodeMark, tableLineCount, type NodePath, type Slide, type SlideNode, type TableNode } from '@openartifactsai/slides-core';
-import { Popover, cn, isComposingKey, toast, watchPopup } from '@openartifactsai/ui';
-import { alignTableColumns, cellStyle, fillTableCells, firstCell, formatTableCells, strikeTableWords, tableIsStruck, tableMarkActive, tableWords, toggleTableMark, type TableMark } from '@openartifactsai/slides-core';
+import { LIMITS, isTextual, lineAligns, nodeAt, nodeHasMark, nodeUniformLink, resizeTable, changeList, textSubject, setNodeMark, tableLineCount, type NodePath, type Slide, type SlideNode, type TableNode } from '@openhandoff/slides-core';
+import { Popover, cn, isComposingKey, toast, watchPopup } from '@openhandoff/ui';
+import { alignTableColumns, cellStyle, fillTableCells, firstCell, formatTableCells, strikeTableWords, tableIsStruck, tableMarkActive, tableWords, toggleTableMark, type TableMark } from '@openhandoff/slides-core';
 import { Crop, Eraser, Highlighter, PaintBucket, Paintbrush, Subscript, Superscript } from 'lucide-react';
 import { ChartToolGroup } from '../charts/ChartToolGroup.tsx';
 import { DiagramToolGroup, offersSteps } from '../diagram/DiagramToolGroup.tsx';
@@ -96,7 +96,7 @@ import { cellsInTableSize, sizeTableType, tableTypeSize } from '../lib/whole-typ
 import { FontMenu, putOnText } from './FontMenu.tsx';
 import { familyShown, useResolvedText } from './properties/resolve.ts';
 import { pxOf, textPlaceAt, typedGround } from './properties/shared.tsx';
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import { hasOpenOverlay } from '../lib/open-overlay.ts';
 import { ColorPanel, useColorGroups } from './properties/ColorField.tsx';
 import { Button, NumberInput, TextInput } from './properties/kit.tsx';
@@ -105,8 +105,8 @@ import { drawingInk, updateTable } from './properties/ContentSections.tsx';
 import { sideIcons } from './properties/TextSection.tsx';
 import { SizeButton, TextStyleControl, refocusEditor } from './TextStyleControl.tsx';
 import { CHROME_CARD, CHROME_INSET } from './StageChrome.tsx';
-import { isApplePlatform } from '@openartifactsai/editor-kit';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, FoldDivider, FoldGroup, FoldToolbar, MOD, SHIFT, Tip, TipButton, useFolded, type FoldBand } from '@openartifactsai/editor-kit/react';
+import { isApplePlatform } from '@openhandoff/editor-kit';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, FoldDivider, FoldGroup, FoldToolbar, MOD, SHIFT, Tip, TipButton, useFolded, type FoldBand } from '@openhandoff/editor-kit/react';
 
 /** Height of the strip, px. */
 const STRIP_HEIGHT = 40;
@@ -199,10 +199,10 @@ function sameAnchor(a: Anchor | null, b: Anchor | null): boolean {
 
 /** Measures the selected elements (or the editor) against the stage. */
 function measureAnchor(paths: readonly NodePath[]): Anchor | null {
-  const stage = document.querySelector<HTMLElement>('[data-open-artifacts-stage]');
+  const stage = document.querySelector<HTMLElement>('[data-open-handoff-stage]');
   if (!stage) return null;
   const editor = activeEditor();
-  const elements = editor ? [editor] : paths.map((p) => stage.querySelector<HTMLElement>(`[data-open-artifacts-path="${p.join('.')}"]`)).filter((el): el is HTMLElement => el !== null);
+  const elements = editor ? [editor] : paths.map((p) => stage.querySelector<HTMLElement>(`[data-open-handoff-path="${p.join('.')}"]`)).filter((el): el is HTMLElement => el !== null);
   if (elements.length === 0) return null;
   let left = Infinity;
   let right = -Infinity;
@@ -256,7 +256,7 @@ function stripHeld(strip: HTMLElement | null, touched: boolean): boolean {
   if (!strip) return false;
   if (touched || strip.matches(':hover') || hasOpenOverlay()) return true;
   // Menus and popovers render outside the strip but carry its attribute.
-  return document.hasFocus() && Boolean(document.activeElement?.closest('[data-open-artifacts-format-bar]'));
+  return document.hasFocus() && Boolean(document.activeElement?.closest('[data-open-handoff-format-bar]'));
 }
 
 /**
@@ -908,7 +908,7 @@ function TextColor({ value, apply, of = 'text' }: { value: string | null; apply:
         </ChromeButton>
       }
     >
-      <div data-open-artifacts-format-bar className="w-60">
+      <div data-open-handoff-format-bar className="w-60">
         <ColorPanel
           value={value}
           groups={groups}
@@ -992,15 +992,15 @@ function LinkFields({ node, onDone, draft }: { node: SlideNode | null; onDone: (
   const openOff = address ? null : typed ? linkWords.invalid : linkWords.openOff;
   draft.current = typed !== (current ?? '') && typed !== '' ? typed : null;
   return (
-    <div data-open-artifacts-format-bar className="flex w-80 flex-col gap-1">
+    <div data-open-handoff-format-bar className="flex w-80 flex-col gap-1">
       <div className="flex items-center gap-1">
         <Link2 aria-hidden className={cn('size-4 shrink-0', problem ? 'text-danger' : 'text-fg-muted')} strokeWidth={1.75} />
         <TextInput
           ref={input}
           autoFocus
           aria-label={linkWords.field}
-          data-open-artifacts-link-field=""
-          data-open-artifacts-unsaved={draft.current === null ? undefined : ''}
+          data-open-handoff-link-field=""
+          data-open-handoff-unsaved={draft.current === null ? undefined : ''}
           placeholder={linkWords.placeholder}
           inputMode="url"
           autoCapitalize="off"

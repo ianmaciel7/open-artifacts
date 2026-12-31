@@ -8,12 +8,12 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { EMBED_KEY, MAX_EMBEDS, embedEventOf, embedOverlayOf } from '@openartifactsai/protocol';
+import { EMBED_KEY, MAX_EMBEDS, embedEventOf, embedOverlayOf } from '@openhandoff/protocol';
 import { OUTER, innerShell, json, turns, type Any, type Shell } from './inner-shell-vm.ts';
 
 const resolve = (id: string, args: unknown) => ({ __frame_cap: true, cap: 'embed', method: 'resolve', args: [args], id, brokerGen: 3 });
 const EMBED_SESSION = { grants: ['embed'], configs: { embed: {} }, capabilities: { embed: true } };
-const EMBEDDED = { open_artifacts_embed: '1' };
+const EMBEDDED = { open_handoff_embed: '1' };
 
 /** The frame-host route of `/api/frame/cap` that answers `embed.resolve` with `answer`, keeping what it was asked. */
 function capRoute(answer: Any, asked: Any[] = []) {
@@ -37,16 +37,16 @@ describe('the inner shell resolves an embed', () => {
     await turns();
     assert.equal(snapshot.repliesTo('s1')[0].error.code, 'snapshot');
     assert.equal(nested.repliesTo('n1')[0].error.code, 'nested');
-    assert.deepEqual(alone.repliesTo('u1')[0].error, { code: 'unsupported', message: 'Embedded artifacts show only inside an Open Artifacts Shell.' }, 'no outer Shell: not embedded either, and nothing to load embeds from');
+    assert.deepEqual(alone.repliesTo('u1')[0].error, { code: 'unsupported', message: 'Embedded artifacts show only inside an Open Handoff Shell.' }, 'no outer Shell: not embedded either, and nothing to load embeds from');
     for (const shell of [snapshot, nested, alone]) assert.equal(shell.fetched.filter((f) => f.url.includes('/api/frame/cap')).length, 0, 'frame-host not asked');
   });
 
   it("asks frame-host with the link only, and makes the Shell's address of what it names", async () => {
     const route = capRoute({ result: { id: 'art_b', type: 'data', title: 'Totals', part: '#totals' } });
     const shell = await innerShell({ cap: route.cap }, { outer: true, session: EMBED_SESSION });
-    shell.page(resolve('r1', { link: 'open-artifacts://artifact/art_b#totals', editable: false }));
+    shell.page(resolve('r1', { link: 'open-handoff://artifact/art_b#totals', editable: false }));
     await turns();
-    assert.deepEqual(route.asked.map((body) => [body.cap, body.method, body.args]), [['embed', 'resolve', [{ link: 'open-artifacts://artifact/art_b#totals' }]]]);
+    assert.deepEqual(route.asked.map((body) => [body.cap, body.method, body.args]), [['embed', 'resolve', [{ link: 'open-handoff://artifact/art_b#totals' }]]]);
     assert.deepEqual(shell.repliesTo('r1'), [{
       __frame_cap_r: true,
       id: 'r1',
@@ -54,7 +54,7 @@ describe('the inner shell resolves an embed', () => {
         id: 'art_b',
         type: 'data',
         title: 'Totals',
-        url: `${OUTER}/a/art_b?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_card=read&open_artifacts_host=art_x#totals`,
+        url: `${OUTER}/a/art_b?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_card=read&open_handoff_host=art_x#totals`,
         open: `${OUTER}/a/art_b#totals`,
       },
     }]);
@@ -67,7 +67,7 @@ describe('the inner shell resolves an embed', () => {
     shell.page(resolve('r3', { link: 'art_c' }));
     await turns();
     for (const id of ['r2', 'r3']) {
-      assert.deepEqual(shell.repliesTo(id)[0].result, { id: 'art_c', type: 'page', title: 'Form', url: `${OUTER}/a/art_c?toolbar=0&ask=0&open_artifacts_embed=1&open_artifacts_host=art_x`, open: `${OUTER}/a/art_c` }, id);
+      assert.deepEqual(shell.repliesTo(id)[0].result, { id: 'art_c', type: 'page', title: 'Form', url: `${OUTER}/a/art_c?toolbar=0&ask=0&open_handoff_embed=1&open_handoff_host=art_x`, open: `${OUTER}/a/art_c` }, id);
     }
   });
 
@@ -97,7 +97,7 @@ describe('the inner shell resolves an embed', () => {
 
 describe("a view-only Shell's inner shell", () => {
   it('adds card=read to every frame-host address, its own query kept', async () => {
-    const shell = await innerShell({ 'sample/state': () => json({ state: 'granted' }) }, { outer: true, query: { open_artifacts_card: 'read' } });
+    const shell = await innerShell({ 'sample/state': () => json({ state: 'granted' }) }, { outer: true, query: { open_handoff_card: 'read' } });
     shell.page({ __frame_cap: true, cap: 'sample', method: 'state', args: [], id: 'p1', brokerGen: 3 });
     await turns();
     const urls = shell.fetched.map((f) => f.url);
@@ -110,7 +110,7 @@ describe("a view-only Shell's inner shell", () => {
   });
 
   it('adds nothing otherwise', async () => {
-    const shell = await innerShell({}, { outer: true, query: { open_artifacts_card: 'edit' } });
+    const shell = await innerShell({}, { outer: true, query: { open_handoff_card: 'edit' } });
     assert.ok(shell.fetched.every((f) => !f.url.includes('card=')));
     assert.ok(!shell.sockets[0]!.includes('card='));
   });
@@ -124,21 +124,21 @@ describe("an embedded page's inner shell", () => {
     shell.page({ __frame_connect: true });
     await turns();
     assert.deepEqual(init(shell).embed, { embedded: true, input: null });
-    shell.outer({ openArtifacts: 'embed_input', input: { region: 'EU' } });
-    shell.outer({ openArtifacts: 'embed_input', input: { region: 'EU' } });
-    shell.outer({ openArtifacts: 'embed_input', input: { region: 'US' } });
+    shell.outer({ openHandoff: 'embed_input', input: { region: 'EU' } });
+    shell.outer({ openHandoff: 'embed_input', input: { region: 'EU' } });
+    shell.outer({ openHandoff: 'embed_input', input: { region: 'US' } });
     const inputs = () => shell.toPage.filter((m) => m.__frame_embed_input);
     assert.deepEqual(inputs(), [{ __frame_embed_input: true, input: { region: 'EU' } }, { __frame_embed_input: true, input: { region: 'US' } }], 'only changes');
     shell.page({ __frame_connect: true });
     await turns();
     assert.deepEqual(init(shell).embed, { embedded: true, input: { region: 'US' } }, 'a page that connects again starts with it');
-    shell.outer({ openArtifacts: 'embed_input', input: 'x'.repeat(262_144) });
+    shell.outer({ openHandoff: 'embed_input', input: 'x'.repeat(262_144) });
     assert.equal(inputs().length, 2, 'too long');
   });
 
   it("tells the page which page shows it, by an artifact's id only", async () => {
     for (const [host, told] of [['art_0123456789', { host: 'art_0123456789' }], ['../a', {}]] as const) {
-      const shell = await innerShell({}, { outer: true, query: { ...EMBEDDED, open_artifacts_host: host } });
+      const shell = await innerShell({}, { outer: true, query: { ...EMBEDDED, open_handoff_host: host } });
       shell.page({ __frame_connect: true });
       await turns();
       assert.deepEqual(init(shell).embed, { embedded: true, input: null, ...told });
@@ -147,7 +147,7 @@ describe("an embedded page's inner shell", () => {
 
   it('passes up that a page takes any height, and whether the part asked for is there', async () => {
     const shell = await innerShell({}, { outer: true, query: EMBEDDED });
-    const up = (kind: string): Any[] => shell.toOuter.filter((m) => m.openArtifacts === kind).map(({ openArtifact: _, openArtifacts: __, ...rest }) => rest);
+    const up = (kind: string): Any[] => shell.toOuter.filter((m) => m.openHandoff === kind).map(({ openHandoff: _, openHandoff: __, ...rest }) => rest);
     shell.page({ __frame_embed_size: true, height: null, fills: true });
     shell.page({ __frame_embed_size: true, height: 300, fills: true });
     assert.deepEqual(up('embed_size'), [{ height: null, fills: true }, { height: 300 }]);
@@ -156,19 +156,19 @@ describe("an embedded page's inner shell", () => {
     assert.deepEqual(up('embed_part'), [{ found: false }]);
     const alone = await innerShell({}, { outer: true });
     alone.page({ __frame_embed_part: false });
-    assert.ok(!alone.toOuter.some((m) => m.openArtifacts === 'embed_part'), 'shown by itself');
+    assert.ok(!alone.toOuter.some((m) => m.openHandoff === 'embed_part'), 'shown by itself');
   });
 
   it('tells the page what the board around its card takes, and passes up the input the page has no use for', async () => {
-    const shell = await innerShell({}, { outer: true, query: { open_artifacts_card: 'read' } });
+    const shell = await innerShell({}, { outer: true, query: { open_handoff_card: 'read' } });
     const told = (): Any[] => shell.toPage.filter((m) => m.__frame_card_takes).map((m) => m.__frame_card_takes);
     shell.page({ __frame_card_hello: true });
     assert.deepEqual(told(), [], 'no board said so');
     const takes = { keys: true, wheel: true, zoom: false, drag: false };
-    shell.outer({ openArtifacts: 'card_takes', takes });
+    shell.outer({ openHandoff: 'card_takes', takes });
     shell.page({ __frame_card_hello: true });
     assert.deepEqual(told(), [takes, takes]);
-    const up = (kind: string): number => shell.toOuter.filter((m) => m.openArtifacts === kind).length;
+    const up = (kind: string): number => shell.toOuter.filter((m) => m.openHandoff === kind).length;
     shell.focusFrame(false);
     shell.page({ __frame_card_key: 'ArrowRight' });
     assert.equal(up('card_key'), 0, 'the keyboard is not in the page');
@@ -179,7 +179,7 @@ describe("an embedded page's inner shell", () => {
   });
 
   it('lets a local card ask for a height without opening an embed channel', async () => {
-    const query = { open_artifacts_card_fit: '1' };
+    const query = { open_handoff_card_fit: '1' };
     const card = await innerShell({}, { outer: true, query });
     card.page({ __frame_connect: true });
     await turns();
@@ -188,11 +188,11 @@ describe("an embedded page's inner shell", () => {
     card.page({ __frame_embed_size: true, height: 190 });
     card.page({ __frame_embed_size: true, height: -5 });
     card.page({ __frame_embed_emit: true, data: 'private' });
-    assert.deepEqual(card.toOuter.filter(message => message.openArtifacts === 'embed_size').map(message => message.height), [190]);
-    assert.ok(!card.toOuter.some(message => message.openArtifacts === 'embed_emit'));
-    const read = await innerShell({}, { outer: true, query: { ...query, open_artifacts_card: 'read' } });
+    assert.deepEqual(card.toOuter.filter(message => message.openHandoff === 'embed_size').map(message => message.height), [190]);
+    assert.ok(!card.toOuter.some(message => message.openHandoff === 'embed_emit'));
+    const read = await innerShell({}, { outer: true, query: { ...query, open_handoff_card: 'read' } });
     read.page({ __frame_embed_size: true, height: 210 });
-    assert.ok(!read.toOuter.some(message => message.openArtifacts === 'embed_size'));
+    assert.ok(!read.toOuter.some(message => message.openHandoff === 'embed_size'));
   });
 
   it("passes the page's height and messages up, checked", async () => {
@@ -205,17 +205,17 @@ describe("an embedded page's inner shell", () => {
     shell.page({ __frame_embed_emit: true, data: { picked: 'row-3' } });
     shell.page({ __frame_embed_emit: true, data: 'x'.repeat(65_536) });
     shell.page({ __frame_embed_emit: true });
-    const up = shell.toOuter.filter((m) => m.openArtifacts === 'embed_size' || m.openArtifacts === 'embed_emit');
+    const up = shell.toOuter.filter((m) => m.openHandoff === 'embed_size' || m.openHandoff === 'embed_emit');
     assert.deepEqual(up, [
-      { openArtifacts: 'embed_size', height: 320.5, openArtifact: 'embed_size' },
-      { openArtifacts: 'embed_size', height: null, openArtifact: 'embed_size' },
-      { openArtifacts: 'embed_emit', data: { picked: 'row-3' }, openArtifact: 'embed_emit' },
+      { openHandoff: 'embed_size', height: 320.5 },
+      { openHandoff: 'embed_size', height: null },
+      { openHandoff: 'embed_emit', data: { picked: 'row-3' } },
     ]);
   });
 
   it('passes up an Escape the page made nothing of while the keyboard is in the page', async () => {
     const shell = await innerShell({}, { outer: true });
-    const up = () => shell.toOuter.filter((m) => m.openArtifacts === 'embed_escape').length;
+    const up = () => shell.toOuter.filter((m) => m.openHandoff === 'embed_escape').length;
     shell.focusFrame(false);
     shell.page({ __frame_embed_escape: true });
     assert.equal(up(), 0);
@@ -232,11 +232,11 @@ describe("an embedded page's inner shell", () => {
       shell.page({ __frame_connect: true });
       await turns();
       assert.equal(init(shell).embed, undefined, JSON.stringify(opts));
-      shell.outer({ openArtifacts: 'embed_input', input: 1 });
+      shell.outer({ openHandoff: 'embed_input', input: 1 });
       shell.page({ __frame_embed_size: true, height: 300 });
       shell.page({ __frame_embed_emit: true, data: 1 });
       assert.equal(shell.toPage.filter((m) => m.__frame_embed_input).length, 0);
-      assert.equal(shell.toOuter.filter((m) => String(m.openArtifacts).startsWith('embed_')).length, 0);
+      assert.equal(shell.toOuter.filter((m) => String(m.openHandoff).startsWith('embed_')).length, 0);
     }
   });
 });
@@ -266,7 +266,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     return reply.result.overlay;
   }
 
-  const sent = (shell: Shell, kind: string): Any[] => shell.toOuter.filter((m) => m.openArtifacts === kind);
+  const sent = (shell: Shell, kind: string): Any[] => shell.toOuter.filter((m) => m.openHandoff === kind);
 
   it('answers a key, and nothing else of what frame-host found', async () => {
     const { shell, asked } = await siteShell();
@@ -278,7 +278,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     assert.match(reply.result.overlay, /^[A-Za-z0-9_-]{16}$/);
     assert.match(reply.result.overlay, EMBED_KEY);
     assert.notEqual(await keyOf(shell), reply.result.overlay, 'a new key each time');
-    assert.equal(shell.toOuter.filter((m) => String(m.openArtifacts).startsWith('embed_')).length, 0, 'nothing drawn before the page shows it');
+    assert.equal(shell.toOuter.filter((m) => String(m.openHandoff).startsWith('embed_')).length, 0, 'nothing drawn before the page shows it');
   });
 
   it('refuses a key past 12, an id the Shell would not take, and an answer for a document that is gone', async () => {
@@ -330,8 +330,8 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     shell.page({ __frame_embed_show: true, key, scheme: 'light' });
     const frames = sent(shell, 'embed_frame');
     assert.deepEqual(frames, [
-      { openArtifacts: 'embed_frame', openArtifact: 'embed_frame', key, id: B, type: 'data', title: 'Totals', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' } },
-      { openArtifacts: 'embed_frame', openArtifact: 'embed_frame', key, id: B, type: 'data', title: 'Totals', part: '#totals', editable: false, scheme: 'light', input: null },
+      { openHandoff: 'embed_frame', key, id: B, type: 'data', title: 'Totals', part: '#totals', editable: false, scheme: 'dark', input: { region: 'EU' } },
+      { openHandoff: 'embed_frame', key, id: B, type: 'data', title: 'Totals', part: '#totals', editable: false, scheme: 'light', input: null },
     ]);
     for (const m of frames) assert.ok(embedOverlayOf(m), 'the Shell takes it');
     const editable = await keyOf(shell, { link: B, editable: true });
@@ -354,7 +354,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     const other = await keyOf(shell);
     Object.assign(shell.frameBox, { left: 100, top: 50, width: 800, height: 600 });
     const place = (k: string, rect: unknown, clip: unknown, inert: unknown = false) => shell.page({ __frame_embed_place: true, key: k, rect, clip, inert });
-    const places = () => sent(shell, 'embed_place').map(({ openArtifact: _, openArtifacts: __, ...rest }) => rest);
+    const places = () => sent(shell, 'embed_place').map(({ openHandoff: _, openHandoff: __, ...rest }) => rest);
 
     place(key, RECT, { x: 10, y: 20, width: 300, height: 400 });
     place(other, RECT, { x: 700, y: 500, width: 300, height: 300 }, true);
@@ -400,11 +400,11 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     Object.assign(shell.frameBox, { left: 0, top: 0, width: 800, height: 600 });
     const clips = () => sent(shell, 'embed_place').map((m) => m.clip);
     shell.page({ __frame_embed_place: true, key, rect: RECT, clip: RECT, inert: false });
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: true });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: true });
     shell.page({ __frame_embed_place: true, key, rect: RECT, clip: RECT, inert: true });
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: false });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: false });
     assert.deepEqual(clips(), [RECT, null, null, RECT], 'hidden at once, kept hidden, shown again at once');
-    shell.outer({ openArtifacts: 'chrome_cmd', cmd: 'comments_mode', on: false });
+    shell.outer({ openHandoff: 'chrome_cmd', cmd: 'comments_mode', on: false });
     assert.equal(clips().length, 4, 'nothing again when nothing changed');
   });
 
@@ -415,7 +415,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     Object.assign(shell.frameBox, { left: 0, top: 0, width: 800, height: 600 });
     shell.page({ __frame_embed_show: true, key, scheme: 'light', input: { region: 'EU' } });
     shell.page({ __frame_embed_place: true, key, rect: RECT, clip: RECT, inert: false });
-    shell.outer({ openArtifacts: 'chrome_hello', draws: [] });
+    shell.outer({ openHandoff: 'chrome_hello', draws: [] });
     assert.deepEqual(sent(shell, 'embed_frame').map((m) => [m.key, m.input]), [[key, { region: 'EU' }], [key, { region: 'EU' }]]);
     assert.deepEqual(sent(shell, 'embed_place').map((m) => [m.key, m.clip]), [[key, RECT], [key, RECT]]);
     assert.ok(!shell.toOuter.some((m) => m.key === hidden), 'an embed the page never showed is not drawn');
@@ -429,7 +429,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     shell.page({ __frame_embed_drop: true, key: one });
     shell.page({ __frame_embed_drop: true, key: one });
     shell.page({ __frame_embed_drop: true, key: 'unknown-key-0000' });
-    assert.deepEqual(sent(shell, 'embed_drop'), [{ openArtifacts: 'embed_drop', openArtifact: 'embed_drop', key: one }]);
+    assert.deepEqual(sent(shell, 'embed_drop'), [{ openHandoff: 'embed_drop', key: one }]);
     shell.page({ __frame_embed_show: true, key: one, scheme: 'light', input: null });
     assert.equal(sent(shell, 'embed_frame').length, 0, 'a dropped key is not drawn');
 
@@ -439,7 +439,7 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     assert.equal(sent(shell, 'embed_frame').length, 1);
     // A new document connects: the Shell drops every embed at once.
     shell.page({ __frame_connect: true });
-    assert.deepEqual(sent(shell, 'embed_drop').at(-1), { openArtifacts: 'embed_drop', openArtifact: 'embed_drop', key: null });
+    assert.deepEqual(sent(shell, 'embed_drop').at(-1), { openHandoff: 'embed_drop', key: null });
     shell.page({ __frame_embed_show: true, key: two, scheme: 'light', input: null });
     assert.equal(sent(shell, 'embed_frame').length, 1, 'its keys are forgotten');
     shell.page({ __frame_connect: true });
@@ -467,15 +467,15 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
       { event: 'refused', reason: 'too_many' },
       { event: 'scroll', dx: 0, dy: -120 },
     ];
-    for (const e of events) assert.ok(embedEventOf({ openArtifacts: 'embed_event', key, ...e }), JSON.stringify(e));
-    for (const e of events) shell.outer({ openArtifacts: 'embed_event', key, ...e });
+    for (const e of events) assert.ok(embedEventOf({ openHandoff: 'embed_event', key, ...e }), JSON.stringify(e));
+    for (const e of events) shell.outer({ openHandoff: 'embed_event', key, ...e });
     for (const e of [
       { event: 'size', height: -1 }, { event: 'size', height: 100_001 }, { event: 'size', height: '320' },
       { event: 'emit', data: 'x'.repeat(65_536) }, { event: 'emit' }, { event: 'refused', reason: '' }, { event: 'refused', reason: 5 },
       { event: 'scroll', dx: Number.NaN, dy: 0 }, { event: 'scroll', dx: 0 }, { event: 'grow' },
-    ]) shell.outer({ openArtifacts: 'embed_event', key, ...e });
-    shell.outer({ openArtifacts: 'embed_event', key: 'unknown-key-0000', event: 'hello' });
-    shell.outer({ openArtifact: 'embed_event', key, event: 'hello' });
+    ]) shell.outer({ openHandoff: 'embed_event', key, ...e });
+    shell.outer({ openHandoff: 'embed_event', key: 'unknown-key-0000', event: 'hello' });
+    shell.outer({ openHandoff: 'embed_event', key, event: 'hello' });
     assert.deepEqual(shell.toPage.slice(before), [
       ...events.map((e) => ({ __frame_embed_event: true, key, ...e })),
       { __frame_embed_event: true, key, event: 'hello' },
@@ -496,19 +496,19 @@ describe('on a site, the inner shell of a page that shows another artifact', () 
     shell.page({ __frame_connect: true });
     await turns();
     assert.deepEqual(shell.toPage.filter((m) => m.__frame_init).at(-1).__frame_init.embed, { embedded: true, input: null });
-    shell.outer({ openArtifacts: 'embed_input', input: { region: 'EU' } });
+    shell.outer({ openHandoff: 'embed_input', input: { region: 'EU' } });
     shell.page({ __frame_embed_size: true, height: 300 });
     shell.page({ __frame_embed_emit: true, data: { picked: 1 } });
     shell.page(resolve('n1', { link: B, editable: true }));
     await turns();
     assert.deepEqual(shell.toPage.filter((m) => m.__frame_embed_input), [{ __frame_embed_input: true, input: { region: 'EU' } }]);
-    assert.deepEqual(shell.toOuter.filter((m) => String(m.openArtifacts).startsWith('embed_')).map((m) => m.openArtifacts), ['embed_size', 'embed_emit']);
+    assert.deepEqual(shell.toOuter.filter((m) => String(m.openHandoff).startsWith('embed_')).map((m) => m.openHandoff), ['embed_size', 'embed_emit']);
     assert.equal(shell.repliesTo('n1')[0].error.code, 'nested');
 
     // A Shell the session does not name is not spoken to, and does not make the page embedded.
     const stranger = await innerShell({}, { outer: SITE, query: EMBEDDED, session: EMBED_SESSION });
     stranger.page({ __frame_connect: true });
-    stranger.outer({ openArtifacts: 'embed_input', input: 1 });
+    stranger.outer({ openHandoff: 'embed_input', input: 1 });
     stranger.page({ __frame_embed_size: true, height: 300 });
     stranger.page(resolve('u1', { link: B, editable: true }));
     await turns();

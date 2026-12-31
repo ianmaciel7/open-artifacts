@@ -12,7 +12,7 @@
  *   Pages on an artifact's content origin are untouched.
  */
 
-import { isSvgIconUrl, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH, serviceWorkerScript, webAppManifest } from '@openartifactsai/protocol';
+import { isSvgIconUrl, PWA_MANIFEST_PATH, PWA_SW_CSP, PWA_SW_PATH, serviceWorkerScript, webAppManifest } from '@openhandoff/protocol';
 import { escapeHtml, type PageSite } from './auth/pages.ts';
 import type { BaseCtx } from './http.ts';
 import { siteUi } from './plugins/hooks.ts';

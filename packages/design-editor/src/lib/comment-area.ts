@@ -1,6 +1,6 @@
 /** Geometry and agent descriptions for comments dragged over the Design canvas. */
 import { uiFormat } from '../i18n/locale.ts';
-import { unionRect, type BoardEntry, type CanvasNote, type Rect } from '@openartifactsai/design-core';
+import { unionRect, type BoardEntry, type CanvasNote, type Rect } from '@openhandoff/design-core';
 
 type Point = { x: number; y: number };
 export type AreaFrame = { box: Rect } & (

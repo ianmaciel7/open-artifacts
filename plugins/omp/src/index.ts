@@ -1,8 +1,8 @@
 /**
- * The OMP extension `omp-open-artifacts` loads (`package.json` → `omp.extensions`). See `extension.ts`.
+ * The OMP extension `omp-open-handoff` loads (`package.json` → `omp.extensions`). See `extension.ts`.
  */
-import { openArtifacts } from './extension.ts';
+import { openHandoff } from './extension.ts';
 
-export { openArtifacts, type OpenArtifactsOmpOptions } from './extension.ts';
+export { openHandoff, type OpenHandoffOmpOptions } from './extension.ts';
 
-export default openArtifacts();
+export default openHandoff();

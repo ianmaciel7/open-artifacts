@@ -1,6 +1,6 @@
 /** What the page does while it can't reach its server, and once it does again. */
-import { docFromDisk, type DiskDoc, walk } from '@openartifactsai/docs-core';
-import { toast } from '@openartifactsai/ui';
+import { docFromDisk, type DiskDoc, walk } from '@openhandoff/docs-core';
+import { toast } from '@openhandoff/ui';
 import { onLateEdits } from '../app/doc-client.ts';
 import { inCard } from '../app/embedded.ts';
 import { session } from '../app/session.ts';

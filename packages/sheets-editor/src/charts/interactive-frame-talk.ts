@@ -1,4 +1,4 @@
-import type { CellWrittenFromAnInteractive } from '@openartifactsai/sheets-core';
+import type { CellWrittenFromAnInteractive } from '@openhandoff/sheets-core';
 import type { ChartInputs } from '../chart-frame/messages.ts';
 import type { InteractiveRawWrite, InteractiveToPage, PageKeyFromInteractive, PageToInteractive } from '../interactive-frame/messages.ts';
 import { parseChartFrameReply } from './frame-messages.ts';

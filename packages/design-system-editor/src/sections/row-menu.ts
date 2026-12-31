@@ -1,5 +1,5 @@
 /** Consistent context actions on a token, an asset, or a file tree row. */
-import { isTextField } from '@openartifactsai/editor-kit';
+import { isTextField } from '@openhandoff/editor-kit';
 import type { KeyboardEvent, MouseEvent, PointerEvent as ReactPointer } from 'react';
 
 export interface Point { x: number; y: number }

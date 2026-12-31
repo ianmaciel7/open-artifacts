@@ -10,7 +10,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DEFAULT_SETTINGS, HISTORY_ACTIONS, OpenArtifactsError, STORE_ACTIONS, type ArtifactRecord, type OpenArtifactsSettings, type ReplicaStatus, type ReplicaSyncResult, type StoreApplyRequest, type StoreWrite, type WakeRequestItem, type WakeThread } from '@openartifactsai/protocol';
+import { DEFAULT_SETTINGS, HISTORY_ACTIONS, OpenHandoffError, STORE_ACTIONS, type ArtifactRecord, type OpenHandoffSettings, type ReplicaStatus, type ReplicaSyncResult, type StoreApplyRequest, type StoreWrite, type WakeRequestItem, type WakeThread } from '@openhandoff/protocol';
 import { archiveEntries, writeZip } from '../../type-server/src/archive.ts';
 import { runStoreAction } from '../../type-server/src/store-sync.ts';
 import { Inbox } from '../src/inbox.ts';
@@ -35,7 +35,7 @@ export interface ComputerOptions extends Partial<Pick<ReplicaOptions, 'merge' | 
   times?: Partial<ReplicaTimes>;
   /** File events of the system: slow to end on some computers, so only where a test is about them. */
   watch?: boolean;
-  sharing?: OpenArtifactsSettings['sharing'];
+  sharing?: OpenHandoffSettings['sharing'];
   /** Whose computer it is, when not {@link FakeHost.user}'s, and the name its pages give them. */
   person?: FakePerson;
   userName?: string;
@@ -86,7 +86,7 @@ export class Computer {
   applyDiesIn: ((files: readonly StoreWrite[]) => readonly StoreWrite[]) | null = null;
   /** The store actions its type servers were asked for: `merge`, `apply`. */
   readonly storeCalls: string[] = [];
-  settings: OpenArtifactsSettings;
+  settings: OpenHandoffSettings;
   store!: ArtifactStore;
   inbox!: Inbox;
   hub!: LinkHub;
@@ -113,7 +113,7 @@ export class Computer {
 
   /** This computer's home is the process's from here on. */
   here(): this {
-    process.env.OPEN_ARTIFACTS_HOME = this.home;
+    process.env.OPEN_HANDOFF_HOME = this.home;
     return this;
   }
 
@@ -151,7 +151,7 @@ export class Computer {
       merge: this.options.merge ?? wholeFiles,
       typeOf: (record) => (this.options.types?.[record.type] as TypeInfo | undefined) ?? TYPES[record.type] ?? null,
       history: async (record, action, args) => {
-        if (record.type === 'page') throw new OpenArtifactsError('unknown_action', `No action ${action}.`);
+        if (record.type === 'page') throw new OpenHandoffError('unknown_action', `No action ${action}.`);
         if (action !== HISTORY_ACTIONS.record) return;
         const { paths, author } = args as { paths: string[]; author: { name: string } };
         this.versions.push({ id: record.id, author: author.name, files: Object.fromEntries(paths.map((path) => [path, this.read(record.id, path)])) });
@@ -180,14 +180,14 @@ export class Computer {
       const inPlace = this.applyDiesIn((request as StoreApplyRequest).files);
       this.applyDiesIn = null;
       for (const { path, content } of inPlace) this.write(record.id, path, content === null ? null : Buffer.from(content, 'base64'));
-      throw new OpenArtifactsError('server_failed', `${record.type}: its server did not answer.`);
+      throw new OpenHandoffError('server_failed', `${record.type}: its server did not answer.`);
     }
     const store = record.type === 'sheets' ? 'workbook' : 'doc';
     try {
       return JSON.parse(JSON.stringify(await runStoreAction(action, { store, root: record.root }, JSON.parse(JSON.stringify(request))))) as T;
     } catch (error) {
       const { code, message, status } = error as { code?: string; message: string; status?: number };
-      throw new OpenArtifactsError((code ?? 'server_failed') as 'server_failed', message, { status: status ?? 500 });
+      throw new OpenHandoffError((code ?? 'server_failed') as 'server_failed', message, { status: status ?? 500 });
     }
   }
 

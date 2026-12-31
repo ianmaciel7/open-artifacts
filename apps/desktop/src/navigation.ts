@@ -1,5 +1,4 @@
-import { WORK_HERE_PARAMS } from '@openartifactsai/protocol';
-import { LEGACY_SCHEME } from './legacy.ts';
+import { WORK_HERE_PARAMS } from '@openhandoff/protocol';
 import { onThisComputer } from './offline.ts';
 export type NavigationDecision = { action: 'allow' | 'home' | 'block' } | { action: 'open-tab'; id: string; work?: string } | { action: 'external'; url: string };
 /**
@@ -222,7 +221,7 @@ export function siteSignIn(address: string, allowlist: OriginAllowlist, previous
   return { origin, returnTo, start: start.href, browser: browser.href, choose: choose.href };
 }
 
-/** The Desktop sign-in handoff address advertised by `GET /api/open-artifacts.auth.me` (same origin, `/auth/desktop` only), or null. */
+/** The Desktop sign-in handoff address advertised by `GET /api/open-handoff.auth.me` (same origin, `/auth/desktop` only), or null. */
 export function desktopSignInEndpoint(origin: string, body: unknown): string | null {
   if (!body || typeof body !== 'object') return null;
   const raw = (body as { desktopSignInUrl?: unknown }).desktopSignInUrl;
@@ -347,9 +346,9 @@ export function subframeAllowed(address: string, allowlist: OriginAllowlist, fra
 
 
 /** The start of an artifact's link, of the scheme or of the one before the rename (`links.ts` takes the whole link). */
-const ARTIFACT_LINK_START = new RegExp(`^(?:open-artifacts|${LEGACY_SCHEME}):\\/\\/artifact\\/([^/?#]+)`);
+const ARTIFACT_LINK_START = new RegExp(`^open-handoff:\\/\\/artifact\\/([^/?#]+)`);
 
-/** `open-artifacts://artifact/<id>` (or `open-artifact://`, the scheme of before the rename), `/a/<id>` or a bare id → the id. */
+/** `open-handoff://artifact/<id>` (or `open-handoff://`, the scheme of before the rename), `/a/<id>` or a bare id → the id. */
 export function artifactIdOf(ref: unknown) {
   const text = String(ref ?? '').trim();
   const link = ARTIFACT_LINK_START.exec(text);

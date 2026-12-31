@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { elementAtPath, elementPath, parseTemplate, type HtmlElement } from '@openartifactsai/dc';
+import { elementAtPath, elementPath, parseTemplate, type HtmlElement } from '@openhandoff/dc';
 import { cellOf, editTable, tableCommands, tableGrid, TABLE_SAYS, type TableCommand } from '../src/lib/table-edit.ts';
 
 const TABLE = `<table style="width: 300px">

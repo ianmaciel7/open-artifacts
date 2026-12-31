@@ -9,7 +9,7 @@
  */
 import type { Node as PMNode } from 'prosemirror-model';
 import type { EditorState } from 'prosemirror-state';
-import { uiFormat, uiLocale } from '@openartifactsai/ui/language';
+import { uiFormat, uiLocale } from '@openhandoff/ui/language';
 import { liveKind } from '../code/languages.ts';
 import { formulasInBlock } from '../formula/formulas.ts';
 import { isBreakNode, schema } from '../editor/schema.ts';

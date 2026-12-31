@@ -21,7 +21,7 @@ import {
   type MediaSourceDescription,
   type MediaSourceSettings,
   type SiteMediaInput,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { dropFiles, putFile, takeFiles } from './browser/memfs.ts';
 import { MediaFailure } from './failure.ts';
 import { providerNamed } from './providers/index.ts';

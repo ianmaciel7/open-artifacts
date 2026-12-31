@@ -137,7 +137,7 @@ describe('going to a place in a page', { skip: skip() }, () => {
       ready: 'window.ready === true',
       ignore: [/favicon\.ico/, ...ignore],
     });
-    assert.ok(await app.waitFor(`${IN_PAGE} && document.readyState === 'complete' && !!window.openArtifacts`, 15000), 'the page never came');
+    assert.ok(await app.waitFor(`${IN_PAGE} && document.readyState === 'complete' && !!window.openHandoff`, 15000), 'the page never came');
     // Where the shell takes a link to: kept here instead of opening another app or a site.
     await app.evaluateAll(`void (HTMLAnchorElement.prototype.click = function () { (window.__opened ??= []).push(this.href); })`);
     return app;
@@ -160,12 +160,12 @@ describe('going to a place in a page', { skip: skip() }, () => {
 
   before(async () => {
     const tmp = tmpDir('page-parts');
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: 0, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -186,10 +186,10 @@ describe('going to a place in a page', { skip: skip() }, () => {
     fs.mkdirSync(path.join(theirs, 'starter'), { recursive: true });
     fs.writeFileSync(path.join(theirs, 'artifact-type.json'), J({ slug: 'their-links', uid: randomUUID(), name: 'their-links', title: 'Links', description: 'A template of the test.', version: '1.0.0', base: 'page' }));
     fs.writeFileSync(path.join(theirs, 'starter', 'index.html'), LINKS);
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/their-links', title: 'Their links', open: 'never' }, { harness: 'dsh', session: 'e2e-page-parts', workspace: tmp });
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/their-links', title: 'Their links', open: 'never' }, { harness: 'dsh', session: 'e2e-page-parts', workspace: tmp });
     assert.equal(made.error, undefined, J(made.error));
     ctx.pages.theirs = ctx.daemon.store.require(made.url).id;
-    const kit = buildSync({ stdin: { contents: "export * from '@openartifactsai/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
+    const kit = buildSync({ stdin: { contents: "export * from '@openhandoff/harness-kit/embed';", resolveDir: repoRoot, loader: 'js' }, bundle: true, format: 'iife', globalName: 'kit', write: false }).outputFiles[0].text;
     ctx.app = http.createServer((_req, res) => res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>app</title><body style="margin:0"><iframe id="f" style="display:block;width:100vw;height:100vh;border:0"></iframe><script>${kit}</script><script>
       const asked = new URLSearchParams(location.search);
       document.getElementById('f').style.display = asked.get('panel');
@@ -278,7 +278,7 @@ describe('going to a place in a page', { skip: skip() }, () => {
 
   it('presses nothing for a place while the person is commenting', T, async () => {
     const app = await open('shop');
-    await inPage(app, `void dispatchEvent(new MessageEvent('message', { data: { __open_artifacts_comments: true, op: 'mode', on: true }, source: parent, origin: window.__OPEN_ARTIFACTS_FRAME.shellOrigin }))`);
+    await inPage(app, `void dispatchEvent(new MessageEvent('message', { data: { __open_handoff_comments: true, op: 'mode', on: true }, source: parent, origin: window.__OPEN_HANDOFF_FRAME.shellOrigin }))`);
     await app.evaluate("view.goto('#nuts')");
     await sleep(900);
     assert.deepEqual(await inPage(app, 'presses'), []);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decodeFilm } from '@openartifactsai/motion-core';
+import { decodeFilm } from '@openhandoff/motion-core';
 import { filmScan, sceneOwnSites } from '../src/text/text-model.ts';
 
 test('a paused scene lists its words apart from the same words in other scenes', () => {

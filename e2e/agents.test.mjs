@@ -1,5 +1,5 @@
-// `open-artifacts agents`, through the built command line (`skills/open-artifacts/scripts/open-artifacts.mjs`), on a
-// throwaway HOME and Open Artifacts home, with fake `claude`, `codex`, `copilot` and `grok` on PATH
+// `open-handoff agents`, through the built command line (`skills/open-handoff/scripts/open-handoff.mjs`), on a
+// throwaway HOME and Open Handoff home, with fake `claude`, `codex`, `copilot` and `grok` on PATH
 // (`lib/fake-agent-bin.mjs`: they record their argv and write their registries the way the real ones do). No real
 // agent app, no login shell, no `.app` folder and no daemon is involved.
 //
@@ -27,15 +27,15 @@
 //      fingerprint it asked for; DeepSeek Harness installed into its desktop profile, with no check that the app is
 //      quit, and told to reopen it; npm's dsh on PATH, without the app, installs into the web profile.
 //  (j) WorkBuddy, whose command line is only the one inside its `.app`: a `codebuddy` on PATH is not it; a fake one named
-//      by OPEN_ARTIFACTS_WORKBUDDY_BIN (it runs only with CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 and CODEBUDDY_CONFIG_DIR),
+//      by OPEN_HANDOFF_WORKBUDDY_BIN (it runs only with CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 and CODEBUDDY_CONFIG_DIR),
 //      with a `product.json` beside it naming its folder: signed out, the install is `app_signed_out`; then install from
 //      an older runtime (current for it), the list from the built one (outdated), update (the plugin it runs carries
 //      the skill at its root, no `skills/` folder), uninstall.
 //  (k) Doubao Work (macOS; elsewhere it is not looked for): found by its .app, `agents prepare doubao` writes
-//      <home>/agent-plugins/doubao/open-artifacts-doubao.zip alone (the built plugin zipped, small, no whole skill), the
+//      <home>/agent-plugins/doubao/open-handoff-doubao.zip alone (the built plugin zipped, small, no whole skill), the
 //      guide names it and gives the prompt for Doubao's agent (the built entry, quoted), and the skill Doubao copies from
-//      it (`.user_skills/open-artifacts/SKILL.md`) is the plugin, `current` at the built version (doctor reads the same),
-//      then `outdated`. Then with a fake Doubao Dev CLI named by OPEN_ARTIFACTS_DBX_BIN (every other run of the suite
+//      it (`.user_skills/open-handoff/SKILL.md`) is the plugin, `current` at the built version (doctor reads the same),
+//      then `outdated`. Then with a fake Doubao Dev CLI named by OPEN_HANDOFF_DBX_BIN (every other run of the suite
 //      names one that is not there, so no real npx runs dbx): install signed out begins a sign-in (the page and its code;
 //      the device code never printed), and once approved the next run completes it and uploads a new personal plugin
 //      (pending until Doubao's copy shows it); then from a ledger that knows nothing, inside a Doubao Work session
@@ -50,17 +50,17 @@
 //      and the copy Kimi then runs is the built plugin: kimi.plugin.json and the skill at its root, no `skills/`. No
 //      uninstall is offered; inside a Kimi Work chat (KIMI_CODE_SESSION_ID) an install is refused.
 //  (m) MiniMax Code (copy), found by a fake `MiniMax Code.app` (macOS) or its data folder `~/.minimax`: install from an
-//      older runtime copies the light plugin into ~/.minimax/plugins/open-artifacts, the list from the built one says
+//      older runtime copies the light plugin into ~/.minimax/plugins/open-handoff, the list from the built one says
 //      outdated, update puts the built plugin there (the skill's `vendor/agent-plugins/minimax`, which is
 //      `dist/plugins/minimax`, byte for byte, plus the install mark, with no MiniMax problem), and uninstall removes it; the folders built and set aside go in ~/.minimax, never in
 //      plugins/ (MiniMax Code loads every folder there), and none is left. A data folder named by MINIMAX_DATA_DIR is
 //      used instead.
 //  (n) Grok Bot, found by its folder `~/.grokbot`: always `absent` with the note that it cannot be known, only Steps and
-//      `prepare`, which writes <home>/agent-plugins/grok-bot/open-artifacts-grok-bot.zip alone (the built plugin zipped),
-//      and the guide names it and gives the message for a Bot; with the Open Artifacts home in the home folder, first
+//      `prepare`, which writes <home>/agent-plugins/grok-bot/open-handoff-grok-bot.zip alone (the built plugin zipped),
+//      and the guide names it and gives the message for a Bot; with the Open Handoff home in the home folder, first
 //      the message that names the ZIP's path. Inside a Grok Bot shell `prepare` is refused.
 //  (o) Trae (copy), found by a fake `Trae.app` (macOS) or its data folder `~/.trae`: install from an older runtime puts the
-//      whole plugin in ~/.trae/plugins/local/open-artifacts/current and its three hooks in ~/.trae/hooks.json beside the
+//      whole plugin in ~/.trae/plugins/local/open-handoff/current and its three hooks in ~/.trae/hooks.json beside the
 //      person's own; the list from the built runtime says outdated, update leaves the built plugin (`dist/plugins/trae`,
 //      byte for byte, plus the install mark) and the hooks file as it was. The plugin then runs as Trae runs it, on a
 //      daemon of its own: a SessionStart hook by the command in hooks.json, and the MCP server of its .mcp.json started
@@ -87,8 +87,8 @@ import { OPENER_DIR, quietEnv } from './lib/no-browser.mjs';
 import { removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 180000 };
-const SKILL = path.join(repoRoot, 'skills', 'open-artifacts');
-const CLI = path.join(SKILL, 'scripts', 'open-artifacts.mjs');
+const SKILL = path.join(repoRoot, 'skills', 'open-handoff');
+const CLI = path.join(SKILL, 'scripts', 'open-handoff.mjs');
 const FAKE = path.join(repoRoot, 'e2e', 'lib', 'fake-agent-bin.mjs');
 const skip =
   process.platform === 'win32'
@@ -106,9 +106,9 @@ const writeJson = (file, value) => {
 /** That a plugin's SKILL.md is the entry form: the plugin gives its app the tools, which say the rest. */
 const assertEntrySkill = file => {
   const text = fs.readFileSync(file, 'utf8');
-  assert.match(text, /^---\nname: open-artifacts\n/);
+  assert.match(text, /^---\nname: open-handoff\n/);
   assert.match(text, /Artifact \{action: "quickstart"/);
-  assert.match(text, /Artifact \{action: "help"|open-artifacts\.ai\/llms\/skills/);
+  assert.match(text, /Artifact \{action: "help"|open-handoff\.ai\/llms\/skills/);
   assert.ok(text.length < fs.statSync(path.join(SKILL, 'SKILL.md')).size / 4, `${file}: ${text.length} characters`);
 };
 /** Every file under `dir` (relative, `/`-separated) with its bytes' sha256, sorted. */
@@ -139,7 +139,7 @@ function mcpAnswers(server, cwd, env, messages) {
   });
 }
 
-describe('open-artifacts agents', { skip }, () => {
+describe('open-handoff agents', { skip }, () => {
   let root;
   let home;
   let oaHome;
@@ -187,15 +187,15 @@ describe('open-artifacts agents', { skip }, () => {
       PATH: [bin, path.dirname(process.execPath), OPENER_DIR, '/usr/bin', '/bin'].join(path.delimiter),
       ...quietEnv,
       TMPDIR: process.env.TMPDIR ?? '/tmp',
-      OPEN_ARTIFACTS_HOME: oaHome,
-      OPEN_ARTIFACTS_PORT: '47391',
-      OPEN_ARTIFACTS_APP_HOME: home,
-      OPEN_ARTIFACTS_AGENTS_LOGIN_SHELL: 'off',
-      OPEN_ARTIFACTS_AGENTS_APP_DIRS: '',
-      OPEN_ARTIFACTS_AGENTS_BIN_DIRS: '',
-      OPEN_ARTIFACTS_RUNTIME_UPDATE: 'bundled',
+      OPEN_HANDOFF_HOME: oaHome,
+      OPEN_HANDOFF_PORT: '47391',
+      OPEN_HANDOFF_APP_HOME: home,
+      OPEN_HANDOFF_AGENTS_LOGIN_SHELL: 'off',
+      OPEN_HANDOFF_AGENTS_APP_DIRS: '',
+      OPEN_HANDOFF_AGENTS_BIN_DIRS: '',
+      OPEN_HANDOFF_RUNTIME_UPDATE: 'bundled',
       // No dbx: the npx beside this node would run the real one (case k names a fake).
-      OPEN_ARTIFACTS_DBX_BIN: path.join(root, 'no-dbx'),
+      OPEN_HANDOFF_DBX_BIN: path.join(root, 'no-dbx'),
       FAKE_AGENT_LOG: log,
     };
   });
@@ -217,14 +217,14 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal(appOf(report, 'minimax').app.found, false);
     assert.equal(report.node.ok, true);
     assert.deepEqual(calls(), [], 'no app command line runs for the list');
-    assert.equal(fs.existsSync(oaHome), false, 'the Open Artifacts home is not made');
+    assert.equal(fs.existsSync(oaHome), false, 'the Open Handoff home is not made');
     const text = await agents(['list']);
     assert.match(text.stdout, /Claude Code \[claude-code\] {2}absent/);
   });
 
   it('(b) installs into the four cli apps, then update --all brings them to the built runtime', T, async () => {
     for (const id of ['claude-code', 'codex', 'copilot', 'grok']) {
-      const result = await agents(['install', id, '--json'], { OPEN_ARTIFACTS_AGENTS_RUNTIME: oldRuntime });
+      const result = await agents(['install', id, '--json'], { OPEN_HANDOFF_AGENTS_RUNTIME: oldRuntime });
       assert.equal(result.code, 0, `${id}: ${result.stdout}${result.stderr}`);
       assert.equal(result.json.ok, true, id);
       assert.equal(result.json.app.plugin.state, 'current', id);
@@ -232,11 +232,11 @@ describe('open-artifacts agents', { skip }, () => {
     }
     assert.deepEqual(callLines(), [
       `claude plugin marketplace add ${market()} --json`,
-      'claude plugin install open-artifacts@open-artifacts --json',
+      'claude plugin install open-handoff@open-handoff --json',
       `codex plugin marketplace add ${market()}`,
-      'codex plugin add open-artifacts@open-artifacts --json',
+      'codex plugin add open-handoff@open-handoff --json',
       `copilot plugin marketplace add ${market()}`,
-      'copilot plugin install open-artifacts@open-artifacts',
+      'copilot plugin install open-handoff@open-handoff',
       `grok plugin install ${path.join(market(), 'grok')} --trust`,
     ]);
     assert.deepEqual(Object.keys(readJson(path.join(market(), 'installs.json')).apps).sort(), ['claude-code', 'codex', 'copilot', 'grok']);
@@ -254,15 +254,15 @@ describe('open-artifacts agents', { skip }, () => {
       ['grok', true, version],
     ]);
     assert.deepEqual(callLines(), [
-      'claude plugin update open-artifacts@open-artifacts --json',
-      'codex plugin add open-artifacts@open-artifacts --json',
-      'grok plugin uninstall open-artifacts',
+      'claude plugin update open-handoff@open-handoff --json',
+      'codex plugin add open-handoff@open-handoff --json',
+      'grok plugin uninstall open-handoff',
       `grok plugin install ${path.join(market(), 'grok')} --trust`,
     ]);
     // What the app runs is the built skill.
-    const claudePlugin = readJson(path.join(home, '.claude', 'plugins', 'installed_plugins.json')).plugins['open-artifacts@open-artifacts'][0].installPath;
-    assert.equal(readJson(path.join(claudePlugin, 'skills', 'open-artifacts', 'vendor', 'runtime.json')).version, version);
-    assertEntrySkill(path.join(claudePlugin, 'skills', 'open-artifacts', 'SKILL.md'));
+    const claudePlugin = readJson(path.join(home, '.claude', 'plugins', 'installed_plugins.json')).plugins['open-handoff@open-handoff'][0].installPath;
+    assert.equal(readJson(path.join(claudePlugin, 'skills', 'open-handoff', 'vendor', 'runtime.json')).version, version);
+    assertEntrySkill(path.join(claudePlugin, 'skills', 'open-handoff', 'SKILL.md'));
     assert.equal(readJson(path.join(market(), 'copilot', 'plugin.json')).version, version);
   });
 
@@ -270,14 +270,14 @@ describe('open-artifacts agents', { skip }, () => {
     fs.mkdirSync(path.join(home, '.cursor'), { recursive: true });
     fs.mkdirSync(path.join(home, '.gemini', 'config'), { recursive: true });
     for (const [id, folder, manifest] of [
-      ['cursor', path.join(home, '.cursor', 'plugins', 'local', 'open-artifacts'), '.cursor-plugin/plugin.json'],
-      ['antigravity', path.join(home, '.gemini', 'config', 'plugins', 'open-artifacts'), 'plugin.json'],
+      ['cursor', path.join(home, '.cursor', 'plugins', 'local', 'open-handoff'), '.cursor-plugin/plugin.json'],
+      ['antigravity', path.join(home, '.gemini', 'config', 'plugins', 'open-handoff'), 'plugin.json'],
     ]) {
       const result = await agents(['install', id, '--json']);
       assert.equal(result.code, 0, result.stdout + result.stderr);
       assert.equal(readJson(path.join(folder, manifest)).version, version);
-      assert.equal(readJson(path.join(folder, '.open-artifacts-install.json')).version, version);
-      assert.equal(readJson(path.join(folder, 'skills', 'open-artifacts', 'vendor', 'runtime.json')).version, version);
+      assert.equal(readJson(path.join(folder, '.open-handoff-install.json')).version, version);
+      assert.equal(readJson(path.join(folder, 'skills', 'open-handoff', 'vendor', 'runtime.json')).version, version);
       assert.equal(result.json.app.plugin.source, 'managed');
     }
   });
@@ -291,32 +291,32 @@ describe('open-artifacts agents', { skip }, () => {
     }
     assert.deepEqual(readJson(path.join(home, '.claude', 'plugins', 'installed_plugins.json')).plugins, {});
     assert.deepEqual(readJson(path.join(home, '.claude', 'plugins', 'known_marketplaces.json')), {});
-    assert.equal(readJson(path.join(home, '.copilot', 'settings.json')).enabledPlugins['open-artifacts@open-artifacts'], false);
+    assert.equal(readJson(path.join(home, '.copilot', 'settings.json')).enabledPlugins['open-handoff@open-handoff'], false);
     assert.deepEqual(readJson(path.join(home, '.grok', 'installed-plugins', 'registry.json')).repos, {});
-    assert.ok(!fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8').includes('open-artifacts'));
+    assert.ok(!fs.readFileSync(path.join(home, '.codex', 'config.toml'), 'utf8').includes('open-handoff'));
     assert.deepEqual(fs.readdirSync(market()).sort(), ['installs.json']);
     assert.deepEqual(readJson(path.join(market(), 'installs.json')).apps, {});
-    assert.equal(fs.existsSync(path.join(home, '.cursor', 'plugins', 'local', 'open-artifacts')), false);
+    assert.equal(fs.existsSync(path.join(home, '.cursor', 'plugins', 'local', 'open-handoff')), false);
   });
 
   it('(e) migrates from the old name and removes a leftover old marketplace', T, async () => {
     // Codex: the old name from a checkout's marketplace, cached.
     const checkout = path.join(root, 'checkout', 'dist', 'plugins');
     fs.mkdirSync(path.join(checkout, '.agents', 'plugins'), { recursive: true });
-    fs.writeFileSync(path.join(checkout, '.agents', 'plugins', 'marketplace.json'), JSON.stringify({ name: 'open-artifact', plugins: [{ name: 'open-artifact', source: { source: 'local', path: './codex' } }] }));
+    fs.writeFileSync(path.join(checkout, '.agents', 'plugins', 'marketplace.json'), JSON.stringify({ name: 'open-handoff', plugins: [{ name: 'open-handoff', source: { source: 'local', path: './codex' } }] }));
     fs.mkdirSync(path.join(checkout, 'codex'), { recursive: true });
-    fs.writeFileSync(path.join(checkout, 'codex', 'plugin.json'), JSON.stringify({ name: 'open-artifact', version: '0.21.0' }));
+    fs.writeFileSync(path.join(checkout, 'codex', 'plugin.json'), JSON.stringify({ name: 'open-handoff', version: '0.21.0' }));
     const fake = (app, ...args) => run(FAKE, [app, ...args], { env: { HOME: home, PATH: env.PATH } });
     assert.equal((await fake('codex', 'plugin', 'marketplace', 'add', checkout)).code, 0);
-    assert.equal((await fake('codex', 'plugin', 'add', 'open-artifact@open-artifact')).code, 0);
+    assert.equal((await fake('codex', 'plugin', 'add', 'open-handoff@open-handoff')).code, 0);
     // Claude Code: only the old marketplace is left.
     fs.mkdirSync(path.join(checkout, '.claude-plugin'), { recursive: true });
-    fs.writeFileSync(path.join(checkout, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'open-artifact', plugins: [] }));
+    fs.writeFileSync(path.join(checkout, '.claude-plugin', 'marketplace.json'), JSON.stringify({ name: 'open-handoff', plugins: [] }));
     assert.equal((await fake('claude', 'plugin', 'marketplace', 'add', checkout)).code, 0);
     // Cursor: the old folder copied by hand.
-    const oldCursor = path.join(home, '.cursor', 'plugins', 'local', 'open-artifact');
+    const oldCursor = path.join(home, '.cursor', 'plugins', 'local', 'open-handoff');
     fs.mkdirSync(path.join(oldCursor, '.cursor-plugin'), { recursive: true });
-    fs.writeFileSync(path.join(oldCursor, '.cursor-plugin', 'plugin.json'), JSON.stringify({ name: 'open-artifact', version: '0.18.0' }));
+    fs.writeFileSync(path.join(oldCursor, '.cursor-plugin', 'plugin.json'), JSON.stringify({ name: 'open-handoff', version: '0.18.0' }));
 
     const listed = (await agents(['list', '--json'])).json;
     assert.equal(appOf(listed, 'codex').plugin.state, 'legacy');
@@ -331,10 +331,10 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal(codex.json.app.plugin.state, 'current');
     assert.equal(codex.json.app.plugin.legacy, null);
     assert.deepEqual(callLines(), [
-      'codex plugin remove open-artifact@open-artifact --json',
-      'codex plugin marketplace remove open-artifact',
+      'codex plugin remove open-handoff@open-handoff --json',
+      'codex plugin marketplace remove open-handoff',
       `codex plugin marketplace add ${market()}`,
-      'codex plugin add open-artifacts@open-artifacts --json',
+      'codex plugin add open-handoff@open-handoff --json',
     ]);
     const claude = await agents(['remove-legacy', 'claude-code', '--json']);
     assert.equal(claude.code, 0, claude.stdout + claude.stderr);
@@ -342,19 +342,19 @@ describe('open-artifacts agents', { skip }, () => {
     const cursor = await agents(['migrate', 'cursor', '--json']);
     assert.equal(cursor.code, 0, cursor.stdout + cursor.stderr);
     assert.equal(fs.existsSync(oldCursor), false);
-    assert.ok(fs.existsSync(path.join(home, '.cursor', 'plugins', 'local', 'open-artifacts', '.open-artifacts-install.json')));
+    assert.ok(fs.existsSync(path.join(home, '.cursor', 'plugins', 'local', 'open-handoff', '.open-handoff-install.json')));
   });
 
   it('(e2) replaces a Copilot plugin that is on from another folder, then removes the old marketplace', T, async () => {
     // A checkout registered under both names, its plugin on from each; the old name's own plugin is gone.
     const checkout = path.join(root, 'copilot-checkout');
-    writeJson(path.join(checkout, '.github', 'plugin', 'marketplace.json'), { name: 'open-artifacts', plugins: [{ name: 'open-artifacts', source: './copilot' }] });
-    writeJson(path.join(checkout, 'copilot', 'plugin.json'), { name: 'open-artifacts', version: '0.24.0' });
+    writeJson(path.join(checkout, '.github', 'plugin', 'marketplace.json'), { name: 'open-handoff', plugins: [{ name: 'open-handoff', source: './copilot' }] });
+    writeJson(path.join(checkout, 'copilot', 'plugin.json'), { name: 'open-handoff', version: '0.24.0' });
     const settings = path.join(home, '.copilot', 'settings.json');
     const source = { source: { source: 'directory', path: checkout } };
     writeJson(settings, {
-      extraKnownMarketplaces: { 'open-artifact': source, 'open-artifacts': source },
-      enabledPlugins: { 'open-artifact@open-artifact': true, 'open-artifacts@open-artifacts': true, 'open-artifacts@open-artifact': true },
+      extraKnownMarketplaces: { 'open-handoff': source, 'open-handoff': source },
+      enabledPlugins: { 'open-handoff@open-handoff': true, 'open-handoff@open-handoff': true, 'open-handoff@open-handoff': true },
     });
     const listed = appOf((await agents(['list', '--json'])).json, 'copilot');
     assert.equal(listed.plugin.state, 'outdated');
@@ -372,42 +372,42 @@ describe('open-artifacts agents', { skip }, () => {
     const removed = await agents(['remove-legacy', 'copilot', '--json']);
     assert.equal(removed.code, 0, removed.stdout + removed.stderr);
     assert.deepEqual(callLines(), [
-      'copilot plugin marketplace remove open-artifacts --force',
+      'copilot plugin marketplace remove open-handoff --force',
       `copilot plugin marketplace add ${market()}`,
-      'copilot plugin install open-artifacts@open-artifacts',
-      'copilot plugin uninstall open-artifact@open-artifact',
-      'copilot plugin marketplace remove open-artifact --force',
+      'copilot plugin install open-handoff@open-handoff',
+      'copilot plugin uninstall open-handoff@open-handoff',
+      'copilot plugin marketplace remove open-handoff --force',
     ]);
     assert.deepEqual(readJson(settings), {
-      extraKnownMarketplaces: { 'open-artifacts': { source: { source: 'directory', path: market() } } },
-      enabledPlugins: { 'open-artifacts@open-artifacts': true },
+      extraKnownMarketplaces: { 'open-handoff': { source: { source: 'directory', path: market() } } },
+      enabledPlugins: { 'open-handoff@open-handoff': true },
     });
     assert.ok(fs.existsSync(path.join(checkout, 'copilot', 'plugin.json')), 'the checkout itself is left alone');
   });
 
   it('(f) installs the skill globally and into projects (light, and a whole copy by default), lists and removes it', T, async () => {
-    const global = path.join(home, '.agents', 'skills', 'open-artifacts');
+    const global = path.join(home, '.agents', 'skills', 'open-handoff');
     const installed = await agents(['skill', 'install', '--global', '--json']);
     assert.equal(installed.code, 0, installed.stdout + installed.stderr);
     assert.equal(readJson(path.join(global, 'vendor', 'runtime.json')).version, version);
-    assert.ok(fs.existsSync(path.join(global, 'scripts', 'open-artifacts.mjs')));
+    assert.ok(fs.existsSync(path.join(global, 'scripts', 'open-handoff.mjs')));
     const project = path.join(root, 'project');
     fs.mkdirSync(project);
     const light = await agents(['skill', 'install', '--project', project, '--link', '.claude/skills', '--light', '--json']);
     assert.equal(light.code, 0, light.stdout + light.stderr);
-    // .claude/skills/open-artifacts is a relative link to the copy (a junction on Windows).
-    const link = path.join(project, '.claude', 'skills', 'open-artifacts');
+    // .claude/skills/open-handoff is a relative link to the copy (a junction on Windows).
+    const link = path.join(project, '.claude', 'skills', 'open-handoff');
     assert.ok(fs.lstatSync(link).isSymbolicLink(), 'no link in .claude/skills');
-    assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(project, '.agents', 'skills', 'open-artifacts')));
-    if (process.platform !== 'win32') assert.equal(fs.readlinkSync(link), path.join('..', '..', '.agents', 'skills', 'open-artifacts'));
+    assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(project, '.agents', 'skills', 'open-handoff')));
+    if (process.platform !== 'win32') assert.equal(fs.readlinkSync(link), path.join('..', '..', '.agents', 'skills', 'open-handoff'));
     assert.deepEqual(light.json.skill.links, ['.claude/skills']);
-    const skillFile = fs.readFileSync(path.join(project, '.agents', 'skills', 'open-artifacts', 'SKILL.md'), 'utf8');
-    assert.match(skillFile, /^generated-by: open-artifacts /m);
-    assert.ok(skillFile.includes('node "$HOME/.agents/skills/open-artifacts/scripts/open-artifacts.mjs"'));
+    const skillFile = fs.readFileSync(path.join(project, '.agents', 'skills', 'open-handoff', 'SKILL.md'), 'utf8');
+    assert.match(skillFile, /^generated-by: open-handoff /m);
+    assert.ok(skillFile.includes('node "$HOME/.agents/skills/open-handoff/scripts/open-handoff.mjs"'));
     assert.ok(!skillFile.includes(home));
     const listed = (await agents(['skill', 'list', '--json'])).json;
     assert.deepEqual(listed.skills.map(s => [s.scope, s.form, s.state]), [['global', 'full', 'current'], ['project', 'light', 'current']]);
-    assert.deepEqual(listed.mcp.args, [path.join(global, 'scripts', 'open-artifacts.mjs'), 'mcp']);
+    assert.deepEqual(listed.mcp.args, [path.join(global, 'scripts', 'open-handoff.mjs'), 'mcp']);
     // Every global folder with the copy in it, by its place in skills; the project copy with its project.
     assert.equal(listed.skillTargets[0].id, 'default');
     assert.equal(listed.skillTargets[0].skill, 0);
@@ -419,9 +419,9 @@ describe('open-artifacts agents', { skip }, () => {
     assert.match(text.stdout, /^ {2}~\/\.agents\/skills \(shared\) {2}current /m);
     assert.match(text.stdout, /^ {2}\S+ \(Claude Code\) {2}not installed$/m);
     assert.match(text.stdout, /^Projects:\n {2}\S+ \(\.agents\/skills, linked from \.claude\/skills\) {2}current \S+, light$/m);
-    const removed = await agents(['skill', 'remove', path.join(project, '.agents', 'skills', 'open-artifacts'), '--json']);
+    const removed = await agents(['skill', 'remove', path.join(project, '.agents', 'skills', 'open-handoff'), '--json']);
     assert.equal(removed.code, 0, removed.stdout + removed.stderr);
-    assert.equal(fs.existsSync(path.join(project, '.agents', 'skills', 'open-artifacts')), false);
+    assert.equal(fs.existsSync(path.join(project, '.agents', 'skills', 'open-handoff')), false);
     assert.throws(() => fs.lstatSync(link), /ENOENT/, 'the link is still there');
     // With no --light, a project gets a whole copy, its runtime with it.
     const whole = path.join(root, 'project-whole');
@@ -429,11 +429,11 @@ describe('open-artifacts agents', { skip }, () => {
     const full = await agents(['skill', 'install', '--project', whole, '--json']);
     assert.equal(full.code, 0, full.stdout + full.stderr);
     assert.equal(full.json.skill.form, 'full');
-    assert.equal(readJson(path.join(whole, '.agents', 'skills', 'open-artifacts', 'vendor', 'runtime.json')).version, version);
+    assert.equal(readJson(path.join(whole, '.agents', 'skills', 'open-handoff', 'vendor', 'runtime.json')).version, version);
     assert.match((await agents(['skill', 'list'])).stdout, /^Projects:\n {2}\S+ \(\.agents\/skills\) {2}current \S+, full$/m);
-    const gone = await agents(['skill', 'remove', path.join(whole, '.agents', 'skills', 'open-artifacts'), '--json']);
+    const gone = await agents(['skill', 'remove', path.join(whole, '.agents', 'skills', 'open-handoff'), '--json']);
     assert.equal(gone.code, 0, gone.stdout + gone.stderr);
-    assert.equal(fs.existsSync(path.join(whole, '.agents', 'skills', 'open-artifacts')), false);
+    assert.equal(fs.existsSync(path.join(whole, '.agents', 'skills', 'open-handoff')), false);
   });
 
   it('(g) refuses every change inside an agent session; the list and the guide still answer', T, async () => {
@@ -443,7 +443,7 @@ describe('open-artifacts agents', { skip }, () => {
       const result = await agents(args, { CLAUDECODE: '1' });
       assert.equal(result.code, 1, args.join(' '));
       assert.match(result.stderr, /person's decision/);
-      assert.match(result.stderr, new RegExp(`open-artifacts agents ${args.join(' ')}`));
+      assert.match(result.stderr, new RegExp(`open-handoff agents ${args.join(' ')}`));
     }
     assert.deepEqual(calls(), []);
     assert.equal(fs.readFileSync(path.join(market(), 'installs.json'), 'utf8'), before);
@@ -451,13 +451,13 @@ describe('open-artifacts agents', { skip }, () => {
     const guide = await agents(['guide', 'dsh', '--json'], { CLAUDECODE: '1' });
     assert.equal(guide.code, 0, guide.stderr);
     assert.deepEqual(guide.json.steps.map(s => s.code), ['guide-dsh-open-plugins', 'guide-dsh-add-plugin', 'guide-restart-app', 'guide-dsh-cli', 'guide-dsh-npx']);
-    assert.deepEqual(guide.json.steps.slice(-2).map(s => s.command), ['dsh plugin --profile web add dsh-open-artifacts', 'npx -p @deepseek-ai/dsh dsh plugin --profile web add dsh-open-artifacts']);
+    assert.deepEqual(guide.json.steps.slice(-2).map(s => s.command), ['dsh plugin --profile web add dsh-open-handoff', 'npx -p @deepseek-ai/dsh dsh plugin --profile web add dsh-open-handoff']);
   });
   it('(h) prepare hermes: the folder, the guide, the link, doctor', T, async () => {
     fs.mkdirSync(path.join(home, '.hermes'), { recursive: true });
     const before = (await agents(['guide', 'hermes', '--json'])).json;
     assert.equal(before.steps[0].code, 'guide-prepare');
-    assert.equal(before.steps[0].command, 'open-artifacts agents prepare hermes');
+    assert.equal(before.steps[0].command, 'open-handoff agents prepare hermes');
     assert.equal(before.steps[0].path, path.join(market(), 'hermes'));
     const listed = (await agents(['list', '--json'])).json;
     assert.deepEqual(appOf(listed, 'hermes').actions, ['guide', 'prepare']);
@@ -466,7 +466,7 @@ describe('open-artifacts agents', { skip }, () => {
     const refused = await agents(['prepare', 'hermes'], { CLAUDECODE: '1' });
     assert.equal(refused.code, 1);
     assert.match(refused.stderr, /person's decision/);
-    assert.match(refused.stderr, /open-artifacts agents prepare hermes/);
+    assert.match(refused.stderr, /open-handoff agents prepare hermes/);
     assert.equal(fs.existsSync(path.join(market(), 'hermes')), false);
 
     const result = await agents(['prepare', 'hermes', '--json']);
@@ -478,7 +478,7 @@ describe('open-artifacts agents', { skip }, () => {
     const built = path.join(SKILL, 'vendor', 'agent-plugins', 'hermes');
     assert.equal(fs.readFileSync(path.join(folder, 'plugin.yaml'), 'utf8'), fs.readFileSync(path.join(built, 'plugin.yaml'), 'utf8'));
     assert.equal(fs.readFileSync(path.join(folder, '__init__.py'), 'utf8'), fs.readFileSync(path.join(built, '__init__.py'), 'utf8'));
-    assert.equal(readJson(path.join(folder, 'skills', 'open-artifacts', 'vendor', 'runtime.json')).version, version);
+    assert.equal(readJson(path.join(folder, 'skills', 'open-handoff', 'vendor', 'runtime.json')).version, version);
     assert.equal(readJson(path.join(market(), 'installs.json')).apps.hermes.version, version);
     assert.deepEqual(callLines(), [], 'no command line runs');
 
@@ -487,11 +487,11 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal(again.json.error.code, 'not_available');
     const after = (await agents(['guide', 'hermes', '--json'])).json;
     assert.ok(!after.steps.some(step => step.code === 'guide-prepare'));
-    assert.ok(after.steps.some(step => step.command === 'hermes plugins enable open-artifacts'));
+    assert.ok(after.steps.some(step => step.command === 'hermes plugins enable open-handoff'));
 
     // Linked as the guide says: the plugin the list finds is the prepared folder, current and managed.
     fs.mkdirSync(path.join(home, '.hermes', 'plugins'), { recursive: true });
-    fs.symlinkSync(folder, path.join(home, '.hermes', 'plugins', 'open-artifacts'), 'dir');
+    fs.symlinkSync(folder, path.join(home, '.hermes', 'plugins', 'open-handoff'), 'dir');
     const linked = appOf((await agents(['list', '--json'])).json, 'hermes');
     assert.equal(linked.plugin.state, 'current');
     assert.equal(linked.plugin.source, 'managed');
@@ -500,25 +500,25 @@ describe('open-artifacts agents', { skip }, () => {
     const doctor = await run(CLI, ['doctor', '--harness', 'hermes', '--json'], { cwd: root, env, timeout: 120000 });
     const finding = (doctor.json.findings ?? doctor.json.checks ?? []).find(f => f.id === 'harness-plugin');
     assert.equal(finding?.status, 'ok', doctor.stdout.slice(0, 600) + doctor.stderr);
-    assert.match(finding.message, new RegExp(`Open Artifacts plugin ${version.replace(/\./g, '\\.')}`));
+    assert.match(finding.message, new RegExp(`Open Handoff plugin ${version.replace(/\./g, '\\.')}`));
   });
 
   it('(i) finds the apps set up by hand from their files, then installs them with their command lines', T, async () => {
     // Pi: settings.json names the package, its npm folder has the version.
-    writeJson(path.join(home, '.pi', 'agent', 'settings.json'), { packages: ['npm:pi-open-artifacts'] });
-    writeJson(path.join(home, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-artifacts', 'package.json'), { name: 'pi-open-artifacts', version });
+    writeJson(path.join(home, '.pi', 'agent', 'settings.json'), { packages: ['npm:pi-open-handoff'] });
+    writeJson(path.join(home, '.pi', 'agent', 'npm', 'node_modules', 'pi-open-handoff', 'package.json'), { name: 'pi-open-handoff', version });
     // OMP: the layout is inferred (dependencies of ~/.omp/plugins/package.json); one that is behind.
-    writeJson(path.join(home, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-artifacts': '^0.1.0' } });
-    writeJson(path.join(home, '.omp', 'plugins', 'node_modules', 'omp-open-artifacts', 'package.json'), { name: 'omp-open-artifacts', version: '0.1.0' });
+    writeJson(path.join(home, '.omp', 'plugins', 'package.json'), { dependencies: { 'omp-open-handoff': '^0.1.0' } });
+    writeJson(path.join(home, '.omp', 'plugins', 'node_modules', 'omp-open-handoff', 'package.json'), { name: 'omp-open-handoff', version: '0.1.0' });
     // Devin and ZCode: only the app's folder.
     fs.mkdirSync(path.join(home, '.config', 'devin'), { recursive: true });
     fs.mkdirSync(path.join(home, '.zcode'), { recursive: true });
     // Orca: its lock file (macOS).
     const orca = path.join(home, 'Library', 'Application Support', 'orca', 'plugins');
-    writeJson(path.join(orca, 'plugins.lock.json'), { version: 1, plugins: { 'someone.open-artifact': { version: '0.20.0', source: { kind: 'git', url: 'https://github.com/someone/open-artifact-orca', ref: 'v0.20.0' } } } });
-    fs.mkdirSync(path.join(orca, 'someone.open-artifact', 'abc'), { recursive: true });
-    fs.writeFileSync(path.join(orca, 'someone.open-artifact', 'current'), 'abc');
-    writeJson(path.join(orca, 'someone.open-artifact', 'abc', 'orca-plugin.json'), { id: 'open-artifact', version: '0.20.0' });
+    writeJson(path.join(orca, 'plugins.lock.json'), { version: 1, plugins: { 'someone.open-handoff': { version: '0.20.0', source: { kind: 'git', url: 'https://github.com/someone/open-handoff-orca', ref: 'v0.20.0' } } } });
+    fs.mkdirSync(path.join(orca, 'someone.open-handoff', 'abc'), { recursive: true });
+    fs.writeFileSync(path.join(orca, 'someone.open-handoff', 'current'), 'abc');
+    writeJson(path.join(orca, 'someone.open-handoff', 'abc', 'orca-plugin.json'), { id: 'open-handoff', version: '0.20.0' });
 
     const report = (await agents(['list', '--json'])).json;
     const pi = appOf(report, 'pi');
@@ -538,7 +538,7 @@ describe('open-artifacts agents', { skip }, () => {
       assert.deepEqual([found.app.by, found.plugin.state, found.plugin.version, found.plugin.source], ['config', 'legacy', '0.20.0', 'git']);
       assert.deepEqual(found.actions, ['guide']);
       const guide = (await agents(['guide', 'orca', '--json'])).json;
-      assert.equal(guide.steps.at(-1).command, 'orca plugin uninstall someone.open-artifact');
+      assert.equal(guide.steps.at(-1).command, 'orca plugin uninstall someone.open-handoff');
     } else {
       assert.equal(found.app.found, false, 'Orca is only looked for on macOS');
     }
@@ -559,7 +559,7 @@ describe('open-artifacts agents', { skip }, () => {
     const apps = path.join(root, 'Applications');
     script(path.join(apps, 'Orca.app', 'Contents', 'Resources', 'bin', 'orca'), 'orca');
     script(path.join(apps, 'DeepSeek Harness.app', 'Contents', 'Resources', 'runtime', 'cli', 'bin', 'dsh'), 'dsh');
-    const withApps = { PATH: [bin, env.PATH].join(path.delimiter), OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps };
+    const withApps = { PATH: [bin, env.PATH].join(path.delimiter), OPEN_HANDOFF_AGENTS_APP_DIRS: apps };
     const act = async (...args) => {
       const result = await agents([...args, '--json'], withApps);
       assert.ok(result.json, result.stdout + result.stderr);
@@ -573,35 +573,35 @@ describe('open-artifacts agents', { skip }, () => {
     const updated = await act('update', '--all');
     assert.equal(updated.code, 0, updated.stdout + updated.stderr);
     assert.deepEqual(updated.json.results.map(r => [r.app.id, r.ok, r.app.plugin.version]), [['omp', true, version]]);
-    assert.deepEqual(callLines(), [`omp plugin install omp-open-artifacts@${version}`]);
+    assert.deepEqual(callLines(), [`omp plugin install omp-open-handoff@${version}`]);
 
     // Hermes (linked by hand in (h)): uninstall, then install.
     clearCalls();
-    const link = path.join(home, '.hermes', 'plugins', 'open-artifacts');
+    const link = path.join(home, '.hermes', 'plugins', 'open-handoff');
     const removed = await act('uninstall', 'hermes');
     assert.equal(removed.code, 0, removed.stdout + removed.stderr);
-    assert.deepEqual(callLines(), ['hermes plugins disable open-artifacts']);
+    assert.deepEqual(callLines(), ['hermes plugins disable open-handoff']);
     assert.throws(() => fs.lstatSync(link), /ENOENT/);
     assert.equal(fs.existsSync(path.join(market(), 'hermes')), false);
     clearCalls();
     const hermes = await act('install', 'hermes');
     assert.equal(hermes.code, 0, hermes.stdout + hermes.stderr);
     assert.deepEqual(hermes.json.steps.map(step => step.label), ['step-assemble', 'step-link-plugin', 'step-write-skill', 'step-plugin-enable', 'step-plugin-config']);
-    assert.deepEqual(callLines(), ['hermes plugins enable open-artifacts', 'hermes config set plugins.entries.open-artifacts.allow_gateway_injection true'], 'node is the real one');
+    assert.deepEqual(callLines(), ['hermes plugins enable open-handoff', 'hermes config set plugins.entries.open-handoff.allow_gateway_injection true'], 'node is the real one');
     assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(market(), 'hermes')));
-    const skill = fs.readFileSync(path.join(home, '.hermes', 'skills', 'open-artifacts', 'SKILL.md'), 'utf8');
-    assert.match(skill, new RegExp(`^generated-by: open-artifacts ${version.replace(/\./g, '\\.')}$`, 'm'));
-    assertEntrySkill(path.join(home, '.hermes', 'skills', 'open-artifacts', 'SKILL.md'));
+    const skill = fs.readFileSync(path.join(home, '.hermes', 'skills', 'open-handoff', 'SKILL.md'), 'utf8');
+    assert.match(skill, new RegExp(`^generated-by: open-handoff ${version.replace(/\./g, '\\.')}$`, 'm'));
+    assertEntrySkill(path.join(home, '.hermes', 'skills', 'open-handoff', 'SKILL.md'));
     assert.deepEqual([hermes.json.app.plugin.state, hermes.json.app.plugin.source], ['current', 'managed']);
     assert.deepEqual(hermes.json.next.map(next => next.code), ['hermes-restart', 'hermes-grant-model']);
-    assert.match(fs.readFileSync(path.join(home, '.hermes', 'config.yaml'), 'utf8'), /- open-artifacts/);
+    assert.match(fs.readFileSync(path.join(home, '.hermes', 'config.yaml'), 'utf8'), /- open-handoff/);
 
     // Pi: pinned to the built version.
     clearCalls();
     assert.equal((await act('uninstall', 'pi')).code, 0);
     const pi2 = await act('install', 'pi');
     assert.equal(pi2.code, 0, pi2.stdout + pi2.stderr);
-    assert.deepEqual(callLines(), ['pi remove npm:pi-open-artifacts', `pi install npm:pi-open-artifacts@${version}`]);
+    assert.deepEqual(callLines(), ['pi remove npm:pi-open-handoff', `pi install npm:pi-open-handoff@${version}`]);
     assert.equal(pi2.json.app.plugin.state, 'current');
 
     // OpenCode: version 1 has no such plugin command, so nothing is offered but a note; version 2 adds, replaces and removes the
@@ -625,22 +625,22 @@ describe('open-artifacts agents', { skip }, () => {
     clearCalls();
     const two = await act('install', 'opencode');
     assert.equal(two.code, 0, two.stdout + two.stderr);
-    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), [`opencode plugin add opencode-open-artifacts@${version}`]);
-    assert.deepEqual(readJson(opencodeConfig).plugins, [`opencode-open-artifacts@${version}`]);
+    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), [`opencode plugin add opencode-open-handoff@${version}`]);
+    assert.deepEqual(readJson(opencodeConfig).plugins, [`opencode-open-handoff@${version}`]);
     assert.deepEqual([two.json.app.plugin.state, two.json.app.plugin.source, two.json.app.plugin.version], ['current', 'npm', version]);
     assert.deepEqual(two.json.next.map(next => next.code), ['opencode-reload']);
     // Behind (an older pinned entry, its package in the cache): the old entry goes before the new one comes.
-    writeJson(opencodeConfig, { plugins: ['opencode-open-artifacts@0.1.0'] });
+    writeJson(opencodeConfig, { plugins: ['opencode-open-handoff@0.1.0'] });
     fs.rmSync(path.join(home, '.cache', 'opencode'), { recursive: true, force: true });
-    writeJson(path.join(home, '.cache', 'opencode', 'npm', 'opencode-open-artifacts@0.1.0', '1', 'node_modules', 'opencode-open-artifacts', 'package.json'), { name: 'opencode-open-artifacts', version: '0.1.0' });
+    writeJson(path.join(home, '.cache', 'opencode', 'npm', 'opencode-open-handoff@0.1.0', '1', 'node_modules', 'opencode-open-handoff', 'package.json'), { name: 'opencode-open-handoff', version: '0.1.0' });
     assert.deepEqual([appOf((await act('list')).json, 'opencode').plugin.state, appOf((await act('list')).json, 'opencode').plugin.version], ['outdated', '0.1.0']);
     clearCalls();
     assert.equal((await act('update', 'opencode')).code, 0);
-    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), ['opencode plugin remove opencode-open-artifacts@0.1.0', `opencode plugin add opencode-open-artifacts@${version}`]);
-    assert.deepEqual(readJson(opencodeConfig).plugins, [`opencode-open-artifacts@${version}`]);
+    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), ['opencode plugin remove opencode-open-handoff@0.1.0', `opencode plugin add opencode-open-handoff@${version}`]);
+    assert.deepEqual(readJson(opencodeConfig).plugins, [`opencode-open-handoff@${version}`]);
     clearCalls();
     assert.equal((await act('uninstall', 'opencode')).code, 0);
-    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), [`opencode plugin remove opencode-open-artifacts@${version}`]);
+    assert.deepEqual(callLines().filter(line => !line.endsWith('--version')), [`opencode plugin remove opencode-open-handoff@${version}`]);
     assert.deepEqual(readJson(opencodeConfig).plugins, []);
     fs.rmSync(opencodeOld);
 
@@ -675,7 +675,7 @@ describe('open-artifacts agents', { skip }, () => {
       const asked = await act('migrate', 'orca');
       assert.equal(asked.code, 1);
       assert.equal(asked.json.error.code, 'needs_approval');
-      assert.deepEqual(callLines(), ['orca status --json', 'orca open --json', `orca plugin install openartifactsai/open-artifacts-orca@v${version} --json`]);
+      assert.deepEqual(callLines(), ['orca status --json', 'orca open --json', `orca plugin install ianmaciel7/open-handoff@v${version} --json`]);
       assert.deepEqual(asked.json.steps.map((step) => [step.label, step.code]), [['step-app-open', 0], ['step-plugin-install', 3]]);
       assert.equal(fs.existsSync(path.join(orcaDir, 'orca-runtime.json')), true, 'Orca was not opened');
       const fingerprint = /--approve (\S+?)\.$/.exec(asked.json.error.message)[1];
@@ -684,7 +684,7 @@ describe('open-artifacts agents', { skip }, () => {
       const migrated = await act('migrate', 'orca', '--approve', fingerprint);
       assert.equal(migrated.code, 0, migrated.stdout + migrated.stderr);
       // Running now: asked, not opened again.
-      assert.deepEqual(callLines(), ['orca status --json', `orca plugin install openartifactsai/open-artifacts-orca@v${version} --json --approve ${fingerprint}`, 'orca plugin uninstall someone.open-artifact --json']);
+      assert.deepEqual(callLines(), ['orca status --json', `orca plugin install ianmaciel7/open-handoff@v${version} --json --approve ${fingerprint}`, 'orca plugin uninstall someone.open-handoff --json']);
       assert.deepEqual([migrated.json.app.plugin.state, migrated.json.app.plugin.legacy], ['current', null]);
 
       // DeepSeek Harness: its own command line, in the desktop profile it made, whether the app is open or not.
@@ -692,7 +692,7 @@ describe('open-artifacts agents', { skip }, () => {
       writeJson(path.join(home, '.dsh', 'profiles', 'desktop', 'package.json'), { name: 'dsh-profile-desktop', private: true });
       const dsh = await act('install', 'dsh');
       assert.equal(dsh.code, 0, dsh.stdout + dsh.stderr);
-      assert.deepEqual(callLines(), [`dsh plugin --profile desktop add dsh-open-artifacts@${version}`]);
+      assert.deepEqual(callLines(), [`dsh plugin --profile desktop add dsh-open-handoff@${version}`]);
       assert.equal(dsh.json.app.plugin.state, 'current');
       assert.deepEqual(dsh.json.next.map(n => n.code), ['dsh-restart']);
     }
@@ -703,10 +703,10 @@ describe('open-artifacts agents', { skip }, () => {
     script(path.join(cliBin, 'dsh'), 'dsh-cli');
     script(path.join(cliBin, 'pnpm'), 'pnpm');
     const dshHome = path.join(root, 'dsh-cli-home');
-    const cliOnly = await agents(['install', 'dsh', '--json'], { PATH: [cliBin, env.PATH].join(path.delimiter), OPEN_ARTIFACTS_AGENTS_APP_DIRS: path.join(root, 'no-apps'), DSH_HOME: dshHome });
+    const cliOnly = await agents(['install', 'dsh', '--json'], { PATH: [cliBin, env.PATH].join(path.delimiter), OPEN_HANDOFF_AGENTS_APP_DIRS: path.join(root, 'no-apps'), DSH_HOME: dshHome });
     assert.equal(cliOnly.code, 0, cliOnly.stdout + cliOnly.stderr);
-    assert.deepEqual(callLines(), [`dsh-cli plugin --profile web add dsh-open-artifacts@${version}`]);
-    assert.equal(cliOnly.json.app.plugin.path, path.join(dshHome, 'profiles', 'web', 'node_modules', 'dsh-open-artifacts'));
+    assert.deepEqual(callLines(), [`dsh-cli plugin --profile web add dsh-open-handoff@${version}`]);
+    assert.equal(cliOnly.json.app.plugin.path, path.join(dshHome, 'profiles', 'web', 'node_modules', 'dsh-open-handoff'));
     assert.deepEqual(cliOnly.json.next, [{ code: 'dsh-profile-restart', args: { profile: 'web' } }]);
   });
 
@@ -727,8 +727,8 @@ describe('open-artifacts agents', { skip }, () => {
     fs.chmodSync(cli, 0o755);
     writeJson(path.join(cliDir, 'product.json'), { productName: 'WorkBuddy AI', dataFolderName: '.workbuddy-e2e' });
     const config = path.join(home, '.workbuddy-e2e');
-    const withCli = { OPEN_ARTIFACTS_WORKBUDDY_BIN: cli };
-    const old = { ...withCli, OPEN_ARTIFACTS_AGENTS_RUNTIME: oldRuntime };
+    const withCli = { OPEN_HANDOFF_WORKBUDDY_BIN: cli };
+    const old = { ...withCli, OPEN_HANDOFF_AGENTS_RUNTIME: oldRuntime };
 
     const listed = appOf((await agents(['list', '--json'], withCli)).json, 'workbuddy');
     assert.deepEqual([listed.app.by, listed.app.cli, listed.plugin.state], ['cli', cli, 'absent']);
@@ -749,12 +749,12 @@ describe('open-artifacts agents', { skip }, () => {
     clearCalls();
     const installed = await agents(['install', 'workbuddy', '--json'], old);
     assert.equal(installed.code, 0, installed.stdout + installed.stderr);
-    assert.deepEqual(callLines(), [`workbuddy plugin marketplace add ${market()}`, 'workbuddy plugin install open-artifacts@open-artifacts --scope user']);
+    assert.deepEqual(callLines(), [`workbuddy plugin marketplace add ${market()}`, 'workbuddy plugin install open-handoff@open-handoff --scope user']);
     assert.deepEqual([installed.json.app.plugin.state, installed.json.app.plugin.version, installed.json.app.plugin.source], ['current', '0.24.0', 'managed']);
     assert.ok(installed.json.steps.at(-1).command.startsWith(`CODEBUDDY_FORCE_LITE_WB_BUNDLE=1 CODEBUDDY_CONFIG_DIR=${config} ${cli} plugin install`), installed.json.steps.at(-1).command);
     assert.deepEqual(installed.json.next, [{ code: 'workbuddy-new-task' }]);
-    assert.equal(readJson(path.join(config, 'settings.json')).enabledPlugins['open-artifacts@open-artifacts'], true);
-    assert.equal(readJson(path.join(config, 'plugins', 'known_marketplaces.json'))['open-artifacts'].source.path, market());
+    assert.equal(readJson(path.join(config, 'settings.json')).enabledPlugins['open-handoff@open-handoff'], true);
+    assert.equal(readJson(path.join(config, 'plugins', 'known_marketplaces.json'))['open-handoff'].source.path, market());
     assert.equal(readJson(path.join(market(), '.codebuddy-plugin', 'marketplace.json')).plugins[0].source, './workbuddy');
 
     // Current for that runtime; the built one is newer.
@@ -766,20 +766,20 @@ describe('open-artifacts agents', { skip }, () => {
     clearCalls();
     const updated = await agents(['update', 'workbuddy', '--json'], withCli);
     assert.equal(updated.code, 0, updated.stdout + updated.stderr);
-    assert.deepEqual(callLines(), ['workbuddy plugin update open-artifacts@open-artifacts']);
+    assert.deepEqual(callLines(), ['workbuddy plugin update open-handoff@open-handoff']);
     assert.deepEqual([updated.json.app.plugin.state, updated.json.app.plugin.version], ['current', version]);
-    const installPath = readJson(path.join(config, 'plugins', 'installed_plugins.json')).plugins['open-artifacts@open-artifacts'][0].installPath;
-    assert.equal(installPath, path.join(config, 'plugins', 'cache', 'open-artifacts', 'open-artifacts', version));
+    const installPath = readJson(path.join(config, 'plugins', 'installed_plugins.json')).plugins['open-handoff@open-handoff'][0].installPath;
+    assert.equal(installPath, path.join(config, 'plugins', 'cache', 'open-handoff', 'open-handoff', version));
     assert.equal(readJson(path.join(installPath, 'vendor', 'runtime.json')).version, version, 'it runs the built skill, at the plugin\'s root');
     assertEntrySkill(path.join(installPath, 'SKILL.md'));
-    assert.ok(fs.existsSync(path.join(installPath, 'scripts', 'open-artifacts.mjs')));
+    assert.ok(fs.existsSync(path.join(installPath, 'scripts', 'open-handoff.mjs')));
     assert.equal(fs.existsSync(path.join(installPath, 'skills')), false, 'no skills/ folder, whose type skills WorkBuddy would load too');
     assert.equal(fs.readFileSync(path.join(installPath, 'hooks', 'hooks.json'), 'utf8'), fs.readFileSync(path.join(SKILL, 'vendor', 'agent-plugins', 'workbuddy', 'hooks', 'hooks.json'), 'utf8'));
 
     clearCalls();
     const removed = await agents(['uninstall', 'workbuddy', '--json'], withCli);
     assert.equal(removed.code, 0, removed.stdout + removed.stderr);
-    assert.deepEqual(callLines(), ['workbuddy plugin uninstall open-artifacts@open-artifacts', 'workbuddy plugin marketplace remove open-artifacts']);
+    assert.deepEqual(callLines(), ['workbuddy plugin uninstall open-handoff@open-handoff', 'workbuddy plugin marketplace remove open-handoff']);
     assert.equal(removed.json.app.plugin.state, 'absent');
     assert.deepEqual(readJson(path.join(config, 'plugins', 'installed_plugins.json')).plugins, {});
     assert.deepEqual(readJson(path.join(config, 'plugins', 'known_marketplaces.json')), {});
@@ -789,7 +789,7 @@ describe('open-artifacts agents', { skip }, () => {
   });
 
   it('(k) Doubao Work: the ZIP to upload, the guide, and the skill Doubao copies from it', T, async () => {
-    const zip = path.join(market(), 'doubao', 'open-artifacts-doubao.zip');
+    const zip = path.join(market(), 'doubao', 'open-handoff-doubao.zip');
     if (process.platform !== 'darwin') {
       // Where Doubao Work keeps its files elsewhere is not known: it is not looked for, and nothing is made.
       const app = appOf((await agents(['list', '--json'])).json, 'doubao');
@@ -802,37 +802,37 @@ describe('open-artifacts agents', { skip }, () => {
     clearCalls();
     const apps = path.join(root, 'Applications-doubao');
     fs.mkdirSync(path.join(apps, 'DoubaoWork.app', 'Contents'), { recursive: true });
-    const withApp = { OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps };
+    const withApp = { OPEN_HANDOFF_AGENTS_APP_DIRS: apps };
     const listed = appOf((await agents(['list', '--json'], withApp)).json, 'doubao');
     assert.deepEqual([listed.app.by, listed.app.bundle, listed.plugin.state, listed.actions], ['bundle', path.join(apps, 'DoubaoWork.app'), 'absent', ['guide', 'prepare']]);
     assert.deepEqual(listed.notes.map(n => n.code), ['cli-not-found'], 'no dbx here');
     const guide = (await agents(['guide', 'doubao', '--json'], withApp)).json;
     assert.deepEqual(guide.steps.map(s => s.code), ['guide-doubao-prompt', 'guide-prepare-zip', 'guide-doubao-upload', 'guide-doubao-use', 'guide-doubao-runtime', 'guide-doubao-comments']);
-    assert.deepEqual([guide.steps[1].command, guide.steps[1].path, guide.steps[2].path], ['open-artifacts agents prepare doubao', zip, zip]);
+    assert.deepEqual([guide.steps[1].command, guide.steps[1].path, guide.steps[2].path], ['open-handoff agents prepare doubao', zip, zip]);
     // The prompt for Doubao's agent runs the built entry with the node of its task.
     const entryCommand = `node "${CLI.replace(/(["$`\\])/g, '\\$1')}" agents install doubao`;
     assert.deepEqual(guide.steps[0].args, { command: entryCommand });
     assert.ok(guide.steps[0].command.includes(`\n\n${entryCommand}\n\n`), guide.steps[0].command);
     const guideText = (await agents(['guide', 'doubao'], withApp)).stdout;
-    assert.match(guideText, /^3\. In Doubao Work, open 插件 · 技能 \(Plugins · Skills\) in the sidebar, .* and choose \S+open-artifacts-doubao\.zip without extracting it\.$/m);
+    assert.match(guideText, /^3\. In Doubao Work, open 插件 · 技能 \(Plugins · Skills\) in the sidebar, .* and choose \S+open-handoff-doubao\.zip without extracting it\.$/m);
     assert.ok(guideText.includes(`   ${entryCommand}`), 'the text prints the prompt under its sentence');
 
     const refused = await agents(['prepare', 'doubao'], { ...withApp, CLAUDECODE: '1' });
     assert.equal(refused.code, 1);
-    assert.match(refused.stderr, /open-artifacts agents prepare doubao/);
+    assert.match(refused.stderr, /open-handoff agents prepare doubao/);
     assert.equal(fs.existsSync(path.join(market(), 'doubao')), false);
 
     const result = await agents(['prepare', 'doubao', '--json'], withApp);
     assert.equal(result.code, 0, result.stdout + result.stderr);
     assert.deepEqual(result.json.steps.map(step => step.label), ['step-zip']);
-    assert.deepEqual(result.json.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-artifacts agents guide doubao' } }]);
-    assert.deepEqual(fs.readdirSync(path.join(market(), 'doubao')), ['open-artifacts-doubao.zip'], 'the ZIP alone');
+    assert.deepEqual(result.json.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-handoff agents guide doubao' } }]);
+    assert.deepEqual(fs.readdirSync(path.join(market(), 'doubao')), ['open-handoff-doubao.zip'], 'the ZIP alone');
     const bytes = fs.readFileSync(zip);
     assert.deepEqual(doubaoZipProblems(bytes), []);
     assert.ok(bytes.equals(await doubaoZipBytes(path.join(SKILL, 'vendor', 'agent-plugins', 'doubao'))), 'the plugin the skill carries, zipped as it is');
     const names = zipEntries(bytes).entries.map(entry => entry.name);
-    assert.ok(names.includes('skills/open-artifacts/scripts/open-artifacts.mjs'));
-    assert.ok(!names.some(name => name.startsWith('skills/open-artifacts/vendor/')), 'no whole skill in it');
+    assert.ok(names.includes('skills/open-handoff/scripts/open-handoff.mjs'));
+    assert.ok(!names.some(name => name.startsWith('skills/open-handoff/vendor/')), 'no whole skill in it');
     assert.ok(bytes.length < 1_000_000, `${bytes.length} bytes`);
     assert.equal(readJson(path.join(market(), 'installs.json')).apps.doubao.path, zip);
     assert.deepEqual(callLines(), [], 'no command line runs');
@@ -841,9 +841,9 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal((await agents(['prepare', 'doubao', '--json'], withApp)).json.error.code, 'not_available');
 
     // Uploaded: Doubao copies the plugin's skill into its profile folder, and that is what is read.
-    const skillDir = path.join(home, 'Library', 'Application Support', 'DoubaoWork', 'Default', '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-artifacts');
+    const skillDir = path.join(home, 'Library', 'Application Support', 'DoubaoWork', 'Default', '.doubaowork', 'agent_mode', 'workspace', '.user_skills', 'open-handoff');
     fs.mkdirSync(skillDir, { recursive: true });
-    const skillEntry = zipEntries(bytes).entries.find(entry => entry.name === 'skills/open-artifacts/SKILL.md');
+    const skillEntry = zipEntries(bytes).entries.find(entry => entry.name === 'skills/open-handoff/SKILL.md');
     const skillText = unpackEntrySync(bytes, skillEntry, 1_000_000).toString('utf8');
     fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText);
     const installed = appOf((await agents(['list', '--json'], withApp)).json, 'doubao');
@@ -852,10 +852,10 @@ describe('open-artifacts agents', { skip }, () => {
     const doctor = await run(CLI, ['doctor', '--harness', 'doubao', '--json'], { cwd: root, env: { ...env, ...withApp }, timeout: 120000 });
     const finding = (doctor.json.findings ?? doctor.json.checks ?? []).find(f => f.id === 'harness-plugin');
     assert.equal(finding?.status, 'ok', doctor.stdout.slice(0, 600) + doctor.stderr);
-    assert.match(finding.message, new RegExp(`Doubao Work's Open Artifacts plugin ${version.replace(/\./g, '\\.')}`));
+    assert.match(finding.message, new RegExp(`Doubao Work's Open Handoff plugin ${version.replace(/\./g, '\\.')}`));
 
     // An older one: the same ZIP, uploaded again, updates it.
-    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText.replace(/generated-by: open-artifacts \S+/, 'generated-by: open-artifacts 0.1.0'));
+    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText.replace(/generated-by: open-handoff \S+/, 'generated-by: open-handoff 0.1.0'));
     const older = appOf((await agents(['list', '--json'], withApp)).json, 'doubao');
     assert.deepEqual([older.plugin.state, older.plugin.version, older.actions], ['outdated', '0.1.0', ['guide']]);
     assert.deepEqual((await agents(['guide', 'doubao', '--json'], withApp)).json.steps.map(s => s.code), ['guide-doubao-prompt', 'guide-doubao-update', 'guide-doubao-use', 'guide-doubao-runtime', 'guide-doubao-comments', 'guide-doubao-remove']);
@@ -866,7 +866,7 @@ describe('open-artifacts agents', { skip }, () => {
     fs.mkdirSync(path.dirname(dbxFile), { recursive: true });
     fs.writeFileSync(dbxFile, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(FAKE)} dbx "$@"\n`);
     fs.chmodSync(dbxFile, 0o755);
-    const withDbx = { ...withApp, OPEN_ARTIFACTS_DBX_BIN: dbxFile };
+    const withDbx = { ...withApp, OPEN_HANDOFF_DBX_BIN: dbxFile };
     const ready = appOf((await agents(['list', '--json'], withDbx)).json, 'doubao');
     assert.deepEqual([ready.app.cli, ready.plugin.state, ready.actions], [dbxFile, 'absent', ['install', 'guide']]);
     assert.deepEqual((await agents(['guide', 'doubao', '--json'], withDbx)).json.steps.slice(0, 2).map(s => s.code), ['guide-use-install', 'guide-doubao-prompt']);
@@ -892,7 +892,7 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal(fs.existsSync(saved), false);
     assert.ok(callLines().includes(`dbx auth login --complete ${device.code}`));
     const [id, made] = Object.entries(readDbxState(home).resources)[0];
-    assert.deepEqual([made.display_name, made.version], ['Open Artifacts', '1.0.0']);
+    assert.deepEqual([made.display_name, made.version], ['Open Handoff', '1.0.0']);
     assert.equal(JSON.parse(Buffer.from(made.files['plugin.json'], 'base64').toString('utf8')).version, version);
     const record = readJson(path.join(market(), 'installs.json')).apps.doubao;
     assert.deepEqual([record.version, record.method, record.path, record.resource], [version, 'cli', skillDir, { id, version: '1.0.0' }]);
@@ -907,7 +907,7 @@ describe('open-artifacts agents', { skip }, () => {
     delete ledger.apps.doubao;
     writeJson(path.join(market(), 'installs.json'), ledger);
     fs.mkdirSync(skillDir, { recursive: true });
-    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText.replace(/generated-by: open-artifacts \S+/, 'generated-by: open-artifacts 0.1.0'));
+    fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText.replace(/generated-by: open-handoff \S+/, 'generated-by: open-handoff 0.1.0'));
     const inDoubao = { ...withDbx, DOUBAO_OFFICE_AGENT_NAME: 'office', MCP_VM_CONVERSATION_ID: 'conv-1' };
     const other = await agents(['install', 'claude-code'], inDoubao);
     assert.equal(other.code, 1);
@@ -954,9 +954,9 @@ describe('open-artifacts agents', { skip }, () => {
     fs.chmodSync(node, 0o755);
     const share = path.join(home, 'Library', 'Application Support', 'kimi-desktop', 'daimon-share');
     const folder = path.join(market(), 'kimi');
-    const registration = () => readJson(path.join(share, 'daimon', 'plugin-market', 'personal', 'open-artifacts.json'));
-    const withApp = { OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps };
-    const old = { ...withApp, OPEN_ARTIFACTS_AGENTS_RUNTIME: oldRuntime };
+    const registration = () => readJson(path.join(share, 'daimon', 'plugin-market', 'personal', 'open-handoff.json'));
+    const withApp = { OPEN_HANDOFF_AGENTS_APP_DIRS: apps };
+    const old = { ...withApp, OPEN_HANDOFF_AGENTS_RUNTIME: oldRuntime };
 
     const listed = appOf((await agents(['list', '--json'], withApp)).json, 'kimi');
     assert.deepEqual([listed.title, listed.app.by, listed.app.cli, listed.plugin.state], ['Kimi Work', 'cli', cli, 'absent']);
@@ -999,7 +999,7 @@ describe('open-artifacts agents', { skip }, () => {
     assert.equal(fs.readFileSync(path.join(copy, 'kimi.plugin.json'), 'utf8'), fs.readFileSync(path.join(SKILL, 'vendor', 'agent-plugins', 'kimi', 'kimi.plugin.json'), 'utf8'));
     assert.equal(readJson(path.join(copy, 'vendor', 'runtime.json')).version, version);
     assertEntrySkill(path.join(copy, 'SKILL.md'));
-    assert.ok(fs.existsSync(path.join(copy, 'scripts', 'open-artifacts.mjs')));
+    assert.ok(fs.existsSync(path.join(copy, 'scripts', 'open-handoff.mjs')));
     assert.ok(fs.existsSync(path.join(copy, 'icon.png')), 'the Personal market reads the icon at the root');
     assert.equal(fs.existsSync(path.join(copy, 'skills')), false, 'no skills/ folder: the root SKILL.md is its only skill');
 
@@ -1019,15 +1019,15 @@ describe('open-artifacts agents', { skip }, () => {
     // The fake laid out as the real one: MiniMax Code.app (looked for on macOS), and its data folder ~/.minimax.
     const apps = path.join(root, 'Applications-minimax');
     fs.mkdirSync(path.join(apps, 'MiniMax Code.app', 'Contents'), { recursive: true });
-    const withApp = { OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps };
-    const old = { ...withApp, OPEN_ARTIFACTS_AGENTS_RUNTIME: oldRuntime };
+    const withApp = { OPEN_HANDOFF_AGENTS_APP_DIRS: apps };
+    const old = { ...withApp, OPEN_HANDOFF_AGENTS_RUNTIME: oldRuntime };
     const data = path.join(home, '.minimax');
     const plugins = path.join(data, 'plugins');
-    const folder = path.join(plugins, 'open-artifacts');
+    const folder = path.join(plugins, 'open-handoff');
     const carried = path.join(SKILL, 'vendor', 'agent-plugins', 'minimax');
     const built = path.join(repoRoot, 'dist', 'plugins', 'minimax');
     /** The folders an install builds and sets aside, left in the data folder or in plugins/. */
-    const staged = () => [data, plugins].flatMap(dir => (fs.existsSync(dir) ? fs.readdirSync(dir) : [])).filter(name => name.startsWith('.open-artifacts.'));
+    const staged = () => [data, plugins].flatMap(dir => (fs.existsSync(dir) ? fs.readdirSync(dir) : [])).filter(name => name.startsWith('.open-handoff.'));
     const mac = process.platform === 'darwin';
     if (!mac) fs.mkdirSync(data, { recursive: true });
 
@@ -1044,8 +1044,8 @@ describe('open-artifacts agents', { skip }, () => {
     const plugin = installed.json.app.plugin;
     assert.deepEqual([plugin.state, plugin.version, plugin.path, plugin.source], ['current', '0.24.0', folder, 'managed']);
     assert.equal(readJson(path.join(folder, '.minimax-plugin', 'plugin.json')).version, '0.24.0');
-    assert.equal(readJson(path.join(folder, '.open-artifacts-install.json')).version, '0.24.0');
-    assert.deepEqual(fs.readdirSync(plugins), ['open-artifacts']);
+    assert.equal(readJson(path.join(folder, '.open-handoff-install.json')).version, '0.24.0');
+    assert.deepEqual(fs.readdirSync(plugins), ['open-handoff']);
     assert.deepEqual(staged(), []);
     assert.deepEqual(callLines(), [], 'nothing of MiniMax Code’s runs');
     assert.match((await agents(['list'], withApp)).stdout, /MiniMax Code \[minimax\]/);
@@ -1058,13 +1058,13 @@ describe('open-artifacts agents', { skip }, () => {
     assert.match(updated.stdout, /Next: Start a new session in MiniMax Code/);
     const now = appOf((await agents(['list', '--json'], withApp)).json, 'minimax');
     assert.deepEqual([now.plugin.state, now.plugin.version, now.notes], ['current', version, []]);
-    const mark = treeOf(folder).filter(line => line.startsWith('.open-artifacts-install.json '));
+    const mark = treeOf(folder).filter(line => line.startsWith('.open-handoff-install.json '));
     assert.deepEqual(treeOf(folder), [...treeOf(carried), ...mark].sort(), 'the plugin the skill carries, byte for byte, and the mark');
     if (fs.existsSync(built)) assert.deepEqual(treeOf(carried), treeOf(built), 'which is the build’s dist/plugins/minimax');
-    assert.equal(readJson(path.join(folder, '.open-artifacts-install.json')).version, version);
+    assert.equal(readJson(path.join(folder, '.open-handoff-install.json')).version, version);
     assert.deepEqual(miniMaxPluginProblems(folder), [], 'MiniMax Code loads it as it is');
-    assert.equal(fs.existsSync(path.join(folder, 'skills', 'open-artifacts', 'vendor')), false, 'a light plugin: no runtime in it');
-    assert.deepEqual(fs.readdirSync(plugins), ['open-artifacts']);
+    assert.equal(fs.existsSync(path.join(folder, 'skills', 'open-handoff', 'vendor')), false, 'a light plugin: no runtime in it');
+    assert.deepEqual(fs.readdirSync(plugins), ['open-handoff']);
     assert.deepEqual(staged(), []);
 
     const removed = await agents(['uninstall', 'minimax', '--json'], withApp);
@@ -1080,7 +1080,7 @@ describe('open-artifacts agents', { skip }, () => {
     fs.mkdirSync(moved, { recursive: true });
     const there = await agents(['install', 'minimax', '--json'], { ...withApp, MINIMAX_DATA_DIR: moved });
     assert.equal(there.code, 0, there.stdout + there.stderr);
-    assert.equal(there.json.app.plugin.path, path.join(moved, 'plugins', 'open-artifacts'));
+    assert.equal(there.json.app.plugin.path, path.join(moved, 'plugins', 'open-handoff'));
     assert.deepEqual(fs.readdirSync(moved), ['plugins']);
     assert.deepEqual(fs.readdirSync(plugins), []);
     assert.equal((await agents(['uninstall', 'minimax', '--json'], { ...withApp, MINIMAX_DATA_DIR: moved })).code, 0);
@@ -1098,7 +1098,7 @@ describe('open-artifacts agents', { skip }, () => {
 
     const result = await agents(['prepare', 'grok-bot', '--json']);
     assert.equal(result.code, 0, result.stdout + result.stderr);
-    assert.deepEqual(result.json.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-artifacts agents guide grok-bot' } }]);
+    assert.deepEqual(result.json.next, [{ code: 'prepared-zip-follow-guide', args: { path: zip, command: 'open-handoff agents guide grok-bot' } }]);
     assert.deepEqual(fs.readdirSync(path.dirname(zip)), [GROK_BOT_ZIP_NAME], 'the ZIP alone');
     assert.deepEqual(grokBotZipProblems(fs.readFileSync(zip)), []);
     const own = path.join(root, 'own.zip');
@@ -1112,10 +1112,10 @@ describe('open-artifacts agents', { skip }, () => {
     const text = (await agents(['guide', 'grok-bot'])).stdout;
     assert.ok(text.includes(GROK_BOT_PROMPT.split('\n')[0]), text);
 
-    // A Bot copies files from the home folder only: with the Open Artifacts home there, the message names the ZIP.
-    const inHome = path.join(home, '.agents', 'open-artifacts');
+    // A Bot copies files from the home folder only: with the Open Handoff home there, the message names the ZIP.
+    const inHome = path.join(home, '.agents', 'open-handoff');
     const there = path.join(inHome, 'agent-plugins', 'grok-bot', GROK_BOT_ZIP_NAME);
-    const env = { OPEN_ARTIFACTS_HOME: inHome };
+    const env = { OPEN_HANDOFF_HOME: inHome };
     const steps = (await agents(['guide', 'grok-bot', '--json'], env)).json.steps;
     assert.deepEqual(steps.slice(0, 3).map(s => s.code), ['guide-prepare-zip', 'guide-grok-bot-send', 'guide-grok-bot-attach']);
     assert.equal((await agents(['prepare', 'grok-bot', '--json'], env)).code, 0);
@@ -1129,10 +1129,10 @@ describe('open-artifacts agents', { skip }, () => {
   it('(o) Trae (copy): the whole plugin and its hooks, run as Trae runs them', T, async () => {
     const apps = path.join(root, 'Applications-trae');
     fs.mkdirSync(path.join(apps, 'Trae.app', 'Contents'), { recursive: true });
-    const withApp = { OPEN_ARTIFACTS_AGENTS_APP_DIRS: apps };
-    const old = { ...withApp, OPEN_ARTIFACTS_AGENTS_RUNTIME: oldRuntime };
+    const withApp = { OPEN_HANDOFF_AGENTS_APP_DIRS: apps };
+    const old = { ...withApp, OPEN_HANDOFF_AGENTS_RUNTIME: oldRuntime };
     const data = path.join(home, '.trae');
-    const folder = path.join(data, 'plugins', 'local', 'open-artifacts', 'current');
+    const folder = path.join(data, 'plugins', 'local', 'open-handoff', 'current');
     const hooksFile = path.join(data, 'hooks.json');
     const built = path.join(repoRoot, 'dist', 'plugins', 'trae');
     const staged = () => fs.readdirSync(data).filter(name => name.startsWith('.current.'));
@@ -1177,7 +1177,7 @@ describe('open-artifacts agents', { skip }, () => {
     assert.deepEqual([now.plugin.state, now.plugin.version, now.notes], ['current', version, []]);
     assert.equal(fs.readFileSync(hooksFile, 'utf8'), hooksText);
     if (fs.existsSync(built)) {
-      const mark = treeOf(folder).filter(line => line.startsWith('.open-artifacts-install.json '));
+      const mark = treeOf(folder).filter(line => line.startsWith('.open-handoff-install.json '));
       assert.deepEqual(treeOf(folder), [...treeOf(built), ...mark].sort(), 'the build’s dist/plugins/trae, byte for byte, and the mark');
     }
     assert.deepEqual([fs.readdirSync(path.dirname(folder)), staged()], [['current'], []]);
@@ -1186,20 +1186,20 @@ describe('open-artifacts agents', { skip }, () => {
     const project = path.join(root, 'trae-project');
     fs.mkdirSync(project, { recursive: true });
     const port = String(await freePort());
-    const traeEnv = { ...env, OPEN_ARTIFACTS_PORT: port, OPEN_ARTIFACTS_HOME: path.join(root, 'trae-oa-home'), OPEN_ARTIFACTS_HOME_WORKSPACE: path.join(root, 'trae-home-workspace') };
+    const traeEnv = { ...env, OPEN_HANDOFF_PORT: port, OPEN_HANDOFF_HOME: path.join(root, 'trae-oa-home'), OPEN_HANDOFF_HOME_WORKSPACE: path.join(root, 'trae-home-workspace') };
     try {
       const command = hooks.SessionStart[0].hooks[0].command;
       const input = { hook_event_name: 'SessionStart', session_id: 'trae-e2e', cwd: project, workspace_roots: [project], source: 'startup' };
       const started = spawnSync('/bin/sh', ['-c', command], { cwd: project, env: traeEnv, input: JSON.stringify(input), encoding: 'utf8', timeout: 30000 });
       assert.equal(started.status, 0, started.stderr);
 
-      const server = readJson(path.join(folder, '.mcp.json')).mcpServers['open-artifacts'];
+      const server = readJson(path.join(folder, '.mcp.json')).mcpServers['open-handoff'];
       const call = (id, method, params) => `${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`;
       const answers = await mcpAnswers(server, folder, traeEnv, [
         call(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'Trae', version: '3.6.38' } }),
         call(2, 'tools/call', {
           name: 'Artifact',
-          arguments: { action: 'publish', type_url: 'open-artifacts://type/design', title: 'Made in Trae', open: 'never' },
+          arguments: { action: 'publish', type_url: 'open-handoff://type/design', title: 'Made in Trae', open: 'never' },
           _meta: { chatSessionId: 'trae-e2e', messageId: 'm-1', planItemId: 'p-1', callId: 'c-1' },
         }),
       ]);

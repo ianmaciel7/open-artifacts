@@ -14,7 +14,7 @@
  * Each source is read on its own (useGallery.ts): one that cannot be read, or is slow, says so where its cards would be,
  * with Retry, and the others show at once. What a publisher wrote is text; pictures come only through the daemon.
  */
-import type { MarketplaceView, TypesSite } from '@openartifactsai/protocol';
+import type { MarketplaceView, TypesSite } from '@openhandoff/protocol';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog.tsx';
 import { Menu } from '../components/Menu.tsx';
@@ -529,8 +529,8 @@ export function GalleryView({ canCreate }: { canCreate: boolean }) {
                 t={t}
                 lang={lang}
                 onRefresh={() => data.loadMarket(m, true)}
-                // The official marketplace stays: no Remove here (`open-artifacts marketplace remove` still can). So does one
-                // that comes with the app that carries Open Artifacts.
+                // The official marketplace stays: no Remove here (`open-handoff marketplace remove` still can). So does one
+                // that comes with the app that carries Open Handoff.
                 onRemove={m.official || m.fixed ? null : () => setRemoving(m)}
               />
             ))}

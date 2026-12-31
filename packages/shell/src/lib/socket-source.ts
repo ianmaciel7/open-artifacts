@@ -13,7 +13,7 @@
  * breaks; if it does not, the site is out of reach, and both are tried again, less and less often.
  */
 
-import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG } from '@openartifactsai/protocol';
+import { EVENT_SOCKET_PING, EVENT_SOCKET_PING_MS, EVENT_SOCKET_PONG } from '@openhandoff/protocol';
 import type { SourceLike } from './shared-events.ts';
 
 const SOCKET_PARAM = 'socket';

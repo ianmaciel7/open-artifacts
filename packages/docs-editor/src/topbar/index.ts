@@ -1,6 +1,6 @@
 /** The top bar's Export, Copy HTML on a snapshot, the keyboard shortcuts sheet and its keys, and Print under More. */
-import { isTextField } from '@openartifactsai/editor-kit';
-import { isComposingKey } from '@openartifactsai/ui/keys';
+import { isTextField } from '@openhandoff/editor-kit';
+import { isComposingKey } from '@openhandoff/ui/keys';
 import { provideAction } from '../app/actions.ts';
 import { fillSlot } from '../app/slots.ts';
 import { getDocs, setDocs } from '../app/store.ts';

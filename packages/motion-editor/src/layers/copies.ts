@@ -4,9 +4,9 @@
  * move of its own that puts it a little away from the original.
  */
 
-import { MAX_RETOUCHED_LAYERS, RETOUCH_MOVE_ORIGIN, type RetouchLayer, type RetouchedRecord } from '@openartifactsai/motion-core';
-import type { LayerRow } from '@openartifactsai/motion-stage/protocol';
-import { toast } from '@openartifactsai/ui';
+import { MAX_RETOUCHED_LAYERS, RETOUCH_MOVE_ORIGIN, type RetouchLayer, type RetouchedRecord } from '@openhandoff/motion-core';
+import type { LayerRow } from '@openhandoff/motion-stage/protocol';
+import { toast } from '@openhandoff/ui';
 import { useFilm } from '../stores/film.ts';
 import { freshEntryId, takesEntries } from './entry.ts';
 import { boxAt, moveTo, placedOf, standOf, writeMove, type FilmSize } from './place.ts';

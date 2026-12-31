@@ -8,7 +8,7 @@
 
 import { appendFileSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { InboxMessage } from '@openartifactsai/protocol';
+import type { InboxMessage } from '@openhandoff/protocol';
 import { ensureDir, files } from './paths.ts';
 
 const safe = (key: string): string => key.replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 160);

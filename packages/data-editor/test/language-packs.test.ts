@@ -3,10 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { it } from 'node:test';
 import ts from 'typescript';
-import { DASHBOARD_FORMS } from '@openartifactsai/data-core';
-import { ANNOTATE_WORDS } from '@openartifactsai/editor-kit';
-import { LIVE_MESSAGES } from '@openartifactsai/live-store';
-import { setUiLanguage } from '@openartifactsai/ui/language';
+import { DASHBOARD_FORMS } from '@openhandoff/data-core';
+import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
+import { LIVE_MESSAGES } from '@openhandoff/live-store';
+import { setUiLanguage } from '@openhandoff/ui/language';
 import { DATA_LANGUAGES } from '../src/i18n/locale.ts';
 import { CHART_PALETTES } from '../src/page/look.ts';
 

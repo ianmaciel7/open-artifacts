@@ -8,7 +8,7 @@
  * A change made in another tab of the same browser is heard over a `BroadcastChannel`.
  */
 
-import type { DeviceConsentUnit, DeviceGrants, ShellBoot } from '@openartifactsai/protocol';
+import type { DeviceConsentUnit, DeviceGrants, ShellBoot } from '@openhandoff/protocol';
 import { api } from './api.ts';
 
 export interface DeviceConsent {
@@ -25,7 +25,7 @@ export interface DeviceConsentChoice {
   visit: boolean;
 }
 
-const CHANNEL = 'open-artifacts.devices';
+const CHANNEL = 'open-handoff.devices';
 const STORAGE_PREFIX = 'oa.devices.v1:';
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

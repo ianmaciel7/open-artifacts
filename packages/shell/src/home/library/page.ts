@@ -1,19 +1,19 @@
 /**
- * The library page the daemon serves as its home page, at `/` and at `/_open-artifacts/home/library/`:
- * `@openartifactsai/library-page` (the page the DSH plugin and Open Artifacts Desktop show) over the daemon's own Library
+ * The library page the daemon serves as its home page, at `/` and at `/_open-handoff/home/library/`:
+ * `@openhandoff/library-page` (the page the DSH plugin and Open Handoff Desktop show) over the daemon's own Library
  * API, with its settings view on the daemon's settings routes and in the address (`#settings/<section>`). An agent app
  * that shows MCP Apps (Antigravity's sidebar and side pane) frames it in the `ShowArtifact` view.
  *
  * The page speaks the home page's host protocol with the app that frames it (`HomeToHost`, harness-kit's
  * `embedLibrary`): it says `home_hello`, takes `host_hello` from an origin a connected adapter declared (any while none
- * declared one), answers `home_ready`, lists only what the hello's `library` asks for, and then sends `open_artifact`
+ * declared one), answers `home_ready`, lists only what the hello's `library` asks for, and then sends `open_handoff`
  * for the artifact a card opens, after `open_session` when one of the app's own sessions made it and the app opens
  * sessions. Unframed, or without a host that shows artifacts, it opens the artifact's Shell in its own place.
  *
  * Nothing here touches the DOM when imported, so the tests run it in Node.
  */
-import type { ChangelogReader, PageApi, PageHost, PageUpdates, SettingsApi, SettingsCall, StartRequest, StartTo, UpdateState, UpdateWord } from '@openartifactsai/library-page';
-import { handOverChoices, opensAppsHere } from '@openartifactsai/library-page/hand-over';
+import type { ChangelogReader, PageApi, PageHost, PageUpdates, SettingsApi, SettingsCall, StartRequest, StartTo, UpdateState, UpdateWord } from '@openhandoff/library-page';
+import { handOverChoices, opensAppsHere } from '@openhandoff/library-page/hand-over';
 import {
   artifactList,
   deleteAnswer,
@@ -34,28 +34,8 @@ import {
   type ChangelogAnswer,
   type PageFolder,
   type SettingsRoute,
-} from '@openartifactsai/library-page/library';
-import {
-  builtinStartOf,
-  LIBRARY_ROUTES,
-  REPLICA_ROUTES,
-  adoptLegacyEnvelope,
-  hostToShellOf,
-  isShellMessage,
-  shellPath,
-  type ArtifactView,
-  type FolderView,
-  type HarnessesResponse,
-  type HomeToHost,
-  type HostCaps,
-  type HostLibraryFilter,
-  type ReplicaStatus,
-  type ReplicaSyncResult,
-  type RuntimeStatus,
-  type SessionModelsResult,
-  type StartSessionResult,
-  type TypeView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/library-page/library';
+import { builtinStartOf, LIBRARY_ROUTES, REPLICA_ROUTES, hostToShellOf, isShellMessage, shellPath, type ArtifactView, type FolderView, type HarnessesResponse, type HomeToHost, type HostCaps, type HostLibraryFilter, type ReplicaStatus, type ReplicaSyncResult, type RuntimeStatus, type SessionModelsResult, type StartSessionResult, type TypeView } from '@openhandoff/protocol';
 import { listenLibraryStream, type LibraryStreamOptions } from '../../lib/api.ts';
 import { loadInChoice } from '../../lib/host-language.ts';
 import type { MessageKey } from '../../lib/i18n.ts';
@@ -66,7 +46,7 @@ import type { StartNote } from '../start-note.ts';
 
 /** A Library API route's address on the daemon's own origin. */
 export const routeUrl = (name: string, query?: Record<string, string>): string =>
-  `/api/open-artifacts.${name}${query ? `?${new URLSearchParams(query)}` : ''}`;
+  `/api/open-handoff.${name}${query ? `?${new URLSearchParams(query)}` : ''}`;
 
 /**
  * One Library API call: its JSON answer, or a throw with the host's words and its error code (a `RouteError`), with
@@ -235,11 +215,11 @@ export function daemonSettings(
       return answer;
     },
     // The gallery's pictures load from this daemon's own origin: the route itself is the `<img>`'s address.
-    imageUrl: (route) => `/api/open-artifacts.${route}`,
+    imageUrl: (route) => `/api/open-handoff.${route}`,
   };
 }
 
-/** The page's release notes reader, over `GET /api/open-artifacts.runtime.changelog` (null when an older daemon has none). */
+/** The page's release notes reader, over `GET /api/open-handoff.runtime.changelog` (null when an older daemon has none). */
 export function daemonChangelog(fetcher: typeof fetch = (...args) => fetch(...args)): ChangelogReader {
   return async (upcoming) => {
     try {
@@ -308,7 +288,7 @@ function showArtifact(env: LibraryHostEnv, artifact: { id: string; title: string
   const app = env.app();
   if (app?.caps.artifacts) {
     env.toApp(
-      { openArtifacts: 'open_artifact', url: `open-artifacts://artifact/${artifact.id}`, id: artifact.id, title: artifact.title, type: artifact.type, ...(message ? { message } : {}) },
+      { openHandoff: 'open_handoff', url: `open-handoff://artifact/${artifact.id}`, id: artifact.id, title: artifact.title, type: artifact.type, ...(message ? { message } : {}) },
       app.origin,
     );
   } else {
@@ -358,7 +338,7 @@ export function libraryHost(env: LibraryHostEnv): PageHost {
     async show(answer, _pending, from) {
       const app = env.app();
       // One of the app's own sessions made it: the app shows that session first (the artifact then opens beside it).
-      if (answer.sessionId && app?.caps.sessions) env.toApp({ openArtifacts: 'open_session', session: answer.sessionId, harness: app.harness }, app.origin);
+      if (answer.sessionId && app?.caps.sessions) env.toApp({ openHandoff: 'open_session', session: answer.sessionId, harness: app.harness }, app.origin);
       const id = /\/a\/([^/?#]+)/.exec(answer.url)?.[1];
       if (id) {
         const artifact = decodeURIComponent(id);
@@ -443,11 +423,11 @@ async function handStarted(fetcher: typeof fetch, env: LibraryHostEnv, made: Sta
 
 /** Takes a `host_hello` from the frame's parent: the app, or null when the message is none. */
 export function appOf(received: unknown, origin: string): LibraryHostApp | null {
-  // A host on an older harness-kit says `openArtifact` only.
-  const message = adoptLegacyEnvelope(received);
-  if (!isShellMessage(message) || message.openArtifacts !== 'host_hello') return null;
+  // A host on an older harness-kit says `openHandoff` only.
+  const message = received;
+  if (!isShellMessage(message) || message.openHandoff !== 'host_hello') return null;
   const hello = hostToShellOf(message);
-  if (!hello || hello.openArtifacts !== 'host_hello') return null;
+  if (!hello || hello.openHandoff !== 'host_hello') return null;
   return { origin, caps: hello.caps, harness: hello.harness ?? '', library: hello.library ?? null, theme: hello.theme?.scheme ?? null, language: hello.language ?? null };
 }
 
@@ -522,11 +502,11 @@ export function updateStateOf(view: RuntimeUpdateView): UpdateState {
   }
   return {
     ...base,
-    updates: offered ? [{ name: 'Open Artifacts', version: running, latest: available }] : [],
+    updates: offered ? [{ name: 'Open Handoff', version: running, latest: available }] : [],
     phase: view.phase,
     to: view.to,
     restart: view.pending || Boolean(pendingVersion),
-    failure: view.phase === 'failed' ? { plugin: 'Open Artifacts', message: view.error, left: 'kept' } : null,
+    failure: view.phase === 'failed' ? { plugin: 'Open Handoff', message: view.error, left: 'kept' } : null,
     dismissed: view.dismissed,
   };
 }
@@ -657,7 +637,7 @@ interface ViewState {
   gallery?: string | null;
 }
 
-/** The part of the page's store {@link syncSettingsHash} keeps in step (`@openartifactsai/library-page`'s). */
+/** The part of the page's store {@link syncSettingsHash} keeps in step (`@openhandoff/library-page`'s). */
 export interface SettingsStore {
   getState(): ViewState & { openSettings(section?: string): void; closeSettings(): void; openGallery?(card?: string): void; closeGallery?(): void };
   subscribe(listener: (state: ViewState, previous: ViewState) => void): () => void;
@@ -727,7 +707,7 @@ export function syncSettingsHash(store: SettingsStore, address: SettingsAddress)
 }
 
 /** The history state that marks an entry the page added for the settings. */
-const PUSHED = 'openArtifactsSettings';
+const PUSHED = 'openHandoffSettings';
 
 /** The browser's address as {@link SettingsAddress}: the hash of `location`, entries in `history`. */
 export function browserAddress(win: Pick<Window, 'location' | 'history' | 'addEventListener' | 'removeEventListener'>): SettingsAddress {

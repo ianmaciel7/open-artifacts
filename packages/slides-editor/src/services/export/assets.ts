@@ -4,8 +4,8 @@
  * app accepts (PNG, JPEG, GIF).
  */
 
-import { DrawingPictures } from '@openartifactsai/editor-kit';
-import { blobToDataUrl, canvasBlob, decodePicture } from '@openartifactsai/export-kit';
+import { DrawingPictures } from '@openhandoff/editor-kit';
+import { blobToDataUrl, canvasBlob, decodePicture } from '@openhandoff/export-kit';
 import { artifactFile, notePictureType, svgPicture } from '../../lib/svg-files.ts';
 import { drawingPicture } from './drawing-picture.ts';
 import { fetchRetrying } from './retrying-fetch.ts';

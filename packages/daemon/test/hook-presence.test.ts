@@ -15,7 +15,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { artifactUrl, type DaemonState, type SessionRef, type TypeApiPresence } from '@openartifactsai/protocol';
+import { artifactUrl, type DaemonState, type SessionRef, type TypeApiPresence } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
@@ -33,12 +33,12 @@ before(async () => {
 after(() => daemon.close());
 
 afterEach(() => {
-  delete process.env.OPEN_ARTIFACTS_OWNER_GONE_MS;
+  delete process.env.OPEN_HANDOFF_OWNER_GONE_MS;
 });
 
-/** Runs a hook of `ref`'s session through the daemon, as `open-artifacts hook <event>` does. */
+/** Runs a hook of `ref`'s session through the daemon, as `open-handoff hook <event>` does. */
 async function hook(event: string, ref: SessionRef, extra: Record<string, unknown> = {}): Promise<string[]> {
-  const res = await fetch(`${state.url}/api/open-artifacts.hook`, {
+  const res = await fetch(`${state.url}/api/open-handoff.hook`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ event, harness: ref.harness, session: ref.session, workspace: ref.workspace, pids: [], ...extra }),
@@ -49,7 +49,7 @@ async function hook(event: string, ref: SessionRef, extra: Record<string, unknow
 
 /** The type API's word on the artifact's agent, as its page's server reads it. */
 async function presence(id: string): Promise<TypeApiPresence> {
-  const res = await fetch(`${state.url}/api/open-artifacts.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('page')}` } });
+  const res = await fetch(`${state.url}/api/open-handoff.type.presence?id=${id}`, { headers: { Authorization: `Bearer ${daemon.typeToken('page')}` } });
   return (await res.json()) as TypeApiPresence;
 }
 
@@ -84,7 +84,7 @@ test('WorkBuddy: offline until a hook saw it, idle between turns, running in a t
   assert.deepEqual([ownerOf(record).live, ownerOf(record).status, ownerOf(record).working], [true, 'running', false]);
 
   // The turn's tool call works on it.
-  await fetch(`${state.url}/api/open-artifacts.tools.call`, {
+  await fetch(`${state.url}/api/open-handoff.tools.call`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify({ name: 'Artifact', arguments: { action: 'read', url: artifactUrl(record.id) }, caller: ref }),
@@ -99,7 +99,7 @@ test('WorkBuddy: offline until a hook saw it, idle between turns, running in a t
   assert.deepEqual([ownerOf(record).live, ownerOf(record).status, ownerOf(record).working], [true, 'idle', false]);
 
   // No hook within the time after which a session counts as gone: offline, and its artifacts may be taken over.
-  process.env.OPEN_ARTIFACTS_OWNER_GONE_MS = '500';
+  process.env.OPEN_HANDOFF_OWNER_GONE_MS = '500';
   await new Promise((done) => setTimeout(done, 600));
   assert.deepEqual([ownerOf(record).live, ownerOf(record).status], [false, 'offline']);
   assert.equal((await presence(record.id)).presence, 'offline');

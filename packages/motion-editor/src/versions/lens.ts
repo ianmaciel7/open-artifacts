@@ -6,8 +6,8 @@
 import { afterViewFocus, expectViewFocus, stopViewNotices } from './view-notices.ts';
 import { useFilm } from '../stores/film.ts';
 import { commitFields } from '../engine/field-edits.ts';
-import { announce } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import {
   MAIN_FILM_VIEW,
   ORPHAN_VERSION_WAIT_MS,
@@ -28,15 +28,15 @@ import {
   versionFilmDocuments,
   type FilmView,
   type FilmVersions,
-} from '@openartifactsai/motion-core';
-import type { DocumentValue } from '@openartifactsai/live-store';
+} from '@openhandoff/motion-core';
+import type { DocumentValue } from '@openhandoff/live-store';
 import { isRunning, useExport } from '../export/store.ts';
 import { clearUndo } from '../engine/undo.ts';
 import { videoFlags } from '../host/flags.ts';
 import { filmSource, setFilmLens, storedFilmDocuments, writeStoredFilmDocuments, type FilmDocuments, type FilmLens } from '../host/live-film.ts';
 import { session } from '../host/session.ts';
 import { onShellCommand } from '../host/shell.ts';
-import { startPartReport } from '@openartifactsai/editor-kit/part-report';
+import { startPartReport } from '@openhandoff/editor-kit/part-report';
 import { sizeLabel } from './custom-ratio.ts';
 import { useVersions } from './store.ts';
 import * as words from './words.ts';

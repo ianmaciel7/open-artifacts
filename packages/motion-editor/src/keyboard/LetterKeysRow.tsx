@@ -1,5 +1,5 @@
 import { createElement, type ReactElement } from 'react';
-import { MenuCheckboxItem } from '@openartifactsai/ui';
+import { MenuCheckboxItem } from '@openhandoff/ui';
 import { filmComments, useComments } from '../comments/comments.ts';
 import { useFilm } from '../stores/film.ts';
 import { editingShown, useWorking } from '../stores/working.ts';

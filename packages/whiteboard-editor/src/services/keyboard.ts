@@ -50,10 +50,10 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { FOLD_OWNS_ESCAPE } from '@openartifactsai/editor-kit';
-import { shortcutLetter, isComposingKey } from '@openartifactsai/ui/keys';
-import { COMMITTED_FIELD_ATTRIBUTE } from '@openartifactsai/ui/number-entry';
-import { DEFAULT_STICKER_SIZE, FACE_STICKER_ART, expandSelectionToGroups, isElementLocked, isFramedBoxElement, orderElementsForReading, tableColumnIds, tableRowIds, type BoardElement, type ElementId } from '@openartifactsai/whiteboard-core';
+import { FOLD_OWNS_ESCAPE } from '@openhandoff/editor-kit';
+import { shortcutLetter, isComposingKey } from '@openhandoff/ui/keys';
+import { COMMITTED_FIELD_ATTRIBUTE } from '@openhandoff/ui/number-entry';
+import { DEFAULT_STICKER_SIZE, FACE_STICKER_ART, expandSelectionToGroups, isElementLocked, isFramedBoxElement, orderElementsForReading, tableColumnIds, tableRowIds, type BoardElement, type ElementId } from '@openhandoff/whiteboard-core';
 import { panBy, type Point } from '../lib/camera.ts';
 import { alignShortcutOf, isApplePlatform, layerOrderShortcutOf, toolShortcutOf, zoomShortcutOf } from '../lib/tools.ts';
 import { enterCard, isLiveCard } from '../elements/card-control.ts';

@@ -1,8 +1,8 @@
 /**
- * Capability contracts of the Open Artifacts page runtime.
+ * Capability contracts of the Open Handoff page runtime.
  *
  * A type's page (an editor such as Design or Design System) never talks to its
- * host directly. It asks `window.openartifacts.use(name)` for a capability
+ * host directly. It asks `window.openhandoff.use(name)` for a capability
  * namespace and calls the methods below. The host decides which capabilities a
  * given viewer gets: `use()` resolves to `null` when a capability is not
  * available for this view (read-only viewer, no host, unknown name).
@@ -36,9 +36,9 @@ import type {
   DocTabResponse,
   DocVersionResponse,
 } from './doc-api.ts';
-import type { AgentSessionInfo, ArtifactRequest, CommentAnnotation, CommentAnnotationInput, SelectionSnapshot, SelectionSnapshotItem } from '@openartifactsai/protocol';
-import type { ImageRequest, ImageResult, MediaOffers, MediaProvenance, MusicRequest, MusicResult, SfxRequest, SfxResult, SpeechRequest, SpeechResult, TranscriptRequest, TranscriptResult, VideoRequest, VideoResult } from '@openartifactsai/protocol';
-import type { ArtifactMatch, ArtifactMatches } from '@openartifactsai/protocol';
+import type { AgentSessionInfo, ArtifactRequest, CommentAnnotation, CommentAnnotationInput, SelectionSnapshot, SelectionSnapshotItem } from '@openhandoff/protocol';
+import type { ImageRequest, ImageResult, MediaOffers, MediaProvenance, MusicRequest, MusicResult, SfxRequest, SfxResult, SpeechRequest, SpeechResult, TranscriptRequest, TranscriptResult, VideoRequest, VideoResult } from '@openhandoff/protocol';
+import type { ArtifactMatch, ArtifactMatches } from '@openhandoff/protocol';
 import type { SampleCapability } from './sample.ts';
 
 export type { AgentSessionInfo, ArtifactMatch, ArtifactMatches, SelectionSnapshot, SelectionSnapshotItem };
@@ -1221,8 +1221,8 @@ export interface CapabilityMap {
 
 export type CapabilityName = keyof CapabilityMap;
 
-/** The object installed at `window.openartifacts`. */
-export interface OpenArtifactsRuntime {
+/** The object installed at `window.openhandoff`. */
+export interface OpenHandoffRuntime {
   /** Contract version, see {@link CONTRACT_VERSION}. */
   readonly version: string;
   /**
@@ -1234,6 +1234,6 @@ export interface OpenArtifactsRuntime {
 
 declare global {
   interface Window {
-    openartifacts?: OpenArtifactsRuntime;
+    openhandoff?: OpenHandoffRuntime;
   }
 }

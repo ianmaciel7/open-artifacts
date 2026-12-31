@@ -11,7 +11,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { archiveIncludes, installedTypeCsp, linkSynced, PREVIEW_ACTION } from '@openartifactsai/protocol';
+import { archiveIncludes, installedTypeCsp, linkSynced, PREVIEW_ACTION } from '@openhandoff/protocol';
 import { FrameSite, frameActions, mountFrameSite } from '../src/frame/index.ts';
 import { localFrameActions, SNAPSHOTS_KEPT } from '../src/frame/snapshot-action.ts';
 import { TypeApi, TypeServer } from '../src/index.ts';
@@ -194,7 +194,7 @@ const THROWING_PAGE = '<!doctype html><html><head><title>Throws</title><script>t
 // It writes on load, then paints what came back: green when the write was refused, red when it went through.
 const WRITING_PAGE =
   '<!doctype html><html><head><meta charset="utf-8"><title>Writes</title><style>html,body{margin:0;height:100%;background:#888}</style></head><body><script>' +
-  '(async () => { const db = await window.openArtifacts.use("db"); let wrote = true;' +
+  '(async () => { const db = await window.openHandoff.use("db"); let wrote = true;' +
   ' try { await db.collection("votes").doc("snap").set({ n: 1 }); } catch (e) { wrote = false; }' +
   ' document.body.style.background = wrote ? "rgb(220,10,10)" : "rgb(10,200,30)"; })();' +
   '</script></body></html>';
@@ -207,7 +207,7 @@ describe('frame-host snapshot', () => {
   let server: TypeServer;
   let port: number;
   let sharedChrome: SharedChrome | null = null;
-  const prevSettle = process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS;
+  const prevSettle = process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS;
   const sites = new Map<string, FrameSite>();
   const pages = new Map<string, string>();
   const calls: { path: string; body: unknown }[] = [];
@@ -215,7 +215,7 @@ describe('frame-host snapshot', () => {
   let closed: string;
 
   before(async () => {
-    process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS = '250';
+    process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS = '250';
     if (CHROME) {
       const started = Date.now();
       sharedChrome = await startSharedChrome(CHROME);
@@ -225,10 +225,10 @@ describe('frame-host snapshot', () => {
     await new Promise<void>((r) => gone.listen(0, '127.0.0.1', r));
     closed = `http://127.0.0.1:${(gone.address() as AddressInfo).port}`;
     await new Promise((r) => gone.close(r));
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-snapshot-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-snapshot-'));
     typeDir = join(tmp, 'page');
     mkdirSync(typeDir, { recursive: true });
-    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openArtifacts: { style: 'page' } }));
+    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openHandoff: { style: 'page' } }));
     writeFileSync(join(typeDir, 'SKILL.md'), '---\nname: page\ndescription: test\n---\n');
     const all = { db: true, assets: {}, room: {}, user: { scopes: ['profile'] }, comments: true };
     const make = (id: string, caps: Record<string, unknown>, html?: string): void => {
@@ -262,8 +262,8 @@ describe('frame-host snapshot', () => {
         const url = new URL(req.url ?? '/', 'http://x');
         calls.push({ path: url.pathname, body });
         res.setHeader('Content-Type', 'application/json');
-        if (url.pathname === '/api/open-artifacts.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
-        if (url.pathname === '/api/open-artifacts.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
         res.end('{}');
       });
     });
@@ -296,7 +296,7 @@ describe('frame-host snapshot', () => {
     await server.listen();
     port = server.port;
     for (const [id, root] of roots) {
-      const r = await http(port, { method: 'POST', path: '/__open-artifacts/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: 'Untitled page' } });
+      const r = await http(port, { method: 'POST', path: '/__open-handoff/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: 'Untitled page' } });
       assert.equal(r.status, 200, r.text);
       pages.set(id, new URL(r.json.url).pathname);
     }
@@ -304,8 +304,8 @@ describe('frame-host snapshot', () => {
 
   after(async () => {
     await sharedChrome?.close();
-    if (prevSettle === undefined) delete process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS;
-    else process.env.OPEN_ARTIFACTS_SNAPSHOT_SETTLE_MS = prevSettle;
+    if (prevSettle === undefined) delete process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS;
+    else process.env.OPEN_HANDOFF_SNAPSHOT_SETTLE_MS = prevSettle;
     server.close();
     await new Promise((r) => daemon.close(r));
     rmSync(tmp, { recursive: true, force: true });
@@ -313,7 +313,7 @@ describe('frame-host snapshot', () => {
 
   const site = (id: string): FrameSite => sites.get(roots.get(id)!)!;
   const action = (name: string, id: string, args: Record<string, unknown> = {}): Promise<Reply> =>
-    http(port, { method: 'POST', path: `/__open-artifacts/actions/${name}`, headers: { Authorization: `Bearer ${SECRET}` }, body: { id, args } });
+    http(port, { method: 'POST', path: `/__open-handoff/actions/${name}`, headers: { Authorization: `Bearer ${SECRET}` }, body: { id, args } });
   /** The inner shell's API under a path prefix (a snapshot visit's `/snapshot/<credential>/`, or the page's own). */
   const api = (prefix: string, name: string, body?: unknown): Promise<Reply> =>
     http(port, { method: body === undefined ? 'GET' : 'POST', path: `${prefix}api/frame/${name}`, headers: { Origin: `http://127.0.0.1:${port}` }, body });
@@ -325,7 +325,7 @@ describe('frame-host snapshot', () => {
     assert.equal(Object.hasOwn(frameActions, 'snapshot'), false);
     assert.equal(localFrameActions.snapshot!.effect, 'read');
     for (const name of Object.keys(frameActions)) assert.equal(localFrameActions[name], frameActions[name], name);
-    const listed = await http(port, { path: '/__open-artifacts/actions', headers: { Authorization: `Bearer ${SECRET}` } });
+    const listed = await http(port, { path: '/__open-handoff/actions', headers: { Authorization: `Bearer ${SECRET}` } });
     const snap = listed.json.actions.find((a: { name: string }) => a.name === 'snapshot');
     assert.ok(snap, JSON.stringify(listed.json));
     assert.equal(snap.effect, 'read');
@@ -383,23 +383,23 @@ describe('frame-host snapshot', () => {
   });
 
   it('with no Chrome, says unsupported and how to fix it; no visit is started', async () => {
-    const before = process.env.OPEN_ARTIFACTS_CHROME;
+    const before = process.env.OPEN_HANDOFF_CHROME;
     // A browser named that is not there is no browser (findChrome looks nowhere else then).
-    process.env.OPEN_ARTIFACTS_CHROME = join(tmp, 'no-such-browser');
+    process.env.OPEN_HANDOFF_CHROME = join(tmp, 'no-such-browser');
     try {
       assert.equal(findChrome(), null);
       const r = await action('snapshot', COLOR, {});
       assert.equal(r.status, 400, r.text);
       assert.equal(r.json.code, 'unsupported');
-      assert.equal(r.json.fix, "Install Google Chrome, or set OPEN_ARTIFACTS_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.");
+      assert.equal(r.json.fix, "Install Google Chrome, or set OPEN_HANDOFF_CHROME to a Chromium-based browser's path. Until then, ask the person to look at the page.");
       assert.equal(site(COLOR).snapshotVisits, 0);
       const preview = await action(PREVIEW_ACTION, COLOR);
       assert.equal(preview.status, 400, preview.text);
       assert.equal(preview.json.code, 'no_browser');
       assert.equal(site(COLOR).snapshotVisits, 0, 'a failed preview ends the visit');
     } finally {
-      if (before === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-      else process.env.OPEN_ARTIFACTS_CHROME = before;
+      if (before === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+      else process.env.OPEN_HANDOFF_CHROME = before;
     }
   });
 
@@ -515,7 +515,7 @@ describe('frame-host snapshot', () => {
     }
     assert.deepEqual(tree(root), was, 'the artifact folder is as it was');
     assert.ok(!existsSync(join(root, '_blobs')) || readdirSync(join(root, '_blobs')).length === 0, 'no asset stored');
-    const told = calls.filter((c) => !['/api/open-artifacts.type.artifact', '/api/open-artifacts.type.presence'].includes(c.path));
+    const told = calls.filter((c) => !['/api/open-handoff.type.artifact', '/api/open-handoff.type.presence'].includes(c.path));
     assert.deepEqual(told, [], 'the daemon was told nothing');
   });
 
@@ -567,7 +567,7 @@ describe('frame-host snapshot', () => {
     assert.ok(!info.json.info.files.some((f: { path: string }) => f.path.startsWith('_agent')), JSON.stringify(info.json.info.files));
     // Not in the archive (export, duplicate from a site), and never Link-synced.
     const zip = await new Promise<Buffer>((resolve, reject) => {
-      const req = request({ host: '127.0.0.1', port, path: `/__open-artifacts/archive?id=${MAIN}`, headers: { Host: `127.0.0.1:${port}`, Authorization: `Bearer ${SECRET}` } }, (res) => {
+      const req = request({ host: '127.0.0.1', port, path: `/__open-handoff/archive?id=${MAIN}`, headers: { Host: `127.0.0.1:${port}`, Authorization: `Bearer ${SECRET}` } }, (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (c: Buffer) => chunks.push(c));
         res.on('end', () => resolve(Buffer.concat(chunks)));
@@ -806,7 +806,7 @@ describe('frame-host snapshot', () => {
     await sleep(200);
     assert.deepEqual(heard(own.events), [], 'no peer joined, no reload');
     own.close();
-    const told = calls.filter((c) => !['/api/open-artifacts.type.artifact', '/api/open-artifacts.type.presence'].includes(c.path));
+    const told = calls.filter((c) => !['/api/open-handoff.type.artifact', '/api/open-handoff.type.presence'].includes(c.path));
     assert.deepEqual(told, [], 'the daemon was told nothing');
   });
 

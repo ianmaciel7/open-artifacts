@@ -1,4 +1,4 @@
-import { MOST_CUSTOM_RATIOS, sameShape, shapeIdOfSize, sizeRatioName, type FilmSize, type FilmViewTile, type RatioShape } from '@openartifactsai/motion-core';
+import { MOST_CUSTOM_RATIOS, sameShape, shapeIdOfSize, sizeRatioName, type FilmSize, type FilmViewTile, type RatioShape } from '@openhandoff/motion-core';
 import * as words from './words.ts';
 
 const TERM_PATTERN = /^\d{1,4}(?:[.,]\d{1,2})?$/;

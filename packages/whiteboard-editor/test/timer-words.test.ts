@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeTimer } from '@openartifactsai/whiteboard-core';
+import { describeTimer } from '@openhandoff/whiteboard-core';
 import { timerActionWords, timerLeftWords, timerName, timerSetWords } from '../src/lib/timer-words.ts';
 
 describe('timer words', () => {

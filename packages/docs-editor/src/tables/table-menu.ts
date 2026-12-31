@@ -2,7 +2,7 @@
  * What the table's menus offer for a cell, worked out from the editor state: each entry's label, whether it shows,
  * why it is unavailable, and what it does. The grips, the cell button and the right-click menu draw from it.
  */
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Selection, type Transaction } from 'prosemirror-state';
 import {

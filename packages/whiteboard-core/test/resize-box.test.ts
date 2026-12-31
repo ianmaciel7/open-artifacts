@@ -17,7 +17,7 @@ const section: ContainerElement = { type: 'container', id: 'c', x: 0, y: 0, w: 3
 const link: LinkElement = { type: 'link', id: 'l', x: 0, y: 0, href: 'https://example.com', kind: 'web' };
 const timer: TimerElement = { type: 'timer', id: 'm', x: 0, y: 0, durationMs: 300000, endsAt: null, remainingMs: 300000 };
 const sticker: StickerElement = { type: 'sticker', id: 'k', x: 0, y: 0, w: 96, h: 96, glyph: '\u2b50' };
-const live: LinkElement = { ...link, id: 'v', href: 'open-artifacts://artifact/plan', preview: { w: 400, h: 300, editable: false } };
+const live: LinkElement = { ...link, id: 'v', href: 'open-handoff://artifact/plan', preview: { w: 400, h: 300, editable: false } };
 
 const SE: ResizeEdge = { x: 'right', y: 'bottom' };
 const NW: ResizeEdge = { x: 'left', y: 'top' };

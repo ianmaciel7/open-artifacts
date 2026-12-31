@@ -25,8 +25,8 @@ import {
   type FontFetcher,
   type FontModule,
   type FontStoreUpdate,
-} from '@openartifactsai/motion-core';
-import type { AssetsCapability } from '@openartifactsai/runtime';
+} from '@openhandoff/motion-core';
+import type { AssetsCapability } from '@openhandoff/runtime';
 import type { FilmFontsIo } from '../engine/film-faces.ts';
 import { assetBytes } from './assets.ts';
 import { writeFilmDocument } from './live-film.ts';

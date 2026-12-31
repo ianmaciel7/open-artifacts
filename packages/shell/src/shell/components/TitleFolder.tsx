@@ -5,10 +5,10 @@ import { createPortal } from 'react-dom';
 import {
   MoveConfirmDialog, MoveDialog, folderLabel, moveFailure, pageView, sendMove,
   type FolderList, type PageArtifact,
-} from '@openartifactsai/library-page';
-import { MOVE_DIALOG_CSS } from '@openartifactsai/library-page/styles';
-import type { FolderMovePreview } from '@openartifactsai/protocol';
-import { MenuItem, toast } from '@openartifactsai/ui';
+} from '@openhandoff/library-page';
+import { MOVE_DIALOG_CSS } from '@openhandoff/library-page/styles';
+import type { FolderMovePreview } from '@openhandoff/protocol';
+import { MenuItem, toast } from '@openhandoff/ui';
 import { folderListHref, keepReadingArtifact, readingFolder } from '../../home/folder-address.ts';
 import { daemonApi } from '../../home/library/page.ts';
 import { siteApi, siteWords } from '../../home/site-library.ts';

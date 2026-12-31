@@ -1,6 +1,6 @@
 /** Words that wait to be typed over: a new text box's, a layout's, and those marked as a starter. */
 
-import { DEFAULT_TEXT, LAYOUT_IDS, makeLayout, nodeText, starterLeft, walkNodes, type SlideNode } from '@openartifactsai/slides-core';
+import { DEFAULT_TEXT, LAYOUT_IDS, makeLayout, nodeText, starterLeft, walkNodes, type SlideNode } from '@openhandoff/slides-core';
 
 let layoutWords: Set<string> | undefined;
 

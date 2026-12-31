@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { filmSeconds } from '@openartifactsai/motion-core';
+import { filmSeconds } from '@openhandoff/motion-core';
 import { AWAY_HOLD_MS, awayWatch, changedSceneIds, sceneOfPart } from '../src/timeline/changed-scenes.ts';
 import { useWorking } from '../src/stores/working.ts';
 

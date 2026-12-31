@@ -1,4 +1,4 @@
-import { isMediaSceneId, type SceneBuild, type ScenesFile } from '@openartifactsai/motion-core';
+import { isMediaSceneId, type SceneBuild, type ScenesFile } from '@openhandoff/motion-core';
 import { uiText } from '../i18n/labels.ts';
 import type { AskedRequest } from '../stores/working.ts';
 import { timeLeft, timeLeftWords, usualRange, type WorkCount, type WorkEstimate } from './work-estimate.ts';

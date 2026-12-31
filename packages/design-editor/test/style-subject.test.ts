@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate, type HtmlElement } from '@openartifactsai/dc';
+import { parseTemplate, type HtmlElement } from '@openhandoff/dc';
 import { refuses, subjectOf } from '../src/lib/style-subject.ts';
 
 const parsed = (html: string) => parseTemplate(html).elements;

@@ -1,7 +1,7 @@
 /** Which two versions a preview compares, and the words the bar and the change strip say about it. */
-import { type DocState, FIRST_REV } from '@openartifactsai/docs-core';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
+import { type DocState, FIRST_REV } from '@openhandoff/docs-core';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { changeCountLabel } from './compare.ts';
 import type { CompareWith, Preview, RestoreBase } from './store.ts';
 

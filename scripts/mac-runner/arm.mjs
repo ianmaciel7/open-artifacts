@@ -6,11 +6,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const home = join(homedir(), '.open-artifacts-release/runner');
+const home = join(homedir(), '.open-handoff-release/runner');
 const lume = join(home, 'bin/lume.app/Contents/MacOS/lume');
 const storage = join(home, 'vms');
 const base = 'oa-sign-base';
-const repo = 'openartifactsai/open-artifacts';
+const repo = 'ianmaciel7/open-handoff';
 const variable = 'OA_MAC_SIGNER';
 const sha = process.argv[2];
 const probe = process.argv[3] === '--probe';

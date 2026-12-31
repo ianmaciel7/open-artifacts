@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactElement } from 'react';
-import { SliderInput } from '@openartifactsai/ui';
+import { SliderInput } from '@openhandoff/ui';
 import { slideIntent, slideValue } from '../lib/slider-motion.ts';
 
 /** Mouse and keyboard keep the shared slider behavior. Direct manipulation can also be a vertical scroll. */

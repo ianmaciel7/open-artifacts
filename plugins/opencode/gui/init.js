@@ -1,11 +1,11 @@
 // OpenCode Desktop runs this file once per window. Only the local server shares the daemon's loopback address.
 const plugin = require('@opencode/plugin');
-const topic = 'rpc.open-artifacts.open';
+const topic = 'rpc.open-handoff.open';
 const loopback = /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):([0-9]+)([/?#]|$)/i;
 
 function pageOf(href, origin) {
   if (!origin || typeof href !== 'string') return null;
-  const artifact = /^open-artifacts:\/\/artifact\/([a-zA-Z0-9_-]+)(?:[?#].*)?$/.exec(href);
+  const artifact = /^open-handoff:\/\/artifact\/([a-zA-Z0-9_-]+)(?:[?#].*)?$/.exec(href);
   if (artifact) return origin + '/a/' + artifact[1];
   const page = loopback.exec(href);
   return page && page[2] === loopback.exec(origin)[2] ? href : null;
@@ -30,7 +30,7 @@ module.exports = plugin.defineWindow(ctx => {
     try {
       const options = { server: 'local', directory };
       if (!input.start) options.timeout = 3;
-      const response = await Server.RpcAsync('open-artifacts', method, input, options);
+      const response = await Server.RpcAsync('open-handoff', method, input, options);
       if (response.ok) return response.json.output;
     } catch {
       // The local server may be restarting. The next check-in will try again.
@@ -126,6 +126,6 @@ module.exports = plugin.defineWindow(ctx => {
   }
 
   const title = I18n.T('library');
-  ctx.AddCommand({ id: 'library', title, description: I18n.T('library.description'), keywords: 'open artifacts library', run: library });
+  ctx.AddCommand({ id: 'library', title, description: I18n.T('library.description'), keywords: 'open handoff library', run: library });
   ctx.AddMenuItem({ menu: 'session.panel', id: 'library', title, icon: 'globe', run: library });
 });

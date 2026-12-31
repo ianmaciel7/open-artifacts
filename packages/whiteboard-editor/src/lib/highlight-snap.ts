@@ -6,7 +6,7 @@
  * drawn.
  */
 
-import type { Box } from '@openartifactsai/whiteboard-core';
+import type { Box } from '@openhandoff/whiteboard-core';
 import type { Point } from './camera.ts';
 
 /** How far a highlighter's next sample goes from its last toward the pointer. */

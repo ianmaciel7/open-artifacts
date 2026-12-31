@@ -15,7 +15,7 @@ import {
   type PollClock,
   type Table,
   type WordedMessage,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { finalizeQueryResult, runFileLoader } from './queries.ts';
 import { RECENTLY_SHOWN_MS, markFlaky, type PageVisibility } from './retry.ts';
 

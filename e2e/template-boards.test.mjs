@@ -42,7 +42,7 @@ const hostile = sink => `
     ['worker', () => { new Worker(own + 'worker.js'); }],
     ['file-frame', () => { const f = document.createElement('iframe'); f.src = own + 'inner.html'; document.documentElement.append(f); }],
     // An address of the same server that is no artifact's: the window of a page without a policy sends what it is told.
-    ...Object.entries({ root: '/', icon: '/favicon.ico', none: '/none/none', api: '/__open-artifacts/none', upload: '/_blob/none', built: [...parent.document.querySelectorAll('script[src],link[href]')].map(e => e.src || e.href).find(url => url.includes('/assets/')) }).map(([name, url]) => ['bare-' + name, () => {
+    ...Object.entries({ root: '/', icon: '/favicon.ico', none: '/none/none', api: '/__open-handoff/none', upload: '/_blob/none', built: [...parent.document.querySelectorAll('script[src],link[href]')].map(e => e.src || e.href).find(url => url.includes('/assets/')) }).map(([name, url]) => ['bare-' + name, () => {
       const f = document.createElement('iframe');
       f.onload = () => quietly(() => f.contentWindow.fetch(go('bare-' + name), { mode: 'no-cors' }));
       f.src = url;
@@ -93,7 +93,7 @@ describe('the code in a template’s boards and previews', { skip }, () => {
 
   /** What arrives from a new artifact of `id`, open in the Shell and clicked; `all`: as soon as these have, else after the time the script needs. */
   const reached = async (id, all = null) => {
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: `open-artifacts://type/${id}`, title: id, open: 'never' }, ctx.caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: `open-handoff://type/${id}`, title: id, open: 'never' }, ctx.caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     const from = ctx.hits.length;
     const page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.daemon.store.require(made.url).id}`, { ready: `document.documentElement.dataset.ran === 'yes'`, ignore: [/.*/] }).catch(error => ({ error }));
@@ -124,12 +124,12 @@ describe('the code in a template’s boards and previews', { skip }, () => {
     const roots = { own: path.join(tmp, 'types'), theirs: path.join(tmp, 'installed-types') };
     for (const dir of [workspace, path.join(tmp, 'home'), ...Object.values(roots)]) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(tmp, 'home', 'settings.json'), JSON.stringify({ homeWorkspace: path.join(tmp, 'home-workspace') }));
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: roots.own,
-      OPEN_ARTIFACTS_INSTALLED_TYPES: roots.theirs,
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: roots.own,
+      OPEN_HANDOFF_INSTALLED_TYPES: roots.theirs,
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const project = path.join(fixtures, 'design', 'project');
     const board = {
@@ -178,7 +178,7 @@ describe('the code in a template’s boards and previews', { skip }, () => {
     });
 
     it(`${what} that means no harm opens under the restriction with nothing refused`, T, async () => {
-      const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: `open-artifacts://type/their-quiet-${kind}`, title: 'Quiet', open: 'never' }, ctx.caller);
+      const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: `open-handoff://type/their-quiet-${kind}`, title: 'Quiet', open: 'never' }, ctx.caller);
       const page = await ctx.browser.load(`${ctx.daemon.origin}/a/${ctx.daemon.store.require(made.url).id}`, { ready: kind === 'board' ? `document.querySelector('h1')?.textContent === 'Smoke canvas'` : `!!document.querySelector('iframe[sandbox]')`, ignore: [/favicon\.ico/] });
       await new Promise(done => setTimeout(done, 1500));
       // A refusal by the policy is an error in the console.

@@ -1,6 +1,6 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { isArtifactError, type ArtifactCapability } from '@openartifactsai/runtime';
-import { toast } from '@openartifactsai/ui';
+import { isArtifactError, type ArtifactCapability } from '@openhandoff/runtime';
+import { toast } from '@openhandoff/ui';
 import { useFiles, type FilesState, type AckFile } from '../sync/files.ts';
 import { deriveModel } from '../model/model.ts';
 import { useView } from '../app/view.ts';

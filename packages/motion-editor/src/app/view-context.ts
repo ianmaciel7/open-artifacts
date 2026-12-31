@@ -17,7 +17,7 @@ import { useLaidUi } from '../laid/state.ts';
 import { useLayers } from '../layers/store.ts';
 import { useTitles } from '../titles/store.ts';
 import { useText } from '../text/text-store.ts';
-import { FETCHED_FONTS_MODULE, isPageOnlyRecord, moduleDocumentPath, playSeconds } from '@openartifactsai/motion-core';
+import { FETCHED_FONTS_MODULE, isPageOnlyRecord, moduleDocumentPath, playSeconds } from '@openhandoff/motion-core';
 import { currentPicks } from './view-picks.ts';
 import { videoViewContext, type ViewInputs } from './view-shape.ts';
 

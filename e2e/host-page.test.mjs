@@ -1,7 +1,7 @@
 // End-to-end test of a `page` artifact published to the Node site (`packages/host`), in Chrome.
 //
 // The real host on a free port (its app on `localhost`, each artifact's inner shell on `art-<id>.content.localhost`,
-// each viewer's page on its own `art-<id>--<opaque>.content.localhost`) and a real daemon (`open-artifacts daemon run`,
+// each viewer's page on its own `art-<id>--<opaque>.content.localhost`) and a real daemon (`open-handoff daemon run`,
 // its own home and port). The owner signs in and links the daemon; the agent makes a page from the synthetic fixture
 // (e2e/fixtures/page-site/: db rules, a file beside index.html) with the Artifact tool and publishes it.
 //
@@ -26,7 +26,7 @@ import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
 
 const T = { timeout: 240000 };
 const MAIN = path.join(repoRoot, 'packages', 'host', 'src', 'node', 'main.ts');
-const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-artifacts.ts');
+const CLI = path.join(repoRoot, 'packages', 'daemon', 'src', 'bin', 'open-handoff.ts');
 const FIXTURE = path.join(repoRoot, 'e2e', 'fixtures', 'page-site');
 /** In the page's own frame (a page host: `<idlabel>--<24 base32>`). */
 const IN_PAGE = "/^art-[0-9a-z]+--[a-z2-7]{24}\\.content\\.localhost$/.test(location.hostname)";
@@ -133,8 +133,8 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     const daemonHome = tmpDir('page-daemon-home');
     const workspace = tmpDir('page-agent');
     const daemonPort = await freePort();
-    const env = { ...process.env, OPEN_ARTIFACTS_HOME: daemonHome, OPEN_ARTIFACTS_BROWSER: 'none', OPEN_ARTIFACTS_IDLE_MS: '0', OPEN_ARTIFACTS_HARNESS: 'cli', OPEN_ARTIFACTS_SESSION: 'e2e-page' };
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_BUILTIN_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN']) delete env[name];
+    const env = { ...process.env, OPEN_HANDOFF_HOME: daemonHome, OPEN_HANDOFF_BROWSER: 'none', OPEN_HANDOFF_IDLE_MS: '0', OPEN_HANDOFF_HARNESS: 'cli', OPEN_HANDOFF_SESSION: 'e2e-page' };
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_BUILTIN_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN']) delete env[name];
     ctx.daemonLog = '';
     ctx.daemon = spawn(process.execPath, [CLI, 'daemon', 'run', '--port', String(daemonPort)], { env, cwd: workspace, stdio: ['ignore', 'pipe', 'pipe'] });
     ctx.daemon.stdout.on('data', chunk => (ctx.daemonLog += chunk));
@@ -175,7 +175,7 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     // 3. The page, from the fixture, with db rules: every level writes votes/, the root keeps its defaults.
     const made = await artifactTool({
       action: 'publish',
-      type_url: 'open-artifacts://type/page',
+      type_url: 'open-handoff://type/page',
       title: 'Team poll',
       open: 'never',
       capabilities: { db: { rules: [{ path: 'votes', write: 'view' }] }, comments: true, user: true, artifact: true, downloads: true },
@@ -191,7 +191,7 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     const live = await cli(['sync', id, '--live']);
     assert.equal(live.code, 0, live.stdout + live.stderr);
     // A second page, to show one page host cannot read another artifact.
-    const second = await artifactTool({ action: 'publish', type_url: 'open-artifacts://type/page', title: 'Other page', open: 'never' });
+    const second = await artifactTool({ action: 'publish', type_url: 'open-handoff://type/page', title: 'Other page', open: 'never' });
     await artifactTool({ action: 'publish', url: second.url, files: { 'index.html': '<!doctype html><title>Other page</title><p>other</p>', 'secret.txt': 'other artifact' } });
     const otherId = /art_[0-9a-z]+/.exec(second.url)?.[0];
     assert.equal((await cli(['publish', otherId])).code, 0);
@@ -237,7 +237,7 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     assert.ok(fromPage === 'blocked' || fromPage >= 400, `the page reached the inner shell's API: ${fromPage}`);
 
     // 8. Share links; the second person joins as viewer.
-    const share = async body => page.evaluate(`fetch('/api/open-artifacts.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, ...body }))} }).then(r => r.json())`);
+    const share = async body => page.evaluate(`fetch('/api/open-handoff.artifact.share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ id, ...body }))} }).then(r => r.json())`);
     const view = await share({ access: 'link', links: { viewer: true, commenter: true, editor: true } });
     assert.ok(view.links?.viewer?.url, JSON.stringify(view));
     const join = await guest.load(view.links.viewer.url, { ready: "document.querySelector('input[name=name]')", ignore: IGNORE });
@@ -259,7 +259,7 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     const folder = tmpDir('viewer-downloads');
     const seen = filesIn(folder);
     await guest.downloadsTo(folder);
-    await inPage(join, "window.openArtifacts.use('downloads').then(d => { window.downloads = d; return !!d; })");
+    await inPage(join, "window.openHandoff.use('downloads').then(d => { window.downloads = d; return !!d; })");
     const save = () => inPage(join, "window.downloads.save({ filename: 'poll.txt', data: 'Lunch' }).then(r => r.status, e => e.code)");
     await share({ settings: { viewersCanExport: false } });
     assert.equal(await save(), 'not_writer');
@@ -303,7 +303,7 @@ describe('a page artifact on the site in Chrome', { skip: skip() }, () => {
     const composer = `${panel}?.querySelector('[data-comments-composer]')`;
     for (const enabled of [false, true, false]) {
       await share({ settings: { editorsCanAskAgent: enabled } });
-      assert.equal(await inPage(asEditor, "window.openArtifacts.use('comments').then(c => c.canSendToAgent())"), enabled ? 'available' : 'off');
+      assert.equal(await inPage(asEditor, "window.openHandoff.use('comments').then(c => c.canSendToAgent())"), enabled ? 'available' : 'off');
       assert.ok(await asEditor.waitFor(`${composer} && !!${composer}.querySelector('[role=checkbox]') === ${enabled}`, 15000), 'stale send checkbox');
     }
 

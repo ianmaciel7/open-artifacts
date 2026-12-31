@@ -44,7 +44,7 @@ import {
   type TypeUpdateChanges,
   type WithdrawnNotice,
   type TypeView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { errorCode, errorReason, type PageArtifact, type TypeTile } from '../library/routes.ts';
 import { needsStartForm, startFormView, type StartFormView } from '../start-form.ts';
 
@@ -178,7 +178,7 @@ export function withdrawnOf(value: unknown): WithdrawnNotice[] {
   });
 }
 
-/** Whether the person may add marketplaces here (`mayAdd: false` from an app that carries Open Artifacts: no). */
+/** Whether the person may add marketplaces here (`mayAdd: false` from an app that carries Open Handoff: no). */
 export const mayAddMarkets = (value: unknown): boolean => record(value)?.mayAdd !== false;
 
 /** Whether the person's own templates have a place here (`mayMake: false` from such an app: no). */
@@ -453,7 +453,7 @@ export interface GalleryCard {
   files: { count: number; bytes: number } | null;
   /** How often it was installed ({@link GalleryEntry.installs}): an official template's, when it is known; else null. */
   installs: number | null;
-  /** Why the app that carries Open Artifacts here does not offer it; absent when it does. */
+  /** Why the app that carries Open Handoff here does not offer it; absent when it does. */
   blocked?: string;
   entry?: GalleryEntry;
   site?: TypesSiteType;
@@ -802,7 +802,7 @@ export interface TemplateCardView {
   from: string | null;
   /**
    * How it stands here, when the card says so: installed, an update waiting, its id another type's here, published from
-   * this computer, not offered by the app that carries Open Artifacts (`blocked`); null when it is not installed (the
+   * this computer, not offered by the app that carries Open Handoff (`blocked`); null when it is not installed (the
    * card says nothing then).
    */
   state: 'blocked' | 'installed' | 'update' | 'clash' | 'published-here' | null;
@@ -833,7 +833,7 @@ export function templateCardView(card: Pick<GalleryCard, 'source' | 'base' | 'st
  * - `confirm`: a third party's (another marketplace's entry, a connected site's type) not installed yet: what it would
  *   install, read from its files, for the person to confirm first;
  * - `details`: its id is another type's here: its details, where it installs under another id; or the app that carries
- *   Open Artifacts here does not offer it: its details, which say so.
+ *   Open Handoff here does not offer it: its details, which say so.
  */
 export type TemplateFlow = 'begin' | 'install-start' | 'confirm' | 'details';
 

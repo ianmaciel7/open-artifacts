@@ -10,7 +10,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { installedTypeCsp } from '@openartifactsai/protocol';
+import { installedTypeCsp } from '@openhandoff/protocol';
 import { FrameSite, frameActions, mountFrameSite, type FrameSession } from '../src/frame/index.ts';
 import { TypeApi, TypeServer } from '../src/index.ts';
 
@@ -71,10 +71,10 @@ describe('frame-host page mode: a restricted artifact', () => {
   const pages = new Map<string, string>();
 
   before(async () => {
-    tmp = mkdtempSync(join(tmpdir(), 'open-artifacts-frame-restricted-'));
+    tmp = mkdtempSync(join(tmpdir(), 'open-handoff-frame-restricted-'));
     const typeDir = join(tmp, 'page');
     mkdirSync(typeDir, { recursive: true });
-    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openArtifacts: { style: 'page' } }));
+    writeFileSync(join(typeDir, 'artifact-type.json'), JSON.stringify({ name: 'Page', openHandoff: { style: 'page' } }));
     writeFileSync(join(typeDir, 'SKILL.md'), '---\nname: page\ndescription: test\n---\n');
     limitedRoot = join(tmp, 'limited');
     freeRoot = join(tmp, 'free');
@@ -89,8 +89,8 @@ describe('frame-host page mode: a restricted artifact', () => {
       req.on('end', () => {
         const url = new URL(req.url ?? '/', 'http://x');
         res.setHeader('Content-Type', 'application/json');
-        if (url.pathname === '/api/open-artifacts.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
-        if (url.pathname === '/api/open-artifacts.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.artifact') return res.end(JSON.stringify({ id: url.searchParams.get('id'), agentName: 'Agent' }));
+        if (url.pathname === '/api/open-handoff.type.presence') return res.end(JSON.stringify({ presence: 'online', canSend: true, canSendSession: true, busy: false, agentName: 'Agent' }));
         res.end('{}');
       });
     });
@@ -124,7 +124,7 @@ describe('frame-host page mode: a restricted artifact', () => {
       [LIMITED, limitedRoot],
       [FREE, freeRoot],
     ]) {
-      const r = await http(port, { method: 'POST', path: '/__open-artifacts/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: 'Kit page' } });
+      const r = await http(port, { method: 'POST', path: '/__open-handoff/open', headers: { Authorization: `Bearer ${SECRET}` }, body: { id, root, title: 'Kit page' } });
       assert.equal(r.status, 200, r.text);
       pages.set(id, new URL(r.json.url).pathname);
     }

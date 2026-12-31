@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { svgToBase64DataUrl, type Board, type BoardElement, type ImageElement } from '@openartifactsai/whiteboard-core';
+import { svgToBase64DataUrl, type Board, type BoardElement, type ImageElement } from '@openhandoff/whiteboard-core';
 import { buildViewContext } from '../src/collab/view-context.ts';
 import { drawingTakesStyle } from '../src/export/drawn-svg.ts';
 import {

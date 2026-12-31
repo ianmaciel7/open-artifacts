@@ -6,7 +6,7 @@
  * button instead of starting by itself, as it does for a link that any web page could write.
  */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { REPLICA_ROUTES, WORK_HERE_PARAMS } from '@openartifactsai/protocol';
+import { REPLICA_ROUTES, WORK_HERE_PARAMS } from '@openhandoff/protocol';
 import { productName } from './person-step.ts';
 
 export class WorkHereKeys {
@@ -107,8 +107,8 @@ export function workLocalPage(page: WorkLocalPage | null, language: string | und
   const data = page && {
     ...page,
     params: [WORK_HERE_PARAMS.work, WORK_HERE_PARAMS.key],
-    mode: `/api/open-artifacts.${REPLICA_ROUTES.mode}`,
-    sync: `/api/open-artifacts.${REPLICA_ROUTES.sync}`,
+    mode: `/api/open-handoff.${REPLICA_ROUTES.mode}`,
+    sync: `/api/open-handoff.${REPLICA_ROUTES.sync}`,
     titles: Object.fromEntries(states.map((key) => [key, fill(words[key][0])])),
     texts: Object.fromEntries(states.map((key) => [key, fill(words[key][1])])),
   };

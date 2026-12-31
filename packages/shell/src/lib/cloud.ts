@@ -9,7 +9,7 @@
  * `boot.typeServer.role` (its LAN guests), else the owner (the local daemon only serves its owner).
  */
 
-import type { ArtifactRole, CloudAgentView, CloudMember, CloudSiteUi, GeneralAccess, HomeBoot, ShareCloudView, ShareRequest, ShareRole, ShareView, ShellBoot, SitePeopleKind } from '@openartifactsai/protocol';
+import type { ArtifactRole, CloudAgentView, CloudMember, CloudSiteUi, GeneralAccess, HomeBoot, ShareCloudView, ShareRequest, ShareRole, ShareView, ShellBoot, SitePeopleKind } from '@openhandoff/protocol';
 import { ago } from './format.ts';
 import type { MessageKey } from './i18n.ts';
 import { typePageOf } from './site-types.ts';
@@ -52,17 +52,17 @@ export interface HomeBootRead {
 }
 
 /** The global a cloud host fills in the home page's `index.html`, replacing {@link HOME_BOOT_PLACEHOLDER}. */
-export const HOME_BOOT_GLOBAL = '__OPEN_ARTIFACTS_HOME__';
+export const HOME_BOOT_GLOBAL = '__OPEN_HANDOFF_HOME__';
 /** The placeholder in the home page's `index.html` the host replaces with a {@link HomeBoot} as JSON. */
-export const HOME_BOOT_PLACEHOLDER = '/*__OPEN_ARTIFACTS_HOME__*/null';
+export const HOME_BOOT_PLACEHOLDER = '/*__OPEN_HANDOFF_HOME__*/null';
 
 /**
  * Whether the site that served this page also takes its events over a WebSocket ({@link ShellCloud.eventSocket}), from
  * the boot it inlined in the Shell's page or the home page.
  */
 export function siteTakesEventSocket(page: unknown = globalThis): boolean {
-  const globals = page as { __OPEN_ARTIFACTS_BOOT__?: ShellBoot | null; [HOME_BOOT_GLOBAL]?: HomeBoot | null };
-  return (globals.__OPEN_ARTIFACTS_BOOT__ ?? globals[HOME_BOOT_GLOBAL])?.cloud?.eventSocket === true;
+  const globals = page as { __OPEN_HANDOFF_BOOT__?: ShellBoot | null; [HOME_BOOT_GLOBAL]?: HomeBoot | null };
+  return (globals.__OPEN_HANDOFF_BOOT__ ?? globals[HOME_BOOT_GLOBAL])?.cloud?.eventSocket === true;
 }
 
 /** A boot (the Shell's or the home page's) that a cloud host served. */

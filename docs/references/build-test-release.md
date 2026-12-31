@@ -15,7 +15,7 @@ The build embeds Motion’s built-in card fonts and their license texts in `moti
 ```bash
 npm ci                         # Install workspace dependencies
 npm run build                  # Full build: cli, support, editors, types, shell, frame, dsh
-node scripts/build-skill.mjs   # The skill (skills/open-artifacts/) and its OMP rendering (plugins/omp/skills/)
+node scripts/build-skill.mjs   # The skill (skills/open-handoff/) and its OMP rendering (plugins/omp/skills/)
 node scripts/build-plugins.mjs # Build unified skill + dist/plugins/<name>/ + marketplace manifests
 ```
 
@@ -28,23 +28,23 @@ The built editors repeat fonts, workers, WebAssembly engines and the Shell. `ven
 - `moved`: a place a page asks for (`editors/sheets/assets/x.woff2`) and the file that answers it. The type server reads page files only through `readPageFile` (`packages/type-server/src/page-files.ts`), which falls back to this list, so an address never changes. Code that reads a page file must go through it as well.
 - `types`: the engines outside `editors/` and the types that use them (`sheets.wasm`, `motion-tools.html`, `pdf-reader.mjs`, `pdf-cmaps`). A new file at that level that belongs to some types goes on this list; one that is not on it counts as everyone's.
 
-`packRuntime` (`packages/harness-kit/src/runtime-pack.ts`, `open-artifacts runtime pack`) reads the same file to make a runtime with some of the built-in types. It keeps the manifest of each type it leaves out, so the daemon can name it, and writes `types` and `packed: true` into `vendor/runtime.json`. Tests: `scripts/vendor-types.test.mjs`, `packages/type-server/test/page-files.test.ts`, `packages/harness-kit/test/runtime-pack.test.ts`, `packages/daemon/test/packaged-types.test.ts` and, on the real package in Chrome, `e2e/runtime-pack.test.mjs`.
+`packRuntime` (`packages/harness-kit/src/runtime-pack.ts`, `open-handoff runtime pack`) reads the same file to make a runtime with some of the built-in types. It keeps the manifest of each type it leaves out, so the daemon can name it, and writes `types` and `packed: true` into `vendor/runtime.json`. Tests: `scripts/vendor-types.test.mjs`, `packages/type-server/test/page-files.test.ts`, `packages/harness-kit/test/runtime-pack.test.ts`, `packages/daemon/test/packaged-types.test.ts` and, on the real package in Chrome, `e2e/runtime-pack.test.mjs`.
 
-`scripts/plugin-wrappers.mjs` is shared by `build-skill.mjs` and `build-plugins.mjs`. `build-plugins.mjs` writes `dist/plugins/<name>/` (a plugin's own files, bundled where needed, plus the skill in `skills/open-artifacts/`, its `SKILL.md` rendered in the form the app needs (`packages/daemon/src/plugin-skill.ts`), or at the plugin's root for a plugin in `SKILL_AT`: WorkBuddy, which loads every `SKILL.md` under a plugin's `skills/`, and Kimi Work, which takes a plugin's root `SKILL.md` as its only skill when its manifest names no `skills`; the build refuses plugin files where the skill goes); `build-skill.mjs` also writes the same plugin files without the skill to `skills/open-artifacts/vendor/agent-plugins/<name>/`, with the marketplace files in `vendor/agent-plugins/marketplace/`. The `open-artifacts agents` command installs from that folder, so the skill, the npm package `@openartifactsai/cli`, Desktop's runtime (`apps/desktop/scripts/build-runtime.ts`) and every plugin's copy of the skill carry it, and `scripts/vendor-types.mjs` checks it is there. A unit test (`packages/daemon/test/agent-apps-files.test.ts`) asserts a plugin the engine assembles from the skill is identical to `dist/plugins/<name>/`; it skips itself until `npm run build`, `node scripts/build-skill.mjs` and `node scripts/build-plugins.mjs` have run. After changing a plugin's files, run both skill and plugin builds.
+`scripts/plugin-wrappers.mjs` is shared by `build-skill.mjs` and `build-plugins.mjs`. `build-plugins.mjs` writes `dist/plugins/<name>/` (a plugin's own files, bundled where needed, plus the skill in `skills/open-handoff/`, its `SKILL.md` rendered in the form the app needs (`packages/daemon/src/plugin-skill.ts`), or at the plugin's root for a plugin in `SKILL_AT`: WorkBuddy, which loads every `SKILL.md` under a plugin's `skills/`, and Kimi Work, which takes a plugin's root `SKILL.md` as its only skill when its manifest names no `skills`; the build refuses plugin files where the skill goes); `build-skill.mjs` also writes the same plugin files without the skill to `skills/open-handoff/vendor/agent-plugins/<name>/`, with the marketplace files in `vendor/agent-plugins/marketplace/`. The `open-handoff agents` command installs from that folder, so the skill, the npm package `@openhandoff/cli`, Desktop's runtime (`apps/desktop/scripts/build-runtime.ts`) and every plugin's copy of the skill carry it, and `scripts/vendor-types.mjs` checks it is there. A unit test (`packages/daemon/test/agent-apps-files.test.ts`) asserts a plugin the engine assembles from the skill is identical to `dist/plugins/<name>/`; it skips itself until `npm run build`, `node scripts/build-skill.mjs` and `node scripts/build-plugins.mjs` have run. After changing a plugin's files, run both skill and plugin builds.
 
 For Copilot, `scripts/publish-plugin-repo.mjs` checks that `dist/plugins/copilot/` contains the Agent Plugins 1.0.0
 manifest `plugin.json`, the server configuration `mcp.json` and `com.github.copilot/hooks/hooks.json`.
 Keep its `PLUGIN_REPOS.copilot` entry in sync with `plugins/copilot/`.
 
 A plugin in `LIGHT_SKILL` (`plugins/doubao`, for Doubao Work, whose personal plugins hold only skills and at most 16 MB)
-gets no copy of the skill: `writeWrapper` writes a light skill into it instead, `skills/open-artifacts/SKILL.md`
+gets no copy of the skill: `writeWrapper` writes a light skill into it instead, `skills/open-handoff/SKILL.md`
 rendered for its harness in a separate process. The build points both the OS home (`HOME`, `USERPROFILE`) and
-Open Artifacts homes at a temporary folder so private types in `~/.agents/artifact-types` stay out of the bundle.
+Open Handoff homes at a temporary folder so private types in `~/.agents/artifact-types` stay out of the bundle.
 `doubaoSkillFile` gives it the front matter Doubao Work takes and fails on a `description` over 300
-characters. The plugin also includes the skill's `reference/` and `scripts/open-artifacts.mjs`, the launcher bundled with esbuild from
+characters. The plugin also includes the skill's `reference/` and `scripts/open-handoff.mjs`, the launcher bundled with esbuild from
 `plugins/doubao/src/launcher.ts` (Node 22, no dependencies, about 90 KB). `LEFT_OUT` keeps its `src/` and `README.md`
 out. Its copy in `vendor/agent-plugins/doubao/` is the whole plugin. `build-plugins.mjs` also writes
-`dist/plugins/open-artifacts-doubao.zip` (`writeDoubaoZip` in `packages/daemon/src/doubao-package.ts`, the same bytes for
+`dist/plugins/open-handoff-doubao.zip` (`writeDoubaoZip` in `packages/daemon/src/doubao-package.ts`, the same bytes for
 the same folder) and fails when `doubaoZipProblems` finds one of Doubao Work's rules broken: at most 16 MB, 1024 entries
 and 2 MB a file; `plugin.json`'s name and its `com.doubao` texts and icon (PNG or JPEG, 512×512, at most 500 KB); each
 SKILL.md's `name` equal to its folder, a `description` of at most 300 characters, `metadata.display_name` and
@@ -53,13 +53,13 @@ links.
 
 `plugins/grok-bot` (Grok Bot) is in `LIGHT_SKILL` with no launcher: `grokBotSkillFile` gives the SKILL.md rendered for
 `grok-bot` its front matter and a section on commands that do not run, and the command line in it is the profile's `cli`
-at this build's version. `build-plugins.mjs` also writes `dist/plugins/open-artifacts-grok-bot.zip` (`writeGrokBotZip` in
+at this build's version. `build-plugins.mjs` also writes `dist/plugins/open-handoff-grok-bot.zip` (`writeGrokBotZip` in
 `packages/daemon/src/grok-bot-package.ts`) and fails when `grokBotZipProblems` finds a problem.
 
 `plugins/minimax` (MiniMax Code, which loads no plugin of more than 1024 files or 64 MiB, nor one with paths beyond
-ASCII letters, digits, `.`, `_` and `-`) is in `LIGHT_SKILL` too, with no `harness`: its `skills/open-artifacts/` holds
-the skill's own `SKILL.md` and `reference/` as they are, and `scripts/open-artifacts.mjs` bundled from
-`plugins/minimax/src/launcher.ts`, which its MCP server (`open-artifacts.mcp.json`) and hooks (`hooks/hooks.json`) run
+ASCII letters, digits, `.`, `_` and `-`) is in `LIGHT_SKILL` too, with no `harness`: its `skills/open-handoff/` holds
+the skill's own `SKILL.md` and `reference/` as they are, and `scripts/open-handoff.mjs` bundled from
+`plugins/minimax/src/launcher.ts`, which its MCP server (`open-handoff.mcp.json`) and hooks (`hooks/hooks.json`) run
 as well. Both launchers are settings over `packages/daemon/src/light-launcher.ts`. `LEFT_OUT` keeps only its `src/`
 out, and its copy in `vendor/agent-plugins/minimax/` is the whole plugin. `build-plugins.mjs` fails when
 `miniMaxPluginProblems` (`packages/daemon/src/minimax-package.ts`) finds one of MiniMax Code's rules broken in
@@ -69,23 +69,23 @@ segments, no Windows device names, no two that differ only in case); `.minimax-p
 `plugin.json`; the MCP file's schema, with `./` arguments inside the plugin; hooks of known events, `type: "command"`,
 an integer timeout of 1 to 10 seconds and no `args`, `shell`, `if` or `async`; each skill's `name` and `description`.
 
-`plugins/trae` (Trae) is a wrapper like Cursor's: the build adds the skill in `skills/open-artifacts/`. Trae
+`plugins/trae` (Trae) is a wrapper like Cursor's: the build adds the skill in `skills/open-handoff/`. Trae
 documents no plugin format and has no checker, so after a change to its manifest or `.mcp.json`, look in the app: copy
-`dist/plugins/trae/` to `~/.trae/plugins/local/open-artifacts/current`, open one window with a folder and one without
+`dist/plugins/trae/` to `~/.trae/plugins/local/open-handoff/current`, open one window with a folder and one without
 (`Trae.app/Contents/Resources/app/bin/trae -n [folder]`), and see that the server connects in both (**Marketplace →
 Manage → MCP**, or `mcp-servers-host.log` in the newest folder of `~/Library/Application Support/Trae/logs/`).
 
 `plugins/gemini` (a local MCP connector for the Gemini app on macOS)
 is in `LIGHT_SKILL` too, with no `harness`, laid out as MiniMax Code's: the skill's `SKILL.md` and `reference/`, and
-`scripts/open-artifacts.mjs` bundled from `plugins/gemini/src/launcher.ts`. Beside them, `mcp.sh` (kept executable) is
+`scripts/open-handoff.mjs` bundled from `plugins/gemini/src/launcher.ts`. Beside them, `mcp.sh` (kept executable) is
 the line Gemini runs, `/bin/sh <folder>/mcp.sh`: it finds Node.js 22.18+ (PATH, Homebrew, Volta, nvm, fnm), else Open
 Artifacts Desktop's executable with `ELECTRON_RUN_AS_NODE=1`, and runs the launcher with `mcp --harness gemini`.
 `LEFT_OUT` keeps its `src/` and READMEs out. `agents install gemini` copies its `vendor/agent-plugins/gemini/` into
-`<home>/gemini/open-artifacts/` and registers the launcher in Gemini’s existing local connector store after approval.
+`<home>/gemini/open-handoff/` and registers the launcher in Gemini’s existing local connector store after approval.
 For a manual check on macOS, open Gemini once, install from Desktop’s **Agent plugins**, choose **Allow Full Access**,
-then quit and reopen Gemini. Check **Customize → Connectors → Custom apps** for **Open Artifacts**. Uninstall from
+then quit and reopen Gemini. Check **Customize → Connectors → Custom apps** for **Open Handoff**. Uninstall from
 Desktop, reopen Gemini and check that the connector is gone and other connectors remain.
-Each release also includes `open-artifacts-gemini.zip`. The Gemini connector has no separate repository.
+Each release also includes `open-handoff-gemini.zip`. The Gemini connector has no separate repository.
 
 ### Partial builds
 
@@ -96,11 +96,11 @@ Each release also includes `open-artifacts-gemini.zip`. The Gemini connector has
   - `types` — copies `dist/server/` into every `artifact-types/<type>/scripts/`
   - `shell` — builds `dist/daemon/shell/` and `dist/daemon/home/` (a site's home page and, in `home/library/`, the library page the daemon serves at `/` and MCP Apps views frame); the media providers' browser build (`packages/media-providers/browser-build.mjs`) goes into `dist/daemon/shell/assets/media-providers-<hash>.js`, which both pages load on a site's first media use
   - `frame` — builds `dist/daemon/frame-host/`; its `client/` holds `runtime.js`, `page.js`, `shell.js` and `imports.js`, plus `print.js`, `markdown.js`, `review.js` and `translate.js`, which `page.js` loads when the shell first asks for them, `sample.js`, `mcp.js` and `mcp-shell.js`, which a page loads only on its first `use("sample")` or `use("mcp")`, and `media-shell.js`, which the inner shell loads on a site page's first media call
-  - `dsh` — builds `plugins/dsh/` (`lib/`, the vendored daemon in `vendor/`, and the launcher `scripts/open-artifacts.mjs` that makes the folder a runtime folder); `lib/client.js` bundles the library page from `packages/library-page`, with React left to DSH's loader
+  - `dsh` — builds `plugins/dsh/` (`lib/`, the vendored daemon in `vendor/`, and the launcher `scripts/open-handoff.mjs` that makes the folder a runtime folder); `lib/client.js` bundles the library page from `packages/library-page`, with React left to DSH's loader
   - `media` — bundles `dist/media-providers/media.mjs` from `packages/media-providers/src/bin.ts`, with a `package.json` naming the package and its version and the README: the command source the daemon runs for speech, transcripts, pictures, music, sound effects and video. The only code that calls a vendor's media endpoints; none is in the daemon, the runtime, `model-gateway` or a type. One JavaScript file because Node strips no types inside `node_modules`, where a downloaded copy lives. Not committed; Desktop's `build-runtime.ts` and `build-npm.mjs` require it
   - `opencode` — validates the OpenCode Desktop plugin in `plugins/opencode/gui/`, including the `./gui-experimental` export (`plugin.toml`, contract 1.22), `init.js` and `locales/{en,zh}.json`. The package ships these files as written.
-  - `sea` — the single executable `dist/sea/open-artifacts-<platform>-<arch>` for this platform (`scripts/build-sea.mjs`; `--node <file>` or `OPEN_ARTIFACTS_SEA_NODE` picks the Node to embed, an official build of Node 25.5+). Never part of the full build; needs `npm run build` and `node scripts/build-skill.mjs` first.
-- `node scripts/build-plugins.mjs --only <app>` — builds one plugin (`claude-code`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `zcode`, `devin`, `hermes`, `workbuddy`, `kimi`, `minimax`, `trae`, `doubao`, `grok-bot`, `chatgpt`, `gemini`, `orca`). Pass `--no-skill` to reuse an already-built skill. `orca` carries no skill: its worker is bundled to `dist/main.mjs`. `doubao` and `grok-bot` carry their light skill and also write `dist/plugins/open-artifacts-<app>.zip`.
+  - `sea` — the single executable `dist/sea/open-handoff-<platform>-<arch>` for this platform (`scripts/build-sea.mjs`; `--node <file>` or `OPEN_HANDOFF_SEA_NODE` picks the Node to embed, an official build of Node 25.5+). Never part of the full build; needs `npm run build` and `node scripts/build-skill.mjs` first.
+- `node scripts/build-plugins.mjs --only <app>` — builds one plugin (`claude-code`, `codex`, `cursor`, `copilot`, `antigravity`, `grok`, `zcode`, `devin`, `hermes`, `workbuddy`, `kimi`, `minimax`, `trae`, `doubao`, `grok-bot`, `chatgpt`, `gemini`, `orca`). Pass `--no-skill` to reuse an already-built skill. `orca` carries no skill: its worker is bundled to `dist/main.mjs`. `doubao` and `grok-bot` carry their light skill and also write `dist/plugins/open-handoff-<app>.zip`.
 - `node scripts/build-wasm.mjs` — compiles Rust crates under `crates/` and updates committed output under `packages/wasm-*/generated/`.
 
 After a full build, `sh deploy/docker/stage.sh <empty-directory>` prepares the host files the Dockerfile copies into
@@ -129,11 +129,11 @@ npm run e2e -- --no-browser           # Skip Chrome DevTools checks (E2E_BROWSER
 npm run e2e -- --keep                 # Keep temp artifact directories and print their paths
 npm run e2e -- --concurrency 4        # Suites at once (default: two for every three cores and one for every 3 GB of memory, 2 to 12; longest suites start first)
 npm run e2e -- --only owner-access    # Chrome checks HTTPS sign-in and editing with a temporary test certificate (the rest: owner-access.test.ts in npm test)
-npm run e2e -- --only agents          # `open-artifacts agents`: fake claude/codex/copilot/grok/hermes/pi/omp/devin on PATH, a fake opencode (version 1, then 2), a fake WorkBuddy command line (OPEN_ARTIFACTS_WORKBUDDY_BIN), a fake Doubao dbx (OPEN_ARTIFACTS_DBX_BIN; elsewhere it names a missing file, so no real dbx or npx runs) and fake Orca, DeepSeek Harness, Doubao Work, Kimi Work and MiniMax Code apps (Kimi's `kimi-daimon` and the Node.js it runs with inside a fake `Kimi.app`; a fake `MiniMax Code.app` and its `~/.minimax`; a fake `Trae.app` and its `~/.trae`, whose hook and MCP server then run on a daemon of their own), throwaway HOME, no real app (needs the built skill)
+npm run e2e -- --only agents          # `open-handoff agents`: fake claude/codex/copilot/grok/hermes/pi/omp/devin on PATH, a fake opencode (version 1, then 2), a fake WorkBuddy command line (OPEN_HANDOFF_WORKBUDDY_BIN), a fake Doubao dbx (OPEN_HANDOFF_DBX_BIN; elsewhere it names a missing file, so no real dbx or npx runs) and fake Orca, DeepSeek Harness, Doubao Work, Kimi Work and MiniMax Code apps (Kimi's `kimi-daimon` and the Node.js it runs with inside a fake `Kimi.app`; a fake `MiniMax Code.app` and its `~/.minimax`; a fake `Trae.app` and its `~/.trae`, whose hook and MCP server then run on a daemon of their own), throwaway HOME, no real app (needs the built skill)
 npm run e2e -- --only doubao          # The Doubao Work plugin's ZIP, unpacked where Doubao puts a skill and run in a task folder: its launcher downloads this build's runtime from a fake npm registry (needs the built skill; no network)
 npm run e2e -- --only opencode        # OpenCode 2 if installed, with GUI discovery and simulated window RPC on 2.6.4+
 npm run e2e -- --only grok-bot        # The Grok Bot plugin's ZIP, and its skill's own command line run by a shell in a home folder: the real npx, this build's runtime on a fake npm registry (needs the built skill; no network; not on Windows)
-npm run e2e -- --only minimax         # The MiniMax Code plugin the skill carries, copied to ~/.minimax/plugins/open-artifacts and run as MiniMax Code runs it: hooks through the system shell, from a read-only copy of the plugin, with MiniMax's input and variables, the MCP server once in the home folder with --no-workspace (needs `npm run build` and the built skill; no network)
+npm run e2e -- --only minimax         # The MiniMax Code plugin the skill carries, copied to ~/.minimax/plugins/open-handoff and run as MiniMax Code runs it: hooks through the system shell, from a read-only copy of the plugin, with MiniMax's input and variables, the MCP server once in the home folder with --no-workspace (needs `npm run build` and the built skill; no network)
 npm run e2e -- --only harness-compat  # Agent-app hosts built from examples/harness-node against a real daemon
 npm run e2e -- --only type-packages   # Two daemons in two temporary homes: pack on one, install and open on the other, import back
 npm run e2e -- --only legacy-runtime  # The harness-kit and daemon of v0.22.0 (from git) update onto the bridge package and start it
@@ -145,7 +145,7 @@ npm run test:sea                      # Build and run the single executable with
 
 #### Token budget
 
-`node scripts/token-budget.mjs` renders what an agent gets from Open Artifacts and prints each text's characters, its
+`node scripts/token-budget.mjs` renders what an agent gets from Open Handoff and prints each text's characters, its
 tokens (an estimate, characters / 4) and its limit, grouped by when it comes: always on (instructions, notes, tools,
 skill descriptions), choosing (`quickstart`), on demand (`help` topics, the skill), creating (each type's `SKILL.md`). The
 last two lines add up a first artifact made with the typed command, in a plugin with tools and with the full skill. It
@@ -184,7 +184,7 @@ The Orca plugin's panel tests (`plugins/orca/test/panel.test.tsx`) need Orca ins
 
 `examples/harness-node`, `examples/host-app` and `examples/harness-stdio` (Python; skipped without `python3`) run against a real daemon in a
 temporary home as part of `npm test`. So does `examples/blog-endpoint`, without a daemon: its test also runs the code and the
-JSON examples of `docs/integrating/blog-endpoint.md` and its Chinese version. `open-artifacts doctor --harness <name> --session <id> --json` is the conformance
+JSON examples of `docs/integrating/blog-endpoint.md` and its Chinese version. `open-handoff doctor --harness <name> --session <id> --json` is the conformance
 run an agent app can put in its own CI (`docs/integrating/testing.md`).
 
 Sharing to the web is tested against a fake share service, `e2e/lib/fake-share-server.mjs` (types in
@@ -193,11 +193,11 @@ sign-in, fail the next matching request (`failNext`), revoke every token, and ta
 serves the share pages (`/a/<id>`: 200 live, 410 removed, 404 otherwise), their copy links (`/a/<id>/copy`,
 `/a/<id>/copy.json`, each live revision's files on a content origin of its own on `127.0.0.1`) and `/device`.
 `packages/daemon/test/web-share*.test.ts`, the Chrome suite `e2e/shell-web-share.test.mjs` (the Share panel end to end)
-and `packages/daemon/test/share-copy-cli.test.ts` (a copy made from a copy link, by `open-artifacts import` and `Artifact import`; `e2e/share-copy.test.mjs` opens it in Chrome) use it.
+and `packages/daemon/test/share-copy-cli.test.ts` (a copy made from a copy link, by `open-handoff import` and `Artifact import`; `e2e/share-copy.test.mjs` opens it in Chrome) use it.
 `packages/daemon/test/share-copy.test.ts` serves copy links from a small service of its own, for the refusals and
 broken answers the fake does not make. No test calls the real service.
 
-A copy of a design canvas, a slide deck, a design system or a page shared on claude.ai (`open-artifacts import <link>`,
+A copy of a design canvas, a slide deck, a design system or a page shared on claude.ai (`open-handoff import <link>`,
 `claude-artifact.ts`) is tested against a fake claude.ai, `e2e/lib/fake-claude-server.mjs` (types in
 `fake-claude-server.d.mts`): on `127.0.0.1`, an artifact page per artifact naming a content origin of its own, which
 serves `/_f/current/` (a redirect, or 403 for one not shared publicly), `/_f/<ver>/_files.json` (or, for a page of one
@@ -207,20 +207,20 @@ the Shell in Chrome) and `e2e/library-import-link.test.mjs` (the home page's Imp
 `packages/daemon/test/claude-artifact.test.ts` has a fake of its own for the refusals and broken answers. No test calls
 claude.ai.
 
-A Motion film's source ZIP (`open-artifacts import <file.zip>`, `motion-source.ts`) is tested by
+A Motion film's source ZIP (`open-handoff import <file.zip>`, `motion-source.ts`) is tested by
 `packages/daemon/test/motion-source-import.test.ts` (both layouts, what is left out, the refusals) and the suite
 `e2e/motion-source-import.test.mjs` (a ZIP made in the test the way Motion on claude.ai exports one, imported by the
 CLI; a malformed one refused; in Chrome, the film played and the round trip through the page's Export (Code)). It needs
 the built Motion type.
 
-`npm test` preloads `scripts/test-env.mjs` (`node --import`), which points `OPEN_ARTIFACTS_HOME_WORKSPACE` at a temporary
+`npm test` preloads `scripts/test-env.mjs` (`node --import`), which points `OPEN_HANDOFF_HOME_WORKSPACE` at a temporary
 folder, and `e2e/lib/target.mjs` does the same for the e2e suites (every suite imports it, so a suite run by hand with
 `node --test` is covered too; its folders are removed when the suite's process exits): a test that makes an artifact
-without naming a folder never writes into the real `~/OpenArtifacts`. Running one unit test file by hand, pass the
+without naming a folder never writes into the real `~/OpenHandoff`. Running one unit test file by hand, pass the
 same flag (`node --import ./scripts/test-env.mjs --test <file>`), or use `packages/daemon/test/helpers.ts`, which sets
 it too.
 
-`scripts/test-env.mjs` also points `OPEN_ARTIFACTS_APP_HOME` at an empty temporary folder (unless it is set), and so
+`scripts/test-env.mjs` also points `OPEN_HANDOFF_APP_HOME` at an empty temporary folder (unless it is set), and so
 does `e2e/lib/target.mjs`, which every e2e suite imports (a suite run by hand with `node --test` included): the home
 folder `~/` stands for in a profile's `nudge` and `start` (`appHome` in `packages/daemon/src/nudge.ts`; default: the
 person's home), where agent apps keep their programs and the files they write while they run. A daemon under test
@@ -233,18 +233,18 @@ running in the person's home.
 No test touches the person's own key store. Any home but the default one keeps keys in its files, so does the default one
 under a `HOME` that is not the account's, and the tests of moving keys use a store in memory
 (`packages/daemon/test/key-store-fixture.ts`). `secret-store.test.ts` also runs the real program of the system it is on:
-on macOS on a keychain file it makes and deletes, named to the store by `OPEN_ARTIFACTS_KEYCHAIN` (for tests: a keychain
+on macOS on a keychain file it makes and deletes, named to the store by `OPEN_HANDOFF_KEYCHAIN` (for tests: a keychain
 file to use in place of the login keychain); on Windows DPAPI, which keeps nothing. Linux's `secret-tool` is only tested
 through a stand-in.
 
 No test opens anything on the screen of the person who runs it. `scripts/test-env.mjs` and `e2e/lib/no-browser.mjs`
-(which `e2e/lib/target.mjs` imports) always set `OPEN_ARTIFACTS_BROWSER=none` and `OPEN_ARTIFACTS_DESKTOP_LAUNCH=off`;
+(which `e2e/lib/target.mjs` imports) always set `OPEN_HANDOFF_BROWSER=none` and `OPEN_HANDOFF_DESKTOP_LAUNCH=off`;
 a test of opening sets them itself, with a stand-in for the opener. The e2e suites also have stand-ins for `open` and
 `xdg-open` first on `PATH`: a suite in which something asks to open a page all the same fails and names the link (see
 `e2e/README.md`).
 
-`scripts/test-env.mjs` also sets `OPEN_ARTIFACTS_PASEO`, `OPEN_ARTIFACTS_ORCA`, `OPEN_ARTIFACTS_APP_LINKS` (the apps
-opened by their links: `app-links.ts`) and `OPEN_ARTIFACTS_RELEASE_NOTES` to `off` unless they are set, and so does `e2e/lib/target.mjs` (`helpers.ts` always sets Paseo and Orca): a
+`scripts/test-env.mjs` also sets `OPEN_HANDOFF_PASEO`, `OPEN_HANDOFF_ORCA`, `OPEN_HANDOFF_APP_LINKS` (the apps
+opened by their links: `app-links.ts`) and `OPEN_HANDOFF_RELEASE_NOTES` to `off` unless they are set, and so does `e2e/lib/target.mjs` (`helpers.ts` always sets Paseo and Orca): a
 daemon under test does not look for the command lines of Paseo and Orca, apps that host several agents, so it never
 offers or starts a session in one running on the machine (`hostProgram` in `packages/daemon/src/host-starters.ts`), nor
 does it fetch release notes from the web. A test that needs one gives the daemon a stand-in
@@ -270,7 +270,7 @@ run, point the database variable at a server that allows creating and dropping d
 Windows checks out with LF line endings. Its unit runner reuses the build for serial Desktop acceptance,
 downloads, HTTP teardown, menu, navigation, offline, settings, unsaved-tab recovery and release tests.
 The full Desktop suites and packaged-app tests still run on release. The official marketplace's templates live in their own repository,
-[openartifactsai/open-artifacts-templates](https://github.com/openartifactsai/open-artifacts-templates) (`OFFICIAL_MARKETPLACE`),
+[ianmaciel7/open-handoff](https://github.com/ianmaciel7/open-handoff) (`OFFICIAL_MARKETPLACE`),
 whose Check workflow builds this repository's `main` every day and on its own pushes and runs `types check
 --for-share` on each template, its examples' built-in checks and `marketplace build . --check`: a change here that
 breaks a template fails there. Run the E2E suites for
@@ -321,7 +321,7 @@ CSS hot updates. Runtime inputs rebuild the runtime while Electron keeps running
 it again and reloads its tabs, so same-version source changes take effect (a tab with unsaved work holds the swap).
 Main/preload changes restart Electron only when `r` is typed in the launcher's terminal, since a restart takes the focus. Defaults: gitignored
 `.desktop-dev/`, daemon port 4890, new artifacts in `<home>-workspace/` (guarded runs pass
-`OPEN_ARTIFACTS_HOME_WORKSPACE`); override with `--home` / `--port`. Agents use the default home's daemon, so a
+`OPEN_HANDOFF_HOME_WORKSPACE`); override with `--home` / `--port`. Agents use the default home's daemon, so a
 take-over prompt copied from this run does not reach them (the agent is told so); use `--shared-home` to try that. `--shared-home` runs on the default home and the
 daemon the person's agents use instead (`profile.sharedHome`): no runtime handed to the kit (that daemon is never
 replaced, and the checkout's runtime is never registered there), no `stopDaemon`, no `runtime.pin`, runtime
@@ -345,17 +345,17 @@ npm run setup                                   # npm install + install-electron
 npm run build                                   # scripts/build-runtime.ts → resources/runtime, then build.ts → out/ (main + renderer)
 npm run typecheck                               # strict TypeScript: app, renderer, build scripts and all tests
 npm test                                        # build, then test/*.test.ts one file at a time
-npm run package                                 # build, then scripts/package.ts → dist/Open Artifacts-darwin-arm64/Open Artifacts.app
+npm run package                                 # build, then scripts/package.ts → dist/Open Handoff-darwin-arm64/Open Handoff.app
 npm run package:release                         # Developer ID + notarization → dist/release/ ZIP, DMG, checksums, report
 npm run test:release                            # release validation tests; no Apple credentials needed
 npm run test:packaged                           # test/packaged/: the packaged app's checks (package first)
 ```
 
-`scripts/build-runtime.ts` copies `skills/open-artifacts` (`scripts/`, `vendor/`, `reference/`, `SKILL.md`) into
+`scripts/build-runtime.ts` copies `skills/open-handoff` (`scripts/`, `vendor/`, `reference/`, `SKILL.md`) into
 `resources/runtime` with a `package.json` naming the CLI version, and refuses a skill that is not built or whose version
 differs from `packages/daemon`. It also copies `dist/media-providers/` into `resources/runtime/media-providers/`, where
 the daemon finds the media providers beside its `vendor/` (so the app never downloads them), and refuses to run
-without it. The tests run with no `node` on PATH, a throwaway `HOME`/`OPEN_ARTIFACTS_HOME`, a free
+without it. The tests run with no `node` on PATH, a throwaway `HOME`/`OPEN_HANDOFF_HOME`, a free
 port other than 4800, the window hidden (`--test-mode`), and drive the app over its DevTools port; each stops the
 daemons it started by their `daemon.json` pid (see `apps/desktop/README.md`). The runtime is copied, not linked: after
 a change to the daemon or the Shell, run the root build and `node scripts/build-skill.mjs` again before
@@ -365,19 +365,19 @@ with `app.quit({ force: true })` (the app would otherwise ask).
 `npm run package` makes a folder-form macOS arm64 `.app` in `apps/desktop/dist/` (ignored by git) with
 `@electron/packager`: the build's `out/` in `app.asar` (with `ElectronAsarIntegrity`), the runtime in
 `Contents/Resources/runtime`, the type icons of installed artifact apps in `Contents/Resources/app-icons/`, a
-the app icon (drawn by `scripts/placeholder-icon.ts`), stable bundle id (`dev.openartifact.desktop`), Electron's fuses as they
+the app icon (drawn by `scripts/placeholder-icon.ts`), stable bundle id (`dev.openhandoff.desktop`), Electron's fuses as they
 are (`RunAsNode` on), signed ad hoc on this computer. `package:release` instead signs nested code with Developer ID,
 hardened runtime and timestamps, notarizes/staples the app before archiving, verifies the extracted ZIP, and separately
 signs/notarizes/staples the DMG; both pass Gatekeeper. Release packaging also writes the static Squirrel feed
-`open-artifacts-updates-darwin-arm64.json` from the final ZIP (GitHub URL, version, size, SHA-256), and, for apps of
-before the rename (Open Artifact 0.19.x), the same ZIP as `Open-Artifact-<version>-darwin-arm64.zip` with the feed they
+`open-handoff-updates-darwin-arm64.json` from the final ZIP (GitHub URL, version, size, SHA-256), and, for apps of
+before the rename (Open Handoff 0.19.x), the same ZIP as `Open-Handoff-<version>-darwin-arm64.zip` with the feed they
 read, `desktop-updates-darwin-arm64.json` (`LEGACY_UPDATE_BRIDGE` in `src/legacy.ts`; see `apps/desktop/RELEASING.md`).
 Only release packages set
 `desktopUpdates: true`; the signed macOS app checks GitHub desktop releases and uses Electron's native updater.
 Development, local ad hoc and test builds never check or install. Packaged, the app
 with no arguments uses the person's own home and port, so `test/packaged/` only starts it with `--home`, a port other
 than 4800, `--test-mode` and a throwaway `HOME`, and checks first that it then uses those folders only. A package
-declares no URL scheme; `OA_DESKTOP_URL_SCHEME=1 npm run package` adds `open-artifacts://` (and `open-artifact://`, of
+declares no URL scheme; `OA_DESKTOP_URL_SCHEME=1 npm run package` adds `open-handoff://` (and `open-handoff://`, of
 before the rename) to its `Info.plist`
 (`scripts/info-plist.ts`; checked by the unit tests, never built by them), and nothing registers it.
 `test/packaged/installed-apps.test.ts`, `installed-apps-names.test.ts`, `installed-apps-manage.test.ts` and
@@ -449,37 +449,37 @@ checks the separate desktop-update controls, saved preferences and test-mode ref
 
 ### Website
 
-The public website (open-artifacts.ai) is maintained outside this repository and is deployed separately after a
+The public website (artifacts.example.com) is maintained outside this repository and is deployed separately after a
 release. Its documentation pages are rendered from `docs/` (EN and zh-CN), so a relative link in a doc has to point
 at a file that exists in this repository.
 
 ## Releasing
 
-`node scripts/build-npm.mjs` stages publishable packages into `dist/npm/`: the `@openartifactsai/*` libraries, `@openartifactsai/cli`, `@openartifactsai/media-providers` (`dist/media-providers/` as `npm run build` made it: one bundled file, no dependencies; it must have the daemon's version, since a command-line daemon downloads exactly its own version into `~/.cache/open-artifacts/media/<version>/` the first time a provider source runs, checked against the registry's sha512), `dsh-open-artifacts`, `pi-open-artifacts` (copied from `plugins/pi` as it is: Pi loads its TypeScript directly), `omp-open-artifacts` (copied from `plugins/omp` as it is: OMP loads its TypeScript too, and scans its `skills/` folder as an extension package) and `opencode-open-artifacts` (copied from `plugins/opencode` as it is: OpenCode 2 runs the server TypeScript under its built-in Bun. Staging checks the Desktop plugin files in `gui/`). The last three must have the release's version (the build stops otherwise), and each of their dependencies is pinned to it. `opencode-open-artifacts` came after the rename: it has no bridge under an old name and nothing to deprecate. `@openartifactsai/library-page` is private and not staged: the DSH plugin bundles it into its `lib/client.js` and Open Artifacts Desktop into its window page; publish it when a host outside this repository needs it.
-`@openartifactsai/cli` is the skill folder: its `files` are `scripts/`, `vendor/`, `reference/` (the skill's guides, `new-template.md` and `new-type.md`) and `SKILL.md`.
-Every runtime folder built here (the skill folder, so `@openartifactsai/cli` and every plugin; the DSH plugin folder; the
+`node scripts/build-npm.mjs` stages publishable packages into `dist/npm/`: the `@openhandoff/*` libraries, `@openhandoff/cli`, `@openhandoff/media-providers` (`dist/media-providers/` as `npm run build` made it: one bundled file, no dependencies; it must have the daemon's version, since a command-line daemon downloads exactly its own version into `~/.cache/open-handoff/media/<version>/` the first time a provider source runs, checked against the registry's sha512), `dsh-open-handoff`, `pi-open-handoff` (copied from `plugins/pi` as it is: Pi loads its TypeScript directly), `omp-open-handoff` (copied from `plugins/omp` as it is: OMP loads its TypeScript too, and scans its `skills/` folder as an extension package) and `opencode-open-handoff` (copied from `plugins/opencode` as it is: OpenCode 2 runs the server TypeScript under its built-in Bun. Staging checks the Desktop plugin files in `gui/`). The last three must have the release's version (the build stops otherwise), and each of their dependencies is pinned to it. `opencode-open-handoff` came after the rename: it has no bridge under an old name and nothing to deprecate. `@openhandoff/library-page` is private and not staged: the DSH plugin bundles it into its `lib/client.js` and Open Handoff Desktop into its window page; publish it when a host outside this repository needs it.
+`@openhandoff/cli` is the skill folder: its `files` are `scripts/`, `vendor/`, `reference/` (the skill's guides, `new-template.md` and `new-type.md`) and `SKILL.md`.
+Every runtime folder built here (the skill folder, so `@openhandoff/cli` and every plugin; the DSH plugin folder; the
 single executable's runtime; Desktop's runtime) also answers to the names it had before the rename, for the harness-kit
-and daemon of 0.22 that still run inside plugins installed then: `scripts/open-artifact.mjs` (tracked in the skill) and
-`vendor/open-artifact.mjs` (written by `writeLegacyBundle`) run the new entry and bundle, and `package.json` /
-`vendor/runtime.json` carry `openArtifact.protocols` beside `openArtifacts.protocols`. `scripts/legacy-runtime.mjs` holds
+and daemon of 0.22 that still run inside plugins installed then: `scripts/open-handoff.mjs` (tracked in the skill) and
+`vendor/open-handoff.mjs` (written by `writeLegacyBundle`) run the new entry and bundle, and `package.json` /
+`vendor/runtime.json` carry `openHandoff.protocols` beside `openHandoff.protocols`. `scripts/legacy-runtime.mjs` holds
 these and the npm names below; the runtime names themselves are `LEGACY_RUNTIME` in `packages/harness-kit/src/runtimes.ts`.
 `node scripts/build-npm.mjs --legacy` stages the bridge packages into `dist/npm-legacy/`: the same code once more under
-the old names, `@open-artifact/cli` (whose only command is `open-artifact`; the new package has only `open-artifacts`,
-so both install globally side by side), `dsh-open-artifact`, `pi-open-artifact` and `omp-open-artifact`, each with a
-README that says where it moved. A 0.22 runtime installs `@open-artifact/cli` as an update, and from there updates from
-`@openartifactsai/cli`. `--out <dir>` stages either set somewhere else (the tests use it).
+the old names, `@open-handoff/cli` (whose only command is `open-handoff`; the new package has only `open-handoff`,
+so both install globally side by side), `dsh-open-handoff`, `pi-open-handoff` and `omp-open-handoff`, each with a
+README that says where it moved. A 0.22 runtime installs `@open-handoff/cli` as an update, and from there updates from
+`@openhandoff/cli`. `--out <dir>` stages either set somewhere else (the tests use it).
 The libraries are compiled with `tsc` (`rewriteRelativeImportExtensions`, which fixes `./x.ts` imports in the emitted JavaScript only); the script then rewrites relative `.ts`/`.tsx`/`.mts`/`.cts` specifiers in every staged `.d.ts` (compiled or authored) to `.js`/`.js`/`.mjs`/`.cjs` (`scripts/declaration-specifiers.mjs`, tested by `scripts/declaration-specifiers.test.mjs`) and fails the build if one is left.
 
-1. **Bump versions in lockstep**: every `@openartifactsai/*` package, `plugins/dsh`, `plugins/pi`, `plugins/omp`, `plugins/opencode`, `plugins/hermes/plugin.yaml` (the plugin reads its version there; its test checks it against the release), every plugin manifest (`plugins/orca/orca-plugin.json`, `plugins/doubao/plugin.json`, `plugins/grok-bot/plugin.json`, `plugins/kimi/kimi.plugin.json`, `plugins/minimax/.minimax-plugin/plugin.json`, `plugins/trae/.trae-plugin/plugin.json` and `plugins/gemini/plugin.json` included; `packages/daemon/test/kimi-plugin.test.ts`, `minimax-plugin.test.ts`, `trae-plugin.test.ts` and `gemini-plugin.test.ts` check Kimi Work's, MiniMax Code's, Trae's and the Gemini app's against the daemon's version), marketplace manifests, and Open Artifacts Desktop (`apps/desktop/package.json` and `apps/desktop/package-lock.json`) share one version. The Doubao Work, MiniMax Code and Gemini launchers download exactly the version of `packages/daemon/package.json`.
+1. **Bump versions in lockstep**: every `@openhandoff/*` package, `plugins/dsh`, `plugins/pi`, `plugins/omp`, `plugins/opencode`, `plugins/hermes/plugin.yaml` (the plugin reads its version there; its test checks it against the release), every plugin manifest (`plugins/orca/orca-plugin.json`, `plugins/doubao/plugin.json`, `plugins/grok-bot/plugin.json`, `plugins/kimi/kimi.plugin.json`, `plugins/minimax/.minimax-plugin/plugin.json`, `plugins/trae/.trae-plugin/plugin.json` and `plugins/gemini/plugin.json` included; `packages/daemon/test/kimi-plugin.test.ts`, `minimax-plugin.test.ts`, `trae-plugin.test.ts` and `gemini-plugin.test.ts` check Kimi Work's, MiniMax Code's, Trae's and the Gemini app's against the daemon's version), marketplace manifests, and Open Handoff Desktop (`apps/desktop/package.json` and `apps/desktop/package-lock.json`) share one version. The Doubao Work, MiniMax Code and Gemini launchers download exactly the version of `packages/daemon/package.json`.
 2. **Gather commits**: run `node scripts/changelog.mjs` (lists commits since last `v*` tag; pass `<from> <to>` for a custom range).
 3. **Update `CHANGELOG.md`**: add `## [x.y.z] - YYYY-MM-DD` at the top with a one-line summary and user-facing `### Added`, `### Changed`, `### Fixed` (and `### Removed` when applicable) sections. Merge related commits; omit release bookkeeping and purely internal refactors. Add the compare link at the bottom:
-   `[x.y.z]: https://github.com/openartifactsai/open-artifacts/compare/v<prev>...vx.y.z`
+   `[x.y.z]: https://github.com/ianmaciel7/open-handoff/compare/v<prev>...vx.y.z`
    From 0.14.0, when a file in `INTEGRATOR_PATHS` (`scripts/changelog.mjs`: `packages/protocol/src/{harness,wake,shell}.ts`, `packages/harness-kit/src/`, `packages/daemon/harnesses/`, `packages/daemon/src/stdio-bridge.ts`) changed since the previous tag, the entry also needs `### Integrators` saying what changed for apps built on the Harness API or the kit (or that nothing they use did).
 4. **Verify changelog**: `node scripts/changelog.mjs --check x.y.z` (it fails a release that needs `### Integrators` and lacks it, naming the files; in a shallow clone it skips that rule with a warning). The Publish to npm workflow checks out with `fetch-depth: 0`, so there the rule is always checked.
-5. **Commit, tag, and push**: push the release commit to `main`, then immediately push both tags on that same commit with `git push --atomic origin vx.y.z desktop-vx.y.z`. Both builds start while CI runs. Every release ships Desktop at the same version: `desktop-vx.y.z` starts `.github/workflows/desktop-release.yml` (step 6), which refuses a commit that is not on `origin/main`. `.github/workflows/publish-npm.yml` validates the changelog entry, publishes new versions to npm via trusted publishing, attaches one `open-artifacts-<app>.zip` per plugin built by `bash scripts/package-plugins.sh` (Doubao Work and Grok Bot keep their ready-made ZIPs; Doubao Work's is uploaded only after npm publish, since its launcher downloads that version of `@openartifactsai/cli`, which Grok Bot's skill runs with npx too; Doubao Work has no plugin repository) to the GitHub Release, uses the changelog entry as release notes, asks npmmirror to copy each package at once (step "Sync npmmirror": `node scripts/publish-npm.mjs --sync-mirror`, one `PUT https://registry-direct.npmmirror.com/-/package/<url-encoded name>/syncs` per package `build-npm.mjs --names` lists, 20 s each; best effort: a refusal or timeout is a warning, the script exits 0 and the step has `continue-on-error`, since npmmirror copies on its own schedule anyway; it matters because many in China, Doubao Work's own npm included, install from npmmirror, and `npx @openartifactsai/cli@latest` there sees a release only once it is copied), and commits each agent plugin's build (`dist/plugins/<name>/`) to that plugin's own repository and tags it `vx.y.z` via `node scripts/publish-plugin-repo.mjs --all --skip-unauthenticated` (the table `PLUGIN_REPOS` in that script: `antigravity` → `openartifactsai/open-artifacts-agy`, `grok` → `-grok`, which is what the Grok plugin marketplace lists, `claude-code` → `-claude-code`, `codex` → `-codex`, `copilot` → `-copilot`, `cursor` → `-cursor`, `devin` → `-devin`, `zcode` → `-zcode`, `hermes` → `-hermes`, `workbuddy` → `-workbuddy`; Kimi Work's plugin has none, since Kimi Work does not check a plugin installed from GitHub for updates: it is in `open-artifacts-kimi.zip` and the skill's `vendor/agent-plugins/kimi/`; nor has MiniMax Code's, since MiniMax Code imports a plugin from GitHub as a copy of one commit and never updates it: it is in `open-artifacts-minimax.zip` and `vendor/agent-plugins/minimax/`, which `agents install minimax` copies; a repository is synced when its `<APP>_DEPLOY_KEY` or `<APP>_REPO_TOKEN` secret, or the shared `PLUGIN_REPOS_TOKEN`, is configured, and skipped with a notice otherwise; `<APP>` is `ANTIGRAVITY`, `GROK_PLUGIN`, `CLAUDE_CODE_PLUGIN`, `CODEX_PLUGIN`, `COPILOT_PLUGIN`, `CURSOR_PLUGIN`, `DEVIN_PLUGIN`, `ZCODE_PLUGIN`, `HERMES_PLUGIN`, `WORKBUDDY_PLUGIN`; one repository that fails does not stop the others, and the step fails at the end; the script refuses a tag whose version is not the plugin's skill's `vendor/runtime.json` (`skills/open-artifacts/`, WorkBuddy's at the root) and JSON manifest; for Claude Code, Codex, the Copilot CLI and WorkBuddy (`.codebuddy-plugin/marketplace.json`) it also writes the app's marketplace catalog at the root with the plugin's source set to `./`), and—when the `ORCA_PLUGIN_DEPLOY_KEY` (or `ORCA_PLUGIN_REPO_TOKEN`) secret is configured—commits `dist/plugins/orca/` to `openartifactsai/open-artifacts-orca` and tags it `vx.y.z` via `scripts/publish-orca-repo.mjs` (Orca installs the newest `vX.Y.Z` tag there, for `orca plugin install openartifactsai/open-artifacts-orca`; the script refuses a tag whose version is not `plugins/orca/orca-plugin.json`'s), and—when the `SKILLS_DEPLOY_KEY` (or `SKILLS_REPO_TOKEN`) secret is configured—commits the built `skills/open-artifacts/` to `openartifactsai/open-artifacts-skills` (at `skills/open-artifacts/`, not the root: the Skills CLI's snapshot install keeps only `SKILL.md` of a root skill; `skills/README.md` becomes the repository's README) and tags it `vx.y.z` via `scripts/publish-skills-repo.mjs` (for `npx skills add openartifactsai/open-artifacts-skills`; the script refuses a tag whose version is not the skill's `vendor/runtime.json`).
+5. **Commit, tag, and push**: push the release commit to `main`, then immediately push both tags on that same commit with `git push --atomic origin vx.y.z desktop-vx.y.z`. Both builds start while CI runs. Every release ships Desktop at the same version: `desktop-vx.y.z` starts `.github/workflows/desktop-release.yml` (step 6), which refuses a commit that is not on `origin/main`. `.github/workflows/publish-npm.yml` validates the changelog entry, publishes new versions to npm via trusted publishing, attaches one `open-handoff-<app>.zip` per plugin built by `bash scripts/package-plugins.sh` (Doubao Work and Grok Bot keep their ready-made ZIPs; Doubao Work's is uploaded only after npm publish, since its launcher downloads that version of `@openhandoff/cli`, which Grok Bot's skill runs with npx too; Doubao Work has no plugin repository) to the GitHub Release, uses the changelog entry as release notes, asks npmmirror to copy each package at once (step "Sync npmmirror": `node scripts/publish-npm.mjs --sync-mirror`, one `PUT https://registry-direct.npmmirror.com/-/package/<url-encoded name>/syncs` per package `build-npm.mjs --names` lists, 20 s each; best effort: a refusal or timeout is a warning, the script exits 0 and the step has `continue-on-error`, since npmmirror copies on its own schedule anyway; it matters because many in China, Doubao Work's own npm included, install from npmmirror, and `npx @openhandoff/cli@latest` there sees a release only once it is copied), and commits each agent plugin's build (`dist/plugins/<name>/`) to that plugin's own repository and tags it `vx.y.z` via `node scripts/publish-plugin-repo.mjs --all --skip-unauthenticated` (the table `PLUGIN_REPOS` in that script: `antigravity` → `ianmaciel7/open-handoff`, `grok` → `-grok`, which is what the Grok plugin marketplace lists, `claude-code` → `-claude-code`, `codex` → `-codex`, `copilot` → `-copilot`, `cursor` → `-cursor`, `devin` → `-devin`, `zcode` → `-zcode`, `hermes` → `-hermes`, `workbuddy` → `-workbuddy`; Kimi Work's plugin has none, since Kimi Work does not check a plugin installed from GitHub for updates: it is in `open-handoff-kimi.zip` and the skill's `vendor/agent-plugins/kimi/`; nor has MiniMax Code's, since MiniMax Code imports a plugin from GitHub as a copy of one commit and never updates it: it is in `open-handoff-minimax.zip` and `vendor/agent-plugins/minimax/`, which `agents install minimax` copies; a repository is synced when its `<APP>_DEPLOY_KEY` or `<APP>_REPO_TOKEN` secret, or the shared `PLUGIN_REPOS_TOKEN`, is configured, and skipped with a notice otherwise; `<APP>` is `ANTIGRAVITY`, `GROK_PLUGIN`, `CLAUDE_CODE_PLUGIN`, `CODEX_PLUGIN`, `COPILOT_PLUGIN`, `CURSOR_PLUGIN`, `DEVIN_PLUGIN`, `ZCODE_PLUGIN`, `HERMES_PLUGIN`, `WORKBUDDY_PLUGIN`; one repository that fails does not stop the others, and the step fails at the end; the script refuses a tag whose version is not the plugin's skill's `vendor/runtime.json` (`skills/open-handoff/`, WorkBuddy's at the root) and JSON manifest; for Claude Code, Codex, the Copilot CLI and WorkBuddy (`.codebuddy-plugin/marketplace.json`) it also writes the app's marketplace catalog at the root with the plugin's source set to `./`), and—when the `ORCA_PLUGIN_DEPLOY_KEY` (or `ORCA_PLUGIN_REPO_TOKEN`) secret is configured—commits `dist/plugins/orca/` to `ianmaciel7/open-handoff` and tags it `vx.y.z` via `scripts/publish-orca-repo.mjs` (Orca installs the newest `vX.Y.Z` tag there, for `orca plugin install ianmaciel7/open-handoff`; the script refuses a tag whose version is not `plugins/orca/orca-plugin.json`'s), and—when the `SKILLS_DEPLOY_KEY` (or `SKILLS_REPO_TOKEN`) secret is configured—commits the built `skills/open-handoff/` to `ianmaciel7/open-handoff` (at `skills/open-handoff/`, not the root: the Skills CLI's snapshot install keeps only `SKILL.md` of a root skill; `skills/README.md` becomes the repository's README) and tags it `vx.y.z` via `scripts/publish-skills-repo.mjs` (for `npx skills add ianmaciel7/open-handoff`; the script refuses a tag whose version is not the skill's `vendor/runtime.json`).
 6. **Desktop**: `desktop-vx.y.z` builds, signs and notarizes the macOS app and DMG, builds the Windows installer and ZIP, and publishes them together as the GitHub release `desktop-vx.y.z` (`apps/desktop/RELEASING.md`). Nothing else tags Desktop: a release whose `desktop-v` tag is forgotten leaves the app's updater and the website's Desktop download on the previous version (0.24.0 to 0.26.0 were released that way, all but 0.25.1). A release skipped by mistake is published from its existing tag with `gh workflow run desktop-release.yml --ref main -f mode=publish -f tag=desktop-vx.y.z`.
 7. **Done when both workflows have passed**: `gh run list --workflow publish-npm.yml -L 1` and `gh run list --workflow desktop-release.yml -L 1` show `success` for `vx.y.z` and `desktop-vx.y.z`, and `gh release view desktop-vx.y.z` lists the DMG and the `-win32-x64-setup.exe`. The website is not part of the release: it is maintained outside this repository and is deployed separately after a release.
-8. **0.23.0 only, the old names**: once the workflow has published the 0.23.0 packages under the new names (each new name claimed first with `--claim`, below), run from a computer, signed in to npm as a maintainer of the old packages: `node scripts/build-npm.mjs --legacy`, `node scripts/publish-npm.mjs --legacy --dry-run`, then `node scripts/publish-npm.mjs --legacy`, then `node scripts/publish-npm.mjs --deprecate-legacy --dry-run` and `node scripts/publish-npm.mjs --deprecate-legacy`. The workflow does neither: npm trusts it for the new names only (the old ones trusted the old repository's workflow), and `npm deprecate` needs a signed-in maintainer. `--legacy` refuses a version other than 0.23.0 and a bridge whose new dependencies npm does not have yet (the dry run lists both). `--deprecate-legacy` marks every old name, the `@open-artifact/*` libraries included, deprecated with a message naming its new package; `@open-artifact/cli` only below 0.23.0, because a 0.22 daemon never installs a deprecated version as an update and the bridge is how it reaches the new name. Later releases publish the new names only.
+8. **0.23.0 only, the old names**: once the workflow has published the 0.23.0 packages under the new names (each new name claimed first with `--claim`, below), run from a computer, signed in to npm as a maintainer of the old packages: `node scripts/build-npm.mjs --legacy`, `node scripts/publish-npm.mjs --legacy --dry-run`, then `node scripts/publish-npm.mjs --legacy`, then `node scripts/publish-npm.mjs --deprecate-legacy --dry-run` and `node scripts/publish-npm.mjs --deprecate-legacy`. The workflow does neither: npm trusts it for the new names only (the old ones trusted the old repository's workflow), and `npm deprecate` needs a signed-in maintainer. `--legacy` refuses a version other than 0.23.0 and a bridge whose new dependencies npm does not have yet (the dry run lists both). `--deprecate-legacy` marks every old name, the `@open-handoff/*` libraries included, deprecated with a message naming its new package; `@open-handoff/cli` only below 0.23.0, because a 0.22 daemon never installs a deprecated version as an update and the bridge is how it reaches the new name. Later releases publish the new names only.
 
 ### Parallel release checks
 
@@ -504,7 +504,7 @@ or any publication. Manual Desktop retries through 0.40.5 use the checks that ex
 
 - `build` installs the dependencies (`npm ci --ignore-scripts`: none of their install scripts runs) and builds with
   `contents: read` and no secret. It packs what is released (`dist/npm`, `dist/plugins`, the plugin ZIPs and
-  `skills/open-artifacts`) into the `release-candidate` artifact and answers its sha256.
+  `skills/open-handoff`) into the `release-candidate` artifact and answers its sha256.
 - `publish` has the rights (npm's trusted publishing, the GitHub release, the plugin repositories' deploy keys) and
   installs nothing. It takes this run's candidate, checks the sha256, waits for the checks above, and publishes. The
   scripts it runs use only Node. Packages are published with `--ignore-scripts`.
@@ -520,11 +520,11 @@ in each package's trusted publisher on npmjs.com, so that no other workflow or b
 Local/first-time helpers:
 - `node scripts/publish-npm.mjs --dry-run` — preview local npm publishing.
 - `node scripts/publish-npm.mjs --sync-mirror [--dry-run]` — ask npmmirror to copy every package now (step 5; `--dry-run` prints the requests and sends none). Run it by hand when the workflow's step failed, or to hurry a mirror that lags.
-- `node scripts/publish-npm.mjs --claim` — claim a brand-new npm package and register the GitHub Actions workflow as its trusted publisher. `opencode-open-artifacts` needs it once, before the first release that stages it, and so does `@openartifactsai/media-providers`.
+- `node scripts/publish-npm.mjs --claim` — claim a brand-new npm package and register the GitHub Actions workflow as its trusted publisher. `opencode-open-handoff` needs it once, before the first release that stages it, and so does `@openhandoff/media-providers`.
 - A pre-release version (`0.23.0-rc.0`) is published under the `next` dist-tag (npm 11 refuses a pre-release with no tag), so `latest` stays on the last release. The one exception is a package npm doesn't have yet: npm points `latest` at its first version whatever the tag, until a release moves it. Claiming the new names with a pre-release (`--claim` on a pre-release staging) sets their trusted publisher before the release itself.
 - `node scripts/build-npm.mjs --legacy [--out <dir>]` — stage the bridge packages under the old names in `dist/npm-legacy/` (step 7).
 - `node scripts/publish-npm.mjs --legacy [--dry-run]` — publish the staged bridge packages from this computer (step 7; refused on CI).
 - `node scripts/publish-npm.mjs --deprecate-legacy [--dry-run]` — deprecate the old names, each pointing at its new package (step 7; `--dry-run` prints the `npm deprecate` calls).
 - `node scripts/publish-plugin-repo.mjs <name> [--build] [--dry-run]` — commit `dist/plugins/<name>/` to that plugin's own repository (`claude-code`, `codex`, `copilot`, `cursor`, `devin`, `zcode`, `hermes`, `antigravity`, `grok`, `workbuddy`) and push the `v<version>` tag from this computer (`--dry-run` says how many paths would change and pushes nothing); `--all` does every one. A new plugin repository is a row in the script's `PLUGIN_REPOS`, an empty public repository, a write-enabled deploy key on it, and that key as the `<APP>_DEPLOY_KEY` secret here (plus the two `env` lines in `publish-npm.yml`). Tested by `scripts/publish-plugin-repo.test.mjs` against local bare repositories.
-- `node scripts/publish-orca-repo.mjs [--build] [--dry-run]` — commit `dist/plugins/orca/` to `openartifactsai/open-artifacts-orca` and push the `v<version>` tag from this computer (`--dry-run` lists the changes and pushes nothing).
-- `node scripts/publish-skills-repo.mjs [--build] [--dry-run]` — commit the built `skills/open-artifacts/` to `openartifactsai/open-artifacts-skills` and push the `v<version>` tag from this computer (`--dry-run` lists the changes and pushes nothing).
+- `node scripts/publish-orca-repo.mjs [--build] [--dry-run]` — commit `dist/plugins/orca/` to `ianmaciel7/open-handoff` and push the `v<version>` tag from this computer (`--dry-run` lists the changes and pushes nothing).
+- `node scripts/publish-skills-repo.mjs [--build] [--dry-run]` — commit the built `skills/open-handoff/` to `ianmaciel7/open-handoff` and push the `v<version>` tag from this computer (`--dry-run` lists the changes and pushes nothing).

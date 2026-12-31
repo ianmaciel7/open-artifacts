@@ -6,7 +6,7 @@
 import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import type { ArtifactRecord } from '@openartifactsai/protocol';
+import type { ArtifactRecord } from '@openhandoff/protocol';
 import { ReplicaTriggers } from '../src/replica-triggers.ts';
 import { ArtifactStore } from '../src/store.ts';
 import { FakeReplicas, publishHere, publishedCopy } from './local-copies-fake.ts';

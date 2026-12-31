@@ -11,12 +11,12 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { type ReactNode } from 'react';
 import { ChevronDown, Keyboard, Plus } from 'lucide-react';
-import { cn } from '@openartifactsai/ui';
+import { cn } from '@openhandoff/ui';
 import { useDeck } from '../state/deck.ts';
 import { useUi } from '../state/ui.ts';
 import { railWanted, useView, type ViewMode } from '../state/view.ts';
 import { canChange } from '../services/commands.ts';
-import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, MOD, Tip, WheelZoomMenuItem } from '@openartifactsai/editor-kit/react';
+import { Card, ChromeButton, ChromeDivider, ChromeMenu, ChromeMenuItem, ChromeMenuSeparator, MOD, Tip, WheelZoomMenuItem } from '@openhandoff/editor-kit/react';
 
 const VIEWS: [ViewMode, string][] = [
   ['edit', uiText('One slide')],
@@ -120,7 +120,7 @@ export function RailHeader(): ReactNode {
 export function StartCard(): ReactNode {
   const adding = useCanAddSlide();
   return (
-    <Card data-open-artifacts-start-card="" className="h-10 px-1 py-px">
+    <Card data-open-handoff-start-card="" className="h-10 px-1 py-px">
       {adding ? (
         <>
           <AddSlideButton />

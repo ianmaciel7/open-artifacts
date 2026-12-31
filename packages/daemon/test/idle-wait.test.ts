@@ -7,7 +7,7 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { RECENT_SESSION_WINDOW_MS, type DaemonState, type HarnessesResponse, type SessionRef } from '@openartifactsai/protocol';
+import { RECENT_SESSION_WINDOW_MS, type DaemonState, type HarnessesResponse, type SessionRef } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { IdleWaits } from '../src/idle-wait.ts';
@@ -127,7 +127,7 @@ before(async () => {
 after(() => daemon.close());
 
 async function call<T>(name: string, body: unknown): Promise<T> {
-  const res = await fetch(`${state.url}/api/open-artifacts.${name}`, {
+  const res = await fetch(`${state.url}/api/open-handoff.${name}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${state.token}` },
     body: JSON.stringify(body),
@@ -157,7 +157,7 @@ test('a request from the page ends the idle wait of the session that owns the ar
   await until(() => daemon.artifactView(daemon.store.get(record.id)!).owner !== null && (daemon as unknown as { idleWaits: IdleWaits }).idleWaits.has(key));
   const sent = await call<{ via: string; nudged?: boolean }>('artifacts.ask', { id: record.id, text: 'Second' });
   assert.deepEqual([sent.via, sent.nudged], ['inbox', true], 'the page says it was sent, not that it waits for the next turn');
-  assert.deepEqual(await waiting, { end: 'messages', artifacts: [{ url: `open-artifacts://artifact/${record.id}`, title: 'Plan' }] });
+  assert.deepEqual(await waiting, { end: 'messages', artifacts: [{ url: `open-handoff://artifact/${record.id}`, title: 'Plan' }] });
   assert.equal(daemon.inbox.count(key), 1, 'the wait took nothing');
   const { messages } = await call<{ messages: string[] }>('hook', { event: 'UserPromptSubmit', harness: ref.harness, session: ref.session, workspace, pids: [] });
   assert.equal(messages.length, 1);
@@ -169,7 +169,7 @@ test('a session whose hook waits is listed as one to hand an artifact to, and on
   const key = 'claude-code:idle-hand';
   daemon.harnesses.remember(ref);
   daemon.store.create({ root: join(workspace, 'its-own'), type: 'page', owner: ref, title: 'Its own' });
-  const listed = async () => ((await (await fetch(`${state.url}/api/open-artifacts.harnesses`, { headers: { authorization: `Bearer ${state.token}` } })).json()) as HarnessesResponse).recent?.find((s) => s.key === key);
+  const listed = async () => ((await (await fetch(`${state.url}/api/open-handoff.harnesses`, { headers: { authorization: `Bearer ${state.token}` } })).json()) as HarnessesResponse).recent?.find((s) => s.key === key);
   assert.equal((await listed())?.waiting, undefined, 'nothing waits yet');
 
   const waiting = idle(ref);
@@ -181,7 +181,7 @@ test('a session whose hook waits is listed as one to hand an artifact to, and on
   await call('artifacts.ask', { id: record.id, text: 'Make this one' });
   const out = await call<{ artifact: { owner: SessionRef | null }; delivered: unknown[] }>('artifacts.assign', { id: record.id, session: key });
   assert.deepEqual([out.artifact.owner?.session, out.delivered], ['idle-hand', [{ via: 'inbox' }]]);
-  assert.deepEqual(await waiting, { end: 'messages', artifacts: [{ url: `open-artifacts://artifact/${record.id}`, title: 'Handed' }] });
+  assert.deepEqual(await waiting, { end: 'messages', artifacts: [{ url: `open-handoff://artifact/${record.id}`, title: 'Handed' }] });
   const { messages } = await call<{ messages: string[] }>('hook', { event: 'UserPromptSubmit', harness: ref.harness, session: ref.session, workspace, pids: [] });
   assert.equal(messages.length, 1);
   assert.match(messages[0]!, /Make this one/);
@@ -193,8 +193,8 @@ test('a session that used an artifact of another session waits and can be picked
   const ref: SessionRef = { harness: 'claude-code', session: 'helper', workspace };
   const key = 'claude-code:helper';
   const hook = (event: string, session = ref.session) => call<{ messages: string[] }>('hook', { event, harness: ref.harness, session, workspace, pids: [] });
-  const read = (id: string, session = ref.session) => call('tools.call', { name: 'Artifact', arguments: { action: 'read', url: `open-artifacts://artifact/${id}` }, caller: { ...ref, session } });
-  const row = async (of = key) => ((await (await fetch(`${state.url}/api/open-artifacts.harnesses`, { headers: { authorization: `Bearer ${state.token}` } })).json()) as HarnessesResponse).recent?.find((s) => s.key === of);
+  const read = (id: string, session = ref.session) => call('tools.call', { name: 'Artifact', arguments: { action: 'read', url: `open-handoff://artifact/${id}` }, caller: { ...ref, session } });
+  const row = async (of = key) => ((await (await fetch(`${state.url}/api/open-handoff.harnesses`, { headers: { authorization: `Bearer ${state.token}` } })).json()) as HarnessesResponse).recent?.find((s) => s.key === of);
   const owner = (id: string) => daemon.store.get(id)?.owner?.session;
   const record = daemon.store.create({ root: join(workspace, 'theirs'), type: 'page', owner: other, title: 'Theirs' });
 

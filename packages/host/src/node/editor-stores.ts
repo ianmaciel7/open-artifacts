@@ -17,7 +17,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { whenFree, type LinkWrite, type StoreWrite } from '@openartifactsai/protocol';
+import { whenFree, type LinkWrite, type StoreWrite } from '@openhandoff/protocol';
 import { httpError } from '../core/http.ts';
 import type { LinkEditor } from '../core/link/services.ts';
 

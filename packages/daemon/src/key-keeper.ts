@@ -15,10 +15,10 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import { basename } from 'node:path';
-import { isKeyReference, keyHintOf, parseKeyReference, type KeyStorage, type KeyStorageView, type KeyStoreName } from '@openartifactsai/protocol';
-import { isSharedHome } from '@openartifactsai/harness-kit/legacy';
+import { isKeyReference, keyHintOf, parseKeyReference, type KeyStorage, type KeyStorageView, type KeyStoreName } from '@openhandoff/protocol';
+import { isSharedHome } from '@openhandoff/harness-kit/legacy';
 import { modelsFile } from './models/config.ts';
-import { files, openArtifactsHome, readJson, samePath, writeJson } from './paths.ts';
+import { files, openHandoffHome, readJson, samePath, writeJson } from './paths.ts';
 import { SecretStoreError, systemSecretStore, type SecretStore } from './secret-store.ts';
 import { loadSettings } from './settings.ts';
 
@@ -53,8 +53,8 @@ export const KEY_STORE_WORDS: Readonly<Record<KeyStoreName, string>> = Object.fr
   dpapi: 'Windows data protection (encrypted in the file for this account)',
 });
 
-/** Where keys go when the person did not say: the key store for their own Open Artifacts home, the file for any other. */
-export function defaultKeyStorage(home = openArtifactsHome()): KeyStorage {
+/** Where keys go when the person did not say: the key store for their own Open Handoff home, the file for any other. */
+export function defaultKeyStorage(home = openHandoffHome()): KeyStorage {
   if (!isSharedHome(home)) return 'file';
   try {
     // A `HOME` that is not the account's (a test, a sandbox) makes a "default" home the person never sees.
@@ -279,7 +279,7 @@ export class KeyKeeper {
         const ledger = this.#ledger();
         writeJson(ledgerFile(), { ...ledger, [id]: { file: file.path } }, 0o600);
       }
-      const reference = await store.put(id, slot.text, `Open Artifacts: ${slot.label}`);
+      const reference = await store.put(id, slot.text, `Open Handoff: ${slot.label}`);
       if ((await store.get(reference)) !== slot.text) throw new SecretStoreError('it gave back something else than was put in');
       const hint = keyHintOf(slot.text);
       const text = hint && !/[\r\n]/.test(hint) ? `${reference}#${hint}` : reference;

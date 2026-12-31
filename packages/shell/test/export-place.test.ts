@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ShellBoot } from '@openartifactsai/protocol';
+import type { ShellBoot } from '@openhandoff/protocol';
 import { browserPlatform, savesInBrowser, type BrowserSide } from '../src/shell/export-place.ts';
 
 const UA = {

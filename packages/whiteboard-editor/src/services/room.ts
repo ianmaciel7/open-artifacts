@@ -14,7 +14,7 @@ import {
   unionBounds,
   wouldExceedElementLimit,
   type Box,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { useUploads } from '../collab/upload-store.ts';
 import { FIND_BAR_ATTR } from '../find/find-dom.ts';
 import { sameCamera, type Point } from '../lib/camera.ts';

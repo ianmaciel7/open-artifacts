@@ -1,5 +1,5 @@
 /** Data shared by page capabilities and the frame host. */
-import type { CommentAnnotation } from '@openartifactsai/protocol';
+import type { CommentAnnotation } from '@openhandoff/protocol';
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 

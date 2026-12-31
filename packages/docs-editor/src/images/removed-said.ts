@@ -2,8 +2,8 @@
  * Says what the person's own edit took away: a picture, video, file or widget deleted with the keyboard or cut is
  * said by name ("Image removed"), several at once as "3 items removed". Synced writes, undo and redo say nothing.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { announce } from '@openhandoff/editor-kit';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import type { Node as PMNode } from 'prosemirror-model';
 import { Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import { showsVideo } from './geometry.ts';

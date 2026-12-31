@@ -10,8 +10,8 @@
  * Platform neutral: SQL in the SQLite/Postgres common subset over a {@link SqlDriver}.
  */
 
-import type { PluginKv } from '@openartifactsai/host-plugin';
-import { checkKvKey, encodeKvValue, KV_LIMITS, kvExpiry, kvFull, kvListLimit } from '@openartifactsai/host-plugin/contract';
+import type { PluginKv } from '@openhandoff/host-plugin';
+import { checkKvKey, encodeKvValue, KV_LIMITS, kvExpiry, kvFull, kvListLimit } from '@openhandoff/host-plugin/contract';
 import type { SqlDriver } from '../types.ts';
 
 interface KvRow {

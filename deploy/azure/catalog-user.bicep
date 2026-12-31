@@ -1,4 +1,4 @@
-// Makes the host's identity the administrator of its database server. A module of open-artifacts-host.bicep: this resource
+// Makes the host's identity the administrator of its database server. A module of open-handoff-host.bicep: this resource
 // is named after the identity's principal, which is not known when the deployment starts, and only a module can be told it
 // later.
 

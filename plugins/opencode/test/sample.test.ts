@@ -8,9 +8,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon, type FakeCallError, type FakeDaemon } from '@openartifactsai/harness-kit/testing';
-import type { HarnessSampleCreateParams } from '@openartifactsai/protocol';
-import { openArtifacts, type OpenArtifactsOpenCodeOptions } from '../src/plugin.ts';
+import { startFakeDaemon, type FakeCallError, type FakeDaemon } from '@openhandoff/harness-kit/testing';
+import type { HarnessSampleCreateParams } from '@openhandoff/protocol';
+import { openHandoff, type OpenHandoffOpenCodeOptions } from '../src/plugin.ts';
 import { foldPrompt, openCodeFailure, PROMPT_LEAD } from '../src/sample.ts';
 import type { OpenCodeCleanup, OpenCodeContext, OpenCodeEvent, OpenCodeGenerate, OpenCodeGenerateTextInput, OpenCodeModel, OpenCodeModelRef, OpenCodeRequestOptions } from '../src/opencode.ts';
 
@@ -112,8 +112,8 @@ const until = async (check: () => boolean, what: string, ms = 3000): Promise<voi
 };
 
 /** Loads the plugin for a location, as OpenCode does. */
-async function load(location: ReturnType<typeof fakeLocation>, options: OpenArtifactsOpenCodeOptions): Promise<void> {
-  const done = (await openArtifacts(options).setup(location.ctx)) as OpenCodeCleanup;
+async function load(location: ReturnType<typeof fakeLocation>, options: OpenHandoffOpenCodeOptions): Promise<void> {
+  const done = (await openHandoff(options).setup(location.ctx)) as OpenCodeCleanup;
   cleanup.push(() => done());
 }
 
@@ -122,7 +122,7 @@ async function started(how: 'experimental' | 'legacy' | 'none' = 'experimental',
   const daemon = await startFakeDaemon();
   cleanup.push(() => daemon.close());
   const sessions: Sessions = new Map();
-  const options: OpenArtifactsOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub') };
+  const options: OpenHandoffOpenCodeOptions = { home: daemon.home, runtime: null, key: Symbol('test hub') };
   const oc = fakeLocation(tempDir('oa-oc-sample-'), sessions, how);
   const more = Array.from({ length: others }, () => fakeLocation(tempDir('oa-oc-sample-'), sessions, how));
   sessions.set('ses_one', { directory: oc.directory, model: { providerID: 'mock', id: 'plain' } });

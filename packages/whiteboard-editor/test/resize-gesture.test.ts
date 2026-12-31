@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { FIRST_PAGE_ID, withPageContent, type ArrowElement, type BoardElement, type Box, type LinkElement, type NoteElement, type ShapeElement, type StickerElement, type TextElement, type TimerElement } from '@openartifactsai/whiteboard-core';
+import { FIRST_PAGE_ID, withPageContent, type ArrowElement, type BoardElement, type Box, type LinkElement, type NoteElement, type ShapeElement, type StickerElement, type TextElement, type TimerElement } from '@openhandoff/whiteboard-core';
 import { arrowEndGesture, arrowLegGesture, fingerHandles, resizeGesture, resizeHandlesFor, turnGesture } from '../src/selection/transform.ts';
 import { setBoardSnapshot, tellRemoteChange, useBoard } from '../src/state/board.ts';
 import { useCamera } from '../src/state/camera.ts';
@@ -224,7 +224,7 @@ describe('the handles of a selection', () => {
   const picture = { type: 'image', id: 'i', x: 0, y: 0, w: 100, h: 80, src: 'data:image/png;base64,' } as BoardElement;
   const stroke = { type: 'stroke', id: 'd', x: 0, y: 0, w: 60, h: 40, points: [0, 0, 60, 40], width: 4, color: 'ink' } as BoardElement;
   const text: TextElement = { type: 'text', id: 't', x: 0, y: 0, text: 'hi', color: 'ink', size: 20 };
-  const card: LinkElement = { type: 'link', id: 'l', x: 0, y: 0, href: 'open-artifacts://artifact/plan' };
+  const card: LinkElement = { type: 'link', id: 'l', x: 0, y: 0, href: 'open-handoff://artifact/plan' };
   const liveCard: LinkElement = { ...card, id: 'v', preview: { w: 400, h: 300, editable: false } };
   const line: ArrowElement = { type: 'arrow', id: 'a', from: [0, 0], to: [300, 0], head: 'end', dash: false, color: 'ink' };
   const corners = ['nw', 'ne', 'se', 'sw'];

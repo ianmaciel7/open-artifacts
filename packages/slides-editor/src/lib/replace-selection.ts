@@ -19,7 +19,7 @@ import {
   type ShownPicture,
   type Slide,
   type SlideNode,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { fitInto, type CopiedSize } from './replace-fit.ts';
 
 /** What the stage knows about the elements it draws. */

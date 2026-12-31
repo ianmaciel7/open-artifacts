@@ -1,6 +1,6 @@
 /**
  * The library's folders (protocol `folders.ts`): how the person organizes the library, apart from where artifacts'
- * files are. Every folder is a record in `<open-artifacts home>/folders.json` (`{ version: 1, folders }`); an artifact
+ * files are. Every folder is a record in `<open-handoff home>/folders.json` (`{ version: 1, folders }`); an artifact
  * names the folder it is filed in by its own record's `folderId`.
  *
  * A record also keeps the folder's description, its home page, its source and where it is shared from this computer
@@ -24,7 +24,7 @@ import {
   FOLDER_ID,
   FOLDER_LIMITS,
   MOVE_REFUSAL_ERRORS,
-  OpenArtifactsError,
+  OpenHandoffError,
   artifactIdOf,
   folderDescription,
   folderHomeOf,
@@ -47,7 +47,7 @@ import {
   type FolderShareEnded,
   type FolderSource,
   type FolderView,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 import { files, writeJson } from './paths.ts';
 import { newIdSuffix, type ArtifactStore } from './store.ts';
 
@@ -75,13 +75,13 @@ function stampOf(file: string): string | null {
   }
 }
 
-function notFound(what: string): OpenArtifactsError {
-  return new OpenArtifactsError(FOLDER_ERRORS.notFound, `No ${what}.`, { status: 404 });
+function notFound(what: string): OpenHandoffError {
+  return new OpenHandoffError(FOLDER_ERRORS.notFound, `No ${what}.`, { status: 404 });
 }
 
-function refused(code: string, message: string, fix?: string): OpenArtifactsError {
+function refused(code: string, message: string, fix?: string): OpenHandoffError {
   const bad: string[] = [FOLDER_ERRORS.nameInvalid, FOLDER_ERRORS.homeInvalid, FOLDER_ERRORS.descriptionInvalid];
-  return new OpenArtifactsError(code, message, { status: bad.includes(code) ? 400 : 409, ...(fix ? { fix } : {}) });
+  return new OpenHandoffError(code, message, { status: bad.includes(code) ? 400 : 409, ...(fix ? { fix } : {}) });
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -110,7 +110,7 @@ function descriptionOf(raw: unknown): string {
 
 /** The checked `follow`, or the refusal. */
 function followOf(raw: unknown): FolderFollow {
-  if (!FOLDER_FOLLOWS.includes(raw as FolderFollow)) throw new OpenArtifactsError('invalid_argument', 'follow: off, suggest or auto.');
+  if (!FOLDER_FOLLOWS.includes(raw as FolderFollow)) throw new OpenHandoffError('invalid_argument', 'follow: off, suggest or auto.');
   return raw as FolderFollow;
 }
 
@@ -450,7 +450,7 @@ export class FolderStore extends EventEmitter<{ changed: [] }> {
       const system = artifact ? this.artifacts.get(artifact) : null;
       const chain = folderChainIds(byIdOf(loaded.folders), id);
       if (!system || system.type !== DESIGN_SYSTEM_TYPE || !system.folderId || !chain.includes(system.folderId)) {
-        throw new OpenArtifactsError(DESIGN_SYSTEM_ERRORS.invalid, `${JSON.stringify(change.designSystem)} is not a design system in this folder or a folder above it: only one of those can be its design system.`, { status: 400 });
+        throw new OpenHandoffError(DESIGN_SYSTEM_ERRORS.invalid, `${JSON.stringify(change.designSystem)} is not a design system in this folder or a folder above it: only one of those can be its design system.`, { status: 400 });
       }
       designSystem = system.id;
     }
@@ -522,7 +522,7 @@ export class FolderStore extends EventEmitter<{ changed: [] }> {
       throw refused(
         FOLDER_ERRORS.shared,
         own.length ? `The folder is shared on ${own.join(', ')}: stop sharing it first.` : 'A folder inside it is shared: stop sharing that one first.',
-        own.length ? `open-artifacts folder share ${id} --stop --site ${own[0]}` : undefined,
+        own.length ? `open-handoff folder share ${id} --stop --site ${own[0]}` : undefined,
       );
     }
     const parent = parentIn(byId, record);
@@ -598,12 +598,12 @@ function nameProblem(problem: string): string {
   return 'made with control or invisible characters';
 }
 
-function staleError(record: FolderRecord): OpenArtifactsError {
-  return new OpenArtifactsError(FOLDER_ERRORS.stale, 'The folder changed since it was read: read it again.', { status: 409, current: { etag: String(record.etag) } });
+function staleError(record: FolderRecord): OpenHandoffError {
+  return new OpenHandoffError(FOLDER_ERRORS.stale, 'The folder changed since it was read: read it again.', { status: 409, current: { etag: String(record.etag) } });
 }
 
-function movedElsewhere(now: string | null): OpenArtifactsError {
-  return new OpenArtifactsError(FOLDER_ERRORS.movedElsewhere, `It is not where the request says: it is ${now === null ? 'at the top level' : `in ${now}`} now.`, {
+function movedElsewhere(now: string | null): OpenHandoffError {
+  return new OpenHandoffError(FOLDER_ERRORS.movedElsewhere, `It is not where the request says: it is ${now === null ? 'at the top level' : `in ${now}`} now.`, {
     status: 409,
     current: { folderId: now },
   });

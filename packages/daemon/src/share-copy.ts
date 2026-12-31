@@ -1,6 +1,6 @@
 /**
  * A local copy of an artifact shared to the web, from its copy link (`docs/spec/share-service.md`, "The copy link"):
- * `open-artifacts import <copy link>`, the `artifacts.import` route's `{ url }` and `Artifact {action: "import"}`.
+ * `open-handoff import <copy link>`, the `artifacts.import` route's `{ url }` and `Artifact {action: "import"}`.
  *
  * The link names a share ({@link parseWebShareCopyLink}); its `copy.json` ({@link WebShareCopy}) names the live
  * revision's content origin and its manifest ({@link WebShareStoredManifest}). Every file the manifest lists is read
@@ -18,7 +18,7 @@
 
 import { createHash } from 'node:crypto';
 import {
-  OpenArtifactsError,
+  OpenHandoffError,
   isLoopbackHostName,
   parseWebShareCopyLink,
   readWebShareOrigin,
@@ -29,8 +29,8 @@ import {
   type WebShareCopy,
   type WebShareCopyLink,
   type WebShareStoredManifest,
-} from '@openartifactsai/protocol';
-import { zipBytes, type ArchiveEntry } from '@openartifactsai/server-sdk/zip';
+} from '@openhandoff/protocol';
+import { zipBytes, type ArchiveEntry } from '@openhandoff/server-sdk/zip';
 import { ARTIFACT_IMPORT_LIMITS } from './artifact-import.ts';
 import { slugify } from './store.ts';
 import { copyPlan, type CopyTypeFinder } from './web-share-flatten.ts';
@@ -97,7 +97,7 @@ export interface SharedCopyOptions {
 export const COPY_LINK_FIX = 'Give the copy link the share page offers (https://<host>/a/<id>/copy), or the share page link itself (https://<host>/a/<id>).';
 
 /** The share service's answer cannot make a copy (502): it is not what the protocol says. */
-const badAnswer = (message: string): OpenArtifactsError => new OpenArtifactsError('download_failed', message, { status: 502 });
+const badAnswer = (message: string): OpenHandoffError => new OpenHandoffError('download_failed', message, { status: 502 });
 
 /** One line of someone else's text, safe to put in a message. */
 export const plain = (text: unknown): string => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 200);
@@ -106,7 +106,7 @@ export const plain = (text: unknown): string => String(text ?? '').replace(/[\u0
 export function copyLinkOf(source: string): WebShareCopyLink {
   const link = parseWebShareCopyLink(source);
   if (!link) {
-    throw new OpenArtifactsError('invalid_argument', `${plain(source) || 'That'} is not a copy link of an artifact shared to the web.`, { fix: COPY_LINK_FIX });
+    throw new OpenHandoffError('invalid_argument', `${plain(source) || 'That'} is not a copy link of an artifact shared to the web.`, { fix: COPY_LINK_FIX });
   }
   return link;
 }
@@ -144,22 +144,22 @@ async function get(url: string, d: Deadline, headers: Record<string, string>): P
   }
   if (response.status >= 300 && response.status < 400) {
     void response.body?.cancel().catch(() => undefined);
-    throw new OpenArtifactsError('download_failed', `${url} answered with a redirect (${response.status}), which a copy does not follow.`, { status: 502 });
+    throw new OpenHandoffError('download_failed', `${url} answered with a redirect (${response.status}), which a copy does not follow.`, { status: 502 });
   }
   return response;
 }
 
 /** A failed or stopped request as the error to answer. */
-export function fetchFailure(error: unknown, url: string, d: Deadline): OpenArtifactsError {
-  if (error instanceof OpenArtifactsError) return error;
-  if (d.stop?.aborted) return new OpenArtifactsError('cancelled', `${url}: stopped, since another file of the copy failed.`);
-  if (d.timeout.aborted) return new OpenArtifactsError('timeout', `${url} did not answer within ${d.ms / 1000} s.`, { status: 504 });
+export function fetchFailure(error: unknown, url: string, d: Deadline): OpenHandoffError {
+  if (error instanceof OpenHandoffError) return error;
+  if (d.stop?.aborted) return new OpenHandoffError('cancelled', `${url}: stopped, since another file of the copy failed.`);
+  if (d.timeout.aborted) return new OpenHandoffError('timeout', `${url} did not answer within ${d.ms / 1000} s.`, { status: 504 });
   const cause = (error as { cause?: { message?: unknown } })?.cause?.message;
-  return new OpenArtifactsError('download_failed', `${url} could not be read (${plain(cause ?? (error as Error)?.message ?? error)}).`, { status: 502 });
+  return new OpenHandoffError('download_failed', `${url} could not be read (${plain(cause ?? (error as Error)?.message ?? error)}).`, { status: 502 });
 }
 
 /** A response's body, at most `max` bytes (`over` is the error past that). */
-export async function bodyOf(response: Response, url: string, d: Deadline, max: number, over: () => OpenArtifactsError): Promise<Buffer> {
+export async function bodyOf(response: Response, url: string, d: Deadline, max: number, over: () => OpenHandoffError): Promise<Buffer> {
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -176,14 +176,14 @@ export async function bodyOf(response: Response, url: string, d: Deadline, max: 
       chunks.push(value);
     }
   } catch (error) {
-    if (error instanceof OpenArtifactsError) throw error;
+    if (error instanceof OpenHandoffError) throw error;
     throw fetchFailure(error, url, d);
   }
   return Buffer.concat(chunks);
 }
 
 /** A JSON object answered with 200, or the error its status and body say. */
-async function jsonOf(url: string, max: number, ms: number, refusal: (status: number, code: string, message: string) => OpenArtifactsError | null): Promise<Record<string, unknown>> {
+async function jsonOf(url: string, max: number, ms: number, refusal: (status: number, code: string, message: string) => OpenHandoffError | null): Promise<Record<string, unknown>> {
   const d = deadline(ms);
   const response = await get(url, d, { accept: 'application/json' });
   const raw = await bodyOf(response, url, d, max, () => badAnswer(`${url} sent more than ${max} bytes.`));
@@ -197,26 +197,26 @@ async function jsonOf(url: string, max: number, ms: number, refusal: (status: nu
     const error = (body as { error?: { code?: unknown; message?: unknown } } | null)?.error;
     const refused = refusal(response.status, typeof error?.code === 'string' ? error.code : '', plain(error?.message));
     if (refused) throw refused;
-    throw new OpenArtifactsError('download_failed', `${url} answered ${response.status}${error?.message ? ` (${plain(error.message)})` : ''}.`, { status: 502 });
+    throw new OpenHandoffError('download_failed', `${url} answered ${response.status}${error?.message ? ` (${plain(error.message)})` : ''}.`, { status: 502 });
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw badAnswer(`${url} did not answer a JSON object.`);
   return body as Record<string, unknown>;
 }
 
 /** `copy.json`'s refusals, in the words of this computer. */
-function copyRefusal(link: WebShareCopyLink): (status: number, code: string) => OpenArtifactsError | null {
+function copyRefusal(link: WebShareCopyLink): (status: number, code: string) => OpenHandoffError | null {
   return (status, code) => {
     if (code === 'not_found' || (!code && status === 404)) {
-      return new OpenArtifactsError('not_found', `Nothing is shared at ${link.pageUrl}: the link is wrong, or its sharing stopped.`, {
+      return new OpenHandoffError('not_found', `Nothing is shared at ${link.pageUrl}: the link is wrong, or its sharing stopped.`, {
         fix: 'Ask the person who shared it for a current link.',
         status: 404,
       });
     }
     if (code === 'removed' || (!code && status === 410)) {
-      return new OpenArtifactsError('removed', `${link.pageUrl} was taken down by the share service, so it cannot be copied.`, { status: 410 });
+      return new OpenHandoffError('removed', `${link.pageUrl} was taken down by the share service, so it cannot be copied.`, { status: 410 });
     }
     if (code === 'copy_not_allowed' || (!code && status === 403)) {
-      return new OpenArtifactsError('copy_not_allowed', `The person who shared ${link.pageUrl} does not allow copies of it.`, {
+      return new OpenHandoffError('copy_not_allowed', `The person who shared ${link.pageUrl} does not allow copies of it.`, {
         fix: 'Ask them to turn on "Allow copies" for the share, or to send you the artifact another way.',
         status: 403,
       });
@@ -264,18 +264,18 @@ function filesOf(manifest: Record<string, unknown>, url: string, limits: ShareCo
     if (typeof entry.size !== 'number' || !Number.isSafeInteger(entry.size) || entry.size < 0) throw badAnswer(`${url}: files[${index}] (${path}) has no size.`);
     if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(entry.sha256)) throw badAnswer(`${url}: files[${index}] (${path}) has no sha256.`);
     if (entry.size > limits.fileBytes) {
-      throw new OpenArtifactsError('too_large', `${path} is ${entry.size} bytes, more than one file of a copy may be (${limits.fileBytes}).`, { status: 413 });
+      throw new OpenHandoffError('too_large', `${path} is ${entry.size} bytes, more than one file of a copy may be (${limits.fileBytes}).`, { status: 413 });
     }
     // An upload listed at more than one address is written once.
     if (!listed.has(folder)) listed.set(folder, { path, folder, size: entry.size, sha256: entry.sha256 });
   }
   const files = [...listed.values()];
   if (files.length > limits.files) {
-    throw new OpenArtifactsError('too_large', `The share holds ${files.length} files, more than a copy may hold (${limits.files}).`, { status: 413 });
+    throw new OpenHandoffError('too_large', `The share holds ${files.length} files, more than a copy may hold (${limits.files}).`, { status: 413 });
   }
   const total = files.reduce((sum, file) => sum + file.size, 0);
   if (total > limits.totalBytes) {
-    throw new OpenArtifactsError('too_large', `The share holds ${total} bytes, more than a copy may hold (${limits.totalBytes}).`, { status: 413 });
+    throw new OpenHandoffError('too_large', `The share holds ${total} bytes, more than a copy may hold (${limits.totalBytes}).`, { status: 413 });
   }
   return files;
 }
@@ -288,9 +288,9 @@ async function fileOf(content: URL, file: { path: string; size: number; sha256: 
   const response = await get(url, d, { accept: '*/*', 'sec-fetch-dest': 'empty' });
   if (!response.ok) {
     void response.body?.cancel().catch(() => undefined);
-    throw new OpenArtifactsError('download_failed', `${url} answered ${response.status}${response.status === 404 ? ': the share may have changed while it was copied; try again' : ''}.`, { status: 502 });
+    throw new OpenHandoffError('download_failed', `${url} answered ${response.status}${response.status === 404 ? ': the share may have changed while it was copied; try again' : ''}.`, { status: 502 });
   }
-  const mismatch = (what: string): OpenArtifactsError => new OpenArtifactsError('checksum_mismatch', `${file.path} came with ${what}.`, { status: 502 });
+  const mismatch = (what: string): OpenHandoffError => new OpenHandoffError('checksum_mismatch', `${file.path} came with ${what}.`, { status: 502 });
   const bytes = await bodyOf(response, url, d, file.size, () => mismatch(`more than the ${file.size} bytes its manifest lists`));
   if (bytes.byteLength !== file.size) throw mismatch(`${bytes.byteLength} bytes, not the ${file.size} its manifest lists`);
   if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) {

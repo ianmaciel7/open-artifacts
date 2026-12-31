@@ -7,7 +7,7 @@ import {
   type LaidPart,
   type LaidRecord,
   type VideoFlags,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { clipSoundRow, type ClipSoundRowItem } from './model.ts';
 
 /** The full timeline includes clip audio. An editor can also show just that track and its detached sounds. */

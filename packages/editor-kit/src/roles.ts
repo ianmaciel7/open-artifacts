@@ -13,7 +13,7 @@
  * Pure.
  */
 
-import type { AgentStatus, Role } from '@openartifactsai/runtime';
+import type { AgentStatus, Role } from '@openhandoff/runtime';
 
 /** What a viewer may do. */
 export interface RoleAbilities {

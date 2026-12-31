@@ -9,13 +9,13 @@ import type { ConflictAnswer, ConflictChoice, ConflictKind } from './replica.ts'
 
 export const STORE_ACTIONS = {
   /** {@link StoreMergeRequest} → {@link StoreMergeResult}. */
-  merge: 'open-artifacts.store.merge',
+  merge: 'open-handoff.store.merge',
   /** {@link StoreApplyRequest} → {@link StoreApplyResult}. */
-  apply: 'open-artifacts.store.apply',
+  apply: 'open-handoff.store.apply',
   /** {@link StoreSplitRequest} → {@link StoreSplitResult}. Writes nothing. */
-  split: 'open-artifacts.store.split',
+  split: 'open-handoff.store.split',
   /** {@link StoreTidyRequest} → {@link StoreTidyResult}. Only ever in the folder of this computer. */
-  tidy: 'open-artifacts.store.tidy',
+  tidy: 'open-handoff.store.tidy',
 } as const;
 
 /** Files by path (relative to the artifact, `doc/…` or `sheet/…`), as base64. */

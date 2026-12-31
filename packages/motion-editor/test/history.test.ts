@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRuntime, type CapabilityMap, type CapabilityName } from '@openartifactsai/runtime';
+import { createRuntime, type CapabilityMap, type CapabilityName } from '@openhandoff/runtime';
 import { createRestoreGuard, filmHistorySource, readSavedFilm } from '../src/history/history.ts';
 import { startSession } from '../src/host/session.ts';
 import { viewOnlyProvider } from '../src/host/view-only.ts';
@@ -13,7 +13,7 @@ test('Motion connects to version history when the host keeps it', async (t) => {
     },
   });
   const location = new URL('https://example.invalid/film/');
-  Object.assign(globalThis, { window: { openartifacts: runtime, location }, location });
+  Object.assign(globalThis, { window: { openhandoff: runtime, location }, location });
   t.after(() => {
     Reflect.deleteProperty(globalThis, 'window');
     Reflect.deleteProperty(globalThis, 'location');
@@ -24,7 +24,7 @@ test('Motion connects to version history when the host keeps it', async (t) => {
       return (name === 'db' ? {} : null) as CapabilityMap[K] | null;
     },
   });
-  Object.assign(globalThis, { window: { openartifacts: dbOnly, location } });
+  Object.assign(globalThis, { window: { openhandoff: dbOnly, location } });
   assert.equal((await startSession()).history, null);
   assert.equal(await viewOnlyProvider({ get: (name) => runtime.use(name) }).get('history'), null);
 });

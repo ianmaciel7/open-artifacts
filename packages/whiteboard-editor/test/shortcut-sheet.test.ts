@@ -6,8 +6,8 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { HelpChord } from '@openartifactsai/editor-kit';
-import { BLOCK_TEXT_PROFILE } from '@openartifactsai/whiteboard-core';
+import type { HelpChord } from '@openhandoff/editor-kit';
+import { BLOCK_TEXT_PROFILE } from '@openhandoff/whiteboard-core';
 import { keyChord } from '../src/elements/edit.ts';
 import { markShortcutOf } from '../src/elements/mark-across.ts';
 import { isFindShortcut } from '../src/find/find-text.ts';

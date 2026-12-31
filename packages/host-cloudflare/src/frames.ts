@@ -26,7 +26,7 @@
  *   MCP, capabilities) are handed in with {@link RoomFrames.noteChanges}, which does nothing while no core is open.
  * - Going quiet: with no connection and no request for `idleCloseMs`, the core is closed (its timers with it) and the
  *   host is told, as the type server's idle close does. The next request opens it again from the folder.
- * - The type's files: `page` is bundled into the Worker (`open-artifacts:build`: its manifest and `artifact-type/`
+ * - The type's files: `page` is bundled into the Worker (`open-handoff:build`: its manifest and `artifact-type/`
  *   files, a few KiB, needed synchronously); the frame client's browser files (about 950 KiB) are static assets under
  *   a content-hashed path, fetched once per isolate before a core is made ({@link assetFrameClient}). The types
  *   published to the site are the second source (`site-types.ts`): copied into the object's SQLite, read from there.
@@ -42,11 +42,11 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Buffer } from 'node:buffer';
 import { readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import { ConfigError, frameLevelOf, runsPages, type ArtifactRole, type CurrentAccess, type HostConfig, type PrincipalRef } from '@openartifactsai/host';
-import { installedTypeCsp, titleInHtml } from '@openartifactsai/protocol';
-import { FrameCore, frameActions, pageDeclaration, replyBytes } from '@openartifactsai/server-sdk/frame/core';
-import type { FrameClientFiles, FrameEmbedTarget, FrameEnv, FrameFile, FramePerson, FrameReply, FrameRequest, FrameTypeSource, FrameViewer } from '@openartifactsai/server-sdk/frame/env';
-import type { TypeApiLike } from '@openartifactsai/type-server';
+import { ConfigError, frameLevelOf, runsPages, type ArtifactRole, type CurrentAccess, type HostConfig, type PrincipalRef } from '@openhandoff/host';
+import { installedTypeCsp, titleInHtml } from '@openhandoff/protocol';
+import { FrameCore, frameActions, pageDeclaration, replyBytes } from '@openhandoff/server-sdk/frame/core';
+import type { FrameClientFiles, FrameEmbedTarget, FrameEnv, FrameFile, FramePerson, FrameReply, FrameRequest, FrameTypeSource, FrameViewer } from '@openhandoff/server-sdk/frame/env';
+import type { TypeApiLike } from '@openhandoff/type-server';
 import type { HostedSocket, WebSocketPairFactory } from './bridge/ws.ts';
 import { ATTACHMENT_VERSION, urlFits, RESUME_FAILED_CODE, type RoomSocket, type RoomSockets, type SocketAttachment } from './sockets.ts';
 import { ROOM_CHECK_MS, type CatalogFrameTypes } from './site-types.ts';
@@ -98,7 +98,7 @@ export function pageNetworkPolicy(network: PageNetwork, cdn: readonly string[] =
   return { contentSecurityPolicy: installedTypeCsp(sources, cdn), allowedNetworkOrigins: sources };
 }
 
-export { frameColorOf as colorOf, frameLevelOf } from '@openartifactsai/host';
+export { frameColorOf as colorOf, frameLevelOf } from '@openhandoff/host';
 
 /** A page artifact's title: its index.html's `<title>`, or undefined. */
 export function pageTitleOf(root: string): string | undefined {
@@ -118,7 +118,7 @@ export function pageScaffold(id: string, title: string): Record<string, string> 
 
 // ---- the type's files and the browser files -------------------------------------------------------------------------
 
-/** A frame type as the build bundles it (`open-artifacts:build` `frames.types`). */
+/** A frame type as the build bundles it (`open-handoff:build` `frames.types`). */
 export interface BundledFrameType {
   id: string;
   /** For messages. */
@@ -139,9 +139,9 @@ export interface BundledFrameType {
   page: boolean;
 }
 
-/** The frame client's browser files as the build puts them in static assets (`open-artifacts:build` `frames.client`). */
+/** The frame client's browser files as the build puts them in static assets (`open-handoff:build` `frames.client`). */
 export interface FrameClientBuild {
-  /** The assets path they are under, versioned by their content (`/_open-artifacts/frame/<hash>/`). */
+  /** The assets path they are under, versioned by their content (`/_open-handoff/frame/<hash>/`). */
   base: string;
   /** Their names (`runtime.js`, `shell.html`, …). */
   files: readonly string[];
@@ -281,7 +281,7 @@ export interface RoomPages {
   /** The people the viewer may see on this artifact. */
   people(placed: PlacedPage): Promise<FramePerson[]>;
   /**
-   * `embed`: the artifact a page's link names, as `viewer` may open it now (`@openartifactsai/host`'s
+   * `embed`: the artifact a page's link names, as `viewer` may open it now (`@openhandoff/host`'s
    * `pageEmbedTarget`), or null: the link names none here, the viewer has no access to it, or it is in the trash.
    */
   embed(link: string, viewer: PrincipalRef): Promise<FrameEmbedTarget | null>;
@@ -296,7 +296,7 @@ export interface RoomPages {
 // ---- the object's side: one artifact's core -------------------------------------------------------------------------
 
 /** Host-side state on a viewer the core keeps (a symbol: never sent to a page). */
-const PLACED = Symbol('open-artifacts.cloudflare.placed');
+const PLACED = Symbol('open-handoff.cloudflare.placed');
 type TaggedViewer = FrameViewer & { [PLACED]?: PlacedPage };
 
 /** A frame core of the site: comments reach the daemon too, but not those the host handed in itself. */
@@ -563,7 +563,7 @@ export class RoomFrames {
     const socket = this.#o.sockets.accept(server, attachment);
     this.#wire(socket.hosted, core, frame, client, placed);
     // The inner shell asks for this subprotocol (an SSE-shaped stream over a socket): the answer must name it.
-    return this.#o.upgraded(peer, { 'sec-websocket-protocol': 'baoyu-sse' });
+    return this.#o.upgraded(peer, { 'sec-websocket-protocol': 'open-handoff-sse' });
   }
 
   /** Connects a socket to the core as one page's event connection; a refresh ends it with 4001. */
@@ -920,7 +920,7 @@ export class RoomFrames {
     this.#core?.noteChanges(paths);
   }
 
-  /** Runs a frame action for the host (`info`, `open-artifacts.db.*`, `open-artifacts.comments.*`). */
+  /** Runs a frame action for the host (`info`, `open-handoff.db.*`, `open-handoff.comments.*`). */
   async action(name: string, args: Record<string, unknown>): Promise<unknown> {
     const action = Object.hasOwn(frameActions, name) ? frameActions[name] : undefined;
     if (!action) throw Object.assign(new Error(`Page artifacts have no action ${name}.`), { code: 'unknown_action', status: 404 });

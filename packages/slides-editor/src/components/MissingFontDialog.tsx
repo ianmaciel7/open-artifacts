@@ -1,8 +1,8 @@
 /** Asks what to do about text set in a font this computer lacks, before its words change. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { substituteFont } from '@openartifactsai/editor-kit';
-import { Button, Dialog, SearchSelect, toast } from '@openartifactsai/ui';
+import { substituteFont } from '@openhandoff/editor-kit';
+import { Button, Dialog, SearchSelect, toast } from '@openhandoff/ui';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { optionStack } from '../lib/font-options.ts';
 import { loadMenuFonts } from '../lib/fonts.ts';

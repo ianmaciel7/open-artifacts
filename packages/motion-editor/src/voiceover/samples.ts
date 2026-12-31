@@ -1,4 +1,4 @@
-import { SAMPLE_VOICES } from '@openartifactsai/motion-core';
+import { SAMPLE_VOICES } from '@openhandoff/motion-core';
 
 export type SampleClips = ReadonlyMap<string, string>;
 

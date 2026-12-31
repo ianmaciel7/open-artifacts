@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { clearOfSpans, laidAssetKind, laidDescriptionsByPart, parseHandTitles, takeHushSpans, type RetypedLine } from '@openartifactsai/motion-core';
+import { clearOfSpans, laidAssetKind, laidDescriptionsByPart, parseHandTitles, takeHushSpans, type RetypedLine } from '@openhandoff/motion-core';
 import { useLaidParts, useLaidRecord, useLaidSaid } from '../laid/state.ts';
 import { filmCaptions } from '../captions/scene-captions.ts';
 import { useFilmDocuments } from '../clips/scene-clip.ts';

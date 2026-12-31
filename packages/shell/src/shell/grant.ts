@@ -3,9 +3,9 @@
  * DOM, no store, so it runs under `node --test`.
  */
 
-import { preselectOf } from '@openartifactsai/model-gateway';
-import { isMediaKind, type MediaGrantAsk } from '@openartifactsai/protocol';
-import type { GrantAskEvent, GrantChoice, GrantScope, GrantsAnswerRequest, GrantsRevokeRequest, HarnessNoteCode, ModelProviderKind, ModelsListResponse, ProviderRef } from '@openartifactsai/protocol';
+import { preselectOf } from '@openhandoff/model-gateway';
+import { isMediaKind, type MediaGrantAsk } from '@openhandoff/protocol';
+import type { GrantAskEvent, GrantChoice, GrantScope, GrantsAnswerRequest, GrantsRevokeRequest, HarnessNoteCode, ModelProviderKind, ModelsListResponse, ProviderRef } from '@openhandoff/protocol';
 import type { MessageKey } from '../lib/i18n.ts';
 import { viaWords } from '../lib/usage.ts';
 

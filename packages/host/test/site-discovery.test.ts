@@ -1,5 +1,5 @@
 /**
- * The site's discovery document (`GET /.well-known/open-artifacts`) and the per-account `capabilities` of `link.hello`:
+ * The site's discovery document (`GET /.well-known/open-handoff`) and the per-account `capabilities` of `link.hello`:
  *
  * - the settings behind them (`OA_SITE_NAME`, `OA_SITE_ICON`);
  * - the document the app handler answers, read back with the protocol's own `readSiteDiscovery`: the Link API's
@@ -14,7 +14,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
-import { LINK_API_PREFIX, readSiteDiscovery, SITE_DISCOVERY_MAX_BYTES, SITE_DISCOVERY_PATH, type LinkHello, type SiteDiscovery } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, readSiteDiscovery, SITE_DISCOVERY_MAX_BYTES, SITE_DISCOVERY_PATH, type LinkHello, type SiteDiscovery } from '@openhandoff/protocol';
 import { parseConfig, ConfigError } from '../src/core/config.ts';
 import { parseNodeEnv } from '../src/node/env.ts';
 import { startHost, type RunningHost } from '../src/node/host.ts';
@@ -66,7 +66,7 @@ describe('the document the app origin answers', () => {
   it('is what the site offers by default, and a client accepts it', async () => {
     const { response, discovery } = await documentOf(HTTPS);
     assert.deepEqual(discovery, {
-      open_artifacts: 1,
+      open_handoff: 1,
       site: { name: 'artifacts.example.com', account_url: 'https://artifacts.example.com/' },
       live: {
         protocol: 1,
@@ -140,7 +140,7 @@ describe('the document the app origin answers', () => {
       }
       // The duplicate-cookie guard did not run: the session still stands and nothing was audited.
       assert.ok(await app.catalog.findSession(ada.cookie.split('=')[1]!), 'the session was not ended');
-      assert.equal((await app.fetch('/api/open-artifacts.artifacts', { cookie: ada.cookie })).status, 200);
+      assert.equal((await app.fetch('/api/open-handoff.artifacts', { cookie: ada.cookie })).status, 200);
     } finally {
       await app.close();
     }
@@ -160,7 +160,7 @@ describe('the document the app origin answers', () => {
         assert.equal(((await refused.json()) as { code: string }).code, 'invalid_argument');
       }
       // Only that path: a neighbour is the app's own 404, not the document.
-      assert.equal((await app.fetch('/.well-known/open-artifacts/x')).status, 404);
+      assert.equal((await app.fetch('/.well-known/open-handoff/x')).status, 404);
     } finally {
       await app.close();
     }
@@ -222,7 +222,7 @@ describe('the running Node host answers the document on the app\'s host only', (
   };
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-site-discovery-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-site-discovery-'));
     await mkdir(join(dir, 'assets', 'editors'), { recursive: true });
     const config = parseConfig({ OA_SIGNING_KEYS: KEY, OA_OWNER_KEY: 'o'.repeat(30), ...HTTPS, OA_SITE_NAME: 'Acme' });
     const env = parseNodeEnv({ OA_DATA_DIR: join(dir, 'data'), OA_PORT: '0', OA_BIND: '127.0.0.1', OA_ASSETS_DIR: join(dir, 'assets') });
@@ -246,12 +246,12 @@ describe('the running Node host answers the document on the app\'s host only', (
   it('does not answer on a content host, nor on a name that is neither', async () => {
     const content = await get(CONTENT_HOST, SITE_DISCOVERY_PATH);
     assert.notEqual(content.status, 200);
-    assert.doesNotMatch(content.headers.get('content-type') ?? '', /json.*open_artifacts/);
-    assert.doesNotMatch(await content.text(), /open_artifacts/);
+    assert.doesNotMatch(content.headers.get('content-type') ?? '', /json.*open_handoff/);
+    assert.doesNotMatch(await content.text(), /open_handoff/);
     assert.equal(content.headers.get('access-control-allow-origin'), null, 'the content host\'s own rules, not the document\'s');
     const stray = await get('www.example.com', SITE_DISCOVERY_PATH);
     assert.equal(stray.status, 421);
-    assert.doesNotMatch(await stray.text(), /open_artifacts/);
+    assert.doesNotMatch(await stray.text(), /open_handoff/);
   });
 });
 
@@ -403,7 +403,7 @@ describe('link.hello and the plugins\' capabilities', () => {
     });
     try {
       const answered = await hello(host);
-      assert.equal(answered.openArtifacts, 1);
+      assert.equal(answered.openHandoff, 1);
       assert.deepEqual(answered.capabilities, noLive);
       assert.ok(host.logs.some((line) => /capabilities failed \(ignored\)/.test(line)), host.logs.join('\n'));
     } finally {

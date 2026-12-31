@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, type ReactNode } from 'react';
-import { toast, useControlLabels } from '@openartifactsai/ui';
+import { toast, useControlLabels } from '@openhandoff/ui';
 import { SHRINK_WORDS } from './video-shrink/plan.ts';
 import { cancelShrink, leadingShrink, useVideoShrink, type ShrinkEntry } from './video-shrink/queue.ts';
 

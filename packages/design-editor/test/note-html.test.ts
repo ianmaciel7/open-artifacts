@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTemplate, elementChildren } from '@openartifactsai/dc';
+import { parseTemplate, elementChildren } from '@openhandoff/dc';
 import { noteHtml, noteTransformCss } from '../src/lib/note-html.ts';
 
 const ids = () => {

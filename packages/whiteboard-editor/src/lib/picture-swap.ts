@@ -6,7 +6,7 @@
  * same frame.
  */
 
-import type { DrawingLook } from '@openartifactsai/whiteboard-core';
+import type { DrawingLook } from '@openhandoff/whiteboard-core';
 import type { DrawnPen } from '../export/drawn-svg.ts';
 
 /** A drawing's picture, ready to show. */

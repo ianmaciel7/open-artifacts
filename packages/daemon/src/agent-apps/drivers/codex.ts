@@ -14,10 +14,10 @@
 
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { compareVersions } from '@openartifactsai/harness-kit';
+import { compareVersions } from '@openhandoff/harness-kit';
 import type { AgentsContext } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection, type FoundPlugin } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME, readText } from '../files.ts';
+import { PLUGIN_NAME, readText } from '../files.ts';
 import { readToml, tomlTable } from '../toml.ts';
 import { ensureMarketplace, folderSource, manualSteps, managedRoot, pluginAt } from './shared.ts';
 
@@ -73,17 +73,15 @@ function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   const current = found(ctx, PLUGIN_NAME);
   detection.current = current?.leftover ? null : current;
-  detection.legacy = found(ctx, LEGACY_NAME);
   const market = marketplaceOf(ctx, PLUGIN_NAME);
   if (market && !(market.kind === 'local' && folderSource(ctx, market.path) === 'managed')) {
     detection.conflict = { path: market.path, source: market.kind === 'local' ? 'directory' : market.kind };
   }
-  for (const name of [PLUGIN_NAME, LEGACY_NAME]) detection.folders.push(...cached(ctx, name));
+  for (const name of [PLUGIN_NAME]) detection.folders.push(...cached(ctx, name));
   return detection;
 }
 
 const PLUGIN = `${PLUGIN_NAME}@${PLUGIN_NAME}`;
-const LEGACY = `${LEGACY_NAME}@${LEGACY_NAME}`;
 
 export const codex: AgentDriver = {
   id: 'codex',
@@ -123,11 +121,7 @@ export const codex: AgentDriver = {
         await io.run('step-marketplace-remove', ['plugin', 'marketplace', 'remove', PLUGIN_NAME], { tolerate: true });
       }
     },
-    async removeLegacy(io) {
-      if (pluginTable(io.ctx, LEGACY_NAME)) await io.run('step-legacy-uninstall', ['plugin', 'remove', LEGACY, '--json'], { tolerate: true });
-      if (marketplaceOf(io.ctx, LEGACY_NAME)) await io.run('step-legacy-marketplace-remove', ['plugin', 'marketplace', 'remove', LEGACY_NAME], { tolerate: true });
-    },
   },
-  next: { install: ['codex-restart', 'codex-approve-hooks'], uninstall: ['codex-restart'], 'remove-legacy': ['codex-restart'] },
+  next: { install: ['codex-restart', 'codex-approve-hooks'], uninstall: ['codex-restart'] },
   guide: (ctx) => manualSteps('codex', [`codex plugin marketplace add ${managedRoot(ctx)}`, `codex plugin add ${PLUGIN}`]),
 };

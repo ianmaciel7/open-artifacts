@@ -19,7 +19,7 @@
  * On a narrow page (a side panel) the same templates are a list of rows instead (`HomeTemplateRows`): a picture, the
  * name with Official, its line, and Use.
  */
-import type { GalleryEntry, MarketplaceView } from '@openartifactsai/protocol';
+import type { GalleryEntry, MarketplaceView } from '@openhandoff/protocol';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SettingsApi } from '../api.ts';
 import { usePageEnv } from '../env.tsx';

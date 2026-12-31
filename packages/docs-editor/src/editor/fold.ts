@@ -5,9 +5,9 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
-import { announce, isApplePlatform } from '@openartifactsai/editor-kit';
+import { announce, isApplePlatform } from '@openhandoff/editor-kit';
 import { schema } from './schema.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 export const foldKey = new PluginKey<ReadonlySet<string>>('docFold');
 

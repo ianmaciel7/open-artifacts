@@ -1,5 +1,5 @@
 /** What two versions are compared by: the words of a text, and the longest run two lists share. */
-import { type Inline, isAtom } from '@openartifactsai/docs-core';
+import { type Inline, isAtom } from '@openhandoff/docs-core';
 
 /** A word, a run of spaces, another character or an atom: what text is compared by. */
 export interface Token {

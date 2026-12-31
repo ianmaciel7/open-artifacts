@@ -6,12 +6,12 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { AppWindow, ArrowUpRight, ChartLine, CirclePlay, Loader2, NotebookText, Palette, Presentation, Shapes, Table2, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { CanvasNote, LinkKind } from '@openartifactsai/design-core';
+import type { CanvasNote, LinkKind } from '@openhandoff/design-core';
 import { linkCardKind, linkCardSubtitle, linkCardTitle, linkWithoutQuery } from '../lib/link-card.ts';
 import { useDocument } from '../state/document.ts';
 import { useInlinePage, useLinkedArtifact } from '../services/linked-artifacts.ts';
-import { useCardInput, useCardPart } from '@openartifactsai/editor-kit/react';
-import { watchCardEscape } from '@openartifactsai/editor-kit/part-report';
+import { useCardInput, useCardPart } from '@openhandoff/editor-kit/react';
+import { watchCardEscape } from '@openhandoff/editor-kit/part-report';
 import { escapeCard } from '../services/card-in-use.ts';
 import { activeEngine } from '../services/engine.ts';
 
@@ -62,7 +62,7 @@ function cardAddress(page: string, type: string, enabled: boolean): string {
   if (!enabled && !url.hash && (type === 'slides' || type === 'data')) url.hash = 'view-inline';
   url.searchParams.set('toolbar', '0');
   url.searchParams.set('ask', '0');
-  url.searchParams.set('open_artifacts_card', enabled ? 'edit' : 'read');
+  url.searchParams.set('open_handoff_card', enabled ? 'edit' : 'read');
   return url.href;
 }
 

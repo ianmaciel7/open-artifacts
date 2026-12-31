@@ -35,7 +35,7 @@ import { comparable as base, languageOf, pairsToAsk, type LanguagePair } from '.
   }
   const w = window as Window & {
     /** Set by client/page.ts while it waits for this script. */
-    __openArtifactsTranslate?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
+    __openHandoffTranslate?: (start: (env: ModuleStart) => (command: Fields) => void) => void;
     Translator?: BrowserTranslator;
     LanguageDetector?: BrowserDetector;
   };
@@ -309,7 +309,7 @@ import { comparable as base, languageOf, pairsToAsk, type LanguagePair } from '.
     }
   }
 
-  w.__openArtifactsTranslate?.(({ send }) => {
+  w.__openHandoffTranslate?.(({ send }) => {
     const status = (s: Fields): void => send({ __ft_status: s });
 
     /** What the page knows of its translation. */

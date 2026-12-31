@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { extname, resolve } from 'node:path';
 import { build } from 'esbuild';
-import { BUILTIN_FONT_FILES, BUILTIN_FONT_FILES_DIR } from '@openartifactsai/motion-core';
+import { BUILTIN_FONT_FILES, BUILTIN_FONT_FILES_DIR } from '@openhandoff/motion-core';
 import { inScript } from './host.ts';
 import { ANIM_PLAYER_ID, MOTIFS_ID, OFFLINE_RUNTIME_ID } from './offline/data.ts';
 

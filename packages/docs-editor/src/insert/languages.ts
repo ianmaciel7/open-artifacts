@@ -1,6 +1,6 @@
 /** The languages a code block can be made in from the slash menu. */
-import { LIVE_ALIASES } from '@openartifactsai/docs-core';
-import { uiText } from '@openartifactsai/ui/language';
+import { LIVE_ALIASES } from '@openhandoff/docs-core';
+import { uiText } from '@openhandoff/ui/language';
 import { searchWords } from './search-words.ts';
 
 export interface CodeLanguage {

@@ -1,6 +1,6 @@
 /** A scene's description as the viewer reads the film: the texts they retyped in place of the ones written. Pure. */
 
-import type { RetypedRecord } from '@openartifactsai/motion-core';
+import type { RetypedRecord } from '@openhandoff/motion-core';
 
 const WORD_CHAR = /\p{Letter}|\p{Mark}|\p{Number}/u;
 

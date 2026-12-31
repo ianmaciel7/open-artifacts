@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
-import { noteColorForAuthor, noteFillColor, type ColorScheme, type NoteElement } from '@openartifactsai/whiteboard-core';
+import { noteColorForAuthor, noteFillColor, type ColorScheme, type NoteElement } from '@openhandoff/whiteboard-core';
 import {
   BESIDE_POINTER,
   GRIP_SHARE,

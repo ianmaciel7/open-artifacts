@@ -1,8 +1,8 @@
 /** Editor language is independent of the dashboard's text, code and data. */
 import { nameDashboard } from '../platform/frame.ts';
-import { setKitLanguage } from '@openartifactsai/editor-kit/language';
-import { languages, readEditorLanguage, setUiLanguage, uiText, uiFormat, uiLocale, type HostLanguage } from '@openartifactsai/ui/language';
-export { dictionaryFor, matchLanguage, uiText, uiFormat, uiLocale, type HostLanguage } from '@openartifactsai/ui/language';
+import { setKitLanguage } from '@openhandoff/editor-kit/language';
+import { languages, readEditorLanguage, setUiLanguage, uiText, uiFormat, uiLocale, type HostLanguage } from '@openhandoff/ui/language';
+export { dictionaryFor, matchLanguage, uiText, uiFormat, uiLocale, type HostLanguage } from '@openhandoff/ui/language';
 
 /** The 35 interface languages bundled by Data (shared 34 plus Yoruba). */
 export const DATA_LANGUAGES = [...languages, 'yo'] as const;
@@ -20,7 +20,7 @@ export function formatLanguage(tag: string): string {
 }
 
 export async function loadLanguage(): Promise<void> {
-  const host = (window as Window & { openArtifactsDataLanguage?: HostLanguage }).openArtifactsDataLanguage;
+  const host = (window as Window & { openHandoffDataLanguage?: HostLanguage }).openHandoffDataLanguage;
   const active = await readEditorLanguage(host, DATA_LANGUAGES);
   if (active.lang !== 'en' || Object.keys(active.messages).length) setUiLanguage({ ...active, lang: formatLanguage(active.lang) });
   setKitLanguage({ uiText, uiFormat, uiLocale });

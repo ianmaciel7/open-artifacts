@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { resolveElement } from '@openartifactsai/dc';
+import { resolveElement } from '@openhandoff/dc';
 import { useDocument } from '../state/document.ts';
 import { useView } from '../state/view.ts';
 import { useLiveCamera } from '../services/camera-frame.ts';

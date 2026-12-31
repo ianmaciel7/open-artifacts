@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import type { FileListing } from '@openartifactsai/runtime';
-import type { TextNode } from '@openartifactsai/slides-core';
+import type { FileListing } from '@openhandoff/runtime';
+import type { TextNode } from '@openhandoff/slides-core';
 import { openingPreview, useOpening } from '../src/services/opening.ts';
 
 const DECK = 'project/deck.json';

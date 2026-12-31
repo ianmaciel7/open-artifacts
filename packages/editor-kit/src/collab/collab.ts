@@ -10,7 +10,7 @@
  * selection ({@link CollabAdapter}).
  */
 
-import type { AnnotateTool, ChromeCommand, ChromeReport, CommentThread } from '@openartifactsai/runtime';
+import type { AnnotateTool, ChromeCommand, ChromeReport, CommentThread } from '@openhandoff/runtime';
 import { openMessageCount } from './comments.ts';
 
 /** What an editor tells the glue. */

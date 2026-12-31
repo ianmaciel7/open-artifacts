@@ -4,7 +4,7 @@
  * only that slide, carrying over the text typed into its first text box.
  */
 
-import { SLIDE_HEIGHT, SLIDE_WIDTH, makeLayout, nodeText, replaceNodeAt, starterLeft, walkNodes, type LayoutId, type NodePath, type Slide, type TextNode } from '@openartifactsai/slides-core';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, makeLayout, nodeText, replaceNodeAt, starterLeft, walkNodes, type LayoutId, type NodePath, type Slide, type TextNode } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 
 /** The first slides the start screen offers, in order. */

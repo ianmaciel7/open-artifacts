@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide } from '@openartifactsai/slides-core';
+import { compileSlide } from '@openhandoff/slides-core';
 import { ZipArchive } from '../src/import/zip-read.ts';
 import { linkOfObject, objectLinkXml, wordsLinkXml, type LinkPlaces, type LinkTarget } from '../src/services/export/object-links.ts';
 import { textBodyXml, writePptx, type SlideElement, type TextRun } from '../src/services/export/ooxml.ts';

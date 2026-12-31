@@ -14,7 +14,7 @@
  */
 
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs';
-import { ASK_REPLY_MAX_BYTES, COMMENT_HEADER, REQUEST_HEADER } from '@openartifactsai/protocol';
+import { ASK_REPLY_MAX_BYTES, COMMENT_HEADER, REQUEST_HEADER } from '@openhandoff/protocol';
 import type { HookInput } from './hook-dialects.ts';
 
 /** Longest reply kept on a request, UTF-8 bytes (matches `ArtifactComments` `REPLY_MAX_BYTES`). */
@@ -111,7 +111,7 @@ function isTurnBoundary(entry: Record<string, unknown>): boolean {
     if (
       entry.content.includes(COMMENT_HEADER) ||
       entry.content.includes(REQUEST_HEADER) ||
-      entry.content.includes('Open Artifacts: the person sent comments or requests')
+      entry.content.includes('Open Handoff: the person sent comments or requests')
     ) {
       return true;
     }

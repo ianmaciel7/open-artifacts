@@ -1,5 +1,5 @@
 /**
- * Gemini for macOS runs local MCP connectors. A managed install consists of the light plugin in the Open Artifacts
+ * Gemini for macOS runs local MCP connectors. A managed install consists of the light plugin in the Open Handoff
  * home and the connector whose command runs that plugin. Detection only reads the store. An explicit action saves
  * the connector with Core Data after the folder swap, then the engine checks both parts from disk.
  */
@@ -8,7 +8,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { lstatSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { TOOL_DEFINITIONS } from '@openartifactsai/protocol';
+import { TOOL_DEFINITIONS } from '@openhandoff/protocol';
 import type { AgentAction, AgentGuide, AgentMessage } from '../contract.ts';
 import type { AgentsContext } from '../context.ts';
 import type { AgentDriver, Detection } from '../driver.ts';
@@ -22,7 +22,7 @@ import { pluginAt } from './shared.ts';
 const SUPPORT = join('Library', 'Application Support', 'com.google.GeminiMacOS');
 /** Its store of the MCP servers a person added, inside {@link SUPPORT}. */
 const STORE = join('Data', 'custom-local-mcp-servers.store');
-/** The folder the plugin folder goes in, inside the Open Artifacts home. */
+/** The folder the plugin folder goes in, inside the Open Handoff home. */
 const PLUGINS = 'gemini';
 /** The script Gemini runs, inside the plugin folder. */
 export const GEMINI_SCRIPT = 'mcp.sh';
@@ -44,7 +44,7 @@ const supportOf = (ctx: AgentsContext): string | null => (ctx.platform === 'darw
 /** Where the plugin folder goes. */
 const pluginsOf = (ctx: AgentsContext): string => join(ctx.home, PLUGINS);
 
-/** The line to give Gemini: `/bin/sh <home>/gemini/open-artifacts/mcp.sh`. */
+/** The line to give Gemini: `/bin/sh <home>/gemini/open-handoff/mcp.sh`. */
 export const geminiCommand = (ctx: AgentsContext): string => `/bin/sh ${join(pluginsOf(ctx), PLUGIN_NAME, GEMINI_SCRIPT)}`;
 
 /** `node:sqlite`, loaded only when there is a store to read, without the warning older Node versions print for it. */
@@ -127,23 +127,23 @@ export function geminiServers(ctx: AgentsContext): GeminiServer[] | null {
   }
 }
 
-/** How a line runs Open Artifacts: the plugin folder here, npx (the latest release, or a pinned one), or another copy. */
+/** How a line runs Open Handoff: the plugin folder here, npx (the latest release, or a pinned one), or another copy. */
 export type GeminiCommandKind = 'here' | 'npx-latest' | 'npx-pinned' | 'other';
 
-/** Whether `command` runs Open Artifacts at all (the current name or the one before 0.23). */
-export const runsOpenArtifacts = (command: string): boolean => /open-?artifacts?|@openartifactsai\/cli|@open-artifact\/cli/i.test(command);
+/** Whether `command` runs Open Handoff at all (the current name or the one before 0.23). */
+export const runsOpenHandoff = (command: string): boolean => /open-?(?:artifacts?|handoff)|@openhandoff\/cli|@open-handoff\/cli/i.test(command);
 
-/** How `command` runs Open Artifacts (see {@link GeminiCommandKind}). */
+/** How `command` runs Open Handoff (see {@link GeminiCommandKind}). */
 export function commandKind(ctx: AgentsContext, command: string): GeminiCommandKind {
   if (command === geminiCommand(ctx)) return 'here';
-  const npx = /\bnpx\b.*@openartifactsai\/cli(?:@(\S+))?(?:\s|$)/.exec(command);
+  const npx = /\bnpx\b.*@openhandoff\/cli(?:@(\S+))?(?:\s|$)/.exec(command);
   if (npx) return !npx[1] || npx[1] === 'latest' ? 'npx-latest' : 'npx-pinned';
   return 'other';
 }
 
-/** What Gemini's store says, as notes: whether it runs Open Artifacts, with which line, and with which access. */
+/** What Gemini's store says, as notes: whether it runs Open Handoff, with which line, and with which access. */
 function serverNotes(ctx: AgentsContext, servers: GeminiServer[], installed: boolean): AgentMessage[] {
-  const ours = servers.filter((server) => runsOpenArtifacts(server.command));
+  const ours = servers.filter((server) => runsOpenHandoff(server.command));
   const notes: AgentMessage[] = [];
   const say = (note: AgentMessage): void => {
     if (!notes.some((other) => other.code === note.code)) notes.push(note);
@@ -179,7 +179,7 @@ function connectorFor(servers: GeminiServer[], command: string): GeminiServer | 
 function launcherReady(ctx: AgentsContext): boolean {
   const dir = copied.copy!.target(ctx);
   try {
-    return [GEMINI_SCRIPT, join(PLUGIN_SKILL, 'scripts', 'open-artifacts.mjs')].every((file) => lstatSync(join(dir, file)).isFile());
+    return [GEMINI_SCRIPT, join(PLUGIN_SKILL, 'scripts', 'open-handoff.mjs')].every((file) => lstatSync(join(dir, file)).isFile());
   } catch {
     return false;
   }
@@ -202,7 +202,7 @@ function prepareRegistration(ctx: AgentsContext, action: AgentAction, approve: s
   if (grant) {
     const fingerprint = 'gemini-' + createHash('sha256').update(JSON.stringify([command, ctx.version, ACCESS])).digest('hex').slice(0, 16);
     if (approve !== fingerprint) {
-      throw new AgentsError('needs_approval', { title: 'Gemini', access: 'Open Artifacts local MCP server with full file access (read, write and execute) and network access', fingerprint });
+      throw new AgentsError('needs_approval', { title: 'Gemini', access: 'Open Handoff local MCP server with full file access (read, write and execute) and network access', fingerprint });
     }
   }
 
@@ -252,9 +252,9 @@ export const gemini: AgentDriver = {
     else if (!current) detection.notes.push({ code: 'gemini_store_unavailable' });
     return detection;
   },
-  next: { install: ['gemini-restart'], uninstall: ['gemini-restart'], 'remove-legacy': [] },
+  next: { install: ['gemini-restart'], uninstall: ['gemini-restart'] },
   guide: (_ctx, status): AgentGuide['steps'] => {
-    const command = 'open-artifacts agents ' + (status.plugin.state === 'broken' ? 'repair' : 'install') + ' gemini';
+    const command = 'open-handoff agents ' + (status.plugin.state === 'broken' ? 'repair' : 'install') + ' gemini';
     return [
       { code: 'guide-gemini-install', args: { command }, command },
       { code: 'guide-gemini-access' },

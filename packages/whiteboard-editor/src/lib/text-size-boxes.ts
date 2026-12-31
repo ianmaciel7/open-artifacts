@@ -5,7 +5,7 @@
  * fitted to the text. Shapes keep their center, notes their corner.
  */
 
-import { fittedBoxPatch, type BoardTextSize, type ElementId, type NoteElement, type ShapeElement } from '@openartifactsai/whiteboard-core';
+import { fittedBoxPatch, type BoardTextSize, type ElementId, type NoteElement, type ShapeElement } from '@openhandoff/whiteboard-core';
 
 interface Extent {
   w: number;

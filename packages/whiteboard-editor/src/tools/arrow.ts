@@ -23,7 +23,7 @@ import {
   type ArrowElement,
   type ArrowEndChoice,
   type InkColor,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { keptBow, newArrowLabel, trailBow, trailPosition } from '../lib/arrow-bow.ts';
 import type { Point } from '../lib/camera.ts';
 import { addedMessage, announce } from '../services/announce.ts';

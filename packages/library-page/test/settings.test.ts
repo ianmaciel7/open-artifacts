@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SHARES_ROUTES, SITES_ROUTES } from '@openartifactsai/protocol';
+import { SHARES_ROUTES, SITES_ROUTES } from '@openhandoff/protocol';
 import type { PageApi } from '../src/api.ts';
 import { en, ptBR, SETTINGS_EN, SETTINGS_KO, SETTINGS_PT_BR, SETTINGS_ZH, zh } from '../src/i18n.ts';
 import { SETTINGS_ROUTES, settingsRouteOf } from '../src/library/index.ts';

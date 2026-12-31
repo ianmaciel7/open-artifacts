@@ -9,7 +9,7 @@
  * totals divided by {@link SAMPLE_SCALES} give x, y, pressure and the rest.
  */
 
-import { wbGeom } from '@openartifactsai/wasm-wb-geom';
+import { wbGeom } from '@openhandoff/wasm-wb-geom';
 import { brushKeepsReplay, isWetDrawingStyle, type DrawingStroke, type StrokeBrush, type StrokeReplay } from './schema.ts';
 
 /** Longest sample text. */

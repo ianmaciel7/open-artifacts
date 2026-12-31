@@ -1,5 +1,5 @@
 {
-  "name": "@openartifactsai/editor-kit",
+  "name": "@openhandoff/editor-kit",
   "version": "0.43.2",
   "private": true,
   "type": "module",
@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
-    "@openartifactsai/design-system-core": "0.43.2",
-    "@openartifactsai/motion-core": "0.43.2",
-    "@openartifactsai/runtime": "0.43.2",
-    "@openartifactsai/ui": "0.43.2",
+    "@openhandoff/design-system-core": "0.43.2",
+    "@openhandoff/motion-core": "0.43.2",
+    "@openhandoff/runtime": "0.43.2",
+    "@openhandoff/ui": "0.43.2",
     "clsx": "^2.1.1",
     "mediabunny": "1.63.0",
     "mediabunny-shrink": "npm:mediabunny@1.27.3"

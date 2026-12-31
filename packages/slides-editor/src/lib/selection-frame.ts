@@ -4,7 +4,7 @@
  * on the edge.
  */
 
-import type { Rect } from '@openartifactsai/slides-core';
+import type { Rect } from '@openhandoff/slides-core';
 import type { Handle } from '../components/stage/geometry.ts';
 
 /** How wide the strip along an edge is that takes hold of it, in screen px. */

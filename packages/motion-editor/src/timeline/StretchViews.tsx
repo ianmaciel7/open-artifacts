@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { MessageCircle, Repeat } from 'lucide-react';
-import { longEnoughToLoop, makeRangeCommentAnchor, playSeconds } from '@openartifactsai/motion-core';
-import { Button, cn } from '@openartifactsai/ui';
+import { longEnoughToLoop, makeRangeCommentAnchor, playSeconds } from '@openhandoff/motion-core';
+import { Button, cn } from '@openhandoff/ui';
 import { anchorSpan } from '../comments/anchor-place.ts';
 import { draftComment, useComments, useRangeMark } from '../comments/comments.ts';
 import * as commentWords from '../comments/words.ts';

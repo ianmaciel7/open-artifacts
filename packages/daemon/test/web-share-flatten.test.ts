@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { WEB_SHARE_ORIGIN_PATH, readWebShareOrigin, type ArtifactTemplateRef, type WebShareOrigin } from '@openartifactsai/protocol';
+import { WEB_SHARE_ORIGIN_PATH, readWebShareOrigin, type ArtifactTemplateRef, type WebShareOrigin } from '@openhandoff/protocol';
 import { listSharedFiles, listingDigest, manifestFiles, readShared } from '../src/web-share-files.ts';
 import { COPIED_PAGE_CAPABILITIES } from '../src/restriction.ts';
 import {
@@ -31,7 +31,7 @@ const BLOB = '0123456789abcdef0123456789abcdef';
 const UID = '5d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const TEMPLATE: ArtifactTemplateRef = { slug: 'menu-card', uid: 'tpl-uid-1', version: '1.0.0', source: 'https://market.example.com/t/menu-card' };
 
-function folder(files: Record<string, string>, prefix = 'open-artifacts-flatten-'): string {
+function folder(files: Record<string, string>, prefix = 'open-handoff-flatten-'): string {
   const root = tempDir(prefix);
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -44,8 +44,8 @@ const PAGE = '<!doctype html><title>Poll</title><link rel="stylesheet" href="art
 
 /** A type with a page of its own, as the registry lists it. */
 function pollster(extra: Record<string, string> = {}): FlattenType {
-  const dir = folder({ 'artifact-type.json': '{}', 'SKILL.md': 'skill', 'index.html': PAGE, 'artifact-type/app.css': 'body{}', 'artifact-type/fonts/a.woff2': 'font', 'artifact-type/.DS_Store': 'x', ...extra }, 'open-artifacts-flatten-type-');
-  return { id: 'pollster', uid: UID, scope: 'user', dir, version: '2.0.0', network: ['https://api.example.com'], title: 'Pollster', runtime: 'frame', openArtifacts: {} };
+  const dir = folder({ 'artifact-type.json': '{}', 'SKILL.md': 'skill', 'index.html': PAGE, 'artifact-type/app.css': 'body{}', 'artifact-type/fonts/a.woff2': 'font', 'artifact-type/.DS_Store': 'x', ...extra }, 'open-handoff-flatten-type-');
+  return { id: 'pollster', uid: UID, scope: 'user', dir, version: '2.0.0', network: ['https://api.example.com'], title: 'Pollster', runtime: 'frame', openHandoff: {} };
 }
 
 const record = (over: Record<string, unknown> = {}) => ({ id: 'art_flat0000001', title: 'Lunch poll', type: 'pollster', typeRelease: '1.0.0', typeUid: UID, template: null, ...over });
@@ -139,7 +139,7 @@ test('flattensFor: only a type with a page of its own, the one it was made with,
   assert.equal(flattensFor(record(), null, ['page']), null, 'no such type here');
   assert.equal(flattensFor(record({ typeUid: 'another-uid' }), type, ['page']), null, 'another type of that id');
   assert.equal(flattensFor(record(), { ...type, runtime: 'static' }, ['page']), null, 'a static type');
-  assert.equal(flattensFor(record(), { ...type, openArtifacts: { style: 'page' } }, ['page']), null, 'a page type');
+  assert.equal(flattensFor(record(), { ...type, openHandoff: { style: 'page' } }, ['page']), null, 'a page type');
   assert.equal(flattensFor(record(), { ...type, scope: 'builtin' }, ['page']), null, 'a built-in type');
   assert.equal(flattensFor(record({ typeUid: undefined }), { ...type, uid: null }, ['page'])?.id, 'pollster', 'a type with no uid, for an artifact that recorded none');
 });
@@ -192,7 +192,7 @@ test('copyPlan: flattened, without the type here it is a page: the type’s file
   assert.equal(plan.keep(WEB_SHARE_ORIGIN_PATH), false);
   assert.equal(plan.notes.length, 3, plan.notes.join('\n'));
   assert.match(plan.notes[0]!, /the type pollster \(uid 5d1c2b3a-[^)]+\), which this computer does not have: the copy is a page/);
-  assert.match(plan.notes[0]!, /open-artifacts types install https:\/\/types\.example\.com\/pollster\.oatype\), then import the link again/);
+  assert.match(plan.notes[0]!, /open-handoff types install https:\/\/types\.example\.com\/pollster\.oatype\), then import the link again/);
   assert.match(plan.notes[1]!, /asked for sample, mcp, network, which a copied page does not get/);
   assert.match(plan.notes[2]!, /may reach https:\/\/api\.example\.com; the copied page reaches none/);
   for (const name of ['sample', 'mcp', 'network']) assert.ok(!COPIED_PAGE_CAPABILITIES.includes(name), name);
@@ -219,9 +219,9 @@ test('copyPlan and copyTypeFinder: a type that is here but turned off is a page,
   assert.equal(plan.keep('index.html'), true);
   assert.equal(plan.notes.length, 1, plan.notes.join('\n'));
   assert.match(plan.notes[0]!, /the type pollster \(uid 5d1c2b3a-[^)]+\), which is turned off on this computer: the copy is a page/);
-  assert.match(plan.notes[0]!, /Turn the type on \(open-artifacts types enable polls, or Settings → Types\), then import the link again to have it as a pollster artifact\./);
+  assert.match(plan.notes[0]!, /Turn the type on \(open-handoff types enable polls, or Settings → Types\), then import the link again to have it as a pollster artifact\./);
   // The finder: the type of the uid, answered off while settings turn it off.
-  const listed = (enabled: boolean) => [{ id: 'polls', uid: UID, enabled, scope: 'user', runtime: 'frame', openArtifacts: {} }, { id: 'pollster', uid: null, enabled: true, scope: 'user', runtime: 'frame', openArtifacts: {} }];
+  const listed = (enabled: boolean) => [{ id: 'polls', uid: UID, enabled, scope: 'user', runtime: 'frame', openHandoff: {} }, { id: 'pollster', uid: null, enabled: true, scope: 'user', runtime: 'frame', openHandoff: {} }];
   let on = false;
   const find = copyTypeFinder({ list: () => listed(on) as never }, null);
   assert.deepEqual(find(origin.flattenedFrom!), { id: 'polls', off: true });

@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/locale.ts';
 import { maybeSession } from './session.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 
 const GIF_LIMIT = 2 * 1024 * 1024;
 const DEFAULT_LIMIT = 32 * 1024 * 1024;

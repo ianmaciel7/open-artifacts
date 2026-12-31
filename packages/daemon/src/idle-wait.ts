@@ -3,7 +3,7 @@
  *
  * Claude Code runs a plugin's monitor only in its terminal. In its desktop app nothing told an idle session of a comment:
  * it stayed in the inbox until the person wrote in the session. There the plugin's `Stop` hook leaves
- * `open-artifacts watch --rewake` running in the background, which holds one wait here (`session.idle`) and ends with exit
+ * `open-handoff watch --rewake` running in the background, which holds one wait here (`session.idle`) and ends with exit
  * code 2 once messages wait; Claude Code then starts a turn, whose `UserPromptSubmit` hook hands them over.
  *
  * A wait takes nothing from the inbox: when the turn does not start, the messages are still there for the next one. A

@@ -8,8 +8,8 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { LinkCard, addressToCopy, errorToast, isComposingKey, toast } from '@openartifactsai/ui';
-import { announce, isApplePlatform, writeClipboardText } from '@openartifactsai/editor-kit';
+import { LinkCard, addressToCopy, errorToast, isComposingKey, toast } from '@openhandoff/ui';
+import { announce, isApplePlatform, writeClipboardText } from '@openhandoff/editor-kit';
 import { activeEditor, LINK_CARD, relinkSelection } from './TextEditor.tsx';
 import { linkRange } from '../lib/editor-link.ts';
 import { typedLink } from '../lib/link.ts';
@@ -139,7 +139,7 @@ export function TextLinkCard(): ReactNode {
         // Focus going nowhere (another window, a control in the card removed) is not leaving the text.
         if (next === null) return;
         if (next instanceof Node && (event.currentTarget.contains(next) || activeEditor()?.contains(next))) return;
-        if (next instanceof Element && next.closest('[data-open-artifacts-format-bar]')) return;
+        if (next instanceof Element && next.closest('[data-open-handoff-format-bar]')) return;
         useView.getState().endTextEdit();
       }}
     >

@@ -7,9 +7,9 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { articleDigest, articleDrawingPage, type ArticlePicture, type ArticleRequest, articleUploads, type ExportSource, imageInfo, isCodePicture, needsMaking, renderArticle } from '@openartifactsai/docs-core';
-import type { ArticleOptions, ArticleVideoLimits, SendArticle, SendArticlePicture, SendArticleVideo, SendDocFacts } from '@openartifactsai/protocol/send';
-import type { WorkspaceDirectory } from '@openartifactsai/protocol/workspace-files';
+import { articleDigest, articleDrawingPage, type ArticlePicture, type ArticleRequest, articleUploads, type ExportSource, imageInfo, isCodePicture, needsMaking, renderArticle } from '@openhandoff/docs-core';
+import type { ArticleOptions, ArticleVideoLimits, SendArticle, SendArticlePicture, SendArticleVideo, SendDocFacts } from '@openhandoff/protocol/send';
+import type { WorkspaceDirectory } from '@openhandoff/protocol/workspace-files';
 import { extensionOf } from '../http.ts';
 import { type DocVideo, docVideo } from './blobs.ts';
 import type { DocPerson } from './calls.ts';

@@ -1,4 +1,4 @@
-import type { Edit } from '@openartifactsai/sheets-core';
+import type { Edit } from '@openhandoff/sheets-core';
 import type { CopiedCells, PageState } from './initial-state.ts';
 import type { PageContext, PageEvent } from './event-reducer.ts';
 import type { CellArea, CellSelection } from '../selection/model.ts';

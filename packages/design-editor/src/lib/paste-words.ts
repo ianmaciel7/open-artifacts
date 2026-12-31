@@ -1,4 +1,4 @@
-import { attributeValue, decodeEntities, elementSource, escapeAttribute, escapeText, parseHtml, parseTemplate } from '@openartifactsai/dc';
+import { attributeValue, decodeEntities, elementSource, escapeAttribute, escapeText, parseHtml, parseTemplate } from '@openhandoff/dc';
 import { sanitizeHtml } from './sanitize.ts';
 
 /** Decode additional named entities in a detached document containing one reference only. */
@@ -34,7 +34,7 @@ export function pictureDescription(value: string): string | undefined {
 
 /** Ignore clipboard envelope tags. Only a sole picture can describe the accompanying file. */
 export function clipboardPictureDescription(html: string, text: string): string | undefined {
-  if (!html || (text.trim() && html.includes('data-open-artifacts-design'))) return;
+  if (!html || (text.trim() && html.includes('data-open-handoff-design'))) return;
   const nodes = parseHtml(html.replace(/\0$/, '')).reverse();
   let description: string | undefined;
   let wrappers = 0;

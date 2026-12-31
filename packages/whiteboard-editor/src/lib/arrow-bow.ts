@@ -5,7 +5,7 @@
  */
 
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { CURVED_ARROW_BOW, MAX_ARROW_BOW, type ArrowRoute } from '@openartifactsai/whiteboard-core';
+import { CURVED_ARROW_BOW, MAX_ARROW_BOW, type ArrowRoute } from '@openhandoff/whiteboard-core';
 
 /** A point, board units. */
 interface Spot {

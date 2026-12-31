@@ -4,7 +4,7 @@ import { elementLayoutBox } from '../src/geometry.ts';
 import { placeResizedLink, SHOWN_LINK_MARGIN } from '../src/link-placement.ts';
 import type { BoardElement, LinkElement } from '../src/schema.ts';
 
-const href = 'open-artifacts://artifact/art_abcdef1234';
+const href = 'open-handoff://artifact/art_abcdef1234';
 const card = (x: number, y: number): LinkElement => ({ type: 'link', id: 'l', x, y, href });
 const shown = (link: LinkElement): LinkElement => ({ ...link, preview: { w: 560, h: 360, editable: false } });
 const shape = (id: string, x: number, y: number, w = 200, h = 120): BoardElement => ({ type: 'shape', id, kind: 'rect', color: 'white', text: '', x, y, w, h }) as BoardElement;

@@ -6,7 +6,7 @@
  * zooms (with "Scroll to zoom" on, the plain wheel zooms too), dragging the background pans, and "Fit all slides" frames the deck.
  *
  * The board is drawn by the WebGL canvas engine (CanvasEngineBoard.tsx,
- * engineBoard.ts); with `?open_artifacts_engine=off`, without WebGL2, or with no slides it
+ * engineBoard.ts); with `?open_handoff_engine=off`, without WebGL2, or with no slides it
  * is DOM, as below.
  *
  * Double-click (or Enter) edits a slide in place: the stage shows it with
@@ -17,8 +17,8 @@
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Plus } from 'lucide-react';
-import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle } from '@openartifactsai/slides-core';
-import { Button, cn } from '@openartifactsai/ui';
+import { SLIDE_HEIGHT, SLIDE_WIDTH, slideTitle } from '@openhandoff/slides-core';
+import { Button, cn } from '@openhandoff/ui';
 import { useDeck } from '../../state/deck.ts';
 import { useImportPending } from '../../services/creation.ts';
 import { useCommentCounts, useOrder, useOutline, usePeersBySlide } from '../../state/outline.ts';
@@ -26,8 +26,8 @@ import { useView } from '../../state/view.ts';
 import { addSlide, canChange } from '../../services/commands.ts';
 import { watchSlideZoom } from '../../services/slide-zoom.ts';
 import { useElementSize } from '../../render/SlideView.tsx';
-import { installRightDragPan, onControl, wheelZooms } from '@openartifactsai/editor-kit';
-import { Card, ChromeButton, ChromeDivider, Tip } from '@openartifactsai/editor-kit/react';
+import { installRightDragPan, onControl, wheelZooms } from '@openhandoff/editor-kit';
+import { Card, ChromeButton, ChromeDivider, Tip } from '@openhandoff/editor-kit/react';
 import { SlideThumb } from '../SlideThumb.tsx';
 import { noteThumbsMoved } from '../../services/live.ts';
 import { Stage } from '../Stage.tsx';
@@ -84,7 +84,7 @@ export function CanvasView(): ReactNode {
 /** The engine failed to start once: the DOM board from then on. */
 let engineFailed = false;
 
-/** All slides on the zoomable canvas: drawn by the canvas engine, or by the DOM (`?open_artifacts_engine=off`, no WebGL2, or no slides). */
+/** All slides on the zoomable canvas: drawn by the canvas engine, or by the DOM (`?open_handoff_engine=off`, no WebGL2, or no slides). */
 function CanvasBoard({ columns }: { columns: number }): ReactNode {
   const empty = useOrder().length === 0;
   const [, setFailed] = useState(engineFailed);
@@ -261,7 +261,7 @@ function DomBoard({ columns }: { columns: number }): ReactNode {
       role="listbox"
       aria-label={uiText('Canvas')}
       aria-multiselectable
-      data-open-artifacts-thumbs
+      data-open-handoff-thumbs
       className={cn('relative min-h-0 flex-1 touch-none overflow-hidden bg-stage', !drag && 'cursor-grab active:cursor-grabbing')}
       onPointerDown={onBackgroundDown}
     >

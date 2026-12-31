@@ -2,7 +2,7 @@ import {
   buildTableSpanGrid, composite, contrastRatio, countSlideCells, hasHeaderRow, LIMITS, normalizeRuns, parseHtml, plainRuns, resizeTable, runsLength, slideBodyBytes, slideTooLarge, tableColumns, toRgba,
   unmergeTableCell, updateNodeAt, visualBoxOfCell, walkNodes,
   type NodePath, type Run, type Slide, type SlideNode, type TableCell, type TableNode, type WordsLook,
-} from '@openartifactsai/slides-core';
+} from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { raiseDigits } from './raised-digits.ts';
 import { cellWords, elementsIn, holdsTable, isTabbedList, rowsBeside, saysAsMuch, tabbedRows, tableBeside } from './table-paste.ts';

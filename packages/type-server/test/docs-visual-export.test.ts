@@ -13,7 +13,7 @@ const id = 'a25700b1-c49a-451a-a37a-62f9fd2f351a';
 const diagram = { svg: '<svg viewBox="0 0 400 100" aria-label="North &amp; South"><text x="10" y="50" data-text-id="a">South</text></svg>' };
 
 function example(t: TestContext, detailSize: { width: number; height?: number } = { width: 148 }): DocStore {
-  const root = mkdtempSync(join(tmpdir(), 'open-artifacts-docs-drawing-'));
+  const root = mkdtempSync(join(tmpdir(), 'open-handoff-docs-drawing-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   DocStore.create(docDirOf(root), 'Map', store => {
     store.manifest.visuals = {
@@ -44,11 +44,11 @@ test('the print page contains self-contained pictures from the publication and k
 
 test('Word holds a shared SVG even without a local browser, with the size and alignment of each placement', async t => {
   const store = example(t);
-  const before = process.env.OPEN_ARTIFACTS_CHROME;
-  process.env.OPEN_ARTIFACTS_CHROME = join(store.root, 'no-browser');
+  const before = process.env.OPEN_HANDOFF_CHROME;
+  process.env.OPEN_HANDOFF_CHROME = join(store.root, 'no-browser');
   t.after(() => {
-    if (before === undefined) delete process.env.OPEN_ARTIFACTS_CHROME;
-    else process.env.OPEN_ARTIFACTS_CHROME = before;
+    if (before === undefined) delete process.env.OPEN_HANDOFF_CHROME;
+    else process.env.OPEN_HANDOFF_CHROME = before;
   });
   const result = await exportFile(store, owner, { format: 'docx', paper: 'letter' });
   const zip = readZip(result.bytes, 4 * 1024 * 1024);

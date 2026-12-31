@@ -7,9 +7,9 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { attributeValue, elementKind, elementPath, hasDynamicStyle, styleMap, type HtmlElement, type StylePatch, type TemplateModel } from '@openartifactsai/dc';
-import { toast } from '@openartifactsai/ui';
-import { noteCssValue, type CanvasNote } from '@openartifactsai/design-core';
+import { attributeValue, elementKind, elementPath, hasDynamicStyle, styleMap, type HtmlElement, type StylePatch, type TemplateModel } from '@openhandoff/dc';
+import { toast } from '@openhandoff/ui';
+import { noteCssValue, type CanvasNote } from '@openhandoff/design-core';
 import { shapeFill } from '../lib/note-look.ts';
 import { noteRoles } from '../lib/mixed-panel.ts';
 import { useDocument } from '../state/document.ts';

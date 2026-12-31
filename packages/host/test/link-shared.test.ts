@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { LINK_API_PREFIX, type LinkChanges, type LinkFilesResult, type LinkHello, type LinkManifest, type ShareRole } from '@openartifactsai/protocol';
+import { LINK_API_PREFIX, type LinkChanges, type LinkFilesResult, type LinkHello, type LinkManifest, type ShareRole } from '@openhandoff/protocol';
 import type { ArtifactRow, UserRecord } from '../src/core/types.ts';
 import { b64, makeLinkHost, until, type LinkHost } from './link-fixture.ts';
 

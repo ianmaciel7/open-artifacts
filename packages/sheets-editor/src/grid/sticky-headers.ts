@@ -1,4 +1,4 @@
-import type { RowId, SheetId, TableOfASheet } from '@openartifactsai/sheets-core';
+import type { RowId, SheetId, TableOfASheet } from '@openhandoff/sheets-core';
 import { areaOfFilteredTable, tableKeyOf, indexRangesOverlap, placedTablesOfSheet, isTableCertain, hasCellsOnShowIn } from '../tables/finding.ts';
 import {
   cellsHeightAboveFloats,

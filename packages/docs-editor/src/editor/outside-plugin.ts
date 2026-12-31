@@ -2,7 +2,7 @@
  * Watches the editor's reads of its own text off the page (see outside-changes.ts): a read the person's input does not
  * account for is refused and the text drawn again; formatting added that way stays drawn on this screen only.
  */
-import { announce } from '@openartifactsai/editor-kit';
+import { announce } from '@openhandoff/editor-kit';
 import type { Mark, Node as PMNode } from 'prosemirror-model';
 import { type EditorState, Plugin, PluginKey, type Transaction } from 'prosemirror-state';
 import { Decoration, DecorationSet, type EditorView } from 'prosemirror-view';
@@ -114,7 +114,7 @@ export function outsideChangesPlugin(): Plugin<DecorationSet> {
     if (outcome.count) {
       const title = outcome.count > 1 ? OUTSIDE_WORDS.moreNotKept(outcome.count) : OUTSIDE_WORDS.notKept;
       // Loaded when first needed: the editor's plugins stay free of the page's components.
-      void import('@openartifactsai/ui').then(({ toast }) => toast.add({ title }));
+      void import('@openhandoff/ui').then(({ toast }) => toast.add({ title }));
     }
     if (outcome.now) {
       clearTimeout(sayTimer);

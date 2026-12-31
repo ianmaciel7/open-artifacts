@@ -9,9 +9,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { startFakeDaemon } from '@openartifactsai/harness-kit/testing';
-import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type ToolDefinition } from '@openartifactsai/protocol';
-import { openArtifacts, PROMPT_SECTION, promptSection, type OpenArtifactsPiOptions } from '../src/extension.ts';
+import { startFakeDaemon } from '@openhandoff/harness-kit/testing';
+import { AGENT_PROMPT, ENTRY_TOOL, onDemandPrompt, shortToolDefinitions, TOOL_DEFINITIONS, type ToolDefinition } from '@openhandoff/protocol';
+import { openHandoff, PROMPT_SECTION, promptSection, type OpenHandoffPiOptions } from '../src/extension.ts';
 import type { PiCommand, PiContext, PiExtensionAPI, PiSessionEntry, PiTool } from '../src/pi.ts';
 
 const SESSION = 'pi-session-1';
@@ -89,8 +89,8 @@ function piSession({ only, exclude = [], resumed }: SessionOptions = {}) {
     setActive: (names: string[]) => (active = [...names]),
     setIdle: (value: boolean) => (idle = value),
     /** Pi loads the extension and starts the session. */
-    async start(options: OpenArtifactsPiOptions = {}) {
-      openArtifacts({ home: tempDir('oa-pi-home-'), runtime: null, ...options })(api);
+    async start(options: OpenHandoffPiOptions = {}) {
+      openHandoff({ home: tempDir('oa-pi-home-'), runtime: null, ...options })(api);
       if (resumed) {
         // Pi's own rule: the recorded tools, and the ones registered since that are active by themselves.
         const known = new Set(resumed.tools);
@@ -130,7 +130,7 @@ describe('pi: the tools on demand', () => {
     const pi = await piSession().start();
     await pi.say('Hello');
     const answer = await pi.call(ENTRY_TOOL);
-    assert.match(answer, /^This session has the Open Artifacts tools now \(Artifact, ArtifactData, ArtifactComments\)/);
+    assert.match(answer, /^This session has the Open Handoff tools now \(Artifact, ArtifactData, ArtifactComments\)/);
     assert.ok(answer.endsWith(`\n\n${AGENT_PROMPT}`));
     // The same turn's next request. The entry tool stays: the start the model has cached names it.
     assert.deepEqual(pi.request().tools, [...OWN, ENTRY_TOOL, ...OURS]);
@@ -143,7 +143,7 @@ describe('pi: the tools on demand', () => {
   });
 
   it('has the tools and their instructions in the same request as the command or an address', async () => {
-    for (const text of ['/skill:open-artifacts slides about Q3', 'Take over open-artifacts://artifact/a1']) {
+    for (const text of ['/skill:open-handoff slides about Q3', 'Take over open-handoff://artifact/a1']) {
       // From the first message there is nothing to add, so nothing to call.
       assert.deepEqual(await (await piSession().start()).say(text), { tools: [...OWN, ...OURS], section: WHOLE });
       const later = await piSession().start();
@@ -151,10 +151,10 @@ describe('pi: the tools on demand', () => {
       assert.deepEqual(await later.say(text), { tools: [...OWN, ENTRY_TOOL, ...OURS], section: WHOLE });
     }
     const pi = await piSession().start();
-    await pi.commands.get('open-artifacts')!.handler('slides about Q3', { isIdle: () => true } as PiContext);
-    assert.deepEqual(pi.sent, [{ text: '/skill:open-artifacts /open-artifacts slides about Q3', active: [...OWN, ...OURS] }]);
+    await pi.commands.get('open-handoff')!.handler('slides about Q3', { isIdle: () => true } as PiContext);
+    assert.deepEqual(pi.sent, [{ text: '/skill:open-handoff /open-handoff slides about Q3', active: [...OWN, ...OURS] }]);
     const other = await piSession().start();
-    assert.equal((await other.say('see packages/open-artifacts/README.md')).section, SHORT);
+    assert.equal((await other.say('see packages/open-handoff/README.md')).section, SHORT);
   });
 
   it('has the tools before a comment from a page reaches the session', async () => {
@@ -174,7 +174,7 @@ describe('pi: the tools on demand', () => {
     const pi = await piSession().start();
     await pi.say('Hello');
     pi.setIdle(false);
-    await pi.emit('input', { text: 'and open-artifacts://artifact/a1' });
+    await pi.emit('input', { text: 'and open-handoff://artifact/a1' });
     assert.deepEqual(pi.request(), { tools: [...OWN, ENTRY_TOOL, ...OURS], section: SHORT });
     assert.ok((await pi.call(ENTRY_TOOL)).endsWith(AGENT_PROMPT));
   });
@@ -185,7 +185,7 @@ describe('pi: the tools on demand', () => {
     await pi.say('Make a deck');
     await pi.emit('tool_result', { toolName: 'read', input: { path: 'README.md' }, isError: false });
     assert.deepEqual(pi.request().tools, [...OWN, ENTRY_TOOL]);
-    await pi.emit('tool_result', { toolName: 'read', input: { path: join(skillsDir, 'open-artifacts', 'SKILL.md') }, isError: false });
+    await pi.emit('tool_result', { toolName: 'read', input: { path: join(skillsDir, 'open-handoff', 'SKILL.md') }, isError: false });
     assert.deepEqual(pi.request().tools, [...OWN, ENTRY_TOOL, ...OURS]);
   });
 
@@ -200,7 +200,7 @@ describe('pi: the tools on demand', () => {
     // Never needed them, and then does.
     const ordinary = await piSession({ resumed: { tools: [...OWN, ENTRY_TOOL] } }).start();
     assert.deepEqual(await ordinary.say('Go on'), { tools: [...OWN, ENTRY_TOOL], section: SHORT });
-    assert.deepEqual((await ordinary.say('open-artifacts://artifact/a1')).tools, [...OWN, ENTRY_TOOL, ...OURS]);
+    assert.deepEqual((await ordinary.say('open-handoff://artifact/a1')).tools, [...OWN, ENTRY_TOOL, ...OURS]);
   });
 
   it('keeps to the tools the person or another extension chose', async () => {
@@ -208,7 +208,7 @@ describe('pi: the tools on demand', () => {
     for (const options of [{ only: ['read'] }, { exclude: OURS }]) {
       const pi = await piSession(options).start();
       const own = options.only ?? OWN;
-      assert.deepEqual(await pi.say('/skill:open-artifacts slides'), { tools: own, section: undefined });
+      assert.deepEqual(await pi.say('/skill:open-handoff slides'), { tools: own, section: undefined });
     }
     // Named: from the start, and the text about those alone.
     const named = await (await piSession({ only: ['read', 'Artifact'] }).start()).say('Hello');
@@ -224,7 +224,7 @@ describe('pi: the tools on demand', () => {
     // Another extension's set (a plan mode) stays as it chose it.
     const planning = await piSession().start();
     planning.setActive(['read']);
-    assert.deepEqual(await planning.say('/skill:open-artifacts slides'), { tools: ['read'], section: undefined });
+    assert.deepEqual(await planning.say('/skill:open-handoff slides'), { tools: ['read'], section: undefined });
   });
 
   it('registers the tools with the short texts, and the whole ones with loading: always', async () => {
@@ -253,28 +253,28 @@ describe('pi: the tools on demand', () => {
     assert.deepEqual((await waiting.say('Hello')).tools, [...OWN, ENTRY_TOOL]);
     const has = piSession();
     const starting = has.start({ home: daemon.home });
-    await has.emit('input', { text: 'open-artifacts://artifact/a1' });
+    await has.emit('input', { text: 'open-handoff://artifact/a1' });
     await starting;
-    await has.emit('input', { text: 'open-artifacts://artifact/a1' });
+    await has.emit('input', { text: 'open-handoff://artifact/a1' });
     await settled(() => has.api.getActiveTools().includes('ArtifactNew'));
     assert.deepEqual(has.request().tools, [...OWN, ...OURS, 'ArtifactNew']);
   });
 
-  it('has the tools from the start with loading: always, by the option or OPEN_ARTIFACTS_LOADING', async () => {
+  it('has the tools from the start with loading: always, by the option or OPEN_HANDOFF_LOADING', async () => {
     const whole = { tools: [...OWN, ...OURS], section: WHOLE };
     const always = await piSession().start({ loading: 'always' });
     assert.deepEqual(await always.say('Hello'), whole);
     assert.ok(!always.api.getAllTools().some((tool) => tool.name === ENTRY_TOOL));
-    process.env.OPEN_ARTIFACTS_LOADING = 'always';
+    process.env.OPEN_HANDOFF_LOADING = 'always';
     try {
       assert.deepEqual(await (await piSession().start()).say('Hello'), whole);
       assert.equal((await (await piSession().start({ loading: 'on-demand' })).say('Hello')).section, SHORT);
-      process.env.OPEN_ARTIFACTS_LOADING = 'lazy';
+      process.env.OPEN_HANDOFF_LOADING = 'lazy';
       const lines: string[] = [];
       assert.equal((await (await piSession().start({ log: (line) => lines.push(line) })).say('Hello')).section, SHORT);
-      assert.ok(lines.some((line) => line.includes('OPEN_ARTIFACTS_LOADING: "lazy" is not one of always, on-demand')));
+      assert.ok(lines.some((line) => line.includes('OPEN_HANDOFF_LOADING: "lazy" is not one of always, on-demand')));
     } finally {
-      delete process.env.OPEN_ARTIFACTS_LOADING;
+      delete process.env.OPEN_HANDOFF_LOADING;
     }
   });
 });

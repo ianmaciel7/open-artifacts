@@ -4,7 +4,7 @@
  */
 import { uiText } from '../../i18n/locale.ts';
 import { create } from 'zustand';
-import { isLocked, isPinned, nodeAt, rotationOf, samePath, type NodePath } from '@openartifactsai/slides-core';
+import { isLocked, isPinned, nodeAt, rotationOf, samePath, type NodePath } from '@openhandoff/slides-core';
 import { changeSlide, editableEntry, refuse } from '../../services/commands.ts';
 import { useDeck } from '../../state/deck.ts';
 import { useView, stageScale } from '../../state/view.ts';
@@ -56,7 +56,7 @@ export function beginCrop(path: NodePath): void {
   const node = nodeAt(slide, path);
   const identity = cropTarget(slide, path);
   if (!identity || node?.kind !== 'image') return;
-  const root = document.querySelector<HTMLElement>('[data-open-artifacts-stage] [data-open-artifacts-slide]');
+  const root = document.querySelector<HTMLElement>('[data-open-handoff-stage] [data-open-handoff-slide]');
   const frame = root && elementOf(root, path);
   const img = frame?.querySelector('img');
   if (!root || !frame?.clientWidth || !frame.clientHeight || !img?.complete || !img.naturalWidth || !img.naturalHeight) {

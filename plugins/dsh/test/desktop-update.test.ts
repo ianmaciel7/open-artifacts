@@ -100,7 +100,7 @@ describe('DSH desktop update', () => {
       await new Promise<void>((resolve) => setImmediate(resolve));
       phase('installing');
       phase('ready');
-      const data = JSON.stringify({ view: 'v1', session: 's1', event: { openArtifacts: 'open_session', session: null, harness: 'dsh' } });
+      const data = JSON.stringify({ view: 'v1', session: 's1', event: { openHandoff: 'open_session', session: null, harness: 'dsh' } });
       assert.equal(streams.length, 2, 'the open tab gets a fresh event stream');
       streams[1]!.dispatchEvent(new MessageEvent(SHELL_EVENT, { data }));
       assert.deepEqual(sessions, ['s1']);

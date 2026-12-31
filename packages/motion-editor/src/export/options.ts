@@ -1,10 +1,10 @@
 /** What the export dialog offers and advises, worked out from the film and the person's picks. */
 
 import { maybeSession } from '../host/session.ts';
-import { SEND_SETTINGS, parseCssColor, type VideoFlags } from '@openartifactsai/motion-core';
-import { fitExportDimensions, storesWholeFrames } from '@openartifactsai/motion-export';
-import type { ExportDimensions, ExportEstimate, GifPresetName, HeldFrames, VideoHeight, VideoQuality } from '@openartifactsai/motion-export';
-import type { SceneReport } from '@openartifactsai/motion-stage';
+import { SEND_SETTINGS, parseCssColor, type VideoFlags } from '@openhandoff/motion-core';
+import { fitExportDimensions, storesWholeFrames } from '@openhandoff/motion-export';
+import type { ExportDimensions, ExportEstimate, GifPresetName, HeldFrames, VideoHeight, VideoQuality } from '@openhandoff/motion-export';
+import type { SceneReport } from '@openhandoff/motion-stage';
 import { videoFlags } from '../host/flags.ts';
 import { formatPlaybackTime } from '../transport/time-format.ts';
 import * as words from './words.ts';

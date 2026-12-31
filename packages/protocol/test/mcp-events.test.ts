@@ -82,7 +82,7 @@ test('server/discover: revisions, capabilities with the events extension, instru
   assert.equal(answer.resultType, 'complete');
   assert.equal(answer.ttlMs, 0);
   assert.equal(answer.cacheScope, 'private');
-  assert.deepEqual(answer._meta, { [MCP_META.serverInfo]: { name: 'open-artifacts', version: '9.9.9' } });
+  assert.deepEqual(answer._meta, { [MCP_META.serverInfo]: { name: 'open-handoff', version: '9.9.9' } });
   // MCP Apps from this request's own capabilities: resources, and the instructions that say so.
   const apps = result(await serveMcp(request('server/discover', {}, { extensions: { 'io.modelcontextprotocol/ui': {} } }), endpoint()));
   assert.deepEqual(apps.capabilities.resources, {});
@@ -137,7 +137,7 @@ test('events/list and events/poll go to the endpoint; their params are checked f
   assert.equal(listed.resultType, 'complete');
 
   const polled = result(await serveMcp(request('events/poll', { name: 'artifact.feedback', arguments: {}, maxEvents: 5 }), e));
-  assert.deepEqual(polled, { events: [], cursor: 'c1', truncated: false, hasMore: false, nextPollMs: 3000, resultType: 'complete', _meta: { [MCP_META.serverInfo]: { name: 'open-artifacts', version: '9.9.9' } } });
+  assert.deepEqual(polled, { events: [], cursor: 'c1', truncated: false, hasMore: false, nextPollMs: 3000, resultType: 'complete', _meta: { [MCP_META.serverInfo]: { name: 'open-handoff', version: '9.9.9' } } });
   // An absent cursor is null, as the extension says; the request's _meta goes along (who polls).
   assert.deepEqual(e.polls[0]!.request, { name: 'artifact.feedback', arguments: {}, cursor: null, maxEvents: 5 });
   assert.equal((e.polls[0]!.meta as Record<string, unknown>)[MCP_META.protocolVersion], MODERN);

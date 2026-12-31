@@ -105,7 +105,7 @@ export async function turns(n = 8): Promise<void> {
 
 export interface InnerShellOptions {
   /**
-   * Framed by an outer Shell (`open_artifacts_shell` names it): `true`, a loopback one; an origin, a site's (which the
+   * Framed by an outer Shell (`open_handoff_shell` names it): `true`, a loopback one; an origin, a site's (which the
    * shell speaks to only when the session lists it in `outerOrigins`).
    */
   outer?: boolean | string;
@@ -144,7 +144,7 @@ export async function innerShell(routes: Record<string, Route>, opts: InnerShell
   const frameBox = { left: 0, top: 0, width: 1280, height: 800 };
   const observers: { targets: unknown[]; callback: () => void }[] = [];
   const query = new URLSearchParams(opts.query);
-  if (opts.outer) query.set('open_artifacts_shell', outerOrigin);
+  if (opts.outer) query.set('open_handoff_shell', outerOrigin);
   const search = query.toString();
   let reloads = 0;
   const location = Object.assign(new URL(`${HERE}/f/art_x/${search ? `?${search}` : ''}`), { reload: () => void reloads++ });

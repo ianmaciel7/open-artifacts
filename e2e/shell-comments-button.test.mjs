@@ -46,12 +46,12 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>Annotating</title><h1>
 <script>
   const report = { ready: true, comments: { available: true, on: false, open: false, count: 3, pageButton: false, annotate: true } };
   window.__commands = [];
-  const send = () => parent.postMessage({ openArtifacts: 'chrome_report', protocol: 1, report }, '*');
+  const send = () => parent.postMessage({ openHandoff: 'chrome_report', protocol: 1, report }, '*');
   addEventListener('message', (event) => {
     if (event.source !== parent || !event.data || typeof event.data !== 'object') return;
     const message = event.data;
-    if (message.openArtifacts === 'chrome_hello') send();
-    if (message.openArtifacts !== 'chrome_cmd') return;
+    if (message.openHandoff === 'chrome_hello') send();
+    if (message.openHandoff !== 'chrome_cmd') return;
     window.__commands.push(JSON.parse(JSON.stringify({ cmd: message.cmd, on: message.on, tool: message.tool })));
     if (message.cmd === 'comments_mode') {
       report.comments.on = message.on !== false;
@@ -96,11 +96,11 @@ describe('the Shell’s comments button over a page that annotates', { skip: ski
     fs.writeFileSync(path.join(type, 'index.html'), PAGE);
     const root = path.join(tmp, 'artifact');
     fs.mkdirSync(root);
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION']) delete process.env[name];
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_HOME: path.join(tmp, 'home'),
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });

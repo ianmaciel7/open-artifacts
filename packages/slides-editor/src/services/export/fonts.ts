@@ -8,8 +8,8 @@
  * characters the deck uses are kept.
  */
 
-import { blockUnicodeRange, cssUrls, fontFaceBlocks, parseUnicodeRange, rangeCovers } from '@openartifactsai/export-kit';
-import { cellPictures, drawnFontFiles, faceOrigin, nodeText, typedMarkerSigns, type DeckFace, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { blockUnicodeRange, cssUrls, fontFaceBlocks, parseUnicodeRange, rangeCovers } from '@openhandoff/export-kit';
+import { cellPictures, drawnFontFiles, faceOrigin, nodeText, typedMarkerSigns, type DeckFace, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { travellingFaceRule } from '../../render/fonts.ts';
 import { dataUrlBytes, type AssetCache } from './assets.ts';
 import { googleFamily } from './font-embedding.ts';

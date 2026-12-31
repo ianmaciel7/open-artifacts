@@ -12,8 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
-import type { CommentThread as PageThread } from '@openartifactsai/runtime/capabilities';
-import { agentView } from '@openartifactsai/server-sdk/comments';
+import type { CommentThread as PageThread } from '@openhandoff/runtime/capabilities';
+import { agentView } from '@openhandoff/server-sdk/comments';
 import { DbHost, toHttpError } from '../src/db-host.ts';
 import { formatRequests, type QueuedRequest } from '../src/agent.ts';
 import { HttpError } from '../src/http.ts';
@@ -107,7 +107,7 @@ describe('annotated comments through a type server', () => {
     assert.equal(bad.status, 400);
     assert.match(((await bad.json()) as { message: string }).message, /^annotation: /);
 
-    const read = (await host.runReserved('open-artifacts.comments.read', {})) as { threads: Array<{ id: string; n: number; target?: { id: string }; messages: Array<{ annotation?: { picture?: string; marks: unknown[] } }> }> };
+    const read = (await host.runReserved('open-handoff.comments.read', {})) as { threads: Array<{ id: string; n: number; target?: { id: string }; messages: Array<{ annotation?: { picture?: string; marks: unknown[] } }> }> };
     const seen = read.threads.find((t) => t.id === thread.id)!;
     assert.equal(seen.n, 1);
     assert.equal(seen.target?.id, 'title-1');
@@ -115,7 +115,7 @@ describe('annotated comments through a type server', () => {
     assert.equal(seen.messages[0]!.annotation?.marks.length, 1);
 
     // Replied to by its number, with marks and no words.
-    const replied = (await host.runReserved('open-artifacts.comments.reply', { thread_id: '#1', text: 'Done' })) as { thread: { id: string } };
+    const replied = (await host.runReserved('open-handoff.comments.reply', { thread_id: '#1', text: 'Done' })) as { thread: { id: string } };
     assert.equal(replied.thread.id, thread.id);
     const answer = await post('_api/comments/reply', { threadId: thread.id, text: '', annotation: { ...annotation, picture: undefined } });
     assert.equal(answer.status, 200);

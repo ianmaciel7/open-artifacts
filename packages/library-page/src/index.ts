@@ -1,10 +1,10 @@
 /**
- * `@openartifactsai/library-page`: the Open Artifacts library page, for a host to mount where it lists the library. The
+ * `@openhandoff/library-page`: the Open Handoff library page, for a host to mount where it lists the library. The
  * host hands it its routes and its app (`PageApi`, `PageHost`, the conversation list, and optionally an update offer
  * and release notes), maps the `--oa-page-*` tokens onto its own, and says its look on the page's root (`theme`,
- * `platform`). README.md says what each one is. The DOM-free half is `@openartifactsai/library-page/library`; the CSS
- * and the words alone (no React) are `@openartifactsai/library-page/styles` and `@openartifactsai/library-page/words`;
- * the settings view's logic alone is `@openartifactsai/library-page/settings`.
+ * `platform`). README.md says what each one is. The DOM-free half is `@openhandoff/library-page/library`; the CSS
+ * and the words alone (no React) are `@openhandoff/library-page/styles` and `@openhandoff/library-page/words`;
+ * the settings view's logic alone is `@openhandoff/library-page/settings`.
  */
 export {
   type ChangelogReader,

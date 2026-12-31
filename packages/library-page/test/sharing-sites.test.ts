@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { SiteCaps, SitesView, SiteView } from '@openartifactsai/protocol';
+import type { SiteCaps, SitesView, SiteView } from '@openhandoff/protocol';
 import { isShared, NO_FILTERS, sharedOn, sharingSites, siteLabel, visibleArtifacts } from '../src/filters.ts';
 import { en, fallbackTranslate, zh, type Key } from '../src/i18n.ts';
 import { pageView } from '../src/library/shape.ts';
@@ -36,8 +36,8 @@ const LIVE: SiteCaps = { live: { access: ['restricted', 'link', 'public'], roles
 
 const site = (id: string, over: Partial<SiteView> = {}): SiteView => ({
   id,
-  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Artifacts' : id,
-  url: id === 'local' ? null : id === 'official' ? 'https://open-artifacts.ai' : `https://${id}.example.com`,
+  name: id === 'local' ? 'This network' : id === 'official' ? 'Open Handoff' : id,
+  url: id === 'local' ? null : id === 'official' ? 'https://artifacts.example.com' : `https://${id}.example.com`,
   builtin: id === 'local' || id === 'official',
   isDefault: false,
   enabled: true,
@@ -73,7 +73,7 @@ describe('what a site offers, in words', () => {
   });
 
   it('says what an upgrade adds, leaving out what the site offers already', () => {
-    const caps: SiteCaps = { ...SNAPSHOT, upgrade: { roles: ['viewer', 'commenter', 'editor'], people: true, url: 'https://open-artifacts.ai/account/plan' } };
+    const caps: SiteCaps = { ...SNAPSHOT, upgrade: { roles: ['viewer', 'commenter', 'editor'], people: true, url: 'https://artifacts.example.com/account/plan' } };
     assert.deepEqual(siteOffers({ id: 'official', caps }, t), ['Read-only snapshots', 'Paid: comment, edit, sharing with people by name']);
     const live: SiteCaps = { ...SNAPSHOT, upcoming: { live: true, access: ['public', 'link'] } };
     assert.deepEqual(siteOffers({ id: 'official', caps: live }, t), ['Read-only snapshots', 'Coming soon: collaboration, public']);
@@ -123,7 +123,7 @@ describe('the default site', () => {
 
 describe('automatic sharing', () => {
   it('can be turned on only when the default site shares live and sharing to the web is on', () => {
-    assert.deepEqual(autoShareOf(view()), { on: false, disabled: true, block: 'notLive', site: 'Open Artifacts' });
+    assert.deepEqual(autoShareOf(view()), { on: false, disabled: true, block: 'notLive', site: 'Open Handoff' });
     const live = view({ defaultSite: 'work' }, [site('local'), site('official'), site('work', { caps: LIVE, isDefault: true })]);
     assert.deepEqual(autoShareOf(live), { on: false, disabled: false, block: null, site: 'work' });
     assert.equal(autoShareOf({ ...live, enabled: false }).block, 'webOff');
@@ -211,13 +211,13 @@ describe("the library's sharing", () => {
     ...over,
   });
   const list = [
-    item('web-only', { shares: [{ site: 'official', sync: 'snapshot', url: 'https://openartifacts.net/a/x' }], webShare: { url: 'https://openartifacts.net/a/x', manage: '' } }),
+    item('web-only', { shares: [{ site: 'official', sync: 'snapshot', url: 'https://artifacts.example.com/a/x' }], webShare: { url: 'https://artifacts.example.com/a/x', manage: '' } }),
     item('lan', { shared: true, shares: [{ site: 'local', sync: 'live', url: 'http://192.168.1.2:4800/s/abc' }] }),
     item('work', { shares: [{ site: 'work', sync: 'live', url: 'https://work.example.com/a/1' }] }),
     item('nowhere', { shares: [] }),
     // An older daemon: no `shares`, the older fields only.
     item('old-lan', { shared: true }),
-    item('old-web', { webShare: { url: 'https://openartifacts.net/a/y', manage: '' } }),
+    item('old-web', { webShare: { url: 'https://artifacts.example.com/a/y', manage: '' } }),
     item('old-none'),
   ];
   const query = { query: '', now: Date.parse('2026-11-14T12:00:00.000Z'), locale: 'en' };
@@ -254,7 +254,7 @@ describe("the library's sharing", () => {
 
   it('names the sites in the words of the page', () => {
     assert.equal(siteLabel(t, 'local'), 'This network');
-    assert.equal(siteLabel(t, 'official'), 'Open Artifacts');
+    assert.equal(siteLabel(t, 'official'), 'Open Handoff');
     assert.equal(siteLabel(t, 'web'), 'the web');
     assert.equal(siteLabel(t, 'work'), 'work');
     assert.equal(siteLabel(t, 'https://share.acme.com'), 'share.acme.com');
@@ -266,7 +266,7 @@ describe("the library's sharing", () => {
       {
         id: 'a',
         shares: [
-          { site: 'official', sync: 'snapshot', url: 'https://openartifacts.net/a/x', access: 'link', role: 'viewer', state: 'on' },
+          { site: 'official', sync: 'snapshot', url: 'https://artifacts.example.com/a/x', access: 'link', role: 'viewer', state: 'on' },
           { site: 'local', sync: 'live', url: null, access: 'restricted', state: 'on' },
           { site: '', sync: 'live', url: null, access: 'link', state: 'on' },
         ],
@@ -274,7 +274,7 @@ describe("the library's sharing", () => {
       'dsh',
     );
     assert.deepEqual(view.shares, [
-      { site: 'official', sync: 'snapshot', url: 'https://openartifacts.net/a/x' },
+      { site: 'official', sync: 'snapshot', url: 'https://artifacts.example.com/a/x' },
       { site: 'local', sync: 'live', url: null },
     ]);
     assert.equal('shares' in pageView({ id: 'b' }, 'dsh'), false);
@@ -304,14 +304,14 @@ describe('a site with both ways: its accounts, the second sign-in, removing the 
 
   it('signed in for one way only: the other is offered, approved at its own origin (live at the Link endpoint)', () => {
     assert.deepEqual(secondSignIn(two({ signedIn: ['snapshot'], state: 'ready' })), { sync: 'live', host: 'live.example.com' });
-    assert.deepEqual(secondSignIn(two({ signedIn: ['live'], state: 'ready' })), { sync: 'snapshot', host: 'open-artifacts.ai' });
+    assert.deepEqual(secondSignIn(two({ signedIn: ['live'], state: 'ready' })), { sync: 'snapshot', host: 'artifacts.example.com' });
     assert.equal(secondSignIn(two({ signedIn: ['snapshot', 'live'] })), null, 'both');
     assert.equal(secondSignIn(two({ signedIn: [] })), null, 'neither: the ordinary sign-in');
     assert.equal(secondSignIn(site('work', { caps: LIVE, signedIn: ['live'] })), null, 'one way only');
     assert.equal(secondSignIn(two({ signedIn: ['snapshot'], enabled: false })), null, 'turned off');
     assert.equal(signInHost(two(), 'live'), 'live.example.com');
-    assert.equal(signInHost(site('official', { caps: BOTH }), 'live'), 'open-artifacts.ai');
-    assert.equal(signInHost(two(), undefined), 'open-artifacts.ai');
+    assert.equal(signInHost(site('official', { caps: BOTH }), 'live'), 'artifacts.example.com');
+    assert.equal(signInHost(two(), undefined), 'artifacts.example.com');
   });
 
   it('removing the default site that automatic sharing goes to turns it off; any other removal does not', () => {

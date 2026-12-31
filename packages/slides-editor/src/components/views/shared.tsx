@@ -7,9 +7,9 @@
 import { uiFormat, uiText } from '../../i18n/locale.ts';
 import { memo, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { AlertTriangle, EyeOff, ListPlus, MessageCircle, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
-import { LIMITS, normalizeDescription, slideTitle, type SectionEntry } from '@openartifactsai/slides-core';
-import { IconButton, Menu, MenuItem, cn, isComposingKey } from '@openartifactsai/ui';
-import { MOD } from '@openartifactsai/editor-kit';
+import { LIMITS, normalizeDescription, slideTitle, type SectionEntry } from '@openhandoff/slides-core';
+import { IconButton, Menu, MenuItem, cn, isComposingKey } from '@openhandoff/ui';
+import { MOD } from '@openhandoff/editor-kit';
 import { useOutline } from '../../state/outline.ts';
 import { setClipboardRegion } from '../../services/clipboard.ts';
 import { useDeck } from '../../state/deck.ts';

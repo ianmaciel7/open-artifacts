@@ -13,7 +13,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statS
 import { createServer, type Server } from 'node:http';
 import { dirname, join, relative, sep } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
-import { LIBRARY_ROUTES, type DaemonState, type StatisticsView, type WakeThread } from '@openartifactsai/protocol';
+import { LIBRARY_ROUTES, type DaemonState, type StatisticsView, type WakeThread } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 import { marketplaceBuild } from '../src/marketplace-build.ts';
@@ -24,9 +24,9 @@ import { packTypeBytes } from '../src/type-packages.ts';
 import { TypeRegistry } from '../src/types.ts';
 
 const R = LIBRARY_ROUTES;
-const OFFICIAL = 'openartifactsai/open-artifacts-templates';
-const workspace = tempDir('open-artifacts-statistics-ws-');
-const authoring = tempDir('open-artifacts-statistics-author-');
+const OFFICIAL = 'ianmaciel7/open-handoff';
+const workspace = tempDir('open-handoff-statistics-ws-');
+const authoring = tempDir('open-handoff-statistics-author-');
 const TRANSLATE = randomUUID();
 
 // ---- GitHub and the statistics service, on one server ---------------------------------------------------------------
@@ -50,7 +50,7 @@ function walk(root: string, dir = root, out: Array<Record<string, unknown>> = []
 }
 
 function push(repo: string, folder: string): void {
-  const dir = tempDir('open-artifacts-statistics-gh-');
+  const dir = tempDir('open-handoff-statistics-gh-');
   cpSync(folder, dir, { recursive: true });
   repos.set(repo, { commit: createHash('sha1').update(`${repo}${Math.random()}`).digest('hex'), dir });
 }
@@ -65,7 +65,7 @@ async function serve(): Promise<void> {
       if (url.pathname.startsWith('/api/v1/')) {
         asked.push({ method: req.method ?? '', path: url.pathname, body: Buffer.concat(chunks).toString('utf8') });
         if (req.method === 'POST') return send(202, '{"ok":true,"counted":true}');
-        return send(200, JSON.stringify({ schema: 1, marketplaces: { 'open-artifacts': { templates: Object.fromEntries(Object.entries(installs).map(([slug, n]) => [slug, { installs: n }])) } } }));
+        return send(200, JSON.stringify({ schema: 1, marketplaces: { 'open-handoff': { templates: Object.fromEntries(Object.entries(installs).map(([slug, n]) => [slug, { installs: n }])) } } }));
       }
       let m = /^\/api\/repos\/([^/]+\/[^/]+)\/commits\//.exec(url.pathname);
       if (m) return repos.has(m[1]!) ? send(200, repos.get(m[1]!)!.commit) : send(404, '{}');
@@ -122,15 +122,15 @@ const set = (env: Record<string, string | undefined>): void => {
 };
 
 async function start(): Promise<void> {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 }
 
 before(async () => {
   await serve();
-  for (const name of ['OPEN_ARTIFACTS_GITHUB_API', 'OPEN_ARTIFACTS_GITHUB_RAW', 'OPEN_ARTIFACTS_STATISTICS', 'OPEN_ARTIFACTS_STATISTICS_ENDPOINT', 'CI', 'DO_NOT_TRACK']) kept[name] = process.env[name];
-  set({ OPEN_ARTIFACTS_GITHUB_API: `${origin}/api`, OPEN_ARTIFACTS_GITHUB_RAW: `${origin}/raw`, OPEN_ARTIFACTS_STATISTICS: undefined, OPEN_ARTIFACTS_STATISTICS_ENDPOINT: origin, CI: undefined, DO_NOT_TRACK: undefined });
-  await publish(OFFICIAL, 'open-artifacts', [['translate', TRANSLATE, '1.0.0'], ['zebra', randomUUID(), '1.0.0'], ['book-cards', randomUUID(), '0.3.0']]);
+  for (const name of ['OPEN_HANDOFF_GITHUB_API', 'OPEN_HANDOFF_GITHUB_RAW', 'OPEN_HANDOFF_STATISTICS', 'OPEN_HANDOFF_STATISTICS_ENDPOINT', 'CI', 'DO_NOT_TRACK']) kept[name] = process.env[name];
+  set({ OPEN_HANDOFF_GITHUB_API: `${origin}/api`, OPEN_HANDOFF_GITHUB_RAW: `${origin}/raw`, OPEN_HANDOFF_STATISTICS: undefined, OPEN_HANDOFF_STATISTICS_ENDPOINT: origin, CI: undefined, DO_NOT_TRACK: undefined });
+  await publish(OFFICIAL, 'open-handoff', [['translate', TRANSLATE, '1.0.0'], ['zebra', randomUUID(), '1.0.0'], ['book-cards', randomUUID(), '0.3.0']]);
   await publish('acme/secret-kit', 'acme', [['payroll', randomUUID(), '1.0.0']]);
   await start();
 });
@@ -145,10 +145,10 @@ beforeEach(() => {
 });
 
 async function call(method: 'GET' | 'POST', name: string, body?: unknown, headers: Record<string, string> = { authorization: `Bearer ${state.token}` }): Promise<{ status: number; body: Record<string, any> }> {
-  const res = await fetch(`${state.url}/api/open-artifacts.${name}`, { method, headers: { ...headers, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, ...(method === 'POST' ? { body: JSON.stringify(body ?? {}) } : {}) });
+  const res = await fetch(`${state.url}/api/open-handoff.${name}`, { method, headers: { ...headers, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) }, ...(method === 'POST' ? { body: JSON.stringify(body ?? {}) } : {}) });
   return { status: res.status, body: (await res.json()) as Record<string, any> };
 }
-const agent = { 'x-open-artifacts-agent': 'claude-code' };
+const agent = { 'x-open-handoff-agent': 'claude-code' };
 const page = (): Record<string, string> => ({ origin: state.url });
 const view = async (): Promise<StatisticsView> => (await call('GET', R.statistics)).body as unknown as StatisticsView;
 const today = async (): Promise<StatisticsView['pending'][number] | undefined> => (await view()).pending.at(-1);
@@ -181,11 +181,11 @@ test('before the person was told: nothing is counted or asked for, and the entri
   const made = await call('POST', R.create, { type: 'design', title: 'Quiet', folder: join(workspace, 'quiet') }, page());
   assert.equal(made.status, 201, JSON.stringify(made.body));
   await call('GET', `${R.statistics}?opened=1`, undefined, page());
-  const entries = await call('GET', `${R.marketplacesEntries}?name=open-artifacts`);
+  const entries = await call('GET', `${R.marketplacesEntries}?name=open-handoff`);
   assert.deepEqual(entries.body.entries.map((e: any) => [e.slug, e.installs]).sort(), [['book-cards', null], ['translate', null], ['zebra', null]]);
   assert.equal((await view()).pending.length, 0);
   // An install by a program that shows nobody the line.
-  await install({ entry: 'zebra@open-artifacts' });
+  await install({ entry: 'zebra@open-handoff' });
   await quiet();
   assert.deepEqual(asked, []);
   assert.ok(!existsSync(files.statisticsState()) && !existsSync(files.statisticsDays()));
@@ -207,7 +207,7 @@ test('an agent cannot say that the person saw a notice, and a page of another or
   await daemon.close();
   saveSettings({ agentAccess: 'full' });
   await start();
-  await install({ entry: 'book-cards@open-artifacts' }, { counted: true, headers: agent });
+  await install({ entry: 'book-cards@open-handoff' }, { counted: true, headers: agent });
   await quiet();
   assert.deepEqual(posts(), []);
   assert.equal((await view()).reason, 'notice');
@@ -224,10 +224,10 @@ test('told: what an agent makes, what the person makes, comments, and the day; a
   assert.deepEqual([none, comments], [{ type: {}, agent: {}, template: {} }, undefined]);
 
   // A type of the person's own.
-  writeType(join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'acme-payroll'), 'acme-payroll', randomUUID());
-  writeType(join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'acme-letter'), 'acme-letter', randomUUID());
+  writeType(join(process.env.OPEN_HANDOFF_USER_TYPES!, 'acme-payroll'), 'acme-payroll', randomUUID());
+  writeType(join(process.env.OPEN_HANDOFF_USER_TYPES!, 'acme-letter'), 'acme-letter', randomUUID());
   const make = async (type: string, harness: string): Promise<string> => {
-    const out = await daemon.tools.call('Artifact', { action: 'publish', type_url: `open-artifacts://type/${type}`, title: 'Q3 layoffs', folder: join(workspace, `${harness}-${randomUUID()}`), open: 'never' }, { harness, session: `s-${harness}`, workspace });
+    const out = await daemon.tools.call('Artifact', { action: 'publish', type_url: `open-handoff://type/${type}`, title: 'Q3 layoffs', folder: join(workspace, `${harness}-${randomUUID()}`), open: 'never' }, { harness, session: `s-${harness}`, workspace });
     assert.equal(out.error, undefined, JSON.stringify(out.error));
     return String(out.url).split('/').at(-1)!;
   };
@@ -238,9 +238,9 @@ test('told: what an agent makes, what the person makes, comments, and the day; a
   const byHand = await call('POST', R.create, { type: 'design', title: 'By hand', folder: join(workspace, 'by-hand') }, page());
   assert.equal(byHand.status, 201);
   // An official template: installed (counted: the person was told), then used.
-  await install({ entry: 'translate@open-artifacts' });
+  await install({ entry: 'translate@open-handoff' });
   await until(() => posts().length === 1);
-  assert.deepEqual(posts(), ['/api/v1/stats/installs {"schema":1,"marketplace":"open-artifacts","template":"translate","version":"1.0.0"}']);
+  assert.deepEqual(posts(), ['/api/v1/stats/installs {"schema":1,"marketplace":"open-handoff","template":"translate","version":"1.0.0"}']);
   await make('translate', 'claude-code');
   // An official entry with a page of its own (installed before the person was told).
   await make('zebra', 'claude-code');
@@ -264,17 +264,17 @@ test('told: what an agent makes, what the person makes, comments, and the day; a
 
 test('an update, a reinstall, another marketplace and a type of the person’s own are not installs of a template', async () => {
   // Installed again as it is.
-  await install({ entry: 'translate@open-artifacts' }, { counted: true });
+  await install({ entry: 'translate@open-handoff' }, { counted: true });
   // A newer version, by an update and by installing it over the old one.
-  await publish(OFFICIAL, 'open-artifacts', [['translate', TRANSLATE, '1.1.0']]);
-  await call('POST', R.marketplacesUpdate, { name: 'open-artifacts' });
+  await publish(OFFICIAL, 'open-handoff', [['translate', TRANSLATE, '1.1.0']]);
+  await call('POST', R.marketplacesUpdate, { name: 'open-handoff' });
   const id = Object.entries(JSON.parse(readFileSync(files.typesIndex(), 'utf8')).types as Record<string, { uid: string }>).find(([, t]) => t.uid === TRANSLATE)![0];
   const preview = await call('POST', R.typesUpdate, { id });
   assert.equal(preview.status, 200, JSON.stringify(preview.body));
   const updated = await call('POST', R.typesUpdate, { id, sha256: preview.body.sha256, counted: true });
   assert.equal(updated.status, 200, JSON.stringify(updated.body));
   assert.equal(updated.body.version, '1.1.0');
-  await install({ entry: 'translate@open-artifacts' }, { counted: true });
+  await install({ entry: 'translate@open-handoff' }, { counted: true });
   // Another marketplace.
   const added = await call('POST', R.marketplacesAdd, { source: 'acme/secret-kit' });
   assert.equal(added.status, 200, JSON.stringify(added.body));
@@ -291,10 +291,10 @@ test('an update, a reinstall, another marketplace and a type of the person’s o
 });
 
 test('the installs are on the official entries only, asked for once', async () => {
-  const entries = await call('GET', `${R.marketplacesEntries}?name=open-artifacts`);
+  const entries = await call('GET', `${R.marketplacesEntries}?name=open-handoff`);
   // Three answered; the count that came before this test's installs is asked for at most once an hour.
   assert.equal(entries.body.entries.find((e: any) => e.slug === 'translate').installs, 1235);
-  await call('GET', `${R.marketplacesEntries}?name=open-artifacts`);
+  await call('GET', `${R.marketplacesEntries}?name=open-handoff`);
   assert.deepEqual(asked.filter((a) => a.method === 'GET').length, 0);
   const others = await call('GET', `${R.marketplacesEntries}?name=acme`);
   assert.deepEqual(others.body.entries.map((e: any) => e.installs), [null]);
@@ -307,10 +307,10 @@ test('off: by its route or by config, what was waiting is gone, nothing more is 
   assert.ok(!existsSync(files.statisticsDays()));
   assert.equal(off.body.sent.length, 1, 'the record stays');
   await call('POST', R.create, { type: 'design', title: 'Off', folder: join(workspace, 'off') }, page());
-  await publish(OFFICIAL, 'open-artifacts', [['translate', TRANSLATE, '1.1.0'], ['lion', randomUUID(), '1.0.0']]);
-  await call('POST', R.marketplacesUpdate, { name: 'open-artifacts' });
-  await install({ entry: 'lion@open-artifacts' }, { counted: true });
-  const entries = await call('GET', `${R.marketplacesEntries}?name=open-artifacts`);
+  await publish(OFFICIAL, 'open-handoff', [['translate', TRANSLATE, '1.1.0'], ['lion', randomUUID(), '1.0.0']]);
+  await call('POST', R.marketplacesUpdate, { name: 'open-handoff' });
+  await install({ entry: 'lion@open-handoff' }, { counted: true });
+  const entries = await call('GET', `${R.marketplacesEntries}?name=open-handoff`);
   assert.deepEqual(entries.body.entries.map((e: any) => e.installs), [null, null]);
   await quiet();
   assert.deepEqual(asked, []);
@@ -331,7 +331,7 @@ test('off: by its route or by config, what was waiting is gone, nothing more is 
   assert.deepEqual(cleared.body.sent, []);
 });
 
-test('open-artifacts statistics: show, on, off, and an agent’s session', async () => {
+test('open-handoff statistics: show, on, off, and an agent’s session', async () => {
   const shown = await cli(['statistics']);
   assert.equal(shown.code, 0, shown.stderr);
   assert.match(shown.stdout, /off: you turned it off/);

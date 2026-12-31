@@ -3,7 +3,7 @@
  * behind its tile, and the drawing a card shows until it has a thumbnail. Keyed by the daemon's type id; a type the page
  * has no entry for gets a neutral look.
  */
-import { OFFICIAL_SITE, type SiteProbe, type SiteView } from '@openartifactsai/protocol';
+import { OFFICIAL_SITE, type SiteProbe, type SiteView } from '@openhandoff/protocol';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 /** The types in the order New and the Type filter show them, with design system after design. */
@@ -46,7 +46,7 @@ export const BETA: readonly string[] = ['whiteboard', 'data', 'sheets', 'motion'
 
 export const svg = (size: number): CSSProperties => ({ display: 'block', width: size, height: size, flex: 'none' });
 
-/** The Open Artifacts mark (as in `plugins/codex/assets/icon.svg`): two rounded sheets, each a little turned, the front one over part of the one behind, a dot in the front one. */
+/** The Open Handoff mark (as in `plugins/codex/assets/icon.svg`): two rounded sheets, each a little turned, the front one over part of the one behind, a dot in the front one. */
 export function ArtifactsIcon({ size = 16 }: { size?: number }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={svg(size)}>

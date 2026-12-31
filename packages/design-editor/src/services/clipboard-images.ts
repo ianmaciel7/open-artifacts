@@ -1,5 +1,5 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { OUT_OF_ROOM, type CachedPicture, IMAGE_COUNT, IMAGE_LENGTH, TOTAL_LENGTH, imageKeys, packImages, unpackImages } from '../lib/clipboard-images.ts';
 import { anonymousPaths } from '../lib/project-paths.ts';
 import type { ClipboardPayload } from '../lib/clipboard-data.ts';

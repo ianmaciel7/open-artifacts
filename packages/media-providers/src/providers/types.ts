@@ -15,7 +15,7 @@ import type {
   SpeechRequest,
   TranscriptRequest,
   VideoRequest,
-} from '@openartifactsai/protocol';
+} from '@openhandoff/protocol';
 
 /** The environment the command runs in (`process.env`). */
 export type Env = Record<string, string | undefined>;

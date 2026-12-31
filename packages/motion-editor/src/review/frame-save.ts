@@ -4,10 +4,10 @@
  */
 
 import { create } from 'zustand';
-import { announce } from '@openartifactsai/editor-kit';
-import { playSeconds } from '@openartifactsai/motion-core';
-import { stageExportFrame } from '@openartifactsai/motion-export';
-import { toast } from '@openartifactsai/ui';
+import { announce } from '@openhandoff/editor-kit';
+import { playSeconds } from '@openhandoff/motion-core';
+import { stageExportFrame } from '@openhandoff/motion-export';
+import { toast } from '@openhandoff/ui';
 import { pause } from '../engine/actions.ts';
 import { filmEngine } from '../engine/engine-context.ts';
 import { rasterHost } from '../engine/snapshot-pixels.ts';

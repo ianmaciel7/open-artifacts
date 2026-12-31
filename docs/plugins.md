@@ -54,13 +54,13 @@ The site reads one list. Each entry names a plugin (`use`) and gives its setting
 
 ```json
 [
-  { "use": "/srv/open-artifacts/examples/host-plugins/header-auth.mjs",
+  { "use": "/srv/open-handoff/examples/host-plugins/header-auth.mjs",
     "config": { "secret": { "env": "PROXY_SECRET" }, "groupsHeader": "x-forwarded-groups" } },
-  { "use": "/srv/open-artifacts/examples/host-plugins/static-groups.mjs",
+  { "use": "/srv/open-handoff/examples/host-plugins/static-groups.mjs",
     "config": { "groups": { "design": "bob@example.com, carol@example.com", "staff": "@example.com" },
                 "roles": { "staff": "viewer", "design": "editor" } },
     "cacheSeconds": 300 },
-  { "use": "/srv/open-artifacts/examples/host-plugins/webhook-events.mjs",
+  { "use": "/srv/open-handoff/examples/host-plugins/webhook-events.mjs",
     "config": { "url": { "env": "SLACK_WEBHOOK_URL" }, "format": "slack" },
     "optional": true, "timeoutMs": 2000 }
 ]
@@ -89,7 +89,7 @@ Relative paths in the file start at the file's folder; in `OA_PLUGINS`, at the f
 paths and there is nothing to work out. A package name is looked for in `<data dir>/plugins/node_modules` (install with
 `npm install --prefix <data dir>/plugins <package>`), then where the site itself finds packages.
 
-A plugin can import `@openartifactsai/host-plugin` (the helpers; `header-auth.mjs`, `http-authz.mjs` and
+A plugin can import `@openhandoff/host-plugin` (the helpers; `header-auth.mjs`, `http-authz.mjs` and
 `company-jwt.mjs` do) from any folder, without installing it: the site hands every plugin its own copy of that package
 (on Node when the plugin loads, on Cloudflare when the Worker is built). So any plugin file, the examples included,
 can be copied anywhere, the data folder too, and listed by its path there.
@@ -116,8 +116,8 @@ Secrets never appear in `plugin list`, the admin API or the logs.
 
 ### Commands on the Node site
 
-Run from the Open Artifacts folder, with the same `OA_DATA_DIR` the site uses. (The messages say
-`open-artifacts-host`; from the source folder that command is `node packages/host/src/node/main.ts`.)
+Run from the Open Handoff folder, with the same `OA_DATA_DIR` the site uses. (The messages say
+`open-handoff-host`; from the source folder that command is `node packages/host/src/node/main.ts`.)
 
 ```
 node packages/host/src/node/main.ts plugin list                 the plugins, their hooks and settings, and what is wrong
@@ -134,7 +134,7 @@ node packages/host/src/node/main.ts audit [--artifact <id>] [--actor <id>] [--ac
 take effect when the site restarts. They refuse while `OA_PLUGINS` is set:
 
 ```
-open-artifacts-host: OA_PLUGINS is set, and it wins over the plugin list file: change OA_PLUGINS instead (or unset it to use the file).
+open-handoff-host: OA_PLUGINS is set, and it wins over the plugin list file: change OA_PLUGINS instead (or unset it to use the file).
 ```
 
 `plugin add ./my-plugin.mjs` is read from the folder you typed it in, and stored so it keeps pointing there: relative
@@ -148,7 +148,7 @@ not set in your shell is named, to set where the site runs. `plugin unset <id> <
 
 `plugin role` runs the site's own rule and then every permission plugin for one person and one artifact, with this
 shell's settings, and says which one decided (example 2 shows it); a site admin gets the same from
-`GET /api/open-artifacts.admin.access?artifact=<id>&email=<address>`, on Node and on Cloudflare.
+`GET /api/open-handoff.admin.access?artifact=<id>&email=<address>`, on Node and on Cloudflare.
 
 `plugin check` ends with `All N plugin(s) that are on can run.` (exit 0) or `The host would not start: …` (exit 1).
 In `plugin list`, `on` means it runs, `off` that it is disabled in the list, and `failed` that it cannot run; the `!`
@@ -177,12 +177,12 @@ A Worker cannot load code while it runs, so plugins are built into it:
 | a new plugin, or a new version of one | edit `plugins.mjs`, `npm run build`, `wrangler deploy` |
 
 `plugins.mjs` (or your own file, given to the build as `OA_PLUGINS_MODULE`) can import plugins from any folder; a
-plugin that imports `@openartifactsai/host-plugin` gets the copy the Worker is built with.
+plugin that imports `@openhandoff/host-plugin` gets the copy the Worker is built with.
 
 A name in `OA_PLUGINS` that is not built in stops every request with (the file named is the one the build used):
 
 ```
-Open Artifacts is not configured: The plugin "header-auth" could not be loaded: it is not bundled into this Worker: add it to deploy/cloudflare/plugins.mjs as "header-auth" and build again (bundled: "company-jwt", "static-groups")
+Open Handoff is not configured: The plugin "header-auth" could not be loaded: it is not bundled into this Worker: add it to deploy/cloudflare/plugins.mjs as "header-auth" and build again (bundled: "company-jwt", "static-groups")
 ```
 
 Run here: `company-jwt` and `static-groups` were built with `OA_PLUGINS_MODULE=<file> OA_BUILD_DIST=<folder> node
@@ -224,7 +224,7 @@ Put it back the same way once the service answers again.
 ### Seeing what runs
 
 - **At start-up** the Node site logs `  plugins: header-auth, static-groups (from /srv/oa/plugins.json)`.
-- **A site admin** sees the list, signed in, at `GET /api/open-artifacts.admin.plugins` (id, name, version, hooks,
+- **A site admin** sees the list, signed in, at `GET /api/open-handoff.admin.plugins` (id, name, version, hooks,
   setting names, problems; never values). Others get 403 `Only a site admin sees the plugin list.`
 - **The log** gets one line per failure: `plugin http-authz: authz.role failed (refused): threw: fetch failed`.
   Lines a plugin writes itself start with `plugin <id>: `.
@@ -246,7 +246,7 @@ Put it back the same way once the service answers again.
   the next page. `--json` prints the page as the API answers it.
 
   A site admin, signed in, reads the same on either host at
-  `GET /api/open-artifacts.admin.audit?action=plugin.&limit=50`: `{"entries":[…],"next":"…"}`, newest first; pass
+  `GET /api/open-handoff.admin.audit?action=plugin.&limit=50`: `{"entries":[…],"next":"…"}`, newest first; pass
   `next` as `before` for the page after (`next` is null on the last page). The filters are `artifact`, `actor`,
   `action`, `before` and `limit`; any other name is a 400. Others get 403 `Only a site admin reads the audit log.`; agent
   tokens are refused.
@@ -273,7 +273,7 @@ The Docker image runs the same Node site but holds only the files the site needs
 into the data volume (`/data`, for example `/data/plugins/header-auth.mjs`) and list it by its path there, in
 `/data/plugins.json` or `OA_PLUGINS` (`deploy/docker/compose.yaml` passes `OA_PLUGINS` and `OA_PLUGINS_FILE` through;
 add the plugins' secrets to the container's environment). Every example loads from there, those that import
-`@openartifactsai/host-plugin` too: the image carries that package.
+`@openhandoff/host-plugin` too: the image carries that package.
 
 Run here: the files the Dockerfile copies were staged into a folder by hand, made read-only, and the site run from it
 with `/data` elsewhere; `plugin add` of `header-auth.mjs` and a plugin that imports nothing from the data folder, the
@@ -285,11 +285,11 @@ Five examples, each on a Node site on your own computer, in a folder of its own,
 you may already run (4911 for the site, 4912 for the sign-in proxy in front of it). Everything here was run while
 writing this page; ids, times and keys differ on yours. Paths are shortened to `~/oa-plugins-demo`.
 
-You need the Open Artifacts source folder with `npm install` done, Node 22 or later, `curl` and `openssl`.
+You need the Open Handoff source folder with `npm install` done, Node 22 or later, `curl` and `openssl`.
 
 ### 0. A site to try plugins on
 
-1. In the Open Artifacts folder, make the demo folder and its settings:
+1. In the Open Handoff folder, make the demo folder and its settings:
 
    ```bash
    mkdir -p ~/oa-plugins-demo
@@ -314,7 +314,7 @@ You need the Open Artifacts source folder with `npm install` done, Node 22 or la
    No plugins (no OA_PLUGINS and no /Users/you/oa-plugins-demo/site/plugins.json).
    ```
 
-   **If it fails:** `Cannot find module` means you are not in the Open Artifacts folder or `npm install` was not run.
+   **If it fails:** `Cannot find module` means you are not in the Open Handoff folder or `npm install` was not run.
 
 2. Make a sample artifact to upload later:
 
@@ -324,7 +324,7 @@ You need the Open Artifacts source folder with `npm install` done, Node 22 or la
 
    **Expect:** `{ file: '/Users/you/oa-plugins-demo/sample.zip', bytes: 253451, files: 199 }`
 
-In every new terminal, `cd` to the Open Artifacts folder and `source ~/oa-plugins-demo/env.sh` first.
+In every new terminal, `cd` to the Open Handoff folder and `source ~/oa-plugins-demo/env.sh` first.
 
 ### 1. Sign in through your company's proxy (`header-auth`)
 
@@ -364,7 +364,7 @@ secret, which only the proxy knows.
 
    ```
    Plugins from /Users/you/oa-plugins-demo/site/plugins.json:
-     on   header-auth 1.0.0  (/Users/you/open-artifacts/examples/host-plugins/header-auth.mjs)
+     on   header-auth 1.0.0  (/Users/you/open-handoff/examples/host-plugins/header-auth.mjs)
             Header sign-in
             hooks: auth.authenticate
             settings: emailHeader, nameHeader, groupsHeader, secretHeader, secret, jwtHeader, jwksUrl, issuer, audience
@@ -419,7 +419,7 @@ secret, which only the proxy knows.
    **Expect** from the site:
 
    ```
-   Open Artifacts host 0.16.1 listening on http://127.0.0.1:4911
+   Open Handoff host 0.16.1 listening on http://127.0.0.1:4911
      app:     http://localhost:4912
      content: http://{id}.content.localhost:4912
      data:    /Users/you/oa-plugins-demo/site
@@ -433,7 +433,7 @@ secret, which only the proxy knows.
 
    ```bash
    curl -s -c "$WORK/ann.jar" 'http://localhost:4912/login?as=ann@example.com' -o /dev/null
-   curl -s -b "$WORK/ann.jar" -c "$WORK/ann.jar" http://localhost:4912/api/open-artifacts.auth.me | head -c 130; echo
+   curl -s -b "$WORK/ann.jar" -c "$WORK/ann.jar" http://localhost:4912/api/open-handoff.auth.me | head -c 130; echo
    ```
 
    **Expect:**
@@ -445,9 +445,9 @@ secret, which only the proxy knows.
 
    ```bash
    # straight to the site, with a guessed secret
-   curl -s -H 'x-forwarded-email: ceo@example.com' -H 'x-proxy-secret: guess' http://127.0.0.1:4911/api/open-artifacts.auth.me | head -c 40; echo
+   curl -s -H 'x-forwarded-email: ceo@example.com' -H 'x-proxy-secret: guess' http://127.0.0.1:4911/api/open-handoff.auth.me | head -c 40; echo
    # through the proxy, without signing in there
-   curl -s -H 'x-forwarded-email: ceo@example.com' http://localhost:4912/api/open-artifacts.auth.me | head -c 40; echo
+   curl -s -H 'x-forwarded-email: ceo@example.com' http://localhost:4912/api/open-handoff.auth.me | head -c 40; echo
    ```
 
    **Expect** both times: `{"principal":{"kind":"anonymous"},"provi`.
@@ -557,10 +557,10 @@ running site, because `oah plugin role` asks the plugin what someone would get. 
 `Role: owner (decided by the host).`: the plugin never lowers a role.
 
 **On a running site,** a site admin asks the same over HTTP, with their session (in a browser, or the jar from
-example 1): `GET /api/open-artifacts.admin.access?artifact=<id>&email=<address>`.
+example 1): `GET /api/open-handoff.admin.access?artifact=<id>&email=<address>`.
 
 ```bash
-curl -s -b "$WORK/ann.jar" "http://localhost:4912/api/open-artifacts.admin.access?artifact=$ID&email=bob@example.com"
+curl -s -b "$WORK/ann.jar" "http://localhost:4912/api/open-handoff.admin.access?artifact=$ID&email=bob@example.com"
 ```
 
 **Expect:** `{"artifact":{"id":"art_…",…},"person":{"email":"bob@example.com","userId":null,…},"host":{"role":null,"reason":"no share, link or public access gives a role"},"plugins":[{"plugin":"static-groups","before":null,"answer":"editor","after":"editor"}],"role":"editor","decidedBy":"plugin:static-groups"}`.
@@ -647,7 +647,7 @@ site says). Your service can tell the site to forget cached answers at `/plugins
    ```bash
    for who in bob carol ann; do
      curl -s -c "$WORK/$who.jar" "http://localhost:4912/login?as=$who@example.com" -o /dev/null
-     printf '%s: ' $who; curl -s -b "$WORK/$who.jar" -c "$WORK/$who.jar" "http://localhost:4912/api/open-artifacts.artifact?id=$ID" | node -p "const j = JSON.parse(require('fs').readFileSync(0)); j.role ?? j.message"
+     printf '%s: ' $who; curl -s -b "$WORK/$who.jar" -c "$WORK/$who.jar" "http://localhost:4912/api/open-handoff.artifact?id=$ID" | node -p "const j = JSON.parse(require('fs').readFileSync(0)); j.role ?? j.message"
    done
    ```
 
@@ -742,10 +742,10 @@ sees each person's e-mail, their groups and the artifact's title. Use `https:` f
 
    ```bash
    curl -s -b "$WORK/ann.jar" -H 'origin: http://localhost:4912' -H 'content-type: application/zip' \
-     --data-binary @"$WORK/sample.zip" http://localhost:4912/api/open-artifacts.artifacts.import > "$WORK/art2.json"
+     --data-binary @"$WORK/sample.zip" http://localhost:4912/api/open-handoff.artifacts.import > "$WORK/art2.json"
    ID=$(node -p "require(process.argv[1]).id" "$WORK/art2.json")
    curl -s -b "$WORK/ann.jar" -H 'origin: http://localhost:4912' -H 'content-type: application/json' \
-     -d "{\"id\":\"$ID\",\"members\":{\"email:dave@example.com\":\"commenter\"}}" http://localhost:4912/api/open-artifacts.artifact.share -o /dev/null -w '%{http_code}\n'
+     -d "{\"id\":\"$ID\",\"members\":{\"email:dave@example.com\":\"commenter\"}}" http://localhost:4912/api/open-handoff.artifact.share -o /dev/null -w '%{http_code}\n'
    ```
 
    **Expect:** `200`, and in the receiver three posts (shortened):
@@ -854,7 +854,7 @@ cookie to it. You want:
 The plugin is `examples/host-plugins/company-jwt.mjs` (76 lines) and its test `company-jwt.test.mjs` beside it.
 
 ```js
-import { verifyJwt } from '@openartifactsai/host-plugin';
+import { verifyJwt } from '@openhandoff/host-plugin';
 
 const RANK = { viewer: 1, commenter: 2, editor: 3, owner: 4 };
 const departmentOf = (principal) => {
@@ -925,7 +925,7 @@ identity's `groups` as `dept:design`; the site stores it as `plugin:company-jwt:
    **Expect:**
 
    ```
-     on   company-jwt 1.0.0  (/Users/you/open-artifacts/examples/host-plugins/company-jwt.mjs)
+     on   company-jwt 1.0.0  (/Users/you/open-handoff/examples/host-plugins/company-jwt.mjs)
             Company sign-in
             hooks: auth.authenticate, auth.identity, authz.role, guard, routes, ui
             settings: cookie, key, jwksUrl, issuer, departments
@@ -949,7 +949,7 @@ identity's `groups` as `dept:design`; the site stores it as `plugin:company-jwt:
 
    ```bash
    cd ~/oa-jwt-demo
-   signin() { node mint.mjs "$@" > "$1.tok"; printf '%s: ' "$3"; curl -s -c "$1.jar" -b "corp_token=$(cat $1.tok)" http://localhost:4921/api/open-artifacts.auth.me | node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(0)).principal)"; }
+   signin() { node mint.mjs "$@" > "$1.tok"; printf '%s: ' "$3"; curl -s -c "$1.jar" -b "corp_token=$(cat $1.tok)" http://localhost:4921/api/open-handoff.auth.me | node -p "JSON.stringify(JSON.parse(require('fs').readFileSync(0)).principal)"; }
    signin e1001 ann@corp.example Ann design
    signin e1002 bob@corp.example Bob design
    signin e1003 cy@corp.example Cy sales
@@ -975,9 +975,9 @@ identity's `groups` as `dept:design`; the site stores it as `plugin:company-jwt:
    ```bash
    O='origin: http://localhost:4921'
    ID=$(curl -s -b e1001.jar -H "$O" -H 'content-type: application/zip' --data-binary @"$HOME/oa-plugins-demo/sample.zip" \
-     http://localhost:4921/api/open-artifacts.artifacts.import | node -p "JSON.parse(require('fs').readFileSync(0)).id")
-   for u in e1001 e1002 e1003; do printf '%s: ' $u; curl -s -b $u.jar "http://localhost:4921/api/open-artifacts.artifact?id=$ID" | node -p "JSON.parse(require('fs').readFileSync(0)).role"; done
-   curl -s -w ' %{http_code}\n' -b e1001.jar -H "$O" -H 'content-type: application/json' -d "{\"id\":\"$ID\",\"access\":\"public\"}" http://localhost:4921/api/open-artifacts.artifact.share
+     http://localhost:4921/api/open-handoff.artifacts.import | node -p "JSON.parse(require('fs').readFileSync(0)).id")
+   for u in e1001 e1002 e1003; do printf '%s: ' $u; curl -s -b $u.jar "http://localhost:4921/api/open-handoff.artifact?id=$ID" | node -p "JSON.parse(require('fs').readFileSync(0)).role"; done
+   curl -s -w ' %{http_code}\n' -b e1001.jar -H "$O" -H 'content-type: application/json' -d "{\"id\":\"$ID\",\"access\":\"public\"}" http://localhost:4921/api/open-handoff.artifact.share
    curl -s -b e1002.jar http://localhost:4921/plugins/company-jwt/me; echo
    ```
 
@@ -1030,7 +1030,7 @@ export default {
 
 A plugin is a plain object exported as the module's default. `id` is lower case letters, digits and dashes (at most
 64); `apiVersion` is `1`. `name`, `version` and `description` are shown in `plugin list`. Unknown keys, hooks and
-events are reported as warnings and ignored. With TypeScript, `definePlugin({...})` from `@openartifactsai/host-plugin`
+events are reported as warnings and ignored. With TypeScript, `definePlugin({...})` from `@openhandoff/host-plugin`
 types `ctx.config` from your settings; a `.ts` plugin loads on Node from a path outside `node_modules` only.
 
 Plugins run on Node and in Cloudflare Workers, so they use web APIs (`fetch`, `crypto.subtle`, `Request`,
@@ -1102,7 +1102,7 @@ requests keep their flag there. To pick up queued feedback on a server, see [Rem
 
 ### What a linked computer's Share panel shows (`capabilities`)
 
-A computer linked to your site (`open-artifacts remote add`) draws its Share panel from what the site offers
+A computer linked to your site (`open-handoff remote add`) draws its Share panel from what the site offers
 ([Site discovery](spec/site-discovery.md)): the same for everyone. `capabilities` lets a plugin say something different
 for one account, which the site sends in `link.hello` when that computer signs in. The typical use is a plan: this
 account does not have live sharing, and here is the page to ask for it.
@@ -1264,7 +1264,7 @@ calls the move guard with `via` set to `site`, `link` or `mcp`. A refusal leaves
 | `folder.publish` | `{key, name, artifacts, remove, replaces, folder?}` (`key` the computer's id for its folder, `artifacts` the ids it files there, `remove` the ids it took out since, which go to the top level when they are still the person's own and in the folder, `replaces` true, and `folder {id, name, owner}`, when the folder is already on the site) | a linked computer putting one of its library's folders on the site (`link.folders`), before anything of it is made or changed. The principal is that computer. |
 | `link.connect` | `{client {name, harness?, version?}}` | approving a computer's connection |
 | `link.publish` | `{type, bytes, replaces}` | a computer publishing or replacing an artifact |
-| `type.publish` | `{id, uid, version, bytes, visibility, replaces}` (`visibility`: `private`, `site`, `link`) | a type published to the site's catalog (`open-artifacts types publish`), after the package is checked and before anything of it is kept; `replaces` for a new version (or the same one again) of a type already there. The site checks `OA_TYPES_PUBLISH` first. Viewing the read-only list of built-in types on a [one-domain site](hosting.md#one-domain-for-both) never calls this guard. |
+| `type.publish` | `{id, uid, version, bytes, visibility, replaces}` (`visibility`: `private`, `site`, `link`) | a type published to the site's catalog (`open-handoff types publish`), after the package is checked and before anything of it is kept; `replaces` for a new version (or the same one again) of a type already there. The site checks `OA_TYPES_PUBLISH` first. Viewing the read-only list of built-in types on a [one-domain site](hosting.md#one-domain-for-both) never calls this guard. |
 | `mcp.connect` | `{client {id, name}}` | approving a remote MCP client |
 | `agent.ask` | `{text, label?}` | a request to the owner's agent from the Ask pane |
 
@@ -1343,7 +1343,7 @@ throw. It must answer at once: a promise is a problem too. The `description` sho
 
 A plugin using `auth.signIn` checks identity at sign-in. Renewing the site session never calls `finish` again.
 `auth.recheck` applies only to `auth.authenticate`. Site admins can [end a member's sessions](hosting.md#member-sessions)
-in **Settings → Member sessions** without disabling the account. `POST /api/open-artifacts.auth.sessions.revoke`
+in **Settings → Member sessions** without disabling the account. `POST /api/open-handoff.auth.sessions.revoke`
 handles only the caller's sessions.
 
 To automate this when the directory sends removal events, verify the event's signature in a [plugin route](#routes).
@@ -1409,14 +1409,14 @@ routes: [
 `ui.links` adds links to the account menu (signed-in people only) or the home page (and a type's page), where they
 sit at the foot of the window. `href` is a path on the site or
 an `https:`/`http:` address (pages leave out `http:` addresses on other hosts); anything else stops the site.
-`ui.brand {name, logoUrl}` replaces Open Artifacts' name and logo; the first plugin that sets one wins. The name is the
+`ui.brand {name, logoUrl}` replaces Open Handoff' name and logo; the first plugin that sets one wins. The name is the
 home page's title (and the browser tab's), and follows the other pages' titles; it comes before `OA_SITE_NAME` there
 ([What clients see of your site](hosting.md#what-clients-see-of-your-site)). The name and logo are shown in the Shell's
 top bar; `OA_SITE_NAME` alone puts nothing there.
 
 ### Helpers
 
-From `@openartifactsai/host-plugin`: `json(value, init?)`, `readText`, `readJson` (1 MiB by default), `readBody`,
+From `@openhandoff/host-plugin`: `json(value, init?)`, `readText`, `readJson` (1 MiB by default), `readBody`,
 `HttpError`, `timingSafeEqual(a, b)`, `signHmacSha256({secret, body, encoding?})`,
 `verifyHmacSha256({secret, body, signature, encoding?, prefix?})`, and
 `verifyJwt({token, jwksUrl | key, issuer?, audience?, algorithms?, clockToleranceSeconds?, requireExpiry?, now?}, fetch)`
@@ -1425,14 +1425,14 @@ From `@openartifactsai/host-plugin`: `json(value, init?)`, `readText`, `readJson
 
 ### Testing
 
-`@openartifactsai/host-plugin/testing` runs a plugin as the site would, without a site: it checks the plugin and its
+`@openhandoff/host-plugin/testing` runs a plugin as the site would, without a site: it checks the plugin and its
 settings with the site's rules, calls each hook with the time limit, failure policy and answer checks, and records
 what happened.
 
 ```js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPluginHarness } from '@openartifactsai/host-plugin/testing';
+import { createPluginHarness } from '@openhandoff/host-plugin/testing';
 import plugin from './my-plugin.mjs';
 
 test('the service makes Ann an editor', async () => {
@@ -1457,7 +1457,7 @@ throws `PluginRefusedError` (with `problems`) when the site would refuse to star
 `advance(ms)`. See `examples/host-plugins/company-jwt.test.mjs` for a complete file, and
 `packages/host-plugin/test/examples.test.ts` for the other examples' tests.
 
-Run: `node --test my-plugin.test.mjs`. The test kit, like the helpers, comes with the Open Artifacts source, so run it
+Run: `node --test my-plugin.test.mjs`. The test kit, like the helpers, comes with the Open Handoff source, so run it
 from inside that folder.
 
 ### Limits

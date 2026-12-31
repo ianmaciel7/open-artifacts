@@ -1,6 +1,6 @@
 /**
  * A person's computer for tests of the command line: folders of its own (home, types, installed types, the Open
- * Artifacts folder, a working folder), a daemon in this process and the in-process `open-artifacts` command line run
+ * Artifacts folder, a working folder), a daemon in this process and the in-process `open-handoff` command line run
  * there. Several may be made, and what is on one stays while it is off, but only one is on at a time: a daemon finds its
  * folders by this process's environment.
  */
@@ -19,7 +19,7 @@ export interface Computer {
   /** The person's own types. */
   types: string;
   installed: string;
-  /** The Open Artifacts folder. */
+  /** The Open Handoff folder. */
   workspace: string;
   cwd: string;
   env: Record<string, string>;
@@ -29,7 +29,7 @@ export interface Computer {
 
 /** A computer, off. `env` adds variables, the daemon's as well as the command line's. */
 export function newComputer(env: Record<string, string> = {}): Computer {
-  const root = tempDir('open-artifacts-computer-');
+  const root = tempDir('open-handoff-computer-');
   const c: Computer = {
     root,
     home: path.join(root, 'home'),
@@ -43,10 +43,10 @@ export function newComputer(env: Record<string, string> = {}): Computer {
   for (const dir of [c.home, c.types, c.installed, c.workspace, c.cwd, path.join(root, 'shell')]) fs.mkdirSync(dir);
   fs.writeFileSync(path.join(c.home, 'settings.json'), JSON.stringify({ homeWorkspace: c.workspace }));
   c.env = {
-    OPEN_ARTIFACTS_HOME: c.home,
-    OPEN_ARTIFACTS_USER_TYPES: c.types,
-    OPEN_ARTIFACTS_INSTALLED_TYPES: c.installed,
-    OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(root, 'servers'),
+    OPEN_HANDOFF_HOME: c.home,
+    OPEN_HANDOFF_USER_TYPES: c.types,
+    OPEN_HANDOFF_INSTALLED_TYPES: c.installed,
+    OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(root, 'servers'),
     ...env,
   };
   return c;
@@ -80,7 +80,7 @@ export async function turnOff(c: Computer | undefined): Promise<void> {
   }
 }
 
-/** `open-artifacts …` in `c`'s working folder, as the person's terminal: its exit code, output and errors. */
+/** `open-handoff …` in `c`'s working folder, as the person's terminal: its exit code, output and errors. */
 export const cli = (c: Computer, args: string[], env: Record<string, string> = {}): Promise<CliRunResult> => runTestCli(args, { cwd: c.cwd, env: { ...c.env, ...env } });
 
 /** The JSON a run printed, once it ended well. */

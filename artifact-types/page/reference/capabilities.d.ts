@@ -1,5 +1,5 @@
 /**
- * The runtime a page artifact finds as `window.openArtifacts` (and `window.claude`, the same object), as frame-host serves it on this
+ * The runtime a page artifact finds as `window.openHandoff` (and `window.claude`, the same object), as frame-host serves it on this
  * computer. See capabilities.md for what each call does here.
  */
 
@@ -695,10 +695,10 @@ export interface PageRuntime {
 
 declare global {
   interface Window {
-    readonly openArtifacts: PageRuntime;
+    readonly openHandoff: PageRuntime;
     /** The same object, for a page written for claude.ai. */
     readonly claude: PageRuntime;
     /** The same object, under its name before the rename. */
-    readonly openArtifact: PageRuntime;
+    readonly openHandoff: PageRuntime;
   }
 }

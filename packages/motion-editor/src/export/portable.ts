@@ -1,7 +1,7 @@
 import { sharedCopy } from '../footage/files.ts';
 import { uiText } from '../i18n/labels.ts';
-import { mutedMedia, type Film } from '@openartifactsai/motion-core';
-import { BYTES_PER_MEBIBYTE, STANDALONE_MAX_BYTES, SourceExportError, pictureOnly } from '@openartifactsai/motion-export';
+import { mutedMedia, type Film } from '@openhandoff/motion-core';
+import { BYTES_PER_MEBIBYTE, STANDALONE_MAX_BYTES, SourceExportError, pictureOnly } from '@openhandoff/motion-export';
 import { assetUrl } from '../host/assets.ts';
 
 const mediaBudget = Math.floor((STANDALONE_MAX_BYTES * 3) / 4);

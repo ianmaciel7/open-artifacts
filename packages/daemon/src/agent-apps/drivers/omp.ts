@@ -1,7 +1,7 @@
 /**
- * OMP: its plugin is the npm package `omp-open-artifacts` (before 0.23, `omp-open-artifact`). An install or an update
- * runs `omp plugin install omp-open-artifacts@<version carried here>` (pinned, like Pi's); an uninstall `omp plugin
- * uninstall omp-open-artifacts`; the old name `omp plugin uninstall omp-open-artifact`.
+ * OMP: its plugin is the npm package `omp-open-handoff` (before 0.23, `omp-open-handoff`). An install or an update
+ * runs `omp plugin install omp-open-handoff@<version carried here>` (pinned, like Pi's); an uninstall `omp plugin
+ * uninstall omp-open-handoff`; the old name `omp plugin uninstall omp-open-handoff`.
  *
  * NOT MEASURED (OMP is not installed on the machine this was written on); read from OMP 19.4.6's source
  * (`@oh-my-pi/pi-coding-agent`): `plugin install <name>@<version>` is an npm install (a version after the `@` is never
@@ -16,8 +16,7 @@ import type { AgentsContext } from '../context.ts';
 import { nothingFound, type AgentDriver, type Detection } from '../driver.ts';
 import { dependencyAt, engineStep, runStep } from './shared.ts';
 
-const PACKAGE = 'omp-open-artifacts';
-const LEGACY_PACKAGE = 'omp-open-artifact';
+const PACKAGE = 'omp-open-handoff';
 
 const configDir = (ctx: AgentsContext): string => join(ctx.userHome, '.omp');
 
@@ -25,7 +24,6 @@ function detect(ctx: AgentsContext): Detection {
   const detection = nothingFound();
   const plugins = join(configDir(ctx), 'plugins');
   detection.current = dependencyAt(plugins, PACKAGE);
-  detection.legacy = dependencyAt(plugins, LEGACY_PACKAGE);
   return detection;
 }
 
@@ -45,20 +43,14 @@ export const omp: AgentDriver = {
     install: async (io) => void (await io.run('step-plugin-install', ['plugin', 'install', pinned(io.ctx)])),
     update: async (io) => void (await io.run('step-plugin-update', ['plugin', 'install', pinned(io.ctx)])),
     uninstall: async (io) => void (await io.run('step-plugin-uninstall', ['plugin', 'uninstall', PACKAGE], { tolerate: true })),
-    removeLegacy: async (io) => void (await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY_PACKAGE], { tolerate: true })),
     repair: async (io) => void (await io.run('step-plugin-install', ['plugin', 'install', pinned(io.ctx)])),
-    async migrate(io) {
-      await io.run('step-plugin-install', ['plugin', 'install', pinned(io.ctx)]);
-      await io.run('step-legacy-uninstall', ['plugin', 'uninstall', LEGACY_PACKAGE], { tolerate: true });
-    },
   },
-  next: { install: ['omp-new-session'], uninstall: ['omp-new-session'], 'remove-legacy': ['omp-new-session'] },
+  next: { install: ['omp-new-session'], uninstall: ['omp-new-session'] },
   guide: (ctx, status) => {
     const { state, path } = status.plugin;
     if (state === 'dev') return [{ code: 'guide-dev-link', args: { path: path ?? '' }, ...(path ? { path } : {}) }];
     const steps: ReturnType<AgentDriver['guide']> = [...engineStep(omp.id, status)];
     if (state !== 'current' && state !== 'newer') steps.push(runStep(['omp', 'plugin', 'install', pinned(ctx)], ctx.platform));
-    if (status.plugin.legacy || state === 'legacy') steps.push(runStep(['omp', 'plugin', 'uninstall', LEGACY_PACKAGE], ctx.platform));
     steps.push({ code: 'guide-restart-app', args: { title: status.title } });
     return steps;
   },

@@ -1,6 +1,6 @@
 /**
  * The board chrome: the shared chrome primitives of
- * `@openartifactsai/editor-kit/react`, with the board's own defaults.
+ * `@openhandoff/editor-kit/react`, with the board's own defaults.
  *
  * - Cards, menus and popovers carry `data-wb-chrome`, so the board surface
  *   never starts a gesture from a press on them.
@@ -21,8 +21,8 @@ import {
   type ChromeButtonProps,
   type ChromeMark,
   type ChromePopoverProps,
-} from '@openartifactsai/editor-kit/react';
-import { cn } from '@openartifactsai/ui';
+} from '@openhandoff/editor-kit/react';
+import { cn } from '@openhandoff/ui';
 import { gridStep } from '../lib/tools.ts';
 
 export {
@@ -41,7 +41,7 @@ export {
   type ChromeSide,
   type Swatch,
   type ToolButtonProps,
-} from '@openartifactsai/editor-kit/react';
+} from '@openhandoff/editor-kit/react';
 
 /** The attribute every piece of board chrome carries. */
 const MARK: ChromeMark = 'data-wb-chrome';

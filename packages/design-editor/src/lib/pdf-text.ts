@@ -1,11 +1,11 @@
 /**
  * The PDF's invisible text layer and links: placed on a page by
- * `@openartifactsai/export-kit`, plus the outline entry of an artboard's pages.
+ * `@openhandoff/export-kit`, plus the outline entry of an artboard's pages.
  */
 
-import { centeredBaseline, groupLines, levelScripts, type TextLine, type Word } from '@openartifactsai/export-kit';
+import { centeredBaseline, groupLines, levelScripts, type TextLine, type Word } from '@openhandoff/export-kit';
 
-export { pageLinks, pageRuns, type PdfLinkBox, type PdfRun } from '@openartifactsai/export-kit';
+export { pageLinks, pageRuns, type PdfLinkBox, type PdfRun } from '@openhandoff/export-kit';
 
 /** Keep a PDF selection centered on the painted text, including a raised digit beside a word. */
 export function artboardLines(words: readonly Word[]): TextLine[] {

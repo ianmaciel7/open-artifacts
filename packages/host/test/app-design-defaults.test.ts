@@ -8,13 +8,13 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type ArtifactView, type FolderView, type FoldersResponse, type ShareView } from '@openartifactsai/protocol';
+import { type ArtifactView, type FolderView, type FoldersResponse, type ShareView } from '@openhandoff/protocol';
 import { makeApp, type TestApp } from './app-fixture.ts';
 
 type Answer = { status: number; body: Record<string, unknown> };
 
 async function call(app: TestApp, route: string, cookie: string | undefined, body?: unknown): Promise<Answer> {
-  const response = await app.fetch(`/api/open-artifacts.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
+  const response = await app.fetch(`/api/open-handoff.${route}`, { ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { body }) });
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -63,7 +63,7 @@ test("a folder names a design system for itself and the folders inside it, and o
   // A viewer may not; an editor may.
   expect(await call(app, 'folder.share', ada.cookie, { id: product.id, members: { [`user:${bob.user.id}`]: 'editor', [`user:${cy.user.id}`]: 'viewer' } }), 200);
   expect(await call(app, 'folders.update', cy.cookie, { id: team.id, designSystem: system.id }), 403, 'not_granted');
-  const named = expect(await call(app, 'folders.update', bob.cookie, { id: team.id, designSystem: `open-artifacts://artifact/${system.id}` }), 200).folder as FolderView;
+  const named = expect(await call(app, 'folders.update', bob.cookie, { id: team.id, designSystem: `open-handoff://artifact/${system.id}` }), 200).folder as FolderView;
   assert.deepEqual(named.designSystem, { id: system.id, title: 'Product DS', from: team.id });
 
   // Inherited below, not above.

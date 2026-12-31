@@ -2,7 +2,7 @@
  * Which `$…$` of the text may turn into a formula, and the edit that turns one: not in the title, in code or right
  * beside another formula, nor where its words are suggested in part or by someone else. Pure.
  */
-import { NOT_TEXT, formulaTyped, formulasIn } from '@openartifactsai/docs-core';
+import { NOT_TEXT, formulaTyped, formulasIn } from '@openhandoff/docs-core';
 import type { Node as PMNode } from 'prosemirror-model';
 import { type EditorState, TextSelection, type Transaction } from 'prosemirror-state';
 import { isFormulaMark, isSuggestionMark, schema } from '../editor/schema.ts';

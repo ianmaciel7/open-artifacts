@@ -4,7 +4,7 @@
  */
 
 import { playbackRef } from '../footage/files.ts';
-import { SCENES_MODULE, isLaidTake, isPageAddedFile, isUnsplitModule, namesFile, recordingPiece, laidFilmEnd, laidStart, type ClockPart, type FilmAsset, type FilmModule, type LaidItem, type LaidPart } from '@openartifactsai/motion-core';
+import { SCENES_MODULE, isLaidTake, isPageAddedFile, isUnsplitModule, namesFile, recordingPiece, laidFilmEnd, laidStart, type ClockPart, type FilmAsset, type FilmModule, type LaidItem, type LaidPart } from '@openhandoff/motion-core';
 
 export type MediaKind = 'image' | 'video' | 'voice';
 

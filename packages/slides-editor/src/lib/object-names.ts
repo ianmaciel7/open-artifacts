@@ -7,7 +7,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { chartKindName } from './chart-names.ts';
 import { isVideoMedia } from './media-words.ts';
-import { acceptsLabel, chartDisplayKind, contextKind, isDecorative, isTextual, isUndescribed, nodeText, SHAPE_LABELS, truncate, VIDEO_PROVIDER_LABELS, type SlideNode } from '@openartifactsai/slides-core';
+import { acceptsLabel, chartDisplayKind, contextKind, isDecorative, isTextual, isUndescribed, nodeText, SHAPE_LABELS, truncate, VIDEO_PROVIDER_LABELS, type SlideNode } from '@openhandoff/slides-core';
 
 /** The kinds an object is named by. */
 export type ObjectKind = 'heading' | 'text' | 'video' | 'image' | 'icon' | 'shape' | 'chart' | 'web embed' | 'live artifact' | 'artifact link' | 'table' | 'group' | 'layered group' | 'spacer';

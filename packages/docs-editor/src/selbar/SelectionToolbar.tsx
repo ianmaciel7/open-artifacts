@@ -3,9 +3,9 @@
  * separate Copy link action takes the place of Link options. It hides for a picture or cells, while text is
  * composed or a selection is being drawn, and while the link box is open.
  */
-import { Card, ChromeDivider, ChromePopover, ToolButton } from '@openartifactsai/editor-kit/react';
+import { Card, ChromeDivider, ChromePopover, ToolButton } from '@openhandoff/editor-kit/react';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 import type { EditorState } from 'prosemirror-state';
 import { TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

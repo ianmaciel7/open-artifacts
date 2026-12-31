@@ -213,7 +213,7 @@ describe('copies', () => {
   });
 
   it('pastes an inline preview as a card until that exact preview has been allowed here', () => {
-    const card = { type: 'link' as const, id: 'ref', href: 'open-artifacts://artifact/123456789012345678901234567890ab',
+    const card = { type: 'link' as const, id: 'ref', href: 'open-handoff://artifact/123456789012345678901234567890ab',
       title: 'Report', x: 20, y: 50, preview: { w: 560, h: 360, editable: true } };
     const paste = (here: BoardElement[], copy = card) => pasteElements({ elements: here }, [copy], 20, 20).content.elements.at(-1);
     assert.equal(Object.hasOwn(paste([])!, 'preview'), false);
@@ -275,9 +275,9 @@ describe('order and paste placement', () => {
     assert.equal(arrowNeedsEndsMessage('copy'), 'To copy an arrow, select what it is attached to as well.');
   });
 
-  it('makes a link card only for Open Artifacts addresses', () => {
+  it('makes a link card only for Open Handoff addresses', () => {
     const center = { x: 0, y: 0 };
-    const href = 'open-artifacts://artifact/art_abc1234567';
+    const href = 'open-handoff://artifact/art_abc1234567';
     const card = linkCardFromPaste(`  ${href}\n`, [], center, 24);
     assert.equal(card?.type, 'link');
     assert.equal(card?.href, href);

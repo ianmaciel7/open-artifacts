@@ -4,7 +4,7 @@
  * is not drawn is estimated.
  */
 
-import { TEXT_LINE_HEIGHT, columnWidth, estimateNoteHeight, estimateTextBlockSize, tableColumnIds, tableRowIds, tableWidth, type NoteElement, type TableElement, type TextElement } from '@openartifactsai/whiteboard-core';
+import { TEXT_LINE_HEIGHT, columnWidth, estimateNoteHeight, estimateTextBlockSize, tableColumnIds, tableRowIds, tableWidth, type NoteElement, type TableElement, type TextElement } from '@openhandoff/whiteboard-core';
 
 /** Lay out the actual cells at the new widths with their minimum height lifted for one measurement. */
 export function tableContentHeights(table: TableElement): number[] | undefined {

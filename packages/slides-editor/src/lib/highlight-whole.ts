@@ -1,6 +1,6 @@
 /** The highlight of whole text elements and of cells, on or off together. */
 
-import { allRuns, formatRgba, mapRuns, tableWords, toggleTableHighlight, withHighlight, withoutHighlight, type Rgba, type Run, type SlideNode, type TableScope, type TextBlock } from '@openartifactsai/slides-core';
+import { allRuns, formatRgba, mapRuns, tableWords, toggleTableHighlight, withHighlight, withoutHighlight, type Rgba, type Run, type SlideNode, type TableScope, type TextBlock } from '@openhandoff/slides-core';
 
 /** The color a text is drawn in, and what it stands on when that is one color. */
 export interface TextPlace {

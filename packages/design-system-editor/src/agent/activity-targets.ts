@@ -1,4 +1,4 @@
-import { normalizeTokens, parseTokensFile, type NormalizedTokens } from '@openartifactsai/design-system-core';
+import { normalizeTokens, parseTokensFile, type NormalizedTokens } from '@openhandoff/design-system-core';
 import { serializeAnchor, type SystemItem } from '../comments/comment-anchors.ts';
 import type { SectionId } from '../app/view.ts';
 

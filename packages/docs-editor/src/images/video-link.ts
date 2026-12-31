@@ -2,9 +2,9 @@
  * YouTube videos by their link: the dialog that adds one or changes its link, and a link pasted on a line of its own,
  * which becomes its video once YouTube has said what it is. Undo brings the pasted link back.
  */
-import { hostedVideoAttrs, hostedVideoOf, youtubeLinkOf } from '@openartifactsai/docs-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { uiText } from '@openartifactsai/ui/language';
+import { hostedVideoAttrs, hostedVideoOf, youtubeLinkOf } from '@openhandoff/docs-core';
+import { announce } from '@openhandoff/editor-kit';
+import { uiText } from '@openhandoff/ui/language';
 import { closeHistory } from 'prosemirror-history';
 import { NodeSelection, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';

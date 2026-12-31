@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { CellPicture, TableCell } from '@openartifactsai/slides-core';
+import type { CellPicture, TableCell } from '@openhandoff/slides-core';
 import { cellEdgeChange } from '../src/lib/cell-edge.ts';
 
 const picture = (src: string): CellPicture => ({ kind: 'image', src, style: {} });

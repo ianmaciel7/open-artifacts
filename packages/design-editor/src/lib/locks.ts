@@ -14,7 +14,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { applySplices, attributeValue, parseStyle, parseTemplate, resolveElement, serializeStyle, setAttribute, type HtmlElement, type Splice, type StylePatch, type TemplateModel } from '@openartifactsai/dc';
+import { applySplices, attributeValue, parseStyle, parseTemplate, resolveElement, serializeStyle, setAttribute, type HtmlElement, type Splice, type StylePatch, type TemplateModel } from '@openhandoff/dc';
 import type { Address, BoardOp } from './ops.ts';
 
 /** The attribute that locks an element. */

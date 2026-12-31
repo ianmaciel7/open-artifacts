@@ -1,6 +1,6 @@
 /** Objects that link to a slide of their own deck: which slide it is, and what it is called. */
 
-import { canLinkNode, nodeAt, slideTitle, type NodePath, type Slide } from '@openartifactsai/slides-core';
+import { canLinkNode, nodeAt, slideTitle, type NodePath, type Slide } from '@openhandoff/slides-core';
 import { uiFormat } from '../i18n/locale.ts';
 import { pagerText } from './inline-view.ts';
 

@@ -2,12 +2,12 @@
  * One suggestion's card: who made it and when, what it does, Accept and Reject (Withdraw for your own), Reply, and,
  * while it is the looked-at one, the way to the previous and next suggestion and Accept all / Reject all.
  */
-import { getToolbarKeyTarget } from '@openartifactsai/editor-kit';
+import { getToolbarKeyTarget } from '@openhandoff/editor-kit';
 import { copyText } from '../selbar/links.ts';
 import { docLinkUrl } from '../selbar/navigate.ts';
-import { ChromeMenu, ChromeMenuItem, TipButton, TipGroup, timeAgo } from '@openartifactsai/editor-kit/react';
-import { Button, ConfirmDialog, cn } from '@openartifactsai/ui';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { ChromeMenu, ChromeMenuItem, TipButton, TipGroup, timeAgo } from '@openhandoff/editor-kit/react';
+import { Button, ConfirmDialog, cn } from '@openhandoff/ui';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Bot, Check, ChevronDown, ChevronUp, Link2, MessageSquareReply, MoreHorizontal, Trash2, Undo2, User, X } from 'lucide-react';
 import { type CSSProperties, forwardRef, type KeyboardEvent, type MouseEvent, type ReactNode, useState } from 'react';
 import { useDocs } from '../app/store.ts';

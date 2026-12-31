@@ -1,7 +1,7 @@
 /** What a picture keeps and loses when another takes its place. */
 
-import { parseColor } from '@openartifactsai/dc';
-import type { CanvasNote, NoteCss } from '@openartifactsai/design-core';
+import { parseColor } from '@openhandoff/dc';
+import type { CanvasNote, NoteCss } from '@openhandoff/design-core';
 
 const GENERIC = new Set(['pasted image', 'dropped image', 'image']);
 export const ALT_MAX = 500;

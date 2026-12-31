@@ -4,7 +4,7 @@
  * it, and the block that keeps bare words readable out there.
  */
 
-import { contrastRatio, SLIDE_HEIGHT, SLIDE_WIDTH, toRgba, type Rect } from '@openartifactsai/slides-core';
+import { contrastRatio, SLIDE_HEIGHT, SLIDE_WIDTH, toRgba, type Rect } from '@openhandoff/slides-core';
 
 /** An object with its center past an edge of the slide, in slide px. */
 export interface OutsideBox extends Rect {

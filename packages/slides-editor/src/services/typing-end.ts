@@ -1,6 +1,6 @@
 /** What is done to a text once the person has typed in it: a list numbered by hand is made a real one, and the steps of a diagram fit their words again. */
 
-import { fitDiagramWords, isDiagramNode, labelContent, nodeAt, updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openartifactsai/slides-core';
+import { fitDiagramWords, isDiagramNode, labelContent, nodeAt, updateNodeAt, type NodePath, type Slide, type SlideNode } from '@openhandoff/slides-core';
 import { uiText } from '../i18n/locale.ts';
 import { withHandList } from '../lib/hand-list.ts';
 import { useDeck, type HistoryStep } from '../state/deck.ts';

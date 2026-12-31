@@ -1,7 +1,7 @@
 /** Who wrote what the page's own edits met when it came back, by the versions the server kept since. */
-import { blockText, committed, type DocState, proposalIds, walk } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { uiText } from '@openartifactsai/ui/language';
+import { blockText, committed, type DocState, proposalIds, walk } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { uiText } from '@openhandoff/ui/language';
 import { nameOfPerson } from '../app/people.ts';
 
 /** A name, when it is known and isn't the viewer's; `agent`: the agent. */

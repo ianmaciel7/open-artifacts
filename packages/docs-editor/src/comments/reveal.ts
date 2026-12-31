@@ -1,5 +1,5 @@
 /** Shows a thread where it is on the page. */
-import type { CommentThread } from '@openartifactsai/runtime';
+import type { CommentThread } from '@openhandoff/runtime';
 import { showTab } from '../app/start.ts';
 import { getDocs, setDocs } from '../app/store.ts';
 import { drawnThreadBox } from '../code/code-view.ts';

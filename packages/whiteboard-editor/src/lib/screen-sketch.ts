@@ -4,7 +4,7 @@
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { BOARD_THEME_COLORS, blueprintWordInk, screenSketchTrouble, type BoardElement, type ColorScheme, type ImageElement, type ScreenSketchTrouble, type SketchWord } from '@openartifactsai/whiteboard-core';
+import { BOARD_THEME_COLORS, blueprintWordInk, screenSketchTrouble, type BoardElement, type ColorScheme, type ImageElement, type ScreenSketchTrouble, type SketchWord } from '@openhandoff/whiteboard-core';
 
 /** Why a screen sketch could not be drawn, as a sentence. */
 const COULD_NOT_DRAW: Readonly<Record<ScreenSketchTrouble, string>> = {

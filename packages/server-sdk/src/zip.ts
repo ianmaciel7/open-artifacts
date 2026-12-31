@@ -2,7 +2,7 @@
  * Zip files, the plain kind (no Zip64), with Node built-ins only: reading one (the central directory, an entry's
  * bytes), writing one (an artifact folder's archive, a type package), and unpacking one that may come from anyone
  * into a folder, with every rule checked before a byte is written. Shared by the type server (`archive`, imports),
- * frame-host (`/__open-artifacts/archive`) and the daemon (`types pack`, `types install`, `import`, the archives of
+ * frame-host (`/__open-handoff/archive`) and the daemon (`types pack`, `types install`, `import`, the archives of
  * static types), so one archive shape and one set of path rules hold everywhere.
  *
  * The archive of an artifact folder holds one folder, named as the artifact folder is, with what makes the artifact:
@@ -448,7 +448,7 @@ export function attachmentHeader(name: string): string {
 }
 
 /**
- * Answers `GET|HEAD /__open-artifacts/archive`: the folder's zip, streamed as
+ * Answers `GET|HEAD /__open-handoff/archive`: the folder's zip, streamed as
  * it is written (no length: each file is deflated on the way). `HEAD` lists
  * the files only, so a folder over plain zip's limits answers 413 before
  * anything is zipped. A connection that closes stops the zipping.
@@ -476,7 +476,7 @@ export async function sendArchive(req: IncomingMessage, res: ServerResponse, roo
   }
   // No paths in response metadata. Count project omissions, excluding the
   // machine's internal state and temporary files outside the project.
-  if (options.summary) res.setHeader('X-Open-Artifacts-Zip', `${entries.length},${archiveBound(entries)},${skipped}`);
+  if (options.summary) res.setHeader('X-Open-Handoff-Zip', `${entries.length},${archiveBound(entries)},${skipped}`);
   res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': attachmentHeader(archiveFileName(root)), 'cache-control': 'no-store' });
   if (method === 'HEAD') {
     res.end();

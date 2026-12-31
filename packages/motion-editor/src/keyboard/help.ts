@@ -4,11 +4,11 @@
  */
 
 import { uiText } from '../i18n/labels.ts';
-import type { KeyChord } from '@openartifactsai/ui';
-import type { HelpGroup, HelpRow } from '@openartifactsai/editor-kit';
+import type { KeyChord } from '@openhandoff/ui';
+import type { HelpGroup, HelpRow } from '@openhandoff/editor-kit';
 import { create } from 'zustand';
 
-export { isSingleKey, sheetGroups, type HelpGroup, type HelpRow } from '@openartifactsai/editor-kit';
+export { isSingleKey, sheetGroups, type HelpGroup, type HelpRow } from '@openhandoff/editor-kit';
 
 export const KEYBOARD_SHORTCUTS = uiText('Keyboard shortcuts');
 export const HELP_CHORD: KeyChord = { mod: true, key: '/' };

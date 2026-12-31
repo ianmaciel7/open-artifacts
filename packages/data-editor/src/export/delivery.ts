@@ -1,7 +1,7 @@
 /** Keep the bytes produced by this export, even if the page changes before Download is tried again. */
 import { uiFormat } from '../i18n/locale.ts';
-import { DOWNLOADS_WITHHELD_MESSAGE, handOverExport, saveExport, type SavedFile } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
+import { DOWNLOADS_WITHHELD_MESSAGE, handOverExport, saveExport, type SavedFile } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
 import { maybeSession } from '../services/session.ts';
 
 export async function deliverFile(name: string, data: Blob): Promise<SavedFile | null> {

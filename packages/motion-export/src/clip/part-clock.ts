@@ -1,7 +1,7 @@
 import {
   fileParts, playedCut, playedSpans,
   type PlayedCut, type PlayedPart,
-} from '@openartifactsai/editor-kit/video-codecs';
+} from '@openhandoff/editor-kit/video-codecs';
 import { EncodedAudioPacketSource, EncodedPacketSink, type Input, type InputVideoTrack, type Output } from 'mediabunny';
 import { VideoPartError } from './problem.ts';
 

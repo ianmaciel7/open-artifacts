@@ -6,8 +6,8 @@
  * page has room for them left of the block; a code block in a list, a cell or a quote, or without that room, has a
  * button in its corner instead, and a reader gets the menu of one they can comment on or take a picture of.
  */
-import { announce } from '@openartifactsai/editor-kit';
-import { ChromeMenuItem, ChromeMenuSeparator, Tip } from '@openartifactsai/editor-kit/react';
+import { announce } from '@openhandoff/editor-kit';
+import { ChromeMenuItem, ChromeMenuSeparator, Tip } from '@openhandoff/editor-kit/react';
 import { Ellipsis, Trash2 } from 'lucide-react';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection } from 'prosemirror-state';
@@ -28,7 +28,7 @@ import { schema } from '../editor/schema.ts';
 import { FROM_BLOCK_MENU } from '../suggest/whole-blocks.ts';
 import { views } from '../visuals/view.ts';
 import { pictureHasDots, widgetDotsFrom } from './places.ts';
-import { uiText } from '@openartifactsai/ui/language';
+import { uiText } from '@openhandoff/ui/language';
 
 /** The dots' side, and the room kept between them and the block (more for a finger). */
 const DOTS = 26;

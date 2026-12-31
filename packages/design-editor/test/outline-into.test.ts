@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyCanvas, type Canvas } from '@openartifactsai/design-core';
-import { parseTemplate } from '@openartifactsai/dc';
+import { emptyCanvas, type Canvas } from '@openhandoff/design-core';
+import { parseTemplate } from '@openhandoff/dc';
 import { rowsCanLeave, takesRows, type IntoView } from '../src/lib/outline-into.ts';
 
 const canvas = (): Canvas => ({

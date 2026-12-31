@@ -1,8 +1,8 @@
 /** What a person wrote in a tab that was deleted before their edits arrived, as the content of a tab of its own. */
-import { type Block, type DocState, blockText, isAtom, parseMarkdown, walk } from '@openartifactsai/docs-core';
+import { type Block, type DocState, blockText, isAtom, parseMarkdown, walk } from '@openhandoff/docs-core';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { DocFile } from '@openartifactsai/runtime/doc-api';
+import type { DocFile } from '@openhandoff/runtime/doc-api';
 import { broughtBackWords, comesBack, leftTabBlocks, leftTabName, leftTabWords, returnedWords } from '../src/offline/left-tab.ts';
 import { leftBehind } from '../src/sync/left-behind.ts';
 import { textOfOps } from '../src/sync/tab-sync.ts';

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, nodeAt, serializeSlide, type ConnectorNode, type NodePath, type Rect, type Slide } from '@openartifactsai/slides-core';
+import { compileSlide, nodeAt, serializeSlide, type ConnectorNode, type NodePath, type Rect, type Slide } from '@openhandoff/slides-core';
 import { ownRange, resizeBox, snapSides } from '../src/components/stage/geometry.ts';
 import { arrowRoom, checkMultiResize, memberBounds, memberSpan, multiResizeLimits, ratioLockedAt, resizeMultipleNodes, selectionKeepsRatio, unionAfterEntry, type ResizeMember } from '../src/lib/multi-resize.ts';
 

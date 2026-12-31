@@ -1,6 +1,6 @@
 /** Which pictures are SVG files, and which files a drawing may show. */
 
-import type { Crop, ImageNode } from '@openartifactsai/slides-core';
+import type { Crop, ImageNode } from '@openhandoff/slides-core';
 
 const UPLOADS = '/_blob/';
 /** What is known of uploads, by id: an upload's address does not say its type. */

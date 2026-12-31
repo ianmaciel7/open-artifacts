@@ -2,10 +2,10 @@
 
 import { videoFlags } from '../host/flags.ts';
 import { localSummary, useLocalVideos } from '../clips/local-videos.ts';
-import { FILM_SHAPES, FILM_SHAPE_IDS, GIF_SETTINGS, type FilmShapeId } from '@openartifactsai/motion-core';
-import type { GifPresetName, VideoHeight, VideoQuality } from '@openartifactsai/motion-export';
-import { Button, Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, NumberInput, Row, Segmented, SwitchInput, type Option } from '@openartifactsai/ui';
-import { Tip } from '@openartifactsai/editor-kit/react';
+import { FILM_SHAPES, FILM_SHAPE_IDS, GIF_SETTINGS, type FilmShapeId } from '@openhandoff/motion-core';
+import type { GifPresetName, VideoHeight, VideoQuality } from '@openhandoff/motion-export';
+import { Button, Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, NumberInput, Row, Segmented, SwitchInput, type Option } from '@openhandoff/ui';
+import { Tip } from '@openhandoff/editor-kit/react';
 import { Crop } from 'lucide-react';
 import { useRef, type ReactNode } from 'react';
 import { maybeSession } from '../host/session.ts';

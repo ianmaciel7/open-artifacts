@@ -1,4 +1,4 @@
-import type { ColumnId, RowId, SheetId } from '@openartifactsai/sheets-core';
+import type { ColumnId, RowId, SheetId } from '@openhandoff/sheets-core';
 import type { CellId, WorkbookReads } from '../model/workbook.ts';
 import type { DraggingKind, PageState, Press } from '../state/initial-state.ts';
 import type { PageContext, PageEvent, PointerDragged, PointerPressed } from '../state/event-reducer.ts';

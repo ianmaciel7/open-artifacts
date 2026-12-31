@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { artifactUrl } from '@openartifactsai/protocol';
+import { artifactUrl } from '@openhandoff/protocol';
 import type { FolderRow } from '../src/core/catalog/folders.ts';
 import type { ArtifactRow, UserRecord } from '../src/core/types.ts';
 import { DESIGN_TYPES, makeMcpHost, type McpHost } from './mcp-fixture.ts';

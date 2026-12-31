@@ -14,7 +14,7 @@
 import { join } from 'node:path';
 import type { AgentsContext } from '../context.ts';
 import { nothingFound, type Detection, type FoundPlugin } from '../driver.ts';
-import { LEGACY_NAME, PLUGIN_NAME, readJsonFile, readPluginFolder, record, text } from '../files.ts';
+import { PLUGIN_NAME, readJsonFile, readPluginFolder, record, text } from '../files.ts';
 import { folderSource, pluginAt } from './shared.ts';
 
 /** Where a marketplace points, and what kind of source it is. */
@@ -81,13 +81,12 @@ export function claudeStyleFiles(options: { configDir: (ctx: AgentsContext) => s
     const current = found(ctx, PLUGIN_NAME);
     // A marketplace of the name with no plugin is not an install of it; it only matters to an install that adds it.
     detection.current = current?.leftover ? null : current;
-    detection.legacy = found(ctx, LEGACY_NAME);
     const market = marketplaceOf(ctx, PLUGIN_NAME);
     if (market && !(market.kind === 'directory' && folderSource(ctx, market.path) === 'managed')) {
       detection.conflict = { path: market.path, source: market.kind === 'directory' ? 'directory' : market.kind };
     }
     // A directory marketplace's plugin is read live from its folder too.
-    for (const name of [PLUGIN_NAME, LEGACY_NAME]) {
+    for (const name of [PLUGIN_NAME]) {
       const m = marketplaceOf(ctx, name);
       if (m?.kind === 'directory' && m.path) detection.folders.push(join(m.path, wrapper));
     }

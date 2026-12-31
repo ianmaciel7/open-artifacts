@@ -1,6 +1,6 @@
 /** What the format strip and the Text section show for the texts they act on. */
 
-import { fitOf, hasMark, isTextual, nodeHasMark, nodeText, tableMarkActive, tableWords, textSubject, toggleNodeMark, toggleTableMark, toggleTableScript, type FitMode, type SlideNode, type TableScope } from '@openartifactsai/slides-core';
+import { fitOf, hasMark, isTextual, nodeHasMark, nodeText, tableMarkActive, tableWords, textSubject, toggleNodeMark, toggleTableMark, toggleTableScript, type FitMode, type SlideNode, type TableScope } from '@openhandoff/slides-core';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import type { KeyedAlign } from './text-keys.ts';
 

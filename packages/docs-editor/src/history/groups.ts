@@ -3,9 +3,9 @@
  * current row; a restore stands alone, and so do edits made offline and the version before them; otherwise consecutive
  * versions by the same author on the same day fold into one row that opens to show them.
  */
-import { FIRST_REV, MAX_VERSIONS } from '@openartifactsai/docs-core';
-import type { DocVersion } from '@openartifactsai/runtime/doc-api';
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { FIRST_REV, MAX_VERSIONS } from '@openhandoff/docs-core';
+import type { DocVersion } from '@openhandoff/runtime/doc-api';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { askerName, nameOfPerson } from '../app/people.ts';
 import { dateLocale } from '../i18n/dates.ts';
 

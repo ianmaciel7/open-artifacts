@@ -38,7 +38,7 @@ describe('the address a slide is copied with', () => {
     assert.equal(copiedSlideHash('plan'), '#slide-~plan');
     framed({ depth: 1 });
     assert.equal(copiedSlideHash('plan'), '#slide-~plan');
-    framed({ depth: 1, search: '?open_artifacts_card=edit' });
+    framed({ depth: 1, search: '?open_handoff_card=edit' });
     assert.equal(copiedSlideHash('plan'), '#slide-~plan.only');
     framed({ depth: 2 });
     assert.equal(copiedSlideHash('plan'), '#slide-~plan.only');

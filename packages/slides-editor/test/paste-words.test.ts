@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { compileSlide, LIMITS, nodeText, serializeNode, type ListNode, type SlideNode, type TextBoxNode } from '@openartifactsai/slides-core';
+import { compileSlide, LIMITS, nodeText, serializeNode, type ListNode, type SlideNode, type TextBoxNode } from '@openhandoff/slides-core';
 import { insertionOf, type Insertion, type PasteSpot } from '../src/lib/paste-in-text.ts';
 import { blocksOfLines, lineText, linesAsText, PASTE_LIMITS, pastedAddress, type PasteLine } from '../src/lib/paste-lines.ts';
 import { markdownRuns, markdownTable } from '../src/lib/paste-markdown.ts';

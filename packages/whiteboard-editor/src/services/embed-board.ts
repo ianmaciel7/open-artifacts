@@ -32,7 +32,7 @@ import {
   ridesHost,
   type BoardElement,
   type ElementId,
-} from '@openartifactsai/whiteboard-core';
+} from '@openhandoff/whiteboard-core';
 import { describeElement } from '../elements/describe.ts';
 import type { EmbedBoardMessage } from '../elements/embed.ts';
 import { sameCamera, type Camera } from '../lib/camera.ts';

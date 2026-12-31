@@ -5,7 +5,7 @@
 
 import { CloudOff } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { t } from '../../lib/i18n.ts';
 import { endedRead, said } from '../copy-actions.ts';
 import { useRole } from '../hooks.ts';

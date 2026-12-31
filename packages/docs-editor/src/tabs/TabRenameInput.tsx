@@ -1,8 +1,8 @@
 /** A tab's name, being typed over in its row: Enter or leaving the field keeps it, Escape puts the old one back (see `useRenameField`). */
 import { type ReactNode, useEffect, useRef } from 'react';
-import { useRenameField } from '@openartifactsai/ui';
-import { isComposingKey } from '@openartifactsai/ui/keys';
-import { uiText } from '@openartifactsai/ui/language';
+import { useRenameField } from '@openhandoff/ui';
+import { isComposingKey } from '@openhandoff/ui/keys';
+import { uiText } from '@openhandoff/ui/language';
 import { renameTab } from './actions.ts';
 import { getTabsUi, setTabsUi, useTabsUi } from './state.ts';
 

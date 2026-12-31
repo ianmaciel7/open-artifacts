@@ -1,9 +1,9 @@
 import { sliderText, useSpokenTips } from './slider-words.ts';
 import { captureDrag } from '../objects/press.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type RefObject } from 'react';
-import { playSeconds } from '@openartifactsai/motion-core';
-import { announce } from '@openartifactsai/editor-kit';
-import { Tooltip, cn } from '@openartifactsai/ui';
+import { playSeconds } from '@openhandoff/motion-core';
+import { announce } from '@openhandoff/editor-kit';
+import { Tooltip, cn } from '@openhandoff/ui';
 import { goTo, pause, play } from '../engine/actions.ts';
 import { selectChapters, selectDuration, selectFps, selectParts, useFilm } from '../stores/film.ts';
 import { usePlayback } from '../stores/playback.ts';

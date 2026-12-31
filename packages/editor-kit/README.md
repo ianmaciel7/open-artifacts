@@ -1,8 +1,8 @@
-# @openartifactsai/editor-kit
+# @openhandoff/editor-kit
 
 What the artifact editors (`design-editor`, `slides-editor`,
 `whiteboard-editor`, `design-system-editor`) share beyond the UI primitives of
-`@openartifactsai/ui`. It is private and is not built on its own: each editor's
+`@openhandoff/ui`. It is private and is not built on its own: each editor's
 Vite build compiles the sources it imports.
 
 The kit holds behavior and views. Each editor keeps its document model and
@@ -13,12 +13,12 @@ callbacks the kit calls. The kit never imports an editor.
 
 | Import | What | Rules |
 |---|---|---|
-| `@openartifactsai/editor-kit` | Pure modules: stores, controllers, helpers (`src/index.ts`) | `.ts` only. No React views, no `@openartifactsai/ui`, lucide or Base UI. Loads in `node --test`. |
-| `@openartifactsai/editor-kit/language` | `setKitLanguage` accepts the editor’s label, template and region functions. Set them before loading the kit. | Plain TypeScript. Editors that omit the adapter keep their English labels. |
-| `@openartifactsai/editor-kit/react` | The shared views (`src/react.ts`) | May import `@openartifactsai/ui`, React, lucide. |
-| `@openartifactsai/editor-kit/video-shrink` | Shrinking videos over the 20 MB limit before they are stored (`src/video-shrink/`): the plan for each try, the queue (`queueShrink`, `cancelShrink`, `useVideoShrink`), the messages, and the worker it starts (mediabunny) | `.ts` only. Kept out of the pure entry so editors without videos do not bundle the worker. |
-| `@openartifactsai/editor-kit/video-shrink/notice` | `VideoShrinkNotice`: the toast that shows the queue's progress and Cancel | Mount it once in an editor that queues shrinks. |
-| `@openartifactsai/editor-kit/styles.css` | `@source "./"`, so Tailwind scans the kit for class names | Import it after the UI kit's sheet. |
+| `@openhandoff/editor-kit` | Pure modules: stores, controllers, helpers (`src/index.ts`) | `.ts` only. No React views, no `@openhandoff/ui`, lucide or Base UI. Loads in `node --test`. |
+| `@openhandoff/editor-kit/language` | `setKitLanguage` accepts the editor’s label, template and region functions. Set them before loading the kit. | Plain TypeScript. Editors that omit the adapter keep their English labels. |
+| `@openhandoff/editor-kit/react` | The shared views (`src/react.ts`) | May import `@openhandoff/ui`, React, lucide. |
+| `@openhandoff/editor-kit/video-shrink` | Shrinking videos over the 20 MB limit before they are stored (`src/video-shrink/`): the plan for each try, the queue (`queueShrink`, `cancelShrink`, `useVideoShrink`), the messages, and the worker it starts (mediabunny) | `.ts` only. Kept out of the pure entry so editors without videos do not bundle the worker. |
+| `@openhandoff/editor-kit/video-shrink/notice` | `VideoShrinkNotice`: the toast that shows the queue's progress and Cancel | Mount it once in an editor that queues shrinks. |
+| `@openhandoff/editor-kit/styles.css` | `@source "./"`, so Tailwind scans the kit for class names | Import it after the UI kit's sheet. |
 
 `test/isolation.test.ts` enforces these rules: it checks every import in
 `src/`, keeps the pure modules free of views, and loads the pure entry in
@@ -68,16 +68,16 @@ boxes), `Announcer`, `chrome.tsx` (`ChromeButton`, `ChromeMenu*`, `Card`,
 `ExportNotesDialog`.
 
 Token helpers for installed design systems (`styleDeclarations`, `styleTag`,
-`installedKey`, `lengthPx`) live in `@openartifactsai/design-system-core`
+`installedKey`, `lengthPx`) live in `@openhandoff/design-system-core`
 (`installed.ts`) because they describe the token format, not an editor.
 
 ## Adopting a module
 
-1. Add `"@openartifactsai/editor-kit": "0.1.0"` to the editor's `dependencies`
+1. Add `"@openhandoff/editor-kit": "0.1.0"` to the editor's `dependencies`
    and run `npm install` (the workspace symlink resolves it; no Vite alias is
    needed).
-2. In the editor's `styles.css`, after `@import "@openartifactsai/ui/styles.css";`,
-   add `@import "@openartifactsai/editor-kit/styles.css";`. Define the chrome
+2. In the editor's `styles.css`, after `@import "@openhandoff/ui/styles.css";`,
+   add `@import "@openhandoff/editor-kit/styles.css";`. Define the chrome
    tokens the shared views use in the editor's `@theme`: the colors
    `--color-chrome`, `-fg`, `-muted`, `-accent`, `-hover`, `-line`,
    `-pressed`, `-pressed-fg` and `-focus` (the focus outline), and the

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { canEditInCard } from '@openartifactsai/editor-kit/card-in-use';
-import { compileSlide, pinNode, pinnedRectOf, setSlideSize, type BoxNode, type Rect } from '@openartifactsai/slides-core';
+import { canEditInCard } from '@openhandoff/editor-kit/card-in-use';
+import { compileSlide, pinNode, pinnedRectOf, setSlideSize, type BoxNode, type Rect } from '@openhandoff/slides-core';
 import { cardFace, isStandardFace } from '../src/lib/card-face.ts';
 import { bareAddress, cardAt, cardDestination, coversSlide, liveLook, placeIn, setCardMode, wholeSlideArtifact } from '../src/lib/cards.ts';
 
 const self = 'art_1234567890';
 const id = 'art_a1234567890';
-const base = `open-artifacts://artifact/${id}`;
+const base = `open-handoff://artifact/${id}`;
 const href = base + '#slide-~intro';
 const info = { title: 'Overview', type: 'slides' };
 const host = { origin: 'http://127.0.0.1:9001', self, nested: false, editable: true };
@@ -21,9 +21,9 @@ describe('showing an artifact link on a slide', () => {
     assert.equal(cardDestination({ ...linked, href: 'https://other.example/a/' + id }, host, info), undefined);
     const edit = cardDestination(linked, host, info);
     assert.equal(edit?.href, host.origin + '/a/' + id + '#slide-~intro');
-    assert.match(edit!.frame!, /open_artifacts_card=edit#slide-~intro$/);
+    assert.match(edit!.frame!, /open_handoff_card=edit#slide-~intro$/);
     const showing = cardDestination(linked, { ...host, editable: false }, info);
-    assert.match(showing!.frame!, /open_artifacts_card=read#slide-~intro$/);
+    assert.match(showing!.frame!, /open_handoff_card=read#slide-~intro$/);
     assert.match(cardDestination({ href: base, live: 'read' }, host, info)!.frame!, /#view-inline$/);
   });
 
@@ -46,7 +46,7 @@ describe('showing an artifact link on a slide', () => {
     ] as const) assert.equal(canEditInCard(type, hash), allowed, `${type} ${hash}`);
     const film = cardDestination({ href: base, live: 'edit' }, host, { ...info, type: 'motion' });
     assert.equal(film?.editable, false);
-    assert.match(film!.frame!, /open_artifacts_card=read$/);
+    assert.match(film!.frame!, /open_handoff_card=read$/);
   });
 
   const row = (rect: Rect): BoxNode => pinNode(cardFace(href, 'row', 'light'), rect) as BoxNode;

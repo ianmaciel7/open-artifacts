@@ -1,5 +1,5 @@
 /** "for Ada", muted, after the agent's name: the first name is seen, all of it is read out and in the tooltip. */
-import { uiFormat } from '@openartifactsai/ui/language';
+import { uiFormat } from '@openhandoff/ui/language';
 import type { ReactNode } from 'react';
 
 const SLOT = '\u0000';

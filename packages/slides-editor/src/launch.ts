@@ -1,13 +1,12 @@
 /** Negotiate the session in parallel with downloading the editor. */
 import './older-browsers.ts';
-import '@openartifactsai/runtime/legacy-storage';
-import { shellOrigin } from '@openartifactsai/runtime';
+import { shellOrigin } from '@openhandoff/runtime';
 import { loadLanguage, uiText } from './i18n/locale.ts';
 import { openingFiles } from './lib/opening.ts';
 import { startSession } from './services/session.ts';
 
 const normal = window.parent === window || shellOrigin();
-const card = new URLSearchParams(location.search).has('open_artifacts_card');
+const card = new URLSearchParams(location.search).has('open_handoff_card');
 if (normal && !card && !location.hash.startsWith('#view-') && !document.documentElement.hasAttribute('data-frame-capture')) {
   const end = () => {
     openingFiles.close();

@@ -1,4 +1,4 @@
-import { isPlainObject, type CardBook } from '@openartifactsai/motion-core';
+import { isPlainObject, type CardBook } from '@openhandoff/motion-core';
 import { rng } from '../kit/random.ts';
 
 const sheet = `

@@ -10,8 +10,8 @@
 import { uiText } from '../i18n/locale.ts';
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { sameColor } from '@openartifactsai/ui/color';
-import { cn } from '@openartifactsai/ui';
+import { sameColor } from '@openhandoff/ui/color';
+import { cn } from '@openhandoff/ui';
 import { colorCode, colorName, isColorCode, nameColors, typedColor } from '../lib/color-names.ts';
 
 /** One color offered. */

@@ -8,9 +8,9 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import type { Slide } from '@openartifactsai/slides-core';
-import { BLANK_SVG, stillSvgFileUrl } from '@openartifactsai/editor-kit';
-import { useReducedMotion } from '@openartifactsai/editor-kit/react';
+import type { Slide } from '@openhandoff/slides-core';
+import { BLANK_SVG, stillSvgFileUrl } from '@openhandoff/editor-kit';
+import { useReducedMotion } from '@openhandoff/editor-kit/react';
 import { isSourceSlide, loopsForever, pictureObjects, svgCandidates, svgInPlace } from '../lib/slide-pictures.ts';
 
 type Resolve = (src: string) => string;

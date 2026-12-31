@@ -4,7 +4,7 @@
  */
 
 import { createElement } from 'react';
-import { scoreTakesPresent } from '@openartifactsai/motion-core';
+import { scoreTakesPresent } from '@openhandoff/motion-core';
 import { useLaidUi } from '../laid/state.ts';
 import { SOUND_TRACK_HEIGHT } from '../laid/LaidRows.tsx';
 import { useFilm } from '../stores/film.ts';

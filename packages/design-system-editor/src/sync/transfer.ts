@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { create } from 'zustand';
-import { toast } from '@openartifactsai/ui';
-import { isArtifactError } from '@openartifactsai/runtime';
+import { toast } from '@openhandoff/ui';
+import { isArtifactError } from '@openhandoff/runtime';
 import { useFiles } from './files.ts';
 
 /** Connection and recovery are separate from whether the working copy is dirty. */

@@ -4,7 +4,7 @@
  */
 
 import { create } from 'zustand';
-import type { RecoloredColor } from '@openartifactsai/motion-core';
+import type { RecoloredColor } from '@openhandoff/motion-core';
 
 /** How long the pointer rests on a card before its frame is drawn. */
 export const PEEK_DELAY_MS = 120;

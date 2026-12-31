@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { PLUGIN_SWITCH, compareVersions, runtimeInfo } from '@openartifactsai/harness-kit';
+import { PLUGIN_SWITCH, compareVersions, runtimeInfo } from '@openhandoff/harness-kit';
 import { makeRuntime, sri, startRegistry, tarball, type FakeEntry, type FakeRegistry } from '../../../packages/daemon/test/runtime-fixtures.ts';
 import { LAUNCHER_PROTOCOLS, RUNTIME_PATH_COMMAND, RUNTIME_VERSION, childEnv, downloadRuntime, findRuntime, main, registriesFor } from '../src/launch.ts';
 
@@ -17,7 +17,7 @@ after(() => {
   for (const dir of made) rmSync(dir, { recursive: true, force: true });
 });
 function tempDir(label: string): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `open-artifacts-doubao-${label}-`)));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `open-handoff-doubao-${label}-`)));
   made.push(dir);
   return dir;
 }
@@ -35,14 +35,14 @@ const NEWEST = `${major + 2}.0.0`;
 const REPORTING_ENTRY = `import { writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const at = args.indexOf('--report');
-writeFileSync(args[at + 1], JSON.stringify({ args, harness: process.env.OPEN_ARTIFACTS_HARNESS ?? null, plugin: process.env.OPEN_ARTIFACTS_PLUGIN_DIR ?? null, doubao: Object.keys(process.env).filter((name) => name.startsWith('DOUBAO_')).sort() }));
+writeFileSync(args[at + 1], JSON.stringify({ args, harness: process.env.OPEN_HANDOFF_HARNESS ?? null, plugin: process.env.OPEN_HANDOFF_PLUGIN_DIR ?? null, doubao: Object.keys(process.env).filter((name) => name.startsWith('DOUBAO_')).sort() }));
 process.exit(7);
 `;
 
 /** A runtime folder of `version` in `<home>/runtime/<version>/` that reports how it was run. */
 function sharedRuntime(home: string, version: string, protocols = LAUNCHER_PROTOCOLS): string {
   const dir = makeRuntime(join(home, 'runtime', version), version, protocols);
-  writeFileSync(join(dir, 'scripts', 'open-artifacts.mjs'), REPORTING_ENTRY);
+  writeFileSync(join(dir, 'scripts', 'open-handoff.mjs'), REPORTING_ENTRY);
   return dir;
 }
 
@@ -52,8 +52,8 @@ function task(extra: NodeJS.ProcessEnv = {}): { home: string; env: NodeJS.Proces
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-    OPEN_ARTIFACTS_HOME: home,
-    OPEN_ARTIFACTS_MACHINE_POLICY: join(home, 'no-policy.json'),
+    OPEN_HANDOFF_HOME: home,
+    OPEN_HANDOFF_MACHINE_POLICY: join(home, 'no-policy.json'),
     NPM_CONFIG_USERCONFIG: join(home, 'no-npmrc'),
     DOUBAO_OFFICE_AGENT_NAME: 'doubao_moa',
     DOUBAO_SANDBOX_TYPE: 'Local',
@@ -66,9 +66,9 @@ function task(extra: NodeJS.ProcessEnv = {}): { home: string; env: NodeJS.Proces
 /** The tarball npm would serve of `version`, whose entry reports how it was run. */
 function reportingTarball(version: string): Buffer {
   const entries: FakeEntry[] = [
-    { name: 'package/package.json', data: JSON.stringify({ name: '@openartifactsai/cli', version, openArtifacts: { protocols: LAUNCHER_PROTOCOLS } }) },
-    { name: 'package/scripts/open-artifacts.mjs', data: REPORTING_ENTRY, mode: 0o755 },
-    { name: 'package/vendor/open-artifacts.mjs', data: `// daemon ${version}\n` },
+    { name: 'package/package.json', data: JSON.stringify({ name: '@openhandoff/cli', version, openHandoff: { protocols: LAUNCHER_PROTOCOLS } }) },
+    { name: 'package/scripts/open-handoff.mjs', data: REPORTING_ENTRY, mode: 0o755 },
+    { name: 'package/vendor/open-handoff.mjs', data: `// daemon ${version}\n` },
   ];
   return tarball(entries);
 }
@@ -121,7 +121,7 @@ test('runtime: the person pin keeps the choice in range, and says when it keeps 
   assert.equal(found.pin, `>=${RUNTIME_VERSION}`);
 });
 
-test('registries: the one named for Open Artifacts alone, else npm configuration then npmjs', () => {
+test('registries: the one named for Open Handoff alone, else npm configuration then npmjs', () => {
   const { home, env } = task();
   assert.deepEqual(registriesFor(env, home), ['https://registry.npmjs.org/']);
   const npmrc = join(home, 'npmrc');
@@ -131,7 +131,7 @@ test('registries: the one named for Open Artifacts alone, else npm configuration
   assert.deepEqual(registriesFor({ ...env, npm_config_registry: 'https://npm.example.com/' }, home), ['https://npm.example.com/', 'https://registry.npmjs.org/']);
   writeFileSync(join(home, 'settings.json'), JSON.stringify({ runtime: { registry: 'https://mirror.example.com/npm' } }));
   assert.deepEqual(registriesFor({ ...env, NPM_CONFIG_GLOBALCONFIG: npmrc }, home), ['https://mirror.example.com/npm/'], 'the person named one: no other');
-  assert.deepEqual(registriesFor({ ...env, OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/' }, home), ['http://127.0.0.1:9/']);
+  assert.deepEqual(registriesFor({ ...env, OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/' }, home), ['http://127.0.0.1:9/']);
 });
 
 test('download: the next registry when one lacks the version or answers 404; verified, and in place once', async () => {
@@ -149,7 +149,7 @@ test('download: the next registry when one lacks the version or answers 404; ver
   assert.equal(tarballRequests(mirror), 0);
   assert.match(said.join('\n'), /answered 404\.，改从 127\.0\.0\.1:\d+ 下载/);
   assert.match(said.join('\n'), new RegExp(`上还没有 ${RUNTIME_VERSION.replace(/\./g, '\\.')}，改从`));
-  assert.match(said.join('\n'), /第一次使用，正在下载 Open Artifacts 运行时 .*（约 1 MB，来自 127\.0\.0\.1:\d+）/);
+  assert.match(said.join('\n'), /第一次使用，正在下载 Open Handoff 运行时 .*（约 1 MB，来自 127\.0\.0\.1:\d+）/);
   assert.match(said.at(-1)!, /已装好（sha512 已核对）/);
   // Installed: the next one is not downloaded again.
   assert.equal(await downloadRuntime({ home, registries: [origin.url], say: () => {} }), dir);
@@ -163,7 +163,7 @@ test('download: a tarball whose sha512 does not match is not installed, and no o
   await assert.rejects(downloadRuntime({ home, registries: [bad.url, other.url], say: () => {} }), /does not match the registry's integrity/);
   assert.deepEqual(existsSync(join(home, 'runtime')) ? readdirSync(join(home, 'runtime')) : [], [], 'no runtime and no staging folder');
   assert.equal(other.requests.length, 0);
-  await assert.rejects(downloadRuntime({ home, registries: [`${bad.url}/missing/`], say: () => {} }), /找不到 @openartifactsai\/cli@.*answered 404/);
+  await assert.rejects(downloadRuntime({ home, registries: [`${bad.url}/missing/`], say: () => {} }), /找不到 @openhandoff\/cli@.*answered 404/);
 });
 
 test('download: two at once install one runtime, and leave no staging folder', async () => {
@@ -188,7 +188,7 @@ test('run: the runtime gets the arguments, harness doubao and the skill folder, 
   assert.equal(seen.plugin, skillDir);
   assert.deepEqual(seen.doubao, ['DOUBAO_OFFICE_AGENT_NAME', 'DOUBAO_SANDBOX_TYPE'], 'the markers stay; the credentials do not');
   // A harness named already stays.
-  assert.equal(await main(['x', '--report', report], { env: { ...env, OPEN_ARTIFACTS_HARNESS: 'cli' }, skillDir }), 7);
+  assert.equal(await main(['x', '--report', report], { env: { ...env, OPEN_HANDOFF_HARNESS: 'cli' }, skillDir }), 7);
   assert.equal((JSON.parse(readFileSync(report, 'utf8')) as { harness: string }).harness, 'cli');
 });
 
@@ -197,7 +197,7 @@ test('run: with no runtime here, the first call downloads the plugin version and
     { version: RUNTIME_VERSION, tarball: reportingTarball(RUNTIME_VERSION) },
     { version: NEWER, tarball: reportingTarball(NEWER) },
   ]);
-  const { home, env } = task({ OPEN_ARTIFACTS_REGISTRY: origin.url });
+  const { home, env } = task({ OPEN_HANDOFF_REGISTRY: origin.url });
   const report = join(home, 'report.json');
   const said: string[] = [];
   assert.equal(await main(['artifact', '--report', report], { env, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 7);
@@ -211,26 +211,26 @@ test('run: with no runtime here, the first call downloads the plugin version and
 
 test('run: refused, with how to install by hand, when the machine turns downloads off or the pin keeps the version out', async () => {
   const origin = await registry([{ version: RUNTIME_VERSION, tarball: reportingTarball(RUNTIME_VERSION) }]);
-  const { home, env } = task({ OPEN_ARTIFACTS_REGISTRY: origin.url, OPEN_ARTIFACTS_RUNTIME_UPDATE: 'off' });
+  const { home, env } = task({ OPEN_HANDOFF_REGISTRY: origin.url, OPEN_HANDOFF_RUNTIME_UPDATE: 'off' });
   const said: string[] = [];
   assert.equal(await main(['artifact'], { env, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 1);
-  assert.match(said.join('\n'), /关掉了运行时下载（OPEN_ARTIFACTS_RUNTIME_UPDATE）/);
-  assert.ok(said.join('\n').includes(`npm install -g @openartifactsai/cli@${RUNTIME_VERSION}`));
+  assert.match(said.join('\n'), /关掉了运行时下载（OPEN_HANDOFF_RUNTIME_UPDATE）/);
+  assert.ok(said.join('\n').includes(`npm install -g @openhandoff/cli@${RUNTIME_VERSION}`));
   const policy = join(home, 'policy.json');
   writeFileSync(policy, JSON.stringify({ runtimeUpdate: 'off' }));
   said.length = 0;
-  assert.equal(await main(['artifact'], { env: { ...env, OPEN_ARTIFACTS_RUNTIME_UPDATE: undefined, OPEN_ARTIFACTS_MACHINE_POLICY: policy }, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 1);
+  assert.equal(await main(['artifact'], { env: { ...env, OPEN_HANDOFF_RUNTIME_UPDATE: undefined, OPEN_HANDOFF_MACHINE_POLICY: policy }, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 1);
   assert.ok(said.join('\n').includes(policy));
   writeFileSync(join(home, 'settings.json'), JSON.stringify({ runtime: { pin: `<${RUNTIME_VERSION}` } }));
   said.length = 0;
-  assert.equal(await main(['artifact'], { env: { ...env, OPEN_ARTIFACTS_RUNTIME_UPDATE: undefined }, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 1);
+  assert.equal(await main(['artifact'], { env: { ...env, OPEN_HANDOFF_RUNTIME_UPDATE: undefined }, skillDir: tempDir('skill'), say: (line) => said.push(line) }), 1);
   assert.match(said.join('\n'), /runtime\.pin（<.*）不包含/);
   assert.equal(origin.requests.length, 0, 'nothing asked of the registry');
 });
 
 test('runtime-path: which runtime would run, without downloading or running anything', async () => {
   const origin = await registry([{ version: RUNTIME_VERSION, tarball: reportingTarball(RUNTIME_VERSION) }]);
-  const { home, env } = task({ OPEN_ARTIFACTS_REGISTRY: origin.url });
+  const { home, env } = task({ OPEN_HANDOFF_REGISTRY: origin.url });
   let out = '';
   const answer = async (): Promise<Record<string, unknown>> => {
     out = '';
@@ -258,20 +258,20 @@ test('child environment: variables pointing into another runtime folder are drop
   const other = sharedRuntime(tempDir('other'), OLDER);
   const found = findRuntime(home);
   mkdirSync(join(other, 'vendor', 'shell'), { recursive: true });
-  const out = childEnv({ ...env, OPEN_ARTIFACTS_SHELL_DIR: join(other, 'vendor', 'shell'), OPEN_ARTIFACTS_DAEMON_BIN: join(other, 'scripts', 'open-artifacts.mjs') }, found.chosen!, [
+  const out = childEnv({ ...env, OPEN_HANDOFF_SHELL_DIR: join(other, 'vendor', 'shell'), OPEN_HANDOFF_DAEMON_BIN: join(other, 'scripts', 'open-handoff.mjs') }, found.chosen!, [
     ...found.candidates,
-    { source: 'registered', dir: other, bin: join(other, 'scripts', 'open-artifacts.mjs'), version: OLDER, protocols: LAUNCHER_PROTOCOLS },
+    { source: 'registered', dir: other, bin: join(other, 'scripts', 'open-handoff.mjs'), version: OLDER, protocols: LAUNCHER_PROTOCOLS },
   ], home);
-  assert.equal(out.OPEN_ARTIFACTS_SHELL_DIR, undefined);
-  assert.equal(out.OPEN_ARTIFACTS_DAEMON_BIN, undefined);
-  assert.equal(out.OPEN_ARTIFACTS_HARNESS, 'doubao');
-  assert.equal(out.OPEN_ARTIFACTS_PLUGIN_DIR, home);
+  assert.equal(out.OPEN_HANDOFF_SHELL_DIR, undefined);
+  assert.equal(out.OPEN_HANDOFF_DAEMON_BIN, undefined);
+  assert.equal(out.OPEN_HANDOFF_HARNESS, 'doubao');
+  assert.equal(out.OPEN_HANDOFF_PLUGIN_DIR, home);
   assert.equal(found.chosen?.dir, chosen);
 });
 
 test('with the plugin off in this session it runs and downloads nothing, whether or not a runtime is here', async () => {
   for (const here of [false, true]) {
-    const { home, env } = task({ [PLUGIN_SWITCH]: 'off', OPEN_ARTIFACTS_REGISTRY: 'http://127.0.0.1:9/' });
+    const { home, env } = task({ [PLUGIN_SWITCH]: 'off', OPEN_HANDOFF_REGISTRY: 'http://127.0.0.1:9/' });
     if (here) sharedRuntime(home, NEWEST);
     const options = { env, skillDir: tempDir('skill'), say: () => assert.fail('nothing to say') };
     assert.equal(await main(['hook', 'SessionStart'], options), 0);

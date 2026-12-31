@@ -9,7 +9,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { OpenArtifactsError } from '@openartifactsai/protocol';
+import { OpenHandoffError } from '@openhandoff/protocol';
 import { createTypeServer, type TypeApiLike, type TypeServer } from '../src/index.ts';
 
 describe('the linked artifacts route', () => {
@@ -26,7 +26,7 @@ describe('the linked artifacts route', () => {
     presence: async () => ({ presence: 'none', canSend: false, canSendSession: false, busy: false, agentName: 'Agent' }),
     touch: async () => ({}),
     async artifactInfo(id: string, links: string[]) {
-      if (old) throw new OpenArtifactsError('not_found', 'No such route.');
+      if (old) throw new OpenHandoffError('not_found', 'No such route.');
       asked.push({ id, links });
       return { artifacts: { [links[0]!]: { title: 'Spring menu deck', type: 'slides' } } };
     },
@@ -37,12 +37,12 @@ describe('the linked artifacts route', () => {
   const stores = async (page: string): Promise<Record<string, unknown>> => ((await (await fetch(new URL('_api/session', page))).json()) as { stores: Record<string, unknown> }).stores;
 
   before(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-artifact-info-'));
+    dir = await mkdtemp(join(tmpdir(), 'open-handoff-artifact-info-'));
     assets = join(dir, 'assets');
     await mkdir(join(assets, 'editors', 'design'), { recursive: true });
     await writeFile(join(assets, 'editors', 'design', 'index.html'), '<!doctype html><title>design</title>');
     await mkdir(join(assets, 'shell'), { recursive: true });
-    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
+    await writeFile(join(assets, 'shell/index.html'), '<script>window.boot = /*__OPEN_HANDOFF_BOOT__*/null;</script>');
     await writeFile(join(assets, 'support.js'), '/* runtime */');
     server = createTypeServer({ assetsDir: assets, secret: 'test-secret', idleMs: 0, downloadsDir: join(dir, 'downloads'), daemon });
     await server.listen();

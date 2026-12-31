@@ -11,7 +11,7 @@ import {
   type ParameterValue,
   type Parameters,
   type QuerySource,
-} from '@openartifactsai/data-core';
+} from '@openhandoff/data-core';
 import { collectCalculationInputs, humanizeIdentifier } from '../data/calculations.ts';
 import { getDatasetUpdatedAt } from '../data/status.ts';
 

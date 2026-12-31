@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/labels.ts';
 import type { ReactElement } from 'react';
 import { AudioLines, CaseSensitive, Trash2 } from 'lucide-react';
-import { Button, toast } from '@openartifactsai/ui';
+import { Button, toast } from '@openhandoff/ui';
 import { sendAgentRequest } from '../agent/send.ts';
 import {
   readingCues,
@@ -15,7 +15,7 @@ import {
   withoutTakeWords,
   type LaidItem,
   type LaidRecord,
-} from '@openartifactsai/motion-core';
+} from '@openhandoff/motion-core';
 import { pause } from '../engine/actions.ts';
 import { changeLaid, laidBlock, laidNow, laidParts, useLaidParts, useLaidRecord } from '../laid/state.ts';
 import { openTakeCaptions } from './open.ts';

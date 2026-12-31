@@ -3,7 +3,7 @@
  * line before them has ended, a toast says so.
  */
 
-import { toast } from '@openartifactsai/ui';
+import { toast } from '@openhandoff/ui';
 import { uiText } from '../i18n/labels.ts';
 import { useVoiceover } from './store.ts';
 

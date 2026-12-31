@@ -1,5 +1,5 @@
 /**
- * `@openartifactsai/host-plugin`: the plugin API of the Open Artifacts cloud host, version 1.
+ * `@openhandoff/host-plugin`: the plugin API of the Open Handoff cloud host, version 1.
  *
  * A plugin is a plain object exported by an ES module:
  *
@@ -13,7 +13,7 @@
  *
  * It needs nothing from this package. Import it for editor help ({@link definePlugin}, the types), for the small helpers
  * at the end of this file (JSON answers, request bodies, HMAC signatures, JWTs), and for the test kit
- * (`@openartifactsai/host-plugin/testing`).
+ * (`@openhandoff/host-plugin/testing`).
  *
  * How a plugin talks to the host: only through its hooks, each `(input, ctx) => result`, with Web-standard types
  * (`Request`, `Response`, `fetch`, WebCrypto), so one plugin runs on the Node host and on Cloudflare alike.
@@ -32,8 +32,8 @@
  * asynchronous and short.
  */
 
-import type { WakeSourceThread } from '@openartifactsai/protocol';
-import type { MediaImageCaps, MediaKind, MediaMade, MediaRequest, MediaSpeechCaps, MediaTranscriptCaps } from '@openartifactsai/protocol';
+import type { WakeSourceThread } from '@openhandoff/protocol';
+import type { MediaImageCaps, MediaKind, MediaMade, MediaRequest, MediaSpeechCaps, MediaTranscriptCaps } from '@openhandoff/protocol';
 
 /** The plugin API version this package describes. A plugin sets `apiVersion` to it. */
 export const PLUGIN_API_VERSION = 1 as const;
@@ -311,7 +311,7 @@ export interface GuardDetails {
   /** A linked computer publishes or replaces an artifact. */
   'link.publish': { type: string; bytes: number; replaces: boolean };
   /**
-   * A person publishes an artifact type to the site (`open-artifacts types publish`), asked once the package is read and
+   * A person publishes an artifact type to the site (`open-handoff types publish`), asked once the package is read and
    * before anything of it is kept: its `id`, `uid` and `version`, the package's size, who may list it, and whether it
    * replaces a version already there.
    */
@@ -605,7 +605,7 @@ export interface PluginUiLink {
 /** Declarative additions to the host's pages. */
 export interface PluginUi {
   links?: PluginUiLink[];
-  /** The site's name and logo instead of Open Artifacts' (the first plugin that sets one wins). */
+  /** The site's name and logo instead of Open Handoff' (the first plugin that sets one wins). */
   brand?: { name?: string; logoUrl?: string };
 }
 

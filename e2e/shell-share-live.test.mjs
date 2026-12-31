@@ -37,7 +37,7 @@ import { browserOff, copyFixture, removeTmp, repoRoot, tmpDir } from './lib/targ
 
 const T = { timeout: 120000 };
 // A refusal the panel says in its own words (`upgrade_required`, `scope_missing`) is still a 403 in the console.
-const IGNORE = [/favicon\.ico/, /\/device\?code=/, /\/account$/, /status of 40[0-9]/, /Failed to load resource/, /^HTTP 403: .*\/api\/open-artifacts\.shares\.(start|settings)$/];
+const IGNORE = [/favicon\.ico/, /\/device\?code=/, /\/account$/, /status of 40[0-9]/, /Failed to load resource/, /^HTTP 403: .*\/api\/open-handoff\.shares\.(start|settings)$/];
 const SHARE_BUTTON = `header button[aria-label="Share"], header button[aria-label="分享"]`;
 const shots = screenshots();
 const J = JSON.stringify;
@@ -82,7 +82,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
 
   /** A call to the daemon as the command line makes it; its JSON (a failure's too). */
   const call = async (name, body, query) => {
-    const res = await fetch(`${ctx.daemon.origin}/api/open-artifacts.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
+    const res = await fetch(`${ctx.daemon.origin}/api/open-handoff.${name}${query ? `?${new URLSearchParams(query)}` : ''}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { authorization: `Bearer ${ctx.daemon.token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -96,7 +96,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
   };
   const make = async title => {
     const caller = { harness: 'e2e-share-live', session: 's1', workspace: ctx.workspace };
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title, open: 'never' }, caller);
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'publish', type_url: 'open-handoff://type/page', title, open: 'never' }, caller);
     assert.equal(made.error, undefined, JSON.stringify(made.error));
     await ctx.daemon.tools.call('Artifact', { action: 'publish', url: made.url, files: { 'index.html': `<!doctype html><title>${title}</title><p>${title}</p>` } }, caller);
     return ctx.daemon.store.require(made.url);
@@ -164,25 +164,25 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
     ctx.service = await startFakeShareServer({
       user: { id: 'u_pat', name: 'Pat' },
       discovery: origin => ({
-        open_artifacts: 1,
-        site: { name: 'Open Artifacts', account_url: `${origin}/account` },
+        open_handoff: 1,
+        site: { name: 'Open Handoff', account_url: `${origin}/account` },
         snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true },
-        live: { protocol: 1, api: `${ctx.host.url}/api/open-artifacts.link.`, ...LIVE_CAPS },
+        live: { protocol: 1, api: `${ctx.host.url}/api/open-handoff.link.`, ...LIVE_CAPS },
       }),
     });
     ctx.team = await startFakeShareServer({
       user: { id: 'u_robin', name: 'Robin' },
-      discovery: origin => ({ open_artifacts: 1, site: { name: 'Team Share' }, snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true } }),
+      discovery: origin => ({ open_handoff: 1, site: { name: 'Team Share' }, snapshot: { protocol: 1, api: `${origin}/api/v1`, access: ['link'], roles: ['viewer'], copy: true } }),
     });
-    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_SHELL_DIR', 'OPEN_ARTIFACTS_HOME_DIR', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION', 'OPEN_ARTIFACTS_TRUST_PROJECTS', 'OPEN_ARTIFACTS_OFFICIAL_SITE', 'OPEN_ARTIFACTS_DEFAULT_SITE']) delete process.env[name];
+    for (const name of ['OPEN_HANDOFF_EXTRA_TYPES', 'OPEN_HANDOFF_SHELL_DIR', 'OPEN_HANDOFF_HOME_DIR', 'OPEN_HANDOFF_REMOTE', 'OPEN_HANDOFF_REMOTE_TOKEN', 'OPEN_HANDOFF_HARNESS', 'OPEN_HANDOFF_SESSION', 'OPEN_HANDOFF_TRUST_PROJECTS', 'OPEN_HANDOFF_OFFICIAL_SITE', 'OPEN_HANDOFF_DEFAULT_SITE']) delete process.env[name];
     const port = await freePort();
     Object.assign(process.env, {
-      OPEN_ARTIFACTS_HOME: ctx.home,
-      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
-      OPEN_ARTIFACTS_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
-      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
-      OPEN_ARTIFACTS_PORT: String(port),
-      OPEN_ARTIFACTS_OFFICIAL_SITE_URL: ctx.service.origin,
+      OPEN_HANDOFF_HOME: ctx.home,
+      OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
+      OPEN_HANDOFF_INSTALLED_TYPES: path.join(tmp, 'installed-types'),
+      OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
+      OPEN_HANDOFF_PORT: String(port),
+      OPEN_HANDOFF_OFFICIAL_SITE_URL: ctx.service.origin,
     });
     const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
     ctx.daemon = await startDaemon({ port, idleMs: 0, quiet: true, browse: null, harnessCli: async () => [] });
@@ -231,7 +231,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
       assert.ok(await page.evaluate(`!!${q(inCard('team', '[data-share-begin="team"]'))}`), 'a Share button on the row');
       assert.equal(await page.evaluate(`!!${q(inCard('team', '[data-share-card-body]'))}`), false);
       // The official site's card, not shared: its own name read afresh, its state in the row, no access, role or Copy link.
-      assert.equal(await text(page, inCard('official', '[data-share-name]')), 'Open Artifacts');
+      assert.equal(await text(page, inCard('official', '[data-share-name]')), 'Open Handoff');
       assert.equal(await page.evaluate(`!!${q(inCard('official', '[data-share-card-body]'))}`), false);
       assert.equal(await page.evaluate(`document.querySelectorAll(${J(`${inCard('official', '[data-share-role]')}, ${inCard('official', '[data-share-copy]')}`)}).length`), 0);
       // Opened and closed by the person: kept while the panel is open (across its polls). The third is signed in, so
@@ -325,7 +325,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
     const page = await shown(ctx.page);
     assert.equal(await page.evaluate(`${q('[data-share-sync-option="live"]')}.getAttribute('aria-checked')`), 'true');
     assert.ok(await page.waitFor(`!!${q('[data-share-confirm="live"]')}`, 15000), await body(page));
-    assert.match(await text(page, '[data-share-confirm-signed-in]'), /Only people signed in to Open Artifacts can open it with the link/);
+    assert.match(await text(page, '[data-share-confirm-signed-in]'), /Only people signed in to Open Handoff can open it with the link/);
     await click(page, '[data-share-confirm-ok]');
     assert.ok(await page.waitFor(`${q(inCard('official'))}?.dataset.shared === 'live'`, 30000), await body(page));
     assert.ok(ctx.host.artifacts.has(ctx.liveDeck.id));
@@ -340,7 +340,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
     assert.equal(await page.evaluate(`${q(inCard('official', '[data-share-role]'))}?.dataset.shareRole`), 'viewer');
     assert.equal(await page.evaluate(`${q(inCard('official', '[data-share-copy]'))}?.dataset.shareCopyRole`), 'viewer');
     assert.match(await text(page, inCard('official', '[data-share-copy-line]')), /^People with this link can view/);
-    assert.match(await text(page, inCard('official', '[data-share-copy-line]')), /People must sign in to Open Artifacts to open the link\.$/);
+    assert.match(await text(page, inCard('official', '[data-share-copy-line]')), /People must sign in to Open Handoff to open the link\.$/);
     await panelShot(page, 'two-way-shared-live.png');
     const viewer = ctx.host.sharing.get(ctx.liveDeck.id).links.viewer;
     assert.equal(viewer.on, true);
@@ -398,9 +398,9 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
       assert.ok(await page.waitFor(`!!${q('[data-share-convert="live"]')}`, 15000), await body(page));
       const lines = await page.evaluate(`[...document.querySelectorAll('[data-share-convert-lines] li')].map(l => l.textContent)`);
       assert.deepEqual(lines, [
-        'It is published to Open Artifacts. This folder stays, as a copy that syncs with it.',
+        'It is published to Open Handoff. This folder stays, as a copy that syncs with it.',
         `The link people have now, ${snapshotUrl}, will lead to the live artifact. Its automatic updates stop.`,
-        'People need to sign in to Open Artifacts to open it.',
+        'People need to sign in to Open Handoff to open it.',
       ]);
       await panelShot(page, 'convert-to-live.png');
       await click(page, '[data-share-convert-ok="live"]');
@@ -417,9 +417,9 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
       await click(page, '[data-share-sync-option="snapshot"]');
       assert.ok(await page.waitFor(`!!${q('[data-share-convert="snapshot"]')}`, 15000), await body(page));
       assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-share-convert-lines] li')].map(l => l.textContent)`), [
-        'The latest is brought from Open Artifacts first.',
+        'The latest is brought from Open Handoff first.',
         `It is sent as a new version of ${snapshotUrl}, which stops leading to the live artifact.`,
-        'The live artifact is taken off Open Artifacts: its comments there, its comment and edit links, and the people it was shared with go with it.',
+        'The live artifact is taken off Open Handoff: its comments there, its comment and edit links, and the people it was shared with go with it.',
       ]);
       await panelShot(page, 'convert-to-snapshot.png');
       await click(page, '[data-share-convert-ok="snapshot"]');
@@ -477,7 +477,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
     const canvas = JSON.parse(fs.readFileSync(file, 'utf8'));
     canvas.boards['Main.dc.html'].is_interactive = true;
     fs.writeFileSync(file, J(canvas));
-    const made = await ctx.daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-artifacts://type/design' }, { harness: 'e2e-share-live', session: 's1', workspace: ctx.workspace });
+    const made = await ctx.daemon.tools.call('Artifact', { action: 'adopt', folder: root, type_url: 'open-handoff://type/design' }, { harness: 'e2e-share-live', session: 's1', workspace: ctx.workspace });
     assert.equal(made.error, undefined, J(made.error));
     const { id } = ctx.daemon.store.require(made.url);
     // The site as a phone reaches it: the panel hears its links at a public name while `window.publicSite` is set.
@@ -486,7 +486,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
       window.publicSite = true;
       window.fetch = async (input, init) => {
         const response = await fetched(input, init);
-        if (!window.publicSite || !/\\/api\\/open-artifacts\\.shares\\b/.test(String(input?.url ?? input)) || !response.ok) return response;
+        if (!window.publicSite || !/\\/api\\/open-handoff\\.shares\\b/.test(String(input?.url ?? input)) || !response.ok) return response;
         return new Response((await response.text()).replaceAll(${J(`${ctx.host.url}/s/`)}, 'https://live.example/s/'), { status: 200, headers: { 'content-type': 'application/json' } });
       };
     })()`;
@@ -561,7 +561,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
       await ok('sites', undefined, { fresh: '1' });
       await click(page, '[data-share-confirm-ok]');
       assert.ok(await page.waitFor(`${q('[data-share-error="official"]')}?.dataset.shareErrorAction === 'upgrade'`, 15000), await body(page));
-      assert.match(await text(page, '[data-share-error="official"]'), /^Sharing live on Open Artifacts needs another plan\. Upgrade$/);
+      assert.match(await text(page, '[data-share-error="official"]'), /^Sharing live on Open Handoff needs another plan\. Upgrade$/);
       assert.equal(await page.evaluate(`${q('[data-share-upgrade="error"]')}.href`), upgrade.url);
       assert.equal(ctx.host.artifacts.has(ctx.paid.id), false);
       // Live is greyed now, with why and Upgrade.
@@ -578,7 +578,7 @@ describe('the Share panel and a site with both ways of sharing', { skip: skip() 
     const page = await shown(ctx.page);
     try {
       assert.ok(await page.waitFor(`!!${q('[data-share-locked-notice="upgrade_required"]')}`, 15000), await body(page));
-      assert.match(await text(page, '[data-share-locked-notice]'), /^Open Artifacts keeps it read-only/);
+      assert.match(await text(page, '[data-share-locked-notice]'), /^Open Handoff keeps it read-only/);
       assert.match(await text(page, '[data-share-locked-message]'), /keeps it read-only/);
       assert.ok(await page.evaluate(`!!${q('[data-share-locked-upgrade="official"]')}`), 'Upgrade');
       await panelShot(page, 'locked-notice.png');

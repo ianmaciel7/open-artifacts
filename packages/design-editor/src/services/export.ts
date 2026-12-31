@@ -13,7 +13,7 @@
  * Preview-width PNGs use the width selected in the focused view.
  *
  * Packing (PNG re-compression, PDF assembly, zip) runs in the export Worker
- * (`@openartifactsai/wasm-export`), so only rendering each artboard happens
+ * (`@openhandoff/wasm-export`), so only rendering each artboard happens
  * on the page's thread.
  *
  * The Shell's Export page runs the same exports ({@link runJob}); the formats
@@ -23,13 +23,13 @@
 import { exportVisibility, type DrawingGate } from '../lib/export-visibility.ts';
 import { finishAnimations } from '../lib/reduced-motion.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { SUPPORT_SCRIPT_TAG, supportScriptTag, escapeAttribute, escapeText, type BoardBoot } from '@openartifactsai/dc';
-import { boardsOnPage, pageOf, serializeCanvas, type BoardEntry } from '@openartifactsai/design-core';
-import { announce, assertMayExport, handOverExport, saveExport, saveFile, saveRefusal, type SavedFile, type SaveRefusal } from '@openartifactsai/editor-kit';
+import { SUPPORT_SCRIPT_TAG, supportScriptTag, escapeAttribute, escapeText, type BoardBoot } from '@openhandoff/dc';
+import { boardsOnPage, pageOf, serializeCanvas, type BoardEntry } from '@openhandoff/design-core';
+import { announce, assertMayExport, handOverExport, saveExport, saveFile, saveRefusal, type SavedFile, type SaveRefusal } from '@openhandoff/editor-kit';
 import { beginExport, exportBusy, exportSignal, finishExport, progress, reading, writing } from '../state/export-progress.ts';
-import { toast } from '@openartifactsai/ui';
-import { contentBottom, maxCaptureScale, measureTagged, pageBlocks, pdfLanguage, SilentAddresses } from '@openartifactsai/export-kit';
-import { buildPdf, optimizePng, packZip, PT_PER_PX, type PdfPage, type ZipEntry } from '@openartifactsai/wasm-export';
+import { toast } from '@openhandoff/ui';
+import { contentBottom, maxCaptureScale, measureTagged, pageBlocks, pdfLanguage, SilentAddresses } from '@openhandoff/export-kit';
+import { buildPdf, optimizePng, packZip, PT_PER_PX, type PdfPage, type ZipEntry } from '@openhandoff/wasm-export';
 import { ExportFonts } from '../lib/export-fonts.ts';
 import { blankTail, blankTailNotice, clippedNote, coveringCount, coveringNote, exportNotesTitle, fontsLeftOutNote, fontSubstitutionNote, missingBoardsNote, overflowsFrame, unsavedAnswer, type BlankTail, type MissingBoard } from '../lib/export-notices.ts';
 import { exportPages, PAGES_TIME_BUDGET, pageFolders, PNG_LIMITS, pngWithin, stillOnPage, viewTime, type ExportPage } from '../lib/export-pages.ts';

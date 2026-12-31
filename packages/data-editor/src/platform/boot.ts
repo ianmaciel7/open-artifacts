@@ -4,8 +4,8 @@
  * the page still renders, empty and read-only, saying why.
  */
 
-import { closeMenusForFiles, guardFileDrops } from '@openartifactsai/editor-kit';
-import { guardComposingKeys } from '@openartifactsai/ui/keys';
+import { closeMenusForFiles, guardFileDrops } from '@openhandoff/editor-kit';
+import { guardComposingKeys } from '@openhandoff/ui/keys';
 import { startSession, type Session } from '../services/session.ts';
 import { startShell } from '../services/shell.ts';
 import { keepEarlyAnchor } from '../page/anchors.ts';

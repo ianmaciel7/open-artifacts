@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeSvgDataUrl, drawingFillShapes, drawingLayersOf, encodeReplaySamples, svgToBase64DataUrl, type BoardElement, type DrawingStroke } from '@openartifactsai/whiteboard-core';
+import { decodeSvgDataUrl, drawingFillShapes, drawingLayersOf, encodeReplaySamples, svgToBase64DataUrl, type BoardElement, type DrawingStroke } from '@openhandoff/whiteboard-core';
 import {
   colorShapeAt,
   drawingLayerSeats,

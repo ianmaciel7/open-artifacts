@@ -187,7 +187,7 @@ describe('the Shell broker', () => {
     else delete (globalThis as { window?: unknown }).window;
   });
   const brokered = async (grant: boolean) => {
-    const posted: { openArtifacts: string; id?: string; cap?: string; method?: string; args?: unknown[] }[] = [];
+    const posted: { openHandoff: string; id?: string; cap?: string; method?: string; args?: unknown[] }[] = [];
     const handlers: ((event: MessageEvent) => void)[] = [];
     const parent = { postMessage: (message: (typeof posted)[number]) => posted.push(message) } as unknown as Window;
     Object.defineProperty(globalThis, 'window', { value: { parent, addEventListener: (_: string, fn: (event: MessageEvent) => void) => handlers.push(fn) }, configurable: true });
@@ -198,7 +198,7 @@ describe('the Shell broker', () => {
     };
     const pending = provider.get('media') as Promise<MediaCapability | null>;
     await new Promise((r) => setTimeout(r, 0));
-    answer({ openArtifacts: 'cap_grant', cap: 'media', ok: grant, gen: 0 });
+    answer({ openHandoff: 'cap_grant', cap: 'media', ok: grant, gen: 0 });
     return { media: await pending, posted, answer };
   };
 
@@ -217,19 +217,19 @@ describe('the Shell broker', () => {
     const progress: unknown[] = [];
     const call = media.speech({ lines: [{ text: 'Hi' }] }, { onProgress: (p) => void progress.push(p) });
     await new Promise((r) => setTimeout(r, 0));
-    const start = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'start')!;
+    const start = posted.find((m) => m.openHandoff === 'cap' && m.method === 'start')!;
     const [id, request] = start.args as [string, unknown];
     assert.deepEqual([start.cap, request], ['media', { lines: [{ text: 'Hi' }], kind: 'speech' }]);
-    answer({ openArtifacts: 'cap_ev', cap: 'media', event: 'event', data: { call: 'someone-else', progress: { done: 9 } } });
-    answer({ openArtifacts: 'cap_ev', cap: 'media', event: 'event', data: { call: id, progress: { done: 1, total: 1 } } });
-    answer({ openArtifacts: 'cap_r', id: start.id, result: { t: 'done', result: { kind: 'speech', clips: [] } } });
+    answer({ openHandoff: 'cap_ev', cap: 'media', event: 'event', data: { call: 'someone-else', progress: { done: 9 } } });
+    answer({ openHandoff: 'cap_ev', cap: 'media', event: 'event', data: { call: id, progress: { done: 1, total: 1 } } });
+    answer({ openHandoff: 'cap_r', id: start.id, result: { t: 'done', result: { kind: 'speech', clips: [] } } });
     assert.deepEqual(await call, { kind: 'speech', clips: [] });
     assert.deepEqual(progress, [{ done: 1, total: 1 }]);
 
     const refused = media.image({ prompt: 'x' });
     await new Promise((r) => setTimeout(r, 0));
-    const second = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'start')[1]!;
-    answer({ openArtifacts: 'cap_r', id: second.id, result: { t: 'error', code: 'not_granted', message: 'Declined.' } });
+    const second = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'start')[1]!;
+    answer({ openHandoff: 'cap_r', id: second.id, result: { t: 'error', code: 'not_granted', message: 'Declined.' } });
     const error = (await refused.catch((e: unknown) => e)) as Error & { code: string };
     assert.ok(error instanceof Error);
     assert.equal(error.code, 'not_granted', 'the code crosses the broker unchanged');
@@ -237,13 +237,13 @@ describe('the Shell broker', () => {
     const controller = new AbortController();
     const cut = media.image({ prompt: 'long' }, { signal: controller.signal });
     await new Promise((r) => setTimeout(r, 0));
-    const third = posted.filter((m) => m.openArtifacts === 'cap' && m.method === 'start')[2]!;
+    const third = posted.filter((m) => m.openHandoff === 'cap' && m.method === 'start')[2]!;
     controller.abort();
     await new Promise((r) => setTimeout(r, 0));
-    const cancel = posted.find((m) => m.openArtifacts === 'cap' && m.method === 'cancel')!;
+    const cancel = posted.find((m) => m.openHandoff === 'cap' && m.method === 'cancel')!;
     assert.deepEqual(cancel.args, [(third.args as [string])[0]]);
-    answer({ openArtifacts: 'cap_r', id: cancel.id, result: null });
-    answer({ openArtifacts: 'cap_r', id: third.id, result: { t: 'error', code: 'cancelled', message: 'The call was cancelled.' } });
+    answer({ openHandoff: 'cap_r', id: cancel.id, result: null });
+    answer({ openHandoff: 'cap_r', id: third.id, result: { t: 'error', code: 'cancelled', message: 'The call was cancelled.' } });
     assert.equal(((await cut.catch((e: unknown) => e)) as { code: string }).code, 'cancelled');
   });
 });

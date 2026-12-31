@@ -4,7 +4,7 @@
  * Map through viewport coordinates to account for zoom and nested rotations.
  */
 import { useLayoutEffect, useState, type RefObject } from 'react';
-import { SIDE_CENTERS, nearestPorts, round2, type ConnectorNode, type ConnectorTarget } from '@openartifactsai/slides-core';
+import { SIDE_CENTERS, nearestPorts, round2, type ConnectorNode, type ConnectorTarget } from '@openhandoff/slides-core';
 import { withoutBleeds } from '../services/bleed.ts';
 import { resolveCoord, type Point } from './geometry.ts';
 
@@ -39,7 +39,7 @@ export function screenProjector(el: Element): (position: Point) => Point {
 }
 
 function rootFor(el: Element): Element | null {
-  return el.closest('[data-open-artifacts-slide]');
+  return el.closest('[data-open-handoff-slide]');
 }
 
 /** Compute the painted coordinates without changing the document or its percentage fallbacks. */
@@ -88,7 +88,7 @@ class SlideLayout {
     let dirty = false;
     for (const change of changes) {
       const target = change.target instanceof Element ? change.target : change.target.parentElement;
-      if (target?.closest('.open-artifacts-connector') && change.type !== 'attributes') continue;
+      if (target?.closest('.open-handoff-connector') && change.type !== 'attributes') continue;
       dirty = true;
       // Track just the inserted and removed subtrees. Subscribing the entire
       // slide again would fire a size change for each unaffected sibling.
@@ -111,7 +111,7 @@ class SlideLayout {
 
   private track(node: Node, active: boolean): void {
     if (!(node instanceof Element)) return;
-    const selector = '[data-open-artifacts-path]';
+    const selector = '[data-open-handoff-path]';
     const observe = (element: Element): void => {
       if (active) this.sizes.observe(element);
       else this.sizes.unobserve(element);

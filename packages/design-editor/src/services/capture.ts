@@ -15,10 +15,10 @@
 import { withAuthoredMotion } from '../lib/reduced-motion.ts';
 import { markOtherCopy } from './own-copy.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
-import { blobToDataUrl, browserDrawing, captureHtml, cleanSvg, cssUrls, documentFonts, elementSvg, needsBrowserPaint, paintRoom, rasterize, selectionMirror, svgSize, SVG_NS, type Mirror, type RasterOptions } from '@openartifactsai/export-kit';
-import { canWriteClipboard, writeClipboard } from '@openartifactsai/editor-kit';
-import { toast } from '@openartifactsai/ui';
-import { elementsFor } from '@openartifactsai/dc';
+import { blobToDataUrl, browserDrawing, captureHtml, cleanSvg, cssUrls, documentFonts, elementSvg, needsBrowserPaint, paintRoom, rasterize, selectionMirror, svgSize, SVG_NS, type Mirror, type RasterOptions } from '@openhandoff/export-kit';
+import { canWriteClipboard, writeClipboard } from '@openhandoff/editor-kit';
+import { toast } from '@openhandoff/ui';
+import { elementsFor } from '@openhandoff/dc';
 import { useView, type ElementSelection } from '../state/view.ts';
 import { writtenDrawingHrefs } from '../lib/still-drawings.ts';
 import { frameOf } from './frames.ts';
@@ -29,7 +29,7 @@ export type CaptureFormat = 'png' | 'svg' | 'html';
 const MAX_HTML = 8 * 1024 * 1024;
 
 /** Drawing a whole artboard and its standalone HTML live in export-kit (the Data editor's PDF uses them too). */
-export { captureLimits, pageImage, standaloneHtml } from '@openartifactsai/export-kit';
+export { captureLimits, pageImage, standaloneHtml } from '@openhandoff/export-kit';
 
 /** True when exactly one element or one artboard is selected. */
 export function canCaptureSelection(): boolean {

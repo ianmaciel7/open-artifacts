@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
-import { Button, NumberInput, cn } from '@openartifactsai/ui';
-import { moveTitleTime, roundTitleTenths, titleRunBounds, titleSpan, titleStackId, type HandTitle, type TitleEdge, type TitlePart, type TitleTimes as Times } from '@openartifactsai/motion-core';
+import { Button, NumberInput, cn } from '@openhandoff/ui';
+import { moveTitleTime, roundTitleTenths, titleRunBounds, titleSpan, titleStackId, type HandTitle, type TitleEdge, type TitlePart, type TitleTimes as Times } from '@openhandoff/motion-core';
 import { goTo } from '../engine/actions.ts';
 import { setTitle, settleTitle } from './actions.ts';
 import * as words from './words.ts';

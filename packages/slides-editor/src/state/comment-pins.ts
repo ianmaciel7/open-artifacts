@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 
-const KEY = 'open-artifacts.slides.comment-pins';
+const KEY = 'open-handoff.slides.comment-pins';
 
 function stored(): boolean {
   try {

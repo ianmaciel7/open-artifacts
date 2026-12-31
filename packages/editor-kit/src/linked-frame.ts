@@ -49,9 +49,9 @@ export function linkedFrame({ id, hash }: { id: string; hash: string }, host: Ca
   page.searchParams.set('toolbar', '0');
   page.searchParams.set('ask', '0');
   const editable = edit && host.editable && (plain || canEditInCard(type, hash));
-  page.searchParams.set('open_artifacts_card', editable ? 'edit' : 'read');
+  page.searchParams.set('open_handoff_card', editable ? 'edit' : 'read');
   // As a page shows another one inside it: it then says how tall it is, and shows no artifact of its own.
-  if (plain) page.searchParams.set('open_artifacts_embed', '1');
+  if (plain) page.searchParams.set('open_handoff_embed', '1');
   if (!page.hash && !editable && (type === 'slides' || type === 'data')) page.hash = '#view-inline';
   return { href, frame: page.href, editable };
 }

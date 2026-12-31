@@ -28,7 +28,7 @@
  */
 
 import { Buffer } from 'node:buffer';
-import type { PrincipalRef } from '@openartifactsai/host';
+import type { PrincipalRef } from '@openhandoff/host';
 import type { HostedSocket, WorkersWebSocket } from './bridge/ws.ts';
 
 /** The most of one connection's presence an attachment keeps, bytes of JSON. */

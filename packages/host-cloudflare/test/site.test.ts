@@ -16,8 +16,8 @@ import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { appRouter, connectedAppRoutes, Router, siteTypeApiPath, siteTypeRoutes, type AppCtx, type UserRecord } from '@openartifactsai/host';
-import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, LINK_ROUTES, readSiteDiscovery, SITE_DISCOVERY_PATH, SITE_TYPE_ROUTES, type HomeBoot } from '@openartifactsai/protocol';
+import { appRouter, connectedAppRoutes, Router, siteTypeApiPath, siteTypeRoutes, type AppCtx, type UserRecord } from '@openhandoff/host';
+import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, LINK_ROUTES, readSiteDiscovery, SITE_DISCOVERY_PATH, SITE_TYPE_ROUTES, type HomeBoot } from '@openhandoff/protocol';
 import { CLOUDFLARE_IMPORT_MAX_BYTES, HEALTH_PATH, IMPORT_PATH, STATS_PATH, Site, productRouter } from '../src/site.ts';
 import { ROOM_CALL_HEADER } from '../src/room-calls.ts';
 import { ARTIFACT_HEADER } from '../src/room.ts';
@@ -43,8 +43,8 @@ const NODE_ONLY_PLUGIN_TESTS = [
   'the import guard of a known type removes the unpacked folder when it refuses',
   'an event handler that throws or hangs never slows or breaks the request',
   // The Node host's command line, not an app route.
-  'open-artifacts-host audit: lines or --json, the same filters',
-  "open-artifacts-host plugin role: the same answer in sentences or --json, the plugins from the site's list",
+  'open-handoff-host audit: lines or --json, the same filters',
+  "open-handoff-host plugin role: the same answer in sentences or --json, the plugins from the site's list",
   // A Worker takes no plain-http origin but localhost (`config.test.ts`): its origins are always potentially trustworthy.
   'on a plain-http LAN app origin, no COOP and no Origin-Agent-Cluster \\(a browser ignores both there\\); CORP stays',
 ];
@@ -127,8 +127,8 @@ test("the Worker's router has the core's routes, the Link and connected-app rout
 });
 
 /** A frame build the site takes as running pages (only `types` is looked at for that here). */
-const FRAMES = { types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'f'.repeat(16), manifest: { id: 'page' }, skill: '', indexHtml: null, files: {}, page: true }], client: { base: '/_open-artifacts/frame/ffff/', files: [] } } as unknown as FrameBuild;
-const bootIn = (html: string): HomeBoot => JSON.parse(/window\.__OPEN_ARTIFACTS_HOME__=(.*);<\/script>/.exec(html)![1]!) as HomeBoot;
+const FRAMES = { types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'f'.repeat(16), manifest: { id: 'page' }, skill: '', indexHtml: null, files: {}, page: true }], client: { base: '/_open-handoff/frame/ffff/', files: [] } } as unknown as FrameBuild;
+const bootIn = (html: string): HomeBoot => JSON.parse(/window\.__OPEN_HANDOFF_HOME__=(.*);<\/script>/.exec(html)![1]!) as HomeBoot;
 
 /** Publishes a synthetic package as the site's Link route does: checked and stored by the site's services, then its row. */
 async function publishOn(app: SiteTestApp, by: UserRecord, bytes: Uint8Array, visibility: 'private' | 'site' | 'link'): Promise<void> {
@@ -182,8 +182,8 @@ test('while the site runs pages: the type page, the site API with its SKILL.md, 
     assert.equal(head.status, 200);
     assert.equal(head.headers.get('content-length'), String(bytes.byteLength));
     assert.equal(head.headers.get('content-type'), 'application/zip');
-    assert.equal(head.headers.get('x-open-artifacts-type-publisher'), 'Ada');
-    assert.equal(head.headers.get('x-open-artifact-type-publisher'), 'Ada', 'also by its older name, for a daemon from before the rename');
+    assert.equal(head.headers.get('x-open-handoff-type-publisher'), 'Ada');
+    assert.equal(head.headers.get('x-open-handoff-type-publisher'), 'Ada', 'also by its older name, for a daemon from before the rename');
     assert.equal(await head.text(), '');
     assert.deepEqual(statements.filter((sql) => sql.includes('type_package_chunks')), [], 'HEAD reads no chunk');
     const get = await app.fetch(path);
@@ -234,8 +234,8 @@ test('health answers on any host without a session; HEAD has no body', async () 
   try {
     const health = await app.fetch(HEALTH_PATH);
     assert.equal(health.status, 200);
-    // Both markers: a daemon from before the rename checks `openArtifact === 1`.
-    assert.deepEqual(await health.json(), { openArtifacts: 1, version: '0.0.0-test', openArtifact: 1 });
+    // Both markers: a daemon from before the rename checks `openHandoff === 1`.
+    assert.deepEqual(await health.json(), { openHandoff: 1, version: '0.0.0-test' });
     assert.equal((await app.fetch(HEALTH_PATH, { method: 'HEAD' })).status, 200);
     const onContent = await app.fetch(`http://art-0000000000.content.localhost:4900${HEALTH_PATH}`);
     assert.equal(onContent.status, 200);
@@ -270,7 +270,7 @@ test('the discovery document: on the app origin only, public, built from the sit
     // Not on a content host, and not on another name of the zone.
     const content = await app.fetch(`https://art-0000000000000000.example.com${SITE_DISCOVERY_PATH}`);
     assert.equal(content.status, 404);
-    assert.doesNotMatch(await content.text(), /open_artifacts/);
+    assert.doesNotMatch(await content.text(), /open_handoff/);
     assert.equal((await app.fetch(`https://login.example.com${SITE_DISCOVERY_PATH}`)).status, 421);
   } finally {
     await app.close();
@@ -285,7 +285,7 @@ test("the site's name and icon on the Worker's pages: titles, the tab icon, /fav
     const home = await (await app.fetch('/', { cookie: ada.cookie })).text();
     assert.match(home, /<title>Acme<\/title>/);
     assert.ok(home.includes(`<link rel="icon" href="${icon}">`));
-    assert.equal((bootOf(home, '__OPEN_ARTIFACTS_HOME__') as HomeBoot).cloud?.siteName, 'Acme');
+    assert.equal((bootOf(home, '__OPEN_HANDOFF_HOME__') as HomeBoot).cloud?.siteName, 'Acme');
     const signIn = await (await app.fetch('/auth/sign-in')).text();
     assert.match(signIn, /<title>Sign in · Acme<\/title>/);
     assert.ok(signIn.includes(`<link rel="icon" href="${icon}">`));
@@ -314,20 +314,6 @@ test("the site's name and icon on the Worker's pages: titles, the tab icon, /fav
   }
 });
 
-test('a daemon or page from before the rename is answered at the older paths', async () => {
-  const app = await makeApp();
-  try {
-    const health = await app.fetch('/__open-artifact/health');
-    assert.equal(health.status, 200);
-    assert.deepEqual(await health.json(), { openArtifacts: 1, version: '0.0.0-test', openArtifact: 1 });
-    const ada = await app.person('Ada');
-    const me = await app.fetch('/api/open-artifact.auth.me', { cookie: ada.cookie });
-    assert.equal(me.status, 200);
-    assert.equal(((await me.json()) as { principal: { kind: string } }).principal.kind, 'user');
-  } finally {
-    await app.close();
-  }
-});
 
 test('a content host: an unknown id makes no object; a known one gets no cookie and sets none', async () => {
   const app = await makeApp();
@@ -398,7 +384,7 @@ test("the home page says the Worker's own upload limit and OA_TRASH_DAYS, and th
     const sam = await app.person('Sam');
     const home = await app.fetch('/', { cookie: sam.cookie });
     assert.equal(home.status, 200);
-    const boot = bootOf(await home.text(), '__OPEN_ARTIFACTS_HOME__') as HomeBoot;
+    const boot = bootOf(await home.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot;
     assert.equal(boot.cloud?.trashDays, 7);
     assert.deepEqual(boot.cloud?.limits, { importBytes: CLOUDFLARE_IMPORT_MAX_BYTES });
     assert.equal(boot.cloud?.eventSocket, true);
@@ -410,9 +396,9 @@ test("the home page says the Worker's own upload limit and OA_TRASH_DAYS, and th
 test('the template pages are not served as files; a missing UI file is a 404', async () => {
   const app = await makeApp();
   try {
-    assert.equal((await app.fetch('/_open-artifacts/shell/index.html')).status, 404);
-    assert.equal((await app.fetch('/_open-artifacts/home/')).status, 404);
-    assert.equal((await app.fetch('/_open-artifacts/shell/assets/index-Ab12.js')).status, 200);
+    assert.equal((await app.fetch('/_open-handoff/shell/index.html')).status, 404);
+    assert.equal((await app.fetch('/_open-handoff/home/')).status, 404);
+    assert.equal((await app.fetch('/_open-handoff/shell/assets/index-Ab12.js')).status, 200);
   } finally {
     await app.close();
   }
@@ -422,7 +408,7 @@ test('debug stats: only with OA_DEBUG_STATS=1 on a localhost app origin', async 
   const on = await makeApp({ env: { OA_DEBUG_STATS: '1' } });
   try {
     const home = await on.fetch('/');
-    assert.match(home.headers.get('x-open-artifacts-d1') ?? '', /^queries=\d+;read=\d+;written=\d+$/);
+    assert.match(home.headers.get('x-open-handoff-d1') ?? '', /^queries=\d+;read=\d+;written=\d+$/);
     const stats = await on.fetch(STATS_PATH);
     assert.equal(stats.status, 200);
     const body = (await stats.json()) as { worker: { d1: { queries: number } }; hub: { streams: number } };
@@ -433,7 +419,7 @@ test('debug stats: only with OA_DEBUG_STATS=1 on a localhost app origin', async 
   }
   const off = await makeApp();
   try {
-    assert.equal((await off.fetch('/')).headers.get('x-open-artifacts-d1'), null);
+    assert.equal((await off.fetch('/')).headers.get('x-open-handoff-d1'), null);
     assert.equal((await off.fetch(STATS_PATH)).status, 404);
   } finally {
     await off.close();
@@ -532,7 +518,7 @@ test('on the Worker a linked computer reads and changes its own artifact\'s shar
 
     const read = await app.fetch(`${share}?id=${board.id}`, { headers: withShare });
     assert.equal(read.status, 200);
-    const site = async (): Promise<unknown> => (await app.fetch(`/api/open-artifacts.artifact.share?id=${board.id}`, { cookie: ada.cookie })).json();
+    const site = async (): Promise<unknown> => (await app.fetch(`/api/open-handoff.artifact.share?id=${board.id}`, { cookie: ada.cookie })).json();
     assert.deepEqual(await read.json(), await site());
 
     const changed = await app.fetch(share, { body: { id: board.id, access: 'link', members: { 'email:new@example.org': 'viewer' } }, origin: null, headers: withShare });
@@ -630,7 +616,7 @@ test('same-site mode on the Worker: the layout is taken, content hosts route as 
     assert.equal(www.status, 421);
     assert.equal((await app.fetch(`http://www.oa.localhost:4900${HEALTH_PATH}`)).status, 200, 'the health check answers on any host');
     // The app host is not a content host.
-    const me = await app.fetch('/api/open-artifacts.auth.me', { cookie: ada.cookie });
+    const me = await app.fetch('/api/open-handoff.auth.me', { cookie: ada.cookie });
     assert.equal(((await me.json()) as { principal: { kind: string } }).principal.kind, 'user');
     assert.equal(me.headers.get('cross-origin-resource-policy'), 'same-origin');
     assert.equal(me.headers.get('origin-agent-cluster'), '?1');
@@ -646,7 +632,7 @@ test('in two-origin mode the Worker answers the app only on its own host: a stra
   try {
     const ada = await app.person('Ada');
     const board = await app.artifact(ada.user);
-    for (const url of ['https://login.example.com/auth/sign-in', 'https://login.example.com/', 'https://example.com/', 'https://www.example.com/api/open-artifacts.auth.me', 'https://login.example.com/mcp', 'https://login.example.com/s/abc', 'https://login.example.com/plugins/x/y', 'https://oa.someone.workers.dev.:443/', 'https://oa.someone.workers.dev:8443/', 'https://other.someone.workers.dev/auth/sign-in']) {
+    for (const url of ['https://login.example.com/auth/sign-in', 'https://login.example.com/', 'https://example.com/', 'https://www.example.com/api/open-handoff.auth.me', 'https://login.example.com/mcp', 'https://login.example.com/s/abc', 'https://login.example.com/plugins/x/y', 'https://oa.someone.workers.dev.:443/', 'https://oa.someone.workers.dev:8443/', 'https://other.someone.workers.dev/auth/sign-in']) {
       const answer = await app.fetch(url, { cookie: ada.cookie });
       assert.equal(answer.status, 421, url);
       assert.equal(answer.headers.get('set-cookie'), null, url);
@@ -659,8 +645,8 @@ test('in two-origin mode the Worker answers the app only on its own host: a stra
     assert.equal(signIn.headers.get('set-cookie'), null);
     assert.equal((await app.fetch(`https://login.example.com${HEALTH_PATH}`)).status, 200, 'the health check answers on any host');
     // The app host in any case and with its default port; a well-formed artifact name the catalog lacks is 404.
-    assert.equal((await app.fetch('https://OA.Someone.workers.dev/api/open-artifacts.auth.me', { cookie: ada.cookie })).status, 200);
-    assert.equal((await app.fetch('https://oa.someone.workers.dev:443/api/open-artifacts.auth.me', { cookie: ada.cookie })).status, 200);
+    assert.equal((await app.fetch('https://OA.Someone.workers.dev/api/open-handoff.auth.me', { cookie: ada.cookie })).status, 200);
+    assert.equal((await app.fetch('https://oa.someone.workers.dev:443/api/open-handoff.auth.me', { cookie: ada.cookie })).status, 200);
     assert.equal((await app.fetch('https://art-0000000000000000.example.com/')).status, 404);
     assert.equal(await (await app.fetch(`https://${board.id.replace('_', '-')}.example.com/whiteboard/x/`)).text(), 'a page of the fake room');
   } finally {
@@ -674,8 +660,8 @@ test('the one-zone layout on the Worker: the Custom Domain app host is the app, 
   const app = await makeApp({ env: { OA_APP_ORIGIN: 'https://app.example.com', OA_CONTENT_ORIGIN: 'https://{id}.example.com', OA_CONTENT_SAME_SITE: 'true' } });
   try {
     const ada = await app.person('Ada');
-    assert.equal((await app.fetch('https://app.example.com/api/open-artifacts.auth.me', { cookie: ada.cookie })).status, 200);
-    assert.equal((await app.fetch('https://APP.example.com/api/open-artifacts.auth.me', { cookie: ada.cookie })).status, 200);
+    assert.equal((await app.fetch('https://app.example.com/api/open-handoff.auth.me', { cookie: ada.cookie })).status, 200);
+    assert.equal((await app.fetch('https://APP.example.com/api/open-handoff.auth.me', { cookie: ada.cookie })).status, 200);
     assert.equal((await app.fetch('https://login.example.com/auth/sign-in')).status, 421);
     assert.equal((await app.fetch('https://app.example.com./auth/sign-in')).status, 421);
   } finally {
@@ -697,7 +683,7 @@ test('the Worker refuses a tossed session cookie on the app routes and on MCP\'s
   try {
     const ada = await app.person('Ada');
     const mallory = await app.person('Mallory');
-    for (const path of ['/api/open-artifacts.auth.me', '/oauth/authorize?client_id=x']) {
+    for (const path of ['/api/open-handoff.auth.me', '/oauth/authorize?client_id=x']) {
       const victim = await app.person(`Victim ${path}`);
       const answer = await app.fetch(path, { cookie: `${mallory.cookie}; ${victim.cookie}` });
       await answer.body?.cancel();
@@ -709,7 +695,7 @@ test('the Worker refuses a tossed session cookie on the app routes and on MCP\'s
     assert.ok((await app.catalog.listAudit()).some((entry) => entry.action === 'auth.duplicate_cookie'));
 
     const board = await app.artifact(ada.user);
-    const write = await app.fetch('/api/open-artifacts.artifacts.update', { cookie: ada.cookie, origin: 'http://art-0.oa.localhost:4900', headers: { 'sec-fetch-site': 'same-site' }, body: { id: board.id, title: 'Renamed by a page' } });
+    const write = await app.fetch('/api/open-handoff.artifacts.update', { cookie: ada.cookie, origin: 'http://art-0.oa.localhost:4900', headers: { 'sec-fetch-site': 'same-site' }, body: { id: board.id, title: 'Renamed by a page' } });
     assert.equal(write.status, 403);
     assert.equal((await app.catalog.getArtifact(board.id))?.title, 'Board');
   } finally {

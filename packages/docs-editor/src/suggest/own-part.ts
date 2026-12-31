@@ -2,8 +2,8 @@
  * The person's own suggested words, to tell when a change made elsewhere took some of them out while the rest of the
  * suggestion stays open.
  */
-import { uiText } from '@openartifactsai/ui/language';
-import { type DocState, isAtom, walk } from '@openartifactsai/docs-core';
+import { uiText } from '@openhandoff/ui/language';
+import { type DocState, isAtom, walk } from '@openhandoff/docs-core';
 
 export const OWN_PART_GONE = uiText('Part of the document was removed, along with some of your suggested text. The rest of your suggestion is still pending.');
 

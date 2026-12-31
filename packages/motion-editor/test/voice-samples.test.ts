@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { narrationChoices, SAMPLE_VOICES } from '@openartifactsai/motion-core';
+import { narrationChoices, SAMPLE_VOICES } from '@openhandoff/motion-core';
 import { voiceSamples } from '../src/voiceover/samples.ts';
 
 test('every built-in voice can be heard before recording, even after a failed load', async () => {

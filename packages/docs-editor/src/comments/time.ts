@@ -1,4 +1,4 @@
-import { uiFormat, uiText } from '@openartifactsai/ui/language';
+import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { dateLocale } from '../i18n/dates.ts';
 
 /** A message's time as a card shows it: "Just now", "5m", "3h", then the date. */

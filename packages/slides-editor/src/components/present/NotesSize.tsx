@@ -6,10 +6,10 @@
 import { uiText } from '../../i18n/locale.ts';
 import { useState, type ReactNode } from 'react';
 import { Minus, Plus, Type } from 'lucide-react';
-import { Button } from '@openartifactsai/ui';
+import { Button } from '@openhandoff/ui';
 import { NOTES_SIZES, notesSizeStep, notesSizeWords } from '../../lib/notes-size.ts';
 
-const NOTES_SIZE_KEY = 'open-artifacts.slides.notesSize';
+const NOTES_SIZE_KEY = 'open-handoff.slides.notesSize';
 
 function storedNotesSize(): number {
   try {

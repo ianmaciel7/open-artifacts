@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { ArrowElement, BoardElement, NoteElement, ShapeElement } from '@openartifactsai/whiteboard-core';
+import type { ArrowElement, BoardElement, NoteElement, ShapeElement } from '@openhandoff/whiteboard-core';
 import {
   GESTURE_MAX_ELEMENTS,
   GESTURE_PART_BUDGET_BYTES,

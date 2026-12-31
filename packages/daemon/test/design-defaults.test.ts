@@ -9,24 +9,24 @@ import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { type ArtifactView, type DaemonState, type FolderResponse, type FoldersResponse, type FolderView } from '@openartifactsai/protocol';
+import { type ArtifactView, type DaemonState, type FolderResponse, type FoldersResponse, type FolderView } from '@openhandoff/protocol';
 import { readDaemon } from '../src/client.ts';
 import { startDaemon, type Daemon } from '../src/daemon.ts';
 
 let daemon: Daemon;
 let state: DaemonState;
-const home = tempDir('open-artifacts-design-defaults-');
+const home = tempDir('open-handoff-design-defaults-');
 let n = 0;
 
 before(async () => {
-  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-artifacts-shell-'), homeDir: tempDir('open-artifacts-no-home-') });
+  daemon = await startDaemon({ port: 0, quiet: true, shellDir: tempDir('open-handoff-shell-'), homeDir: tempDir('open-handoff-no-home-') });
   state = (await readDaemon())!;
 });
 
 after(() => daemon.close());
 
 async function post<T>(name: string, body: unknown, headers: Record<string, string> = {}): Promise<{ status: number; body: T }> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`, {
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: state.url, ...headers },
     body: JSON.stringify(body),
@@ -35,7 +35,7 @@ async function post<T>(name: string, body: unknown, headers: Record<string, stri
 }
 
 async function get<T>(name: string): Promise<T> {
-  const response = await fetch(`${state.url}/api/open-artifacts.${name}`);
+  const response = await fetch(`${state.url}/api/open-handoff.${name}`);
   assert.equal(response.status, 200);
   return (await response.json()) as T;
 }
@@ -77,7 +77,7 @@ test("a folder names a design system for itself and the folders inside it; the p
     assert.equal(refused.body.code, 'design_system_invalid');
   }
   // Not from an agent's session.
-  const folderFromAgent = await post<{ code: string }>('folders.update', { id: productA.id, designSystem: systemA.url }, { 'x-open-artifacts-agent': 'myide' });
+  const folderFromAgent = await post<{ code: string }>('folders.update', { id: productA.id, designSystem: systemA.url }, { 'x-open-handoff-agent': 'myide' });
   assert.equal(folderFromAgent.status, 403, JSON.stringify(folderFromAgent.body));
   assert.equal((await folderNow(productA.id)).designSystem, undefined);
   const named = await post<FolderResponse>('folders.update', { id: productA.id, designSystem: systemA.url });
@@ -87,7 +87,7 @@ test("a folder names a design system for itself and the folders inside it; the p
   assert.deepEqual((await folderNow(team.id)).designSystem, { id: systemA.id, title: 'A system', from: productA.id });
 
   // The person's own: not from an agent's session.
-  const fromAgent = await post<{ code: string }>('design-systems.default', { id: mine.id, level: 'you', on: true }, { 'x-open-artifacts-agent': 'myide' });
+  const fromAgent = await post<{ code: string }>('design-systems.default', { id: mine.id, level: 'you', on: true }, { 'x-open-handoff-agent': 'myide' });
   assert.equal(fromAgent.status, 403);
   assert.equal((await post<{ code: string }>('design-systems.default', { id: mine.id, level: 'site', on: true })).status, 400);
   assert.equal((await post<{ code: string }>('design-systems.default', { id: board.id, level: 'you', on: true })).body.code, 'design_system_invalid');

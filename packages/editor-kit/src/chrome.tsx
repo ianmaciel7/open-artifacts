@@ -21,7 +21,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from 'react';
-import type { ChromeDraw, ShellConnection } from '@openartifactsai/runtime';
+import type { ChromeDraw, ShellConnection } from '@openhandoff/runtime';
 import {
   ariaPressed,
   cn,
@@ -38,7 +38,7 @@ import {
   useTipClosesOnDialogEscape,
   watchPopup,
   type KeyChord,
-} from '@openartifactsai/ui';
+} from '@openhandoff/ui';
 import { menuFit, plannedSide, type SidePlan } from './menu-fit.ts';
 import { keepMenuFocus } from './menu-refocus.ts';
 

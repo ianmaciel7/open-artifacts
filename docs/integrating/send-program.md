@@ -40,9 +40,9 @@ if (process.argv.at(-1) === 'describe') {
 Add it in **Settings → Send targets → Add a target**, or in a terminal, then send:
 
 ```bash
-open-artifacts send targets add blog --label "My blog" --set folder=/Users/me/blog/posts -- node ~/bin/to-blog.mjs
-open-artifacts send targets test blog
-open-artifacts send <artifact> --to blog --field slug=hello
+open-handoff send targets add blog --label "My blog" --set folder=/Users/me/blog/posts -- node ~/bin/to-blog.mjs
+open-handoff send targets test blog
+open-handoff send <artifact> --to blog --field slug=hello
 ```
 
 Add `--agent-may-send on` to let agents send to it too when you ask them ([Ask your agent to send
@@ -85,7 +85,7 @@ Standard input is one request:
   "v": 1,
   "config": {"folder": "/Users/me/blog/posts"},
   "doc": {"title": "Hello", "language": "en", "artifact": "art_…", "tab": "t1"},
-  "file": {"path": "/tmp/open-artifacts-send-Ab12/doc.md", "mime": "text/markdown", "format": "markdown"},
+  "file": {"path": "/tmp/open-handoff-send-Ab12/doc.md", "mime": "text/markdown", "format": "markdown"},
   "fields": {"slug": "hello"},
   "previous": null
 }
@@ -173,17 +173,17 @@ of all of it when your service does not take the file.
 
 It runs the way a [media command source](media.md#where-it-runs) does:
 
-- **No shell.** A command whose first word is `node` runs with the Node.js that runs Open Artifacts. `~`, or a word that
+- **No shell.** A command whose first word is `node` runs with the Node.js that runs Open Handoff. `~`, or a word that
   starts with `~/`, is your home folder; nothing else is expanded.
 - **An empty folder** of its own is its working folder, removed when it ends. So is the doc's file: copy what you keep.
 - **A short environment**: the home, the user, `PATH`, the locale, the temporary and `XDG_*` folders, Windows' system
   variables, proxies and certificates. Anything else your program needs goes in the target's settings.
-- **The key** is in `OPEN_ARTIFACTS_SEND_KEY` when the target has one, never in the arguments or on standard input. Give it
+- **The key** is in `OPEN_HANDOFF_SEND_KEY` when the target has one, never in the arguments or on standard input. Give it
   in Settings, with `--secret-stdin`, or with `--secret-env NAME` to have it read from that variable of the daemon's
   environment when the program runs. Never print it; the daemon takes it out of what your program says anyway.
 - **A send has 10 minutes** in all, the doc's conversion included. The time limit and **Cancel** end the program and all it
   started: `SIGTERM`, then `SIGKILL` 2 seconds later.
-- **Standard error** goes to the daemon's log (`logs/daemon.log` in the Open Artifacts home folder), with the key taken out.
+- **Standard error** goes to the daemon's log (`logs/daemon.log` in the Open Handoff home folder), with the key taken out.
 
 The working program the tests use is
 [`packages/daemon/test/fixtures/send-program.mjs`](../../packages/daemon/test/fixtures/send-program.mjs).

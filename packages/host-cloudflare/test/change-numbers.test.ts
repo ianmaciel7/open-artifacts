@@ -12,7 +12,7 @@ import { registerHooks } from 'node:module';
 import { join, relative } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { linkSynced } from '@openartifactsai/protocol';
+import { linkSynced } from '@openhandoff/protocol';
 import { assertNumbered, assertQuiet, PAGE_CHANGES, TYPE_CHANGES, type ChangeSite } from '../../host/test/change-kinds.ts';
 import { testStorage, type TestStorage } from './sqlite.ts';
 import { fakeD1 } from './d1-fake.ts';
@@ -39,7 +39,7 @@ registerHooks({
   },
 });
 
-type Host = typeof import('@openartifactsai/host');
+type Host = typeof import('@openhandoff/host');
 type Rooms = typeof import('../src/room.ts');
 type RoomHosts = typeof import('../src/room-host.ts');
 type Frames = typeof import('../src/frames.ts');
@@ -73,16 +73,16 @@ function frameBuild(): import('../src/frames.ts').FrameBuild {
   if (existsSync(own)) walk(own);
   return {
     types: [{ id: 'page', label: 'artifact-types/page', fingerprint: 'test0000test0000', manifest: JSON.parse(readFileSync(join(pageType, 'artifact-type.json'), 'utf8')), skill: 'Write index.html.', indexHtml: null, files, page: true }],
-    client: { base: '/_open-artifacts/frame/test0000test0000/', files: CLIENT },
+    client: { base: '/_open-handoff/frame/test0000test0000/', files: CLIENT },
   };
 }
 
 const assets = {
   async fetch(request: Request): Promise<Response> {
     const path = decodeURIComponent(new URL(request.url).pathname);
-    const client = /^\/_open-artifacts\/frame\/test0000test0000\/(.+)$/.exec(path);
+    const client = /^\/_open-handoff\/frame\/test0000test0000\/(.+)$/.exec(path);
     if (client) return CLIENT.includes(client[1]!) ? new Response(`/* ${client[1]} */`) : new Response(null, { status: 404 });
-    const file = join(editors, path.replace(/^\/_open-artifacts\//, ''));
+    const file = join(editors, path.replace(/^\/_open-handoff\//, ''));
     if (!file.startsWith(editors) || !existsSync(file) || statSync(file).isDirectory()) return new Response(null, { status: 404 });
     return new Response(readFileSync(file));
   },
@@ -98,10 +98,10 @@ async function until(check: () => boolean | Promise<boolean>, ms = 3000): Promis
 }
 
 describe('a change of any kind gets a number, in an artifact\'s object', { skip: POSIX_ROOM }, () => {
-  type ArtifactRow = import('@openartifactsai/host').ArtifactRow;
-  let config: import('@openartifactsai/host').HostConfig;
-  let catalog: import('@openartifactsai/host').Catalog;
-  let ada: import('@openartifactsai/host').UserRecord;
+  type ArtifactRow = import('@openhandoff/host').ArtifactRow;
+  let config: import('@openhandoff/host').HostConfig;
+  let catalog: import('@openhandoff/host').Catalog;
+  let ada: import('@openhandoff/host').UserRecord;
   const logged: string[] = [];
 
   /** An object's storage with its alarm. */
@@ -174,7 +174,7 @@ describe('a change of any kind gets a number, in an artifact\'s object', { skip:
         const { change } = await numberOf(row.id);
         const answer = (await from.action(name, args)) as Record<string, unknown>;
         // Whoever asked for it may look right after the answer.
-        if (times === QUICK && !/^(read|open-artifacts\.\w+\.read)$/.test(name)) assert.ok((await numberOf(row.id)).change > change, `${name}: no number with its answer`);
+        if (times === QUICK && !/^(read|open-handoff\.\w+\.read)$/.test(name)) assert.ok((await numberOf(row.id)).change > change, `${name}: no number with its answer`);
         return answer;
       },
       number: () => numberOf(row.id),
@@ -185,7 +185,7 @@ describe('a change of any kind gets a number, in an artifact\'s object', { skip:
   };
 
   before(async () => {
-    core = await import('@openartifactsai/host');
+    core = await import('@openhandoff/host');
     rooms = await import('../src/room.ts');
     roomHosts = await import('../src/room-host.ts');
     frames = await import('../src/frames.ts');

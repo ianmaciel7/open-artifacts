@@ -1,4 +1,4 @@
-import type { FilmSeconds } from '@openartifactsai/motion-core';
+import type { FilmSeconds } from '@openhandoff/motion-core';
 import { scriptOffset } from './script-scope.ts';
 import { frameSeed, rng } from './kit/random.ts';
 

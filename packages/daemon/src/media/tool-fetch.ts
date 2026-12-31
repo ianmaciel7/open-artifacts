@@ -18,7 +18,7 @@ import { lookup as dnsLookup } from 'node:dns';
 import { request as httpsRequest } from 'node:https';
 import { isIP, type LookupFunction } from 'node:net';
 import type { IncomingMessage } from 'node:http';
-import { MEDIA_TOOL_FETCH_MAX_BYTES, MEDIA_TOOL_FETCH_REDIRECTS, MEDIA_TOOL_FETCH_TIMEOUT_MS } from '@openartifactsai/protocol';
+import { MEDIA_TOOL_FETCH_MAX_BYTES, MEDIA_TOOL_FETCH_REDIRECTS, MEDIA_TOOL_FETCH_TIMEOUT_MS } from '@openhandoff/protocol';
 
 /** Every address of a name. */
 export type MediaFetchResolve = (hostname: string) => Promise<Array<{ address: string; family: number }>>;
@@ -123,7 +123,7 @@ function once(url: URL, options: Required<Pick<MediaFetchOptions, 'maxBytes'>> &
     if (isIP(host) && !allowPrivate && !isPublicAddress(host)) return failed(new MediaFetchRefused(`${host} is an address of this computer or its network.`));
     const request = httpsRequest(url, {
       method: 'GET',
-      headers: { accept: 'audio/*, image/*, video/*, */*;q=0.1', 'user-agent': 'open-artifacts-media' },
+      headers: { accept: 'audio/*, image/*, video/*, */*;q=0.1', 'user-agent': 'open-handoff-media' },
       lookup: checkedLookup(allowPrivate, options.resolve ?? resolveAll),
       // A connection of its own each time: a pooled socket would skip the lookup, and so the check.
       agent: false,

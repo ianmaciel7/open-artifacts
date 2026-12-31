@@ -1,7 +1,7 @@
 import { Fragment, type ReactElement } from 'react';
 import { Ellipsis } from 'lucide-react';
-import { ToolButton } from '@openartifactsai/editor-kit/react';
-import { Menu, MenuSeparator } from '@openartifactsai/ui';
+import { ToolButton } from '@openhandoff/editor-kit/react';
+import { Menu, MenuSeparator } from '@openhandoff/ui';
 import { foldRows, moreGroups, useMoreItems, type MoreItem } from './more.ts';
 import { usePopupSide } from './placement.ts';
 import * as words from './words.ts';
