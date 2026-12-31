@@ -64,7 +64,7 @@ uploads nothing.
 
 ## Security settings (the owner, once)
 
-The policy is in [`../SECURITY.md`](../SECURITY.md). In [Settings > Advanced Security](https://github.com/ianmaciel7/open-artifacts/settings/security_analysis),
+The policy is in [`../SECURITY.md`](../SECURITY.md). In [Settings > Advanced Security](https://github.com/ianmaciel7/open-handoff/settings/security_analysis),
 turn on **Private vulnerability reporting**, **Dependabot alerts** and **Dependabot security updates**. Keep **Secret
 scanning** and **Push protection** on. Leave **CodeQL default setup** off: `fork-codeql.yml` does that job. All of
 these are free for a public repository.
