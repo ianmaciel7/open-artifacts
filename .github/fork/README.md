@@ -59,6 +59,11 @@ turn on **Private vulnerability reporting**, **Dependabot alerts** and **Dependa
 scanning** and **Push protection** on. Leave **CodeQL default setup** off: `fork-codeql.yml` does that job. All of
 these are free for a public repository.
 
+## Changes to upstream workflows
+
+`desktop-release.yml` has no manual `workflow_dispatch` trigger here: it ran release code chosen by hand in the
+default branch's cache scope, and this fork publishes no Desktop release. Keep it removed when syncing.
+
 ## Going back
 
 `wrangler rollback -c wrangler.local.jsonc` in `deploy/cloudflare` makes the previous version active again, with no
