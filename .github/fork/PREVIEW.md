@@ -20,6 +20,9 @@ Worker has no cron triggers.
 **Where it is.** One comment on the pull request, edited in place: building, ready (with the address), failed, no room
 or removed.
 
+**When it is published.** On each push to the pull request, and again for every open preview when the preview setup
+changes on `main`.
+
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
 

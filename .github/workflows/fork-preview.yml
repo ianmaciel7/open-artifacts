@@ -6,6 +6,14 @@ on:
   workflow_run:
     workflows: [Preview build (fork)]
     types: [requested, completed]
+  # A change to how previews are set up reaches the open ones without waiting for their next push.
+  push:
+    branches: [main]
+    paths:
+      - .github/fork/preview*.mjs
+      - .github/fork/wrangler-config.mjs
+      - .github/workflows/fork-preview.yml
+      - deploy/cloudflare/wrangler.jsonc
   # A second chance for a removal that failed. No pull_request_target: GitHub blocks it by default in public repositories.
   schedule:
     - cron: '40 5 * * *'
@@ -117,6 +125,49 @@ jobs:
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
           STATE: ${{ steps.publish.outputs.state || 'failed' }}
         run: node .github/fork/preview-comment.mjs "$PR" "$STATE"
+
+  # Publishes again what each open pull request last built, with main's current setup.
+  refresh:
+    if: github.event_name == 'push' && vars.PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: preview
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    concurrency:
+      group: preview-refresh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install wrangler
+        run: cd deploy/cloudflare && npm ci
+      - name: Publish the open previews again
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OA_OWNER_KEY: ${{ secrets.PREVIEW_OWNER_KEY }}
+          OA_SIGNING_KEYS: ${{ secrets.PREVIEW_SIGNING_KEYS }}
+          OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq ".[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\" and .user.login != \"dependabot[bot]\") | \"\(.number) \(.head.sha)\"" > "$RUNNER_TEMP/open"
+          while read -r pr sha; do
+            run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/fork-preview-build.yml/runs?head_sha=$sha&status=success" --jq '.workflow_runs[0].id // empty')"
+            rm -rf "$RUNNER_TEMP/preview-dist" "$RUNNER_TEMP/state"
+            # Not built yet, or built while previews were off: its next build publishes it.
+            if [ -z "$run" ] || ! gh run download "$run" -n preview-dist -D "$RUNNER_TEMP/preview-dist"; then continue; fi
+            rm -rf deploy/cloudflare/dist
+            mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
+            GITHUB_OUTPUT="$RUNNER_TEMP/state" node .github/fork/preview.mjs deploy "$pr" || echo "state=failed" > "$RUNNER_TEMP/state"
+            node .github/fork/preview-comment.mjs "$pr" "$(tail -n1 "$RUNNER_TEMP/state" | cut -d= -f2)" || echo "::warning::No comment on $pr"
+          done < "$RUNNER_TEMP/open"
 
   remove:
     # Any value of PREVIEW_ENABLED, so turning previews off still cleans up the open ones.
