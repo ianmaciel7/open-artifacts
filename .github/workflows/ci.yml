@@ -64,7 +64,8 @@ jobs:
           if [[ "$SUITE" == unit ]]; then
             npm run test:unit
           else
-            npm run test:integration -- --shard "$SUITE"
+            # More files at once than cores: many of these tests wait on servers and timers.
+            npm run test:integration -- --shard "$SUITE" --concurrency 6
           fi
         env:
           SUITE: ${{ matrix.suite }}
@@ -80,6 +81,25 @@ jobs:
       - name: Check packaged plugins and runtime lifecycles
         if: matrix.suite == 'unit'
         run: npm run test:packaging
+
+  # This fork: on main, builds what Deploy (fork) publishes while the tests run, so the deploy only uploads it.
+  bundle:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository != 'openartifactsai/open-artifacts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npm run build
+      - run: npm ci && npm run build
+        working-directory: deploy/cloudflare
+      - uses: actions/upload-artifact@v7
+        with:
+          name: worker-bundle
+          path: deploy/cloudflare/dist
+          if-no-files-found: error
+          retention-days: 1
 
   # Keep the existing status check, including when a dependency fails or is skipped.
   check:

@@ -17,6 +17,8 @@ on:
 
 permissions:
   contents: read
+  # To download the bundle from the Check run that triggered this one.
+  actions: read
 
 concurrency:
   # One publication at a time. Of several waiting, only the newest stays queued: a batch of merges is one deploy.
@@ -67,14 +69,29 @@ jobs:
             package-lock.json
             deploy/cloudflare/package-lock.json
 
+      # A run started by hand has no Check run to take a bundle from, so it builds its own.
       - name: Build
-        if: steps.tip.outputs.publish == 'true'
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_dispatch'
         run: |
           npm ci
           npm run build
           cd deploy/cloudflare
           npm ci
           npm run build
+
+      - name: Install wrangler
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_run'
+        working-directory: deploy/cloudflare
+        run: npm ci
+
+      - name: Take the bundle Check built for this commit
+        if: steps.tip.outputs.publish == 'true' && github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v8
+        with:
+          name: worker-bundle
+          path: deploy/cloudflare/dist
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
 
       - name: Check the bundle (uploads nothing)
         if: steps.tip.outputs.publish == 'true'
@@ -90,12 +107,41 @@ jobs:
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
           OA_SIGNING_KEYS: ${{ secrets.OA_SIGNING_KEYS }}
           OA_OWNER_KEY: ${{ secrets.OA_OWNER_KEY }}
+          # Optional Google sign-in (all three, or none): .github/fork/README.md.
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           SECRETS_FILE: ${{ runner.temp }}/worker-secrets.json
         run: |
           node ../../.github/fork/wrangler-config.mjs
           node -e '
             const { OA_SIGNING_KEYS, OA_OWNER_KEY, SECRETS_FILE } = process.env;
             if (!OA_SIGNING_KEYS || !OA_OWNER_KEY) throw new Error("Set the OA_SIGNING_KEYS and OA_OWNER_KEY secrets.");
-            require("fs").writeFileSync(SECRETS_FILE, JSON.stringify({ OA_SIGNING_KEYS, OA_OWNER_KEY }), { mode: 0o600 });'
+            const secrets = { OA_SIGNING_KEYS, OA_OWNER_KEY };
+            const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, OWNER_EMAIL } = process.env;
+            if (clientId && clientSecret && OWNER_EMAIL) {
+              secrets.OA_AUTH = JSON.stringify([{ kind: "owner-key" }, { kind: "better-auth", clientId, clientSecret }]);
+              secrets.OA_OWNERS = OWNER_EMAIL;
+            } else if (clientId || clientSecret || OWNER_EMAIL) {
+              console.log("::warning::Google sign-in stays off: it needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and OWNER_EMAIL.");
+            }
+            require("fs").writeFileSync(SECRETS_FILE, JSON.stringify(secrets), { mode: 0o600 });'
           trap 'rm -f "$SECRETS_FILE"' EXIT
           ./node_modules/.bin/wrangler deploy -c wrangler.local.jsonc --secrets-file "$SECRETS_FILE"
+
+      # The first proof a publication worked: the site answers, and serves this bundle's board runtime byte for byte.
+      - name: Check the published site
+        if: steps.tip.outputs.publish == 'true' && env.DRY_RUN != 'true' && vars.DEPLOY_ENABLED == 'true'
+        working-directory: deploy/cloudflare
+        run: |
+          origin="$(node -p 'JSON.parse(require("fs").readFileSync("wrangler.local.jsonc", "utf8")).vars.OA_APP_ORIGIN')"
+          file="$(cd dist/assets && ls */support.js)"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS -o /dev/null "$origin/" && curl -fsS "$origin/$file" | cmp -s - "dist/assets/$file"; then
+              echo "Published and serving $file."
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::$origin is not serving this build."
+          exit 1

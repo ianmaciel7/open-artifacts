@@ -425,6 +425,9 @@ function parseAuth(text: string | undefined): AuthConfig[] {
       case 'github':
         out = { kind: 'github', clientId: str('clientId', true)!, clientSecret: str('clientSecret', true)! };
         break;
+      case 'better-auth':
+        out = { kind: 'better-auth', clientId: str('clientId', true)!, clientSecret: str('clientSecret', true)! };
+        break;
       case 'oidc': {
         const issuer = str('issuer', true)!;
         try {
@@ -463,7 +466,7 @@ function parseAuth(text: string | undefined): AuthConfig[] {
         break;
       }
       default:
-        throw new ConfigError(variable, `${where} has an unknown kind ${JSON.stringify(e.kind)} (owner-key, oidc, github or cloudflare-access).`);
+        throw new ConfigError(variable, `${where} has an unknown kind ${JSON.stringify(e.kind)} (owner-key, better-auth, oidc, github or cloudflare-access).`);
     }
     const key = out.kind === 'oidc' ? `oidc:${out.id}` : out.kind;
     if (ids.has(key)) throw new ConfigError(variable, `${where} repeats ${key}.`);

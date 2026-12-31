@@ -8,7 +8,7 @@ never conflicts.
 | Workflow | File | What it does |
 | --- | --- | --- |
 | Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test pull requests and every commit on `main`; Check (Windows) skips drafts. |
-| Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. Off by default. |
+| Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. It uploads the bundle Check built beside its tests, then checks that the site serves it. Off by default. |
 | Audit (fork) | `fork-audit.yml` | Daily `npm audit` of what ships. Not required on any pull request. |
 | Linked issue (fork) | `fork-linked-issue.yml` | Fails a pull request with no open issue (`Closes #N`), or a second one for the same issue. Dependabot and the `no-issue` label pass. |
 | CodeQL (fork) | `fork-codeql.yml` | Code scanning on pull requests ready for review, `main` and weekly. Not required; the deploy does not wait. |
@@ -62,6 +62,19 @@ Nothing is published while the `DEPLOY_ENABLED` variable does not exist.
 
 To try it without publishing: Actions > Deploy (fork) > Run workflow, with "dry_run" ticked. It builds everything and
 uploads nothing.
+
+## Turning Google sign-in on (the owner, once)
+
+The owner key keeps working, and `OA_SIGNUP=owners-only` still lets no one else in.
+
+1. In [Google Cloud Console > Clients](https://console.cloud.google.com/auth/clients), create a client of type
+   **Web application** with the redirect URI `<OA_APP_ORIGIN>/auth/google/callback`.
+2. On GitHub, Settings > Environments > `production`, add the secrets `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
+   `OWNER_EMAIL` (your Google address).
+3. Run Deploy (fork) with "dry_run" unticked, or merge to `main`.
+
+The first Google sign-in with `OWNER_EMAIL` joins the account the owner key already signs in as. To turn it off,
+delete the `OA_AUTH` and `OA_OWNERS` secrets of the Worker on Cloudflare, and these three on GitHub.
 
 ## Requiring the linked issue (the owner, once)
 

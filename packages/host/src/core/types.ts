@@ -102,7 +102,9 @@ export type AuthConfig =
   | { kind: 'oidc'; id: string; name: string; issuer: string; clientId: string; clientSecret?: string; scopes?: string[] }
   | { kind: 'github'; clientId: string; clientSecret: string }
   /** People signed in by Cloudflare Access in front of the site: `teamDomain` is `https://<team>.cloudflareaccess.com`, `aud` the application's AUD tag. */
-  | { kind: 'cloudflare-access'; teamDomain: string; aud: string };
+  | { kind: 'cloudflare-access'; teamDomain: string; aud: string }
+  /** Google, through Better Auth. */
+  | { kind: 'better-auth'; clientId: string; clientSecret: string };
 
 /** {@link HostConfig.accountLinking}: link a new sign-in to the user with its verified e-mail address, or never. */
 export type AccountLinking = 'email' | 'off';

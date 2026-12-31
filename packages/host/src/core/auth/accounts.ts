@@ -14,6 +14,8 @@
  *    - `open`: anyone.
  *    Every email test needs the provider to have verified the address.
  *
+ * The owner-key account with no address takes the first owner's verified one, so it never gets a second account.
+ *
  * Site admins: the verified `config.owners` emails (promoted at sign-in);
  * with no owners configured, the first user ever created; and the owner-key
  * user, who may always sign in. A disabled user is refused. Name and avatar
@@ -30,7 +32,7 @@ import { emitEvent } from '../plugins/hooks.ts';
 import type { HostConfig, UserRecord } from '../types.ts';
 import { SignInError } from './errors.ts';
 import { validGroupName } from './groups.ts';
-import { OWNER_KEY_PROVIDER } from './owner-key.ts';
+import { OWNER_KEY_PROVIDER, OWNER_SUBJECT } from './owner-key.ts';
 import type { ExternalIdentity } from './provider.ts';
 
 /** The verified, lower-case email of an identity, or undefined. */
@@ -87,6 +89,18 @@ export async function signInWith(identity: ExternalIdentity, ctx: BaseCtx): Prom
       throw new SignInError('bad_state', 'The account changed during sign-in.');
     }
     user = holder;
+  }
+
+  // The owner signed in by key may have no address yet. The first proof of the owner's address joins that account
+  // (the one configured first, which the key already signs in as) instead of making a second one.
+  if (!user && linking && email && !holder && email === config.owners[0]) {
+    const byKey = await catalog.findIdentity(OWNER_KEY_PROVIDER, OWNER_SUBJECT);
+    const owner = byKey ? await catalog.getUser(byKey.userId) : undefined;
+    if (owner && owner.email === null) {
+      if (owner.disabledAt !== null) throw new SignInError('disabled', owner.id);
+      await catalog.linkIdentity(identity.provider, identity.subject, owner.id);
+      user = owner;
+    }
   }
 
   if (!user) {
