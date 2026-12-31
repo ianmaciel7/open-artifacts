@@ -92,7 +92,7 @@ Each release also includes `open-artifacts-gemini.zip`. The Gemini connector has
 - `node scripts/build.mjs --only <part>` where `<part>` is one of:
   - `cli` — bundles `dist/server/cli.mjs` (type server + standalone CLI)
   - `support` — bundles `dist/server/support.js` (`.dc.html` runtime)
-  - `editors` — runs Vite builds for all 8 editors in `packages/*-editor` (each in its own process)
+  - `editors` — runs Vite builds for all 8 editors in `packages/*-editor` (each in its own process, several at once: one per core and at most one per 3 GB of memory)
   - `types` — copies `dist/server/` into every `artifact-types/<type>/scripts/`
   - `shell` — builds `dist/daemon/shell/` and `dist/daemon/home/` (a site's home page and, in `home/library/`, the library page the daemon serves at `/` and MCP Apps views frame); the media providers' browser build (`packages/media-providers/browser-build.mjs`) goes into `dist/daemon/shell/assets/media-providers-<hash>.js`, which both pages load on a site's first media use
   - `frame` — builds `dist/daemon/frame-host/`; its `client/` holds `runtime.js`, `page.js`, `shell.js` and `imports.js`, plus `print.js`, `markdown.js`, `review.js` and `translate.js`, which `page.js` loads when the shell first asks for them, `sample.js`, `mcp.js` and `mcp-shell.js`, which a page loads only on its first `use("sample")` or `use("mcp")`, and `media-shell.js`, which the inner shell loads on a site page's first media call
@@ -253,7 +253,8 @@ does it fetch release notes from the web. A test that needs one gives the daemon
 CI and release workflows use `actions/checkout@v7` and `actions/setup-node@v7`, which run on Node 24.
 
 Check (`.github/workflows/ci.yml`) and Check (Windows) (`.github/workflows/ci-windows.yml`) run all the checks
-in `npm run check` on Node 24 for every pull request and push to `main`. Each runner runs `npm ci`. Typechecking
+in `npm run check` on Node 24 for pull requests and pushes to `main`. Check (Windows) skips draft pull requests (it
+starts when one is marked ready for review) and runs a failed test suite once more. Each runner runs `npm ci`. Typechecking
 reads the sources while four runners each build and test a clean checkout. One runs `npm run test:unit`.
 The other three run `npm run test:integration -- --shard i/3`, one-based. The runner assigns isolated files
 round-robin after sorting slow suites first. `scripts/run-tests.test.mjs` checks both matrices against discovery

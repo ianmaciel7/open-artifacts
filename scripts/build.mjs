@@ -35,12 +35,14 @@
  */
 
 import { build as esbuild } from 'esbuild';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { availableParallelism, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { missingTypeServerFiles } from './vendor-types.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +52,27 @@ const VITE_BIN = join(ROOT, 'node_modules/vite/bin/vite.js');
 /** Runs one Vite build in its own process so memory from eight editors does not pile up in one heap. */
 function runVite(config) {
   execFileSync(process.execPath, [VITE_BIN, 'build', '--config', config, '--logLevel', 'warn'], { cwd: ROOT, stdio: 'inherit' });
+}
+
+/**
+ * How many editors build at once: one per core, and at most one per 3 GB of memory, so a small machine builds them
+ * one by one as before.
+ */
+const EDITOR_JOBS = Math.max(1, Math.min(availableParallelism(), Math.floor(totalmem() / (3 * 1024 ** 3))));
+
+/** {@link runVite} without blocking. A build's output is printed in one piece when it ends, so editors don't mix. */
+async function runViteAsync(config) {
+  const args = [VITE_BIN, 'build', '--config', config, '--logLevel', 'warn'];
+  const print = ({ stdout, stderr }) => {
+    process.stdout.write(stdout ?? '');
+    process.stderr.write(stderr ?? '');
+  };
+  try {
+    print(await promisify(execFile)(process.execPath, args, { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }));
+  } catch (error) {
+    print(error);
+    throw new Error(`Vite build failed: ${config}`);
+  }
 }
 
 /** Editors by type name → their package folder. */
@@ -143,15 +166,23 @@ async function buildEditors() {
       if (!known.has(name)) await rm(join(editorsOut, name), { recursive: true, force: true });
     }
   }
-  for (const [type, folder] of Object.entries(EDITORS)) {
-    const config = join(ROOT, folder, 'vite.config.ts');
-    if (!existsSync(join(ROOT, folder, 'index.html'))) {
-      throw new Error(`editor ${type}: ${folder} has no index.html`);
+  const queue = Object.entries(EDITORS);
+  const failures = [];
+  const worker = async () => {
+    for (let next = queue.shift(); next && failures.length === 0; next = queue.shift()) {
+      const [type, folder] = next;
+      try {
+        if (!existsSync(join(ROOT, folder, 'index.html'))) throw new Error(`editor ${type}: ${folder} has no index.html`);
+        await runViteAsync(join(ROOT, folder, 'vite.config.ts'));
+        const built = join(editorsOut, type, 'index.html');
+        if (!existsSync(built)) throw new Error(`editor ${type}: Vite build did not produce ${built}`);
+      } catch (error) {
+        failures.push(error);
+      }
     }
-    runVite(config);
-    const built = join(editorsOut, type, 'index.html');
-    if (!existsSync(built)) throw new Error(`editor ${type}: Vite build did not produce ${built}`);
-  }
+  };
+  await Promise.all(Array.from({ length: EDITOR_JOBS }, worker));
+  if (failures.length > 0) throw failures[0];
 }
 
 /** The daemon's Shell and home pages. */
