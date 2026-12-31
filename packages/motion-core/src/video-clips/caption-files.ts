@@ -101,7 +101,7 @@ const seconds = (hours: string | undefined, minutes: string, secs: string, fract
 function cueWords(body: readonly string[]): { words: string; voice: string } {
   const joined = body.join(' ');
   const voice = /<v(?:\.[^\s<>]{0,50})?\s+([^<>]{1,60})>/.exec(joined)?.[1]?.trim() ?? '';
-  const words = decodeEntities(joined.replace(/<[^>]*>/g, '').replace(/\{\\[^}]*\}/g, ''));
+  const words = decodeEntities(joined.replace(/<[^<>]*>/g, '').replace(/\{\\[^}]*\}/g, ''));
   return { words: cleanSaidText(words), voice: cleanSaidText(decodeEntities(voice)) };
 }
 

@@ -416,6 +416,6 @@ export function usageFileName(format: 'json' | 'csv', now: Date): string {
  * the description in brackets a listing adds (`Page (free HTML pages)` → `Page`), else its id.
  */
 export function typeNameOf(title: string | null | undefined, id: string): string {
-  const short = (title ?? '').replace(/\s*[(（][^()（）]*[)）]\s*$/, '').trim();
+  const short = (title ?? '').replace(/(?<!\s)\s*[(（][^()（）]*[)）]\s*$/, '').trim();
   return short || (title ?? '').trim() || id;
 }

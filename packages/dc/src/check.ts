@@ -196,8 +196,8 @@ export function checkDcFile(path: string, source: string, options: CheckOptions 
       if (/@import\s+(url\()?\s*['"]?https?:/i.test(css) && !/fonts\.googleapis\.com\/css2/i.test(css)) {
         out.push({ level: 'error', message: 'Only Google Fonts css2 stylesheets may be imported.', line });
       }
-      for (const match of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\s*\)/gi)) {
-        const url = match[1] ?? match[2] ?? match[3] ?? '';
+      for (const match of css.matchAll(/url\((?:\s*"([^"]*)"\s*|\s*'([^']*)'\s*|([^)]*))\)/gi)) {
+        const url = (match[1] ?? match[2] ?? match[3] ?? '').trim();
         if (isGoogleFonts(url)) continue;
         checkAssetUrl(path, url, 'url(…)', options, line, out);
       }

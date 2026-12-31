@@ -1025,7 +1025,7 @@ export async function verifyHmacSha256(input: {
   if (input.prefix && given.startsWith(input.prefix)) given = given.slice(input.prefix.length);
   const encoding = input.encoding ?? 'hex';
   if (encoding === 'hex') given = given.toLowerCase();
-  if (encoding === 'base64url') given = given.replace(/=+$/, '');
+  if (encoding === 'base64url') given = given.replace(/(?<!=)=+$/, '');
   const expected = encodeBytes(await hmac(input.secret, input.body), encoding);
   return timingSafeEqual(given, expected);
 }

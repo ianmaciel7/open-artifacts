@@ -107,6 +107,7 @@ import type { McpConfig } from './config.ts';
 import type { McpScope } from './metadata.ts';
 import type { McpServices, McpTypeAction, McpTypeInfo } from './services.ts';
 import { McpStore } from './store.ts';
+import { trimSlashes } from '@openhandoff/protocol';
 
 /** The author MCP writes are reported as (`artifact-touched`), so a linked daemon hears them. */
 export const MCP_AUTHOR = 'mcp';
@@ -1183,7 +1184,7 @@ export class HostTools {
     manifest?: Record<string, { etag: string; size: number }>,
     page: { offset: number; limit: number } = { offset: 0, limit: MAX_LIST_FILES },
   ): Promise<Record<string, unknown>> {
-    const clean = cleanPath(path).replace(/\/+$/, '');
+    const clean = trimSlashes(cleanPath(path));
     const file = clean ? await this.#s.files.read(id, clean) : null;
     if (!file) {
       const all = manifest ?? (await this.#s.files.manifest(id));
@@ -1393,7 +1394,7 @@ export class HostTools {
       if (args.paths.length > MAX_PATHS) throw invalid(`paths: at most ${MAX_PATHS} files at once.`);
     }
     const asked = args.paths ?? (args.path ? [args.path] : undefined);
-    const out = await this.#historyCall(artifact, HISTORY_ACTIONS.read, { n, ...(asked ? { paths: asked.map((p) => cleanPath(p).replace(/\/+$/, '')) } : {}) });
+    const out = await this.#historyCall(artifact, HISTORY_ACTIONS.read, { n, ...(asked ? { paths: asked.map((p) => trimSlashes(cleanPath(p))) } : {}) });
     const files = (Array.isArray(out.files) ? out.files : []) as Array<{ path: string; sha256: string | null; size?: number; content?: string; binary?: boolean; note?: string }>;
     if (!asked) {
       const page = readPage(args);

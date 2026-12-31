@@ -7,6 +7,7 @@
  * (`artifacts.source`, the bytes): the names the daemon answers are the ones on disk, made by {@link startFileNames},
  * so both calls agree on them. Platform neutral: no Node or DOM APIs.
  */
+import { trimEndWhile } from './trim.ts';
 
 /** The folder of the artifact the files go in, relative to its root. */
 export const START_FILES_DIR = 'sources';
@@ -30,8 +31,8 @@ export function startFileName(name: unknown): string {
     .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^[.\s]+/, '')
-    .replace(/[.\s]+$/, '');
+    .replace(/^[.\s]+/, '');
+  clean = trimEndWhile(clean, /[.\s]/);
   if (clean.length > START_FILE_LIMITS.name) {
     const dot = clean.lastIndexOf('.');
     const ext = dot > 0 && clean.length - dot <= 16 ? clean.slice(dot) : '';

@@ -129,6 +129,7 @@ export * from './type-authoring.ts';
 export * from './type-package.ts';
 export * from './template.ts';
 export * from './start-files.ts';
+export * from './trim.ts';
 export * from './prompt-languages.ts';
 export * from './start-form.ts';
 export * from './start-prompt.ts';
