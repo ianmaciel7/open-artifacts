@@ -25,10 +25,10 @@ jobs:
   # `pull-requests: write` belongs to the two jobs that only comment. The ones that install packages or hold secrets
   # have no right to write: they hand what to say to `comment`, as `<pr>:<state>` pairs.
 
-  # Says on the pull request that its preview is on the way.
+  # Says on the pull request that its preview is on the way, or that its build failed. A cancelled build has a newer one.
   building:
     if: >-
-      github.event.action == 'requested' &&
+      (github.event.action == 'requested' || github.event.workflow_run.conclusion == 'failure') &&
       vars.PREVIEW_ENABLED == 'true' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -55,9 +55,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OA_WRANGLER_OVERRIDES: ${{ vars.OA_WRANGLER_OVERRIDES }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          STATE: ${{ github.event.action == 'requested' && 'building' || 'failed' }}
         run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = open ]; then
-            node .github/fork/preview-comment.mjs "$PR" building
+          # A late run must not speak for a closed pull request or an older commit.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')" = "open $SHA" ]; then
+            node .github/fork/preview-comment.mjs "$PR" "$STATE"
           fi
 
   deploy:

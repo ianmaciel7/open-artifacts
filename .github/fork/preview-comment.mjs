@@ -10,7 +10,7 @@ export function commentBody(state, url, run) {
     building: `building. It will be at ${url}`,
     ready: `ready at ${url}\n\nSign in with the preview owner key. It is removed when this pull request closes.`,
     full: 'none, as the limit of open previews is reached (variable `PREVIEW_MAX`).',
-    failed: 'publishing failed.',
+    failed: 'the build or the publishing failed.',
     removed: 'removed, as this pull request is closed.',
   };
   if (!lines[state]) throw new Error(`Unknown state: ${state}`);
