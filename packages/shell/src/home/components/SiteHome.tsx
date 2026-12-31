@@ -74,6 +74,14 @@ export const siteStore = createPageStore({
     visible: () => document.visibilityState === 'visible',
     storage,
     typeOf: (id) => siteStore.getState().artifacts.find((a) => a.id === id)?.type ?? '',
+    ...(signedIn
+      ? {
+          make: {
+            untitled: (type: string) => t('untitledArtifact', { type }),
+            failed: (message: string) => siteStore.getState().showToast(message, 'error'),
+          },
+        }
+      : {}),
     ...(signedIn ? { shareFolder: (folder: PageFolder) => useHome.getState().setSharingFolder({ id: folder.id, name: folder.name, ...(folder.role ? { role: folder.role } : {}) }) } : {}),
   }),
 });
@@ -319,7 +327,7 @@ export function SiteHome() {
         <StoreProvider store={siteStore}>
           <DropZone>
             <ArtifactsPage
-              canCreate={false}
+              canCreate={signedIn}
               createSession={false}
               theme={theme}
               headingTools={<HeadingTools />}

@@ -12,6 +12,7 @@ import {
   FOLDER_ERRORS,
   FOLDER_ID,
   LIBRARY_ROUTES,
+  SITE_NEW_TYPES_ROUTE,
   askRequestText,
   folderDescendants,
   type ArtifactDetail,
@@ -302,6 +303,32 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     if (!mayExport(access.role, access.artifact)) throw refused('The owner does not let viewers download this artifact.');
     await guards.export(ctx, principal, access.artifact, { format: 'zip' });
     return ctx.archive(access.artifact.id, request.method === 'HEAD' ? 'HEAD' : 'GET');
+  });
+
+  // What the home page's New offers: the built-in types this site can make.
+  router.get(`/api/open-handoff.${SITE_NEW_TYPES_ROUTE}`, async (request, ctx) => {
+    await signedIn(request, ctx);
+    const types = ctx.createContent ? ctx.builtinTypes().map(({ id, title }) => ({ id, title, description: '', scope: 'builtin' })) : [];
+    return json({ types });
+  });
+
+  router.post(`/api/open-handoff.${LIBRARY_ROUTES.create}`, async (request, ctx) => {
+    const { auth, person } = await signedIn(request, ctx);
+    const body = await readJson<unknown>(request, LIBRARY_BODY_BYTES);
+    if (!isRecord(body) || typeof body.type !== 'string') throw invalid('The body is {type, title?}.');
+    const type = body.type;
+    const info = ctx.builtinTypes().find((t) => t.id === type);
+    if (!ctx.createContent || !info) throw httpError('unsupported', `This site makes no ${type} artifact from its home page.`, { status: 400 });
+    const title = (typeof body.title === 'string' ? body.title.trim() : '').slice(0, MAX_TITLE) || info.title;
+    const id = newArtifactId(ctx.now());
+    await guards.create(ctx, auth.principal, { type, title, via: 'site' });
+    await ctx.createContent({ id, type, title });
+    const row = await ctx.catalog.createArtifact({ id, type, title, ownerUser: person.id });
+    await fileInDefaultFolder(ctx, ctx, person, row, 'site');
+    await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, artifactId: id, action: 'artifact.create', detail: { type, via: 'site' } });
+    ctx.events.emit('artifact-changed', { id });
+    emitEvent(ctx, 'artifact.created', { ...eventBase(row, auth.principal), via: 'site' });
+    return json(await artifactViewFor(ctx, row, 'owner', person), { status: 201 });
   });
 
   router.post('/api/open-handoff.artifacts.import', async (request, ctx) => {

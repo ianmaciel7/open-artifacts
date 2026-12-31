@@ -1110,7 +1110,7 @@ media: {
 | --- | --- |
 | `user.created` | `user {id, name, email}`、`provider` |
 | `user.signed_in` | `user {id, name, email}`、`provider`（`github`、`oidc:<id>`、`plugin:<id>`、…） |
-| `artifact.created` | `artifact`、`by`、`via`（`import`、`link`、`mcp`） |
+| `artifact.created` | `artifact`、`by`、`via`（`import`、`link`、`mcp`、`site`） |
 | `artifact.changed` | `artifact`、`by`、`changes {title?, files?}` |
 | `artifact.trashed`、`artifact.restored` | `artifact`、`by` |
 | `artifact.deleted` | `artifact`、`by`、`reason`（`owner`、`expired`） |
@@ -1160,7 +1160,7 @@ export default {
 
 | 操作 | `detail` | 什么时候问 |
 | --- | --- | --- |
-| `artifact.create` | `{type, title, via}`（`via`：`import`、`link`、`mcp`） | 上传时解包之后；电脑发布一个新作品；Agent 通过 MCP 创建。站点自己没有“新建”。 |
+| `artifact.create` | `{type, title, via}`（`via`：`import`、`link`、`mcp`、`site`） | 上传时解包之后；电脑发布一个新作品；Agent 通过 MCP 创建；首页的“新建”。 |
 | `artifact.import` | `{type: null, bytes, via: 'library'}` | 在首页上传、解包之前（电脑发布走的是 `link.publish`） |
 | `artifact.delete` | `{permanent}` | 移到回收站、从回收站彻底删除、取消发布、Agent 删除 |
 | `artifact.export` | `{format}` | 下载作品的 `.zip`（从站点下载，或由电脑下载） |
