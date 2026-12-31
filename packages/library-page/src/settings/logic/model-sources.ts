@@ -55,7 +55,7 @@ export function emptyDraft(kind: ModelProviderKind = 'openai'): SourceDraft {
 }
 
 const isDefaultEndpoint = (url: string): boolean => {
-  const trimmed = url.trim().replace(/\/+$/, '');
+  const trimmed = url.trim().replace(/(?<!\/)\/+$/, '');
   return !trimmed || SOURCE_KINDS.some((kind) => DEFAULT_MODEL_BASE_URLS[kind] === trimmed);
 };
 

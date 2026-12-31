@@ -29,7 +29,7 @@ export function ownDatePatternOf(sample: string | null): string | null {
     .replace('2026', 'yyyy')
     .replace(/0?5/, (digits) => 'd'.repeat(digits.length))
     .replace(/0?3/, (digits) => 'm'.repeat(digits.length));
-  return /^(?:yyyy|dd?|mm?|[-./ ])+$/.test(pattern) ? pattern : null;
+  return /^(?:yyyy|d|m|[-./ ])+$/.test(pattern) ? pattern : null;
 }
 export function currencySignPlacement(locale: string): CurrencySignPlacement {
   try {

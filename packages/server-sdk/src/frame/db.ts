@@ -15,6 +15,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs
 import { isAbsolute, join } from 'node:path';
 import { FrameError, LINK_GUARD, writeAtomic, type PathGuard } from './files.ts';
 import type { Json, JsonObject } from './page-values.ts';
+import { trimSlashes } from '@openhandoff/protocol';
 
 export type { Json, JsonObject } from './page-values.ts';
 
@@ -49,7 +50,7 @@ export function newDocId(): string {
 /** Splits and checks a db path. `kind`: 'doc', 'collection' or 'any' ('' is the root, allowed for 'any' only). */
 export function splitPath(p: unknown, kind: 'doc' | 'collection' | 'any' = 'any'): string[] {
   if (typeof p !== 'string') throw dbError('invalid_argument', 'A db path is a string.');
-  const trimmed = p.replace(/^\/+|\/+$/g, '');
+  const trimmed = trimSlashes(p);
   if (trimmed === '') {
     if (kind === 'any') return [];
     throw dbError('invalid_argument', 'An empty db path names no document or collection.');
