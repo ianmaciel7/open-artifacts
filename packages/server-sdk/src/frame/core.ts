@@ -187,7 +187,7 @@ export function withoutFrameRuntime(html: string): string {
   return html
     .replaceAll(SECURE_CONTEXT_SHIM, '')
     .replace(/<script>window\.__FRAME_PREAMBLE=[^<]*<\/script>/g, '')
-    .replace(new RegExp(`<script src="(?:${[RUNTIME_SRC, PAGE_SRC].map((src) => src.replace(/[.]/g, '\\.')).join('|')})"></script>`, 'g'), '');
+    .replace(new RegExp(`<script src="(?:${[RUNTIME_SRC, PAGE_SRC].map((src) => src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})"></script>`, 'g'), '');
 }
 
 /** The origins one request is answered with ({@link FrameCore.originsOf}). */
