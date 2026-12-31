@@ -9,7 +9,7 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@base-ui/react": "1.8.0",
+    "@base-ui/react": "1.10.0",
     "@internationalized/date": "3.12.4",
     "@openhandoff/editor-kit": "0.43.2",
     "@openhandoff/export-kit": "0.43.2",
@@ -19,19 +19,19 @@
     "@openhandoff/wasm-sheets": "0.43.2",
     "clsx": "2.1.1",
     "intl-messageformat": "11.2.10",
-    "lucide-react": "1.65.0",
+    "lucide-react": "1.98.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.1",
     "prosemirror-keymap": "1.2.3",
     "prosemirror-model": "1.25.12",
     "prosemirror-state": "1.4.4",
     "prosemirror-view": "1.42.8",
-    "react": "19.2.4",
+    "react": "19.3.1",
     "react-aria": "3.52.1",
-    "react-dom": "19.2.4",
+    "react-dom": "19.3.1",
     "react-stately": "3.50.0",
     "tailwind-merge": "3.6.0",
-    "zustand": "5.0.10"
+    "zustand": "5.1.1"
   },
   "license": "Apache-2.0"
 }
