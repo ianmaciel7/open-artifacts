@@ -264,7 +264,7 @@ export const snapshotAction: ServerAction = {
         type: 'string',
         minLength: 1,
         maxLength: 500,
-        description: 'A CSS selector (a line of outline starts with one). The answer adds element: the first visible match and what it holds, each with place, size, type, colours, padding, margin, gap, radius, border and shadow.',
+        description: 'A CSS selector (a line of outline starts with one). The answer adds element: the first visible match and what it holds, each with place, size, type, colours, padding, margin, gap, radius, border, shadow and the CSS custom properties its rules name.',
       },
       after_ms: {
         type: 'integer',

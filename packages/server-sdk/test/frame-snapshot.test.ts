@@ -168,7 +168,7 @@ const STUCK_PAGE =
 // A paragraph whose box is too short for its words, and a script that throws once the page has drawn.
 const CUTTING_PAGE =
   '<!doctype html><html><head><meta charset="utf-8"><title>Cuts</title><style>body{margin:0;font:16px/20px sans-serif}' +
-  '.card{width:200px;height:20px;overflow:hidden;margin:20px}</style></head><body><main><h1>Plans</h1>' +
+  ':root{--space:20px}.card{width:200px;height:20px;overflow:hidden;margin:var(--space)}</style></head><body><main><h1>Plans</h1>' +
   '<p class="card">One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.</p></main>' +
   '<script>throw new Error("late boom")</script></body></html>';
 /**
@@ -658,7 +658,7 @@ describe('frame-host snapshot', () => {
       action('snapshot', CUTS, { inspect: '' }),
     ]);
     assert.equal(r.status, 200, r.text);
-    assert.match(r.json.element, /\.card @20,\d+ 200x20 block .*margin 20px 20px 20px 20px \| font sans-serif \/ 20px/);
+    assert.match(r.json.element, /\.card @20,\d+ 200x20 block .*margin 20px 20px 20px 20px \| font sans-serif \/ 20px \| tokens --space: 20px/);
     assert.match(none.json.element, /Nothing visible matches\./);
     assert.equal(bad.status, 400, bad.text);
   });

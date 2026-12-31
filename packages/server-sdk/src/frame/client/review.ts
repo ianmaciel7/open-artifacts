@@ -110,6 +110,40 @@
     return `${pathOf(el)}${classes} ${at} ${type}${overflowsHidden(el) ? ' CLIPPED' : ''} "${labelOf(el)}"`;
   }
 
+  /**
+   * The custom properties (a design system's tokens) that the rules on an element name, each with the value it has
+   * there. A rule another one overrides counts too; what a parent sets and the element inherits does not.
+   */
+  function tokensOf(el: Element): string {
+    const names = new Set<string>();
+    const read = (css: string): void => {
+      for (const [, name] of css.matchAll(/var\(\s*(--[\w-]+)/g)) names.add(name!);
+    };
+    const walk = (rules: CSSRuleList): void => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          try {
+            if (el.matches(rule.selectorText)) read(rule.style.cssText);
+          } catch {
+            // a selector `matches` does not take
+          }
+        } else if (rule instanceof CSSMediaRule && !matchMedia(rule.media.mediaText).matches) continue;
+        else if (rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
+        if ('cssRules' in rule) walk(rule.cssRules as CSSRuleList);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        walk(sheet.cssRules);
+      } catch {
+        // another origin's sheet: its rules cannot be read
+      }
+    }
+    if (el instanceof HTMLElement) read(el.style.cssText);
+    const style = getComputedStyle(el);
+    return [...names].slice(0, 8).map((name) => `${name}: ${clip(style.getPropertyValue(name).trim(), 40)}`).join(', ');
+  }
+
   /** How an element is laid out and drawn, for one the agent asked about: only what is set, in CSS's own words. */
   function measures(el: Element): string {
     const s = getComputedStyle(el);
@@ -122,6 +156,7 @@
       ['border', px(s.borderTopWidth) ? `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}` : ''],
       ['shadow', isSet(s.boxShadow) ? s.boxShadow : ''],
       ['font', `${clip(s.fontFamily, 60)} / ${s.lineHeight}`],
+      ['tokens', tokensOf(el)],
     ];
     return all.map(([name, value]) => (value ? ` | ${name} ${value}` : '')).join('');
   }
