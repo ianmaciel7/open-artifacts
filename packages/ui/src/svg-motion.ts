@@ -15,7 +15,7 @@ const units = new Map([
 
 export function seconds(text: string | null) {
   const raw = text?.trim().replace(/^\+/, '') ?? '';
-  const scalar = /^(\d*\.?\d+)(ms|min|s|h)?$/.exec(raw);
+  const scalar = /^((?:\d*\.)?\d+)(ms|min|s|h)?$/.exec(raw);
   if (scalar) return Number(scalar[1]) * (units.get(scalar[2] ?? 's') ?? 1);
   const clock = /^(?:(\d+):)?([0-5]\d):([0-5]\d(?:\.\d+)?)$/.exec(raw);
   return clock ? Number(clock[1] ?? 0) * 3600 + Number(clock[2]) * 60 + Number(clock[3]) : undefined;
