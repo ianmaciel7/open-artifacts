@@ -435,7 +435,7 @@ too, in containers. **Not on Azure itself.**
 - **E-mail and password** (`{"kind":"password"}`), only for accounts that exist: there is no sign-up. A person who
   signed in another way less than 10 minutes ago chooses one at `/auth/password/set` (at least 12 characters), which
   also replaces a forgotten one: no e-mail is sent. It needs a verified address on the account, signs that account's
-  other browsers out, and rests for 15 minutes after 10 tries. On Cloudflare one network address gets 5 tries in 15
+  other browsers out, and rests for 15 minutes after 10 tries. On Cloudflare one network address gets 5 wrong tries in 15
   minutes. Passwords are stored as salted scrypt hashes.
 - **Google, through Better Auth** (`{"kind":"better-auth","clientId":"…","clientSecret":"…"}`). The button reads
   "Continue with Google". Register `<OA_APP_ORIGIN>/auth/google/callback` as the redirect URI. Better Auth runs without
