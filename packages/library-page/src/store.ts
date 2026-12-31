@@ -143,7 +143,7 @@ export interface MoveConfirmState {
 interface ImportedCopy {
   artifact: PageArtifact;
   notes: readonly string[];
-  source: 'link' | 'zip';
+  source: 'link' | 'zip' | 'new';
   /** The folder at the start of the import. */
   folder: PageFolder | null;
   retry?: boolean;
@@ -392,8 +392,11 @@ export interface PageActions {
   closeImport(): void;
   /** Makes a copy, files it, and opens it unless the dialog was closed or it has notes to show first. */
   importLink(): Promise<void>;
-  /** The site uploaded a zip. File the new artifact in the folder where the upload started, then open it. */
-  finishUpload(artifact: PageArtifact, folder: PageFolder | null): Promise<void>;
+  /**
+   * The site uploaded a zip (or made the artifact from New: `source` 'new'). File it in the folder where that started,
+   * then open it.
+   */
+  finishUpload(artifact: PageArtifact, folder: PageFolder | null, source?: 'zip' | 'new'): Promise<void>;
   /** Opens the copy the dialog says is made (its `done`) as a card opens it, and closes the dialog. */
   openImported(): Promise<void>;
   /** Shows a folder's page (null: the top level). A search and the menus go. */
@@ -724,7 +727,7 @@ export function createPageStore({ api, host, t, eventDelayMs = 300, coverQuietMs
     const here = (copy: ImportedCopy) => {
       const s = get();
       return (copy.folder?.id ?? null) === s.folder && s.settings === null && s.gallery === null && !s.dialog && !s.folderDialog &&
-        !s.opening && (!s.moveConfirm || s.moveConfirm.imported === copy) && (copy.source === 'zip' || s.importDialog !== null);
+        !s.opening && (!s.moveConfirm || s.moveConfirm.imported === copy) && (copy.source !== 'link' || s.importDialog !== null);
     };
 
     /** The copy exists even if the move was declined or failed. Read its actual location after the last write. */
@@ -744,7 +747,9 @@ export function createPageStore({ api, host, t, eventDelayMs = 300, coverQuietMs
         return;
       }
       const synced = artifact.published?.mode === 'local' ? artifact.published : null;
-      const words = source === 'zip' ? t('importLink.uploaded', { title })
+      // One made from New has nothing to report but where it is.
+      const words = source === 'new' ? title
+        : source === 'zip' ? t('importLink.uploaded', { title })
         : copy.already ? t('importLink.already', { title })
         : copy.unlinked ? [t('importLink.done', { title }), ...notes].join(' ')
         : synced ? t('copy.nowLocal', { title, site: siteLabel(t, synced.site) })
@@ -752,7 +757,7 @@ export function createPageStore({ api, host, t, eventDelayMs = 300, coverQuietMs
       if (show) {
         set({ ...finished, importDialog: null });
         await get().open(artifact);
-        if (!get().toast) get().showToast(words);
+        if (!get().toast && source !== 'new') get().showToast(words);
         return;
       }
       const place = listed && state.folders.find((f) => f.id === artifact.folderId);
@@ -1485,9 +1490,9 @@ export function createPageStore({ api, host, t, eventDelayMs = 300, coverQuietMs
         await fileImport({ source: 'link', folder, artifact, notes, ...(unlinked ? { unlinked } : {}), ...(already ? { already } : {}) });
       },
 
-      async finishUpload(artifact, folder) {
+      async finishUpload(artifact, folder, source = 'zip') {
         set({ importing: true });
-        await fileImport({ source: 'zip', folder, artifact, notes: [] });
+        await fileImport({ source, folder, artifact, notes: [] });
       },
 
       async openImported() {
