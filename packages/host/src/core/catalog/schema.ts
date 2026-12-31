@@ -611,6 +611,12 @@ export const MIGRATIONS: readonly Migration[] = [
       )`,
     ],
   },
+  {
+    version: 27,
+    name: 'invites',
+    // An address a site admin let in from Settings → People; the row goes once that person has an account.
+    statements: [`CREATE TABLE invites (email TEXT PRIMARY KEY, invited_by TEXT NOT NULL, created_at TEXT NOT NULL)`],
+  },
 ];
 
 /** Applies the migrations not yet applied; returns the versions it applied. */

@@ -127,6 +127,61 @@ async function sessionTarget(request: Request, ctx: AppCtx, field: 'user' | 'use
   return { adminId: person.id, member };
 }
 
+/** Settings → People: who has an account or an invite, and the two changes an admin can make. */
+const ADMIN_PEOPLE_PATH = '/api/open-handoff.admin.people';
+
+/** The signed-in admin's browser session, and the email address the body names. */
+async function peopleAdmin(request: Request, ctx: AppCtx) {
+  const { person, auth } = await signedIn(request, ctx);
+  if (auth.credential !== 'session' || person.siteRole !== 'admin') throw httpError('not_granted', 'Only a site admin can manage people.');
+  return person;
+}
+
+async function bodyEmail(request: Request): Promise<string> {
+  const body = await readJson<Record<string, unknown>>(request, 4096);
+  const value = body && typeof body === 'object' && Object.keys(body).length === 1 ? body.email : null;
+  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw httpError('invalid_argument', 'Send a complete email address in "email".');
+  return email;
+}
+
+function peopleRoutes(router: Router<AppCtx>): void {
+  router.get(ADMIN_PEOPLE_PATH, async (request, ctx) => {
+    const admin = await peopleAdmin(request, ctx);
+    const users = await ctx.catalog.listUsers();
+    const people = users
+      .filter((user) => !user.disabledAt)
+      .map(({ id, name, email, siteRole }) => ({ id, name, email, admin: siteRole === 'admin', you: id === admin.id }));
+    const has = new Set(people.map((person) => person.email));
+    const invites = (await ctx.catalog.listInvites()).filter((invite) => !has.has(invite.email));
+    return json({ invitesWork: ctx.config.signup !== 'owners-only', people, invites }, { headers: { 'cache-control': 'no-store' } });
+  });
+  router.post(`${ADMIN_PEOPLE_PATH}.invite`, async (request, ctx) => {
+    const admin = await peopleAdmin(request, ctx);
+    const email = await bodyEmail(request);
+    if (ctx.config.signup === 'owners-only') throw httpError('unsupported', 'This site only lets its owners in (OA_SIGNUP=owners-only).');
+    const user = await ctx.catalog.findUserByEmail(email);
+    if (user && !user.disabledAt) throw httpError('conflict', 'This person already has access.');
+    if (user) await ctx.catalog.enableUser(user.id);
+    else await ctx.catalog.addInvite(email, admin.id);
+    await ctx.catalog.appendAudit({ actorKind: 'user', actorId: admin.id, action: 'user.invited', detail: { email } });
+    return json({ email, restored: Boolean(user) });
+  });
+  router.post(`${ADMIN_PEOPLE_PATH}.remove`, async (request, ctx) => {
+    const admin = await peopleAdmin(request, ctx);
+    const email = await bodyEmail(request);
+    const user = await ctx.catalog.findUserByEmail(email);
+    if (user && (user.id === admin.id || user.siteRole === 'admin' || ctx.config.owners.includes(email))) {
+      throw httpError('not_granted', 'You cannot remove yourself or another admin.');
+    }
+    const invited = await ctx.catalog.removeInvite(email);
+    if (!invited && (!user || user.disabledAt)) throw httpError('not_found', 'No such person.');
+    if (user) await ctx.catalog.disableUser(user.id);
+    await ctx.catalog.appendAudit({ actorKind: 'user', actorId: admin.id, action: 'user.removed', detail: { email } });
+    return json({ email });
+  });
+}
+
 /** Where the built Shell and home page are served (as the daemon serves them). */
 export const UI_PATHS = { shell: '/_open-handoff/shell/', home: '/_open-handoff/home/' } as const;
 
@@ -183,6 +238,7 @@ export function appRouter(options: { providers?: ProviderDeps } = {}): Router<Ap
   linkRoutes(router);
   eventRoutes(router);
   adminPluginRoutes(router);
+  peopleRoutes(router);
   siteMediaRoutes(router);
   router.get('/_open-handoff/*', uiFileAnswer);
   return router;

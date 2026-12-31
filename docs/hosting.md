@@ -671,6 +671,19 @@ The mapping grants no access. A single match is preselected in **Settings → De
 the person chooses. Only their saved choice affects [new artifacts](library.md#folders-on-a-site). To turn filing off,
 save **Top level**. Changing the mapping leaves saved preferences and existing artifacts alone.
 
+### People
+
+Site admins invite and remove people on the site's home page, in **Settings → People**.
+
+- **Invite** an email address. That person can then create an account by signing in with it (the address must be
+  verified by the sign-in provider). No email is sent: copy the sign-in link and pass it on. With
+  `OA_SIGNUP=owners-only` nobody can be invited.
+- **Remove** someone to sign them out everywhere, revoke their tokens and stop them signing in. What they made stays.
+  Inviting the same address again restores the account.
+
+Admins cannot remove themselves or other admins. Removing an invite does not undo an artifact or folder already shared
+with that address: under `OA_SIGNUP=invite` the share still lets them create an account.
+
 ### Member sessions
 
 Site admins can sign a member out on all devices. On the site's home page, open **Settings → Member sessions**.

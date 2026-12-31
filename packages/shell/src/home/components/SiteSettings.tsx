@@ -16,7 +16,7 @@ import {
   type SettingsSectionEntry,
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
-import { FolderInput, Shapes, ShieldUser, Trash2 } from 'lucide-react';
+import { FolderInput, Shapes, ShieldUser, Trash2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';
@@ -29,6 +29,7 @@ import { useHome } from '../store.ts';
 import { keepNote, offersPurge, trashRows, type TrashRow } from '../trash.ts';
 import { DefaultFolder } from './DefaultFolder.tsx';
 import { MemberSessions } from './MemberSessions.tsx';
+import { People } from './People.tsx';
 import { siteStore } from './SiteHome.tsx';
 
 const siteTypes = createSiteTypesApi();
@@ -226,6 +227,8 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
       }
       case 'default-folder':
         return { id: section, label: t('defaultFolder'), icon: <FolderInput {...ICON} />, description: t('defaultFolderSub'), render: () => <DefaultFolder /> };
+      case 'people':
+        return { id: section, label: t('people'), icon: <Users {...ICON} />, description: t('peopleSub'), render: () => <People /> };
       case 'member-sessions':
         return { id: section, label: t('memberSessions'), icon: <ShieldUser {...ICON} />, description: t('memberSessionsSub'), render: () => <MemberSessions /> };
       case 'trash':
