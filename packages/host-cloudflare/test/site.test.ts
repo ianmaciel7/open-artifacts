@@ -27,7 +27,7 @@ import type { FrameBuild } from '../src/frames.ts';
 import { SiteTypes } from '../../host/src/core/catalog/site-types.ts';
 import { packageOf, UID } from '../../host/test/site-type-fixture.ts';
 import { cloudflareMcpServices } from '../src/agents.ts';
-import { bootOf, makeApp, OWNER_KEY, type SiteTestApp } from './site-app-fixture.ts';
+import { bootOf, makeApp, OWNER_KEY, type SiteTestApp, TYPES } from './site-app-fixture.ts';
 import { fakeD1 } from './d1-fake.ts';
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url));
@@ -552,6 +552,30 @@ test('on the Worker a linked computer reads and changes its own artifact\'s shar
     assert.equal((await app.fetch(`${share}?id=${bobs.id}`, { headers: withShare })).status, 404);
     assert.equal((await app.fetch(share, { body: { id: bobs.id, access: 'public' }, origin: null, headers: withShare })).status, 404);
     assert.equal((await app.catalog.getArtifact(bobs.id))!.generalAccess, 'restricted');
+  } finally {
+    await app.close();
+  }
+});
+
+test('a signed-in person makes an artifact of each built-in type from the home page', async () => {
+  const app = await makeApp();
+  try {
+    const ada = await app.person('Ada');
+    const { types } = (await (await app.fetch('/api/open-handoff.artifacts.types', { cookie: ada.cookie })).json()) as { types: Array<{ id: string; title: string }> };
+    assert.deepEqual(types.map((type) => type.id).sort(), Object.keys(TYPES).sort());
+    for (const { id: type } of types) {
+      const made = await app.fetch('/api/open-handoff.artifacts.create', { cookie: ada.cookie, body: { type, title: `My ${type}` } });
+      assert.equal(made.status, 201, `${type}: ${await made.clone().text()}`);
+      const { id } = (await made.json()) as { id: string };
+      const boot = (await (await app.fetch(`/api/open-handoff.artifacts.boot?id=${id}`, { cookie: ada.cookie })).json()) as { type: string; problem: string | null };
+      assert.deepEqual([boot.type, boot.problem], [type, null]);
+    }
+    const listed = (await (await app.fetch('/api/open-handoff.artifacts', { cookie: ada.cookie })).json()) as { artifacts: Array<{ role: string }> };
+    assert.equal(listed.artifacts.length, types.length);
+    assert.ok(listed.artifacts.every((artifact) => artifact.role === 'owner'));
+    assert.equal((await app.fetch('/api/open-handoff.artifacts.create', { cookie: ada.cookie, body: { type: 'nope' } })).status, 400);
+    assert.equal((await app.fetch('/api/open-handoff.artifacts.create', { body: { type: 'docs' } })).status, 401);
+    assert.equal((await app.fetch('/api/open-handoff.artifacts.create', { cookie: ada.cookie, body: { type: 'docs' }, origin: 'https://evil.example' })).status, 403);
   } finally {
     await app.close();
   }

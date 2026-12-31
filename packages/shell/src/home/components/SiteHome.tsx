@@ -16,6 +16,7 @@ import {
   StoreProvider,
   usePage,
   type PageEnv,
+  type PageArtifact,
   type PageFolder,
 } from '@openhandoff/library-page';
 import { ExternalLink, LogIn, TriangleAlert, Upload, X } from 'lucide-react';
@@ -74,6 +75,18 @@ export const siteStore = createPageStore({
     visible: () => document.visibilityState === 'visible',
     storage,
     typeOf: (id) => siteStore.getState().artifacts.find((a) => a.id === id)?.type ?? '',
+    ...(signedIn
+      ? {
+          make: {
+            untitled: (type: string) => t('untitledArtifact', { type }),
+            finish: (artifact: PageArtifact, into: string | null) => {
+              const state = siteStore.getState();
+              return state.finishUpload(artifact, state.folders.find((f) => f.id === into) ?? null, 'new');
+            },
+            failed: (message: string) => siteStore.getState().showToast(message, 'error'),
+          },
+        }
+      : {}),
     ...(signedIn ? { shareFolder: (folder: PageFolder) => useHome.getState().setSharingFolder({ id: folder.id, name: folder.name, ...(folder.role ? { role: folder.role } : {}) }) } : {}),
   }),
 });
@@ -319,7 +332,7 @@ export function SiteHome() {
         <StoreProvider store={siteStore}>
           <DropZone>
             <ArtifactsPage
-              canCreate={false}
+              canCreate={signedIn}
               createSession={false}
               theme={theme}
               headingTools={<HeadingTools />}
