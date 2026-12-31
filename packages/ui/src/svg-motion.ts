@@ -30,8 +30,8 @@ const timings = (node: Element, key: string) =>
 const animation = (n: Element | null): n is SVGElement => !!n && n.namespaceURI === svgNamespace && n.matches(smil);
 const idOf = (n: Element, id: string): Element | null => (n.getRootNode() as Document | ShadowRoot).getElementById?.(id) ?? null;
 
-function dependency(token: string) {
-  const m = /^((?:\\.|[^.\s])+)\.(beginEvent|endEvent|begin|end|repeatEvent|repeat\(\s*\d+\s*\))(?:\s*[+-]\s*(.*))?$/.exec(token);
+export function dependency(token: string) {
+  const m = /^((?:\\.|[^.\s\\])+)\.(beginEvent|endEvent|begin|end|repeatEvent|repeat\(\s*\d+\s*\))(?:\s*[+-]\s*(.*))?$/.exec(token);
   if (!m?.[1] || !m[2] || (m[3] && seconds(m[3]) == null)) return null;
   return { id: m[1].replace(/\\(.)/g, '$1'), event: m[2] };
 }
