@@ -615,6 +615,9 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   `OA_PUBLIC_ACCESS`'s: with both off, nothing on the site is open to someone who is not signed in.
 - **Site admins** are the emails in `OA_OWNERS`, plus whoever signs in with the **owner key**, a secret sign-in address
   for the person who runs the site. With `OA_OWNERS` empty, the first account ever made is an admin too.
+- **Preview sites** cannot be called back by Google. `OA_RELAY_TO` on the main site and `OA_RELAY_FROM` on a preview let
+  its owners sign in there through the main site, without giving the preview any credential (see the
+  [host README](../packages/host/README.md)).
 - **Who may sign up** (`OA_SIGNUP`): `invite` (default: people something was shared with), `owners-only`,
   `domain:<name>` or `open`.
 - **Folders** can be shared too: a person's library folders (the home page's folders, at `/f/<id>`) are shared in

@@ -323,6 +323,8 @@ that; do not set it on a real site.
 | `OA_AUTH` | `[{"kind":"owner-key"}]` | A JSON array of sign-in methods; `[]` for none, so people sign in only through plugins; see [Sign-in](#sign-in). |
 | `OA_ACCOUNT_LINKING` | `email` | `email` links a new identity to an active account when both have verified the same address. `off` matches only by provider and subject. See [Accounts and sharing](#accounts-and-sharing). |
 | `OA_OWNERS` | none | Site admins, as comma-separated emails. They can open and manage every artifact. |
+| `OA_RELAY_TO` | none | Preview sites that may sign in through this one: an https origin where `{n}` stands for digits, such as `https://preview-{n}.example.com`. Only verified addresses of `OA_OWNERS` are handed on. |
+| `OA_RELAY_FROM` | none | On a preview whose Google values are `preview-placeholder`: the site its Google button signs in through. That site makes the person an admin of the preview, so set it only to a site you trust. |
 | `OA_SIGNUP` | `invite` | Who can create an account: `owners-only`, `invite`, `domain:<name>` or `open`. |
 | `OA_LINK_MAX_ROLE` | `editor` | The highest role a share link can give: `editor`, `commenter` or `viewer`. |
 | `OA_PUBLIC_ACCESS` | `true` | Whether an artifact can be made public, meaning anyone with the address can view it. |

@@ -29,6 +29,8 @@ export interface ExternalIdentity {
   avatar?: string;
   /** The provider's group names, as it sent them (stored as `<provider>:<group>`). */
   groups?: string[];
+  /** A preview's sign-in through the main site, which hands on its owners only (`relay.ts`). */
+  siteAdmin?: true;
 }
 
 export interface IdentityProvider {

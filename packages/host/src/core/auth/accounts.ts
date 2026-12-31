@@ -52,7 +52,7 @@ export function qualifiedGroups(identity: ExternalIdentity): string[] {
 
 /** Whether the signup policy lets this identity create an account. */
 async function mayCreate(identity: ExternalIdentity, ctx: BaseCtx): Promise<boolean> {
-  if (identity.provider === OWNER_KEY_PROVIDER) return true;
+  if (identity.provider === OWNER_KEY_PROVIDER || identity.siteAdmin) return true;
   const { signup, owners } = ctx.config;
   const email = verifiedEmail(identity);
   if (signup === 'open') return true;
@@ -106,7 +106,7 @@ export async function signInWith(identity: ExternalIdentity, ctx: BaseCtx): Prom
   if (!user) {
     if (!(await mayCreate(identity, ctx))) throw new SignInError('not_invited', `${identity.provider} ${identity.subject}`);
     const firstEver = (await catalog.countUsers()) === 0;
-    const admin = isOwnerKey || (email !== undefined && config.owners.includes(email)) || (config.owners.length === 0 && firstEver);
+    const admin = isOwnerKey || identity.siteAdmin === true || (email !== undefined && config.owners.includes(email)) || (config.owners.length === 0 && firstEver);
     // An unverified address is kept only when nobody else has it (emails are unique).
     const rawEmail = identity.email?.trim().toLowerCase();
     const storeEmail = email ?? (rawEmail && !(await catalog.findUserByEmail(rawEmail)) ? rawEmail : undefined);
@@ -138,7 +138,7 @@ export async function signInWith(identity: ExternalIdentity, ctx: BaseCtx): Prom
       }
     }
     if (Object.keys(patch).length > 0) user = (await catalog.updateUser(user.id, patch, moveEmailFrom))!;
-    const promote = isOwnerKey || (email !== undefined && config.owners.includes(email));
+    const promote = isOwnerKey || identity.siteAdmin === true || (email !== undefined && config.owners.includes(email));
     if (promote && user.siteRole !== 'admin') {
       await catalog.setSiteRole(user.id, 'admin');
       user = (await catalog.getUser(user.id))!;
