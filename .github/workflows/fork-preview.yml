@@ -57,7 +57,8 @@ jobs:
         if: steps.open.outputs.yes == 'true'
         with:
           name: preview-dist
-          path: deploy/cloudflare/dist
+          # Outside the checkout: the pull request's files must not land on main's scripts or config.
+          path: ${{ runner.temp }}/preview-dist
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Publish the preview
@@ -70,6 +71,8 @@ jobs:
           PREVIEW_MAX: ${{ vars.PREVIEW_MAX }}
         run: |
           (cd deploy/cloudflare && npm ci)
+          rm -rf deploy/cloudflare/dist
+          mv "$RUNNER_TEMP/preview-dist" deploy/cloudflare/dist
           node .github/fork/preview.mjs deploy "$PR"
 
   remove:
