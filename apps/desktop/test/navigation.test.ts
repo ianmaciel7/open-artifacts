@@ -169,8 +169,15 @@ describe('navigation in a tab', () => {
     );
     assert.ok(await logged('[desktop] blocked frame navigation to https://example.com/framed'), app.lines.join('\n'));
     const frames = await view.frames();
+    const originOf = (u: string) => {
+      try {
+        return new URL(u).origin;
+      } catch {
+        return '';
+      }
+    };
     assert.equal(
-      frames.some((f) => f.url.startsWith('https://example.com')),
+      frames.some((f) => originOf(f.url) === 'https://example.com'),
       false,
       JSON.stringify(frames.map((f) => f.url)),
     );
@@ -348,9 +355,13 @@ describe('navigation in a tab', () => {
     const idp = createServer((req, res) => {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       if (url.pathname === '/authorize') {
-        const callback = url.searchParams.get('callback') ?? '';
+        const expectedCallback = `${siteOrigin}/auth/plugin%3Ademo/callback?return_to=${back}`;
+        if (url.searchParams.get('callback') !== expectedCallback) {
+          res.writeHead(400).end();
+          return;
+        }
         res.writeHead(200, { 'content-type': 'text/html' });
-        res.end(`<!doctype html><a id="approve" href="${callback}">Approve IdP</a><a id="evil-daemon" href="http://127.0.0.1:${port}/">Daemon</a>`);
+        res.end(`<!doctype html><a id="approve" href="${expectedCallback}">Approve IdP</a><a id="evil-daemon" href="http://127.0.0.1:${port}/">Daemon</a>`);
         return;
       }
       res.writeHead(404).end();
@@ -433,7 +444,7 @@ describe('navigation in a tab', () => {
         return;
       }
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end(`<!doctype html><title>probe ${path}</title>`);
+      res.end('<!doctype html><title>probe</title>');
     });
     const origin = await new Promise<string>((resolve) => {
       server.listen(0, '127.0.0.1', () => {

@@ -55,6 +55,6 @@ test('the plugin the build writes: mcp.sh and the light skill, no sources; mcp.s
   };
   const run = spawnSync('/bin/sh', [join(target, 'mcp.sh')], { cwd: tmpdir(), env, encoding: 'utf8', input: '', timeout: 60_000 });
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, new RegExp(`@openhandoff/cli@${(pkg as { version: string }).version.replace(/\./g, '\\.')}`), 'the launcher, about the version it was built with');
+  assert.match(run.stderr, new RegExp(`@openhandoff/cli@${(pkg as { version: string }).version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), 'the launcher, about the version it was built with');
   assert.equal(existsSync(join(home, 'runtime')), false, 'nothing downloaded');
 });

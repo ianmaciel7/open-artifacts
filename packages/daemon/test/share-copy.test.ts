@@ -307,7 +307,7 @@ describe('the copy link', () => {
       assert.equal(q.headers.cookie, undefined);
       assert.equal(q.headers.authorization, undefined);
     }
-    assert.match(readFileSync(paths.daemonLog(), 'utf8'), new RegExp(`audit: imported ${link.replace(/[.?]/g, '\\$&')} \\(a copy of ${shareOrigin}/a/${s.id}\\) as art_`));
+    assert.match(readFileSync(paths.daemonLog(), 'utf8'), new RegExp(`audit: imported ${link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\(a copy of ${shareOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/a/${s.id}\\) as art_`));
   });
 
   test('the share page link and copy.json work too, with a folder named', async () => {

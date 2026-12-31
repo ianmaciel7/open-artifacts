@@ -87,7 +87,7 @@ test('on Windows a refusal that passes is waited out, and one that lasts is said
   });
   chmodSync(dirname(file), 0o500);
   // The folder takes files again in a moment: said by another process, as this one waits without giving up its thread.
-  spawn('/bin/sh', ['-c', 'sleep 0.3; chmod 700 "$0"', dirname(file)], { stdio: 'ignore' });
+  spawn(process.execPath, ['-e', 'setTimeout(() => require("node:fs").chmodSync(process.argv[1], 0o700), 300)', dirname(file)], { stdio: 'ignore' });
   Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
   updateLedger(w.ctx, (ledger) => void (ledger.apps.codex = app('1.0.0')));
   assert.deepEqual(Object.keys(readLedger(w.ctx).apps).sort(), ['codex', 'cursor']);

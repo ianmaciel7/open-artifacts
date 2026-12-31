@@ -412,7 +412,7 @@ describe('open-handoff agents', { skip }, () => {
     const doctor = await run(CLI, ['doctor', '--harness', 'hermes', '--json'], { cwd: root, env, timeout: 120000 });
     const finding = (doctor.json.findings ?? doctor.json.checks ?? []).find(f => f.id === 'harness-plugin');
     assert.equal(finding?.status, 'ok', doctor.stdout.slice(0, 600) + doctor.stderr);
-    assert.match(finding.message, new RegExp(`Open Handoff plugin ${version.replace(/\./g, '\\.')}`));
+    assert.match(finding.message, new RegExp(`Open Handoff plugin ${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   });
 
   it('(i) finds the apps set up by hand from their files, then installs them with their command lines', T, async () => {
@@ -502,7 +502,7 @@ describe('open-handoff agents', { skip }, () => {
     assert.deepEqual(callLines(), ['hermes plugins enable open-handoff', 'hermes config set plugins.entries.open-handoff.allow_gateway_injection true'], 'node is the real one');
     assert.equal(fs.realpathSync(link), fs.realpathSync(path.join(market(), 'hermes')));
     const skill = fs.readFileSync(path.join(home, '.hermes', 'skills', 'open-handoff', 'SKILL.md'), 'utf8');
-    assert.match(skill, new RegExp(`^generated-by: open-handoff ${version.replace(/\./g, '\\.')}$`, 'm'));
+    assert.match(skill, new RegExp(`^generated-by: open-handoff ${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
     assertEntrySkill(path.join(home, '.hermes', 'skills', 'open-handoff', 'SKILL.md'));
     assert.deepEqual([hermes.json.app.plugin.state, hermes.json.app.plugin.source], ['current', 'managed']);
     assert.deepEqual(hermes.json.next.map(next => next.code), ['hermes-restart', 'hermes-grant-model']);
@@ -764,7 +764,7 @@ describe('open-handoff agents', { skip }, () => {
     const doctor = await run(CLI, ['doctor', '--harness', 'doubao', '--json'], { cwd: root, env: { ...env, ...withApp }, timeout: 120000 });
     const finding = (doctor.json.findings ?? doctor.json.checks ?? []).find(f => f.id === 'harness-plugin');
     assert.equal(finding?.status, 'ok', doctor.stdout.slice(0, 600) + doctor.stderr);
-    assert.match(finding.message, new RegExp(`Doubao Work's Open Handoff plugin ${version.replace(/\./g, '\\.')}`));
+    assert.match(finding.message, new RegExp(`Doubao Work's Open Handoff plugin ${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 
     // An older one: the same ZIP, uploaded again, updates it.
     fs.writeFileSync(path.join(skillDir, 'SKILL.md'), skillText.replace(/generated-by: open-handoff \S+/, 'generated-by: open-handoff 0.1.0'));

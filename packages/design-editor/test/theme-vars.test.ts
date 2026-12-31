@@ -80,7 +80,7 @@ describe('reading colors through design-system variables', () => {
 
   it('names the linked systems, or nothing when the page is not sealed', () => {
     assert.deepEqual(linkedSystems(board('', '<link rel="stylesheet" href="../ds/pier/tokens.css">' + LINK)), ['pier', 'quay']);
-    assert.equal(linkedSystems(board('', LINK.replace('>', ' media="print">'))), undefined);
+    assert.equal(linkedSystems(board('', `${LINK.slice(0, -1)} media="print">`)), undefined);
     assert.equal(linkedSystems(board('', LINK + SUPPORT + SUPPORT)), undefined);
     assert.equal(linkedSystems(board('', LINK.repeat(65))), undefined);
     assert.equal(linkedSystems(board('<p style="color: var(--a.b.c.d.e.f.g.h.i)">a</p>', LINK)), undefined);
