@@ -37,7 +37,7 @@ import { homedir } from 'node:os';
 import { basename, delimiter, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clearAsking, clearWaiter, formatRequests, markAsking, markTaken, pending, settleTaken, touchWaiter, WAITER_HEARTBEAT_MS, agentPaths } from './agent.ts';
-import { browserOff, hasScreen, mediaMetadata, type ReadyLine } from '@openhandoff/protocol';
+import { browserCommand, browserOff, hasScreen, mediaMetadata, type ReadyLine } from '@openhandoff/protocol';
 import { endProcess, pidOf, whenProcessGone } from '@openhandoff/server-sdk/child';
 import { daemonFromEnv, envPort, typeServerEnv } from './daemon.ts';
 import { mimeOf } from './http.ts';
@@ -247,8 +247,7 @@ async function cmdShareDir(args: Args): Promise<number> {
  */
 function openInBrowser(url: string): void {
   if (browserOff(process.env) || !hasScreen(process.platform, process.env)) return;
-  const command = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
-  const argv = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+  const [command, argv] = browserCommand(process.platform, url, process.env);
   const child = spawn(command, argv, { stdio: 'ignore', detached: true });
   child.on('error', () => undefined);
   child.unref();
