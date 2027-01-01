@@ -1185,6 +1185,28 @@ const asWords = (text: string): string =>
 /** A heading is one line, and number signs at its end are its own. */
 const asHeading = (text: string): string => text.replaceAll('\\\n', ' ').replace(/( |^)(#+)(?=\s*$)/, '$1\\$2');
 
+/** Escapes unescaped pipes in a Markdown table cell without double-escaping pipes already preceded by an odd number of backslashes. */
+function escapeTablePipes(text: string): string {
+  if (!text.includes('|')) return text;
+  let out = '';
+  let slashes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === '\\') {
+      slashes++;
+      out += ch;
+    } else if (ch === '|') {
+      if (slashes % 2 === 0) out += '\\';
+      slashes = 0;
+      out += ch;
+    } else {
+      slashes = 0;
+      out += ch;
+    }
+  }
+  return out;
+}
+
 const escapeMarkdown = (text: string) => text.replace(/([\\`*_[\]<>|~=])/g, '\\$1');
 const unescapeMarkdown = (text: string) => text.replace(/\\([\\`*_[\]<>|~=$])/g, '$1');
 
@@ -1407,7 +1429,7 @@ function blockToMarkdown(block: Block, context: ExportContext): string | null {
     }
     case 'table': {
       const inCell = { ...context, inCell: true };
-      const rows = (block.children ?? []).map(row => (row.children ?? []).map(cell => blocksToMarkdown(cell.children ?? [], inCell).replace(/\n+/g, ' ').replace(/\|/g, '\\|')));
+      const rows = (block.children ?? []).map(row => (row.children ?? []).map(cell => escapeTablePipes(blocksToMarkdown(cell.children ?? [], inCell).replace(/\n+/g, ' '))));
       if (!rows.length) return '';
       const width = Math.max(...rows.map(row => row.length));
       const line = (cells: string[]) => `| ${Array.from({ length: width }, (_, index) => cells[index] ?? '').join(' | ')} |`;
