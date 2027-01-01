@@ -29,6 +29,7 @@ function showing(path: string, listed: readonly ListedSection[]): (id: ListedSec
     case 'library':
     case 'component-preview':
     case 'component-readme':
+    case 'component-code':
     case 'component-types': {
       const home: SectionId = path.startsWith('components/Cover/') ? 'overview' : 'components';
       return (id) => id === home;

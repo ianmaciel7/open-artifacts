@@ -66,7 +66,7 @@ export function isGenerated(path: string): boolean {
 /** Text files read at load. */
 function isEager(path: string): boolean {
   if (/^assets\/[^/]+\/README\.md$/i.test(path)) return true;
-  return ['index', 'tokens', 'tokens-css', 'manifest', 'readme', 'section', 'bundle', 'types', 'component-preview', 'component-readme', 'component-types', 'api-card'].includes(
+  return ['index', 'tokens', 'tokens-css', 'manifest', 'readme', 'section', 'bundle', 'types', 'component-preview', 'component-readme', 'component-code', 'component-types', 'api-card'].includes(
     fileRole(path),
   );
 }

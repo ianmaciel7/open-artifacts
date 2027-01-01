@@ -7,7 +7,7 @@
 
 import { parseTokensFile } from './edit.ts';
 import { componentProps, type PropInfo } from './props.ts';
-import { hasMarker, listAssets, listComponents, listSections, normalizeSystemIndex } from './system.ts';
+import { hasMarker, listAssets, listComponents, listSections, normalizeSystemIndex, type ComponentCode } from './system.ts';
 import { normalizeTokens } from './tokens.ts';
 
 /** What a search can find. */
@@ -30,6 +30,8 @@ export interface SearchHit {
   value?: string | Record<string, string>;
   usage?: string;
   summary?: string;
+  /** A component's link to the person's code. */
+  code?: ComponentCode;
   /** The first prop or variant that held a word of the query, when the name and the summary did not. */
   through?: string;
   /** The custom property a token compiles to. */
@@ -153,6 +155,7 @@ export function searchSystemFiles(files: ReadonlyMap<string, string>, args: { qu
         // The group the page lists it under: its own, or Pages or Components when it names none.
         group,
         ...(component.summary ? { summary: component.summary } : {}),
+        ...(component.code ? { code: component.code } : {}),
         read: `api/components/${component.name}.md`,
       }, [group, component.summary, component.marker?.subtitle], (term) => {
         for (const prop of (declared ??= componentProps((path) => files.get(path), component.name)?.props ?? [])) {

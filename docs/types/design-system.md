@@ -17,6 +17,7 @@
 - **Printing.** The browser's Print puts the whole brand book on paper, from the first section to the last, without the bar, the sidebar or the editing controls.
 - **Built from real sources**: Extract exact tokens, fonts, and exported components directly from an existing code repository, design tool export, or brand folder—or start lean from scratch.
 - **Reuse.** Install a copy in another artifact. After a brand change, ask the agent to refresh the installed copy in the work that needs it.
+- **Linked to your code.** `components/<Comp>/code.json` says where a component lives in your codebase: its import, source file and prop names. A sync from a repository writes it, and you can write it by hand. An agent that builds from a design then imports your component instead of writing a new one. Once one component is linked, the cards of the others say they have no link. For example: `{"import":"@acme/ui","export":"Button","file":"src/Button.tsx","props":{"icon":"iconStart"}}`.
 
 When another artifact shows a read-only copy of the live book, you can browse sections without a second toolbar.
 Open the book itself to edit or comment. On supported Android browsers, Back dismisses the topmost menu or dialog first.
