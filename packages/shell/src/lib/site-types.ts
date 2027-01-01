@@ -62,6 +62,12 @@ export function createSiteTypesApi(doFetch: FetchLike = (input, init) => fetch(i
       if (!out) throw new ApiError('server_failed', 'The site answered without the type.', 0);
       return out;
     },
+    /** Off: no new artifacts of it (the ones there keep opening). On: listed again. */
+    async setEnabled(id: string, enabled: boolean): Promise<SiteTypeDetail> {
+      const out = siteTypeDetailOf(await call<unknown>(doFetch, route(SITE_TYPE_ROUTES.update), post({ id, enabled })));
+      if (!out) throw new ApiError('server_failed', 'The site answered without the type.', 0);
+      return out;
+    },
     /** A type package (.zip) the admin chose, sent as it is. */
     async upload(file: Blob): Promise<SiteTypeDetail> {
       const out = siteTypeDetailOf(await call<unknown>(doFetch, route(SITE_TYPE_ROUTES.upload), { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file }));

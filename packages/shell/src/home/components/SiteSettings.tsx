@@ -7,19 +7,21 @@
 
 import {
   Dialog,
+  Menu,
   SettingsGroup,
   SettingsNote,
   SettingsRow,
   SettingsTypeIcon,
   SettingsButton,
+  SettingsSwitch,
   usePage,
   type SettingsSectionEntry,
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
 import { CircleUserRound, FolderInput, Shapes, Trash2, Users } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
-import { ago } from '../../lib/format.ts';
+import { ago, copyText } from '../../lib/format.ts';
 import { locale, t, type MessageKey } from '../../lib/i18n.ts';
 import { createSiteTypesApi, typePageHref } from '../../lib/site-types.ts';
 import { loadTrash, purgeTrashed, restoreTrashed } from '../actions.ts';
@@ -37,6 +39,8 @@ const siteTypes = createSiteTypesApi();
 /** A type's visibility, in words. */
 export const VISIBILITY_LABEL: Record<SiteTypeVisibility, MessageKey> = { private: 'siteTypePrivate', link: 'siteTypeLink', site: 'siteTypeSite' };
 
+type Note = { tone: 'success' | 'danger'; text: string } | null;
+
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** Two sentences in a row: a space between them in English, none in Chinese. */
@@ -46,7 +50,32 @@ const sentences = (...parts: readonly (string | null | undefined)[]): string => 
 export const publisherName = (type: Pick<LinkSiteType, 'publisher'>): string => type.publisher.name ?? t('siteTypeUnnamedPublisher');
 
 /** One type of the site: its name (a link to its page), version, who sees it, what it is, who published it when. */
-function SiteTypeRow({ type }: { type: LinkSiteType }) {
+function SiteTypeRow({ type, onChanged, onSaid }: { type: LinkSiteType; onChanged: () => void; onSaid: (note: Note) => void }) {
+  const manages = type.mine || !!homeBoot.cloud?.siteAdmin;
+  const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const close = useCallback(() => setMenu(null), []);
+  const run = async (change: () => Promise<Note>): Promise<void> => {
+    setMenu(null);
+    setConfirm(false);
+    setBusy(true);
+    onSaid(null);
+    try {
+      onSaid(await change());
+      onChanged();
+    } catch (error) {
+      onSaid({ tone: 'danger', text: t('siteTypeCouldNot', { error: errorText(error) }) });
+    }
+    setBusy(false);
+  };
+  const toggle = (on: boolean): void => void run(async () => (await siteTypes.setEnabled(type.id, on), { tone: 'success', text: t(on ? 'siteTypeTurnedOn' : 'siteTypeTurnedOff', { name: type.name }) }));
+  const see = (visibility: SiteTypeVisibility): void => void run(async () => (await siteTypes.setVisibility(type.id, visibility), null));
+  const remove = (): void =>
+    void run(async () => {
+      const out = await siteTypes.unpublish(type.id);
+      return { tone: 'success', text: out.removed ? t('siteTypeRemoved', { name: type.name }) : t('siteTypeDelistedNow', { name: type.name, count: out.artifacts }) };
+    });
   return (
     <SettingsRow
       data-site-type-row={type.id}
@@ -60,7 +89,7 @@ function SiteTypeRow({ type }: { type: LinkSiteType }) {
             <>
               {' '}
               <span className="oa-set-tag" data-tone="warning">
-                {t('siteTypeDelisted')}
+                {t('siteTypeOff')}
               </span>
             </>
           )}
@@ -68,7 +97,65 @@ function SiteTypeRow({ type }: { type: LinkSiteType }) {
       }
       hint={type.description || undefined}
       detail={<span className="oa-set-hint">{t('siteTypeBy', { name: publisherName(type), when: type.updatedAt ? ago(type.updatedAt) : '' })}</span>}
-    />
+    >
+      {manages && (
+        <>
+          <SettingsSwitch checked={!type.unpublished} disabled={busy} aria-label={t('siteTypeEnabled', { name: type.name })} data-site-type-switch={type.id} onChange={toggle} />
+          <button
+            type="button"
+            className="oa-btn oa-site-type-more"
+            disabled={busy}
+            aria-haspopup="menu"
+            aria-expanded={!!menu}
+            aria-label={t('siteTypeMore', { name: type.name })}
+            data-site-type-more={type.id}
+            onClick={(event) => setMenu(menu ? null : event.currentTarget)}
+          >
+            ⋯
+          </button>
+          {menu && (
+            <Menu anchor={menu} label={t('siteTypeMore', { name: type.name })} onClose={close}>
+              {!type.unpublished && (
+                <>
+                  <div className="oa-site-menu-title">{t('siteTypeWhoSees')}</div>
+                  {(['private', 'link', 'site'] as const).map((value) => (
+                    <button key={value} type="button" className="oa-menu-item" role="menuitemradio" aria-checked={type.visibility === value} onClick={() => (value === type.visibility ? setMenu(null) : see(value))}>
+                      <span className="oa-menu-label">{t(VISIBILITY_LABEL[value])}</span>
+                      {type.visibility === value && <span aria-hidden="true">✓</span>}
+                    </button>
+                  ))}
+                </>
+              )}
+              <button
+                type="button"
+                className="oa-menu-item oa-site-menu-danger"
+                role="menuitem"
+                onClick={() => {
+                  setMenu(null);
+                  setConfirm(true);
+                }}
+              >
+                <span className="oa-menu-label">{t('siteTypeDelete')}</span>
+              </button>
+            </Menu>
+          )}
+          {confirm && (
+            <Dialog label={t('siteTypeDeleteTitle', { name: type.name })} onClose={() => setConfirm(false)}>
+              <h2>{t('siteTypeDeleteTitle', { name: type.name })}</h2>
+              <p>{t('siteTypeDeleteBody')}</p>
+              <div className="oa-dialog-actions">
+                <button type="button" className="oa-btn" onClick={() => setConfirm(false)}>
+                  {t('cancel')}
+                </button>
+                <button type="button" className="oa-btn" data-danger="true" onClick={remove}>
+                  {t('siteTypeDelete')}
+                </button>
+              </div>
+            </Dialog>
+          )}
+        </>
+      )}
+    </SettingsRow>
   );
 }
 
@@ -92,8 +179,44 @@ function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinT
   );
 }
 
+/** The site runs no agent: a new type is started by pasting this request into the person's own agent. */
+function CreateTypeButton() {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const prompt = t('siteTypeCreatePrompt', { site: location.origin });
+  return (
+    <>
+      <SettingsButton
+        data-create-type=""
+        onClick={() => {
+          setCopied(null);
+          setOpen(true);
+        }}
+      >
+        {t('siteTypeCreate')}
+      </SettingsButton>
+      {open && (
+        <Dialog label={t('siteTypeCreate')} onClose={() => setOpen(false)}>
+          <h2>{t('siteTypeCreate')}</h2>
+          <p>{t('siteTypeCreateBody')}</p>
+          <pre className="oa-site-prompt">{prompt}</pre>
+          {copied !== null && <p role="status">{t(copied ? 'siteTypeCopied' : 'siteTypeCopyFailed')}</p>}
+          <div className="oa-dialog-actions">
+            <button type="button" className="oa-btn" onClick={() => setOpen(false)}>
+              {t('cancel')}
+            </button>
+            <button type="button" className="oa-btn" onClick={() => void copyText(prompt).then(setCopied)}>
+              {t('siteTypeCopy')}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 /** An admin adds a type package (.zip) from the browser, after a warning: its pages run code. */
-function AddTypeRow({ onAdded }: { onAdded: () => void }) {
+function AddTypeRow({ canAdd, onAdded }: { canAdd: boolean; onAdded: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -113,10 +236,13 @@ function AddTypeRow({ onAdded }: { onAdded: () => void }) {
   return (
     <>
       <SettingsGroup>
-        <SettingsRow data-add-type="" hint={t('siteTypeAddHint')}>
-          <SettingsButton variant="primary" disabled={busy} onClick={() => input.current?.click()}>
-            {t('siteTypeAdd')}
-          </SettingsButton>
+        <SettingsRow data-add-type="" hint={canAdd ? t('siteTypeAddHint') : undefined}>
+          <CreateTypeButton />
+          {canAdd && (
+            <SettingsButton variant="primary" disabled={busy} onClick={() => input.current?.click()}>
+              {t('siteTypeAdd')}
+            </SettingsButton>
+          )}
           <input
             ref={input}
             type="file"
@@ -160,6 +286,7 @@ function AddTypeRow({ onAdded }: { onAdded: () => void }) {
 function TypesSection({ builtin }: { builtin: HomeCloud['builtinTypes'] }) {
   const [result, setResult] = useState<SiteTypesResult | null>(null);
   const [error, setError] = useState('');
+  const [said, setSaid] = useState<Note>(null);
   const load = (): void => void siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
   useEffect(load, []);
   const builtins = builtin && <BuiltinTypesSection types={builtin} />;
@@ -174,14 +301,19 @@ function TypesSection({ builtin }: { builtin: HomeCloud['builtinTypes'] }) {
   const canAdd = !!homeBoot.cloud?.siteAdmin && result.publish.allowed;
   return (
     <div data-home-site-types="" className="oa-set-stack">
-      {canAdd && <AddTypeRow onAdded={load} />}
+      {result.publish.allowed && <AddTypeRow canAdd={canAdd} onAdded={load} />}
       <SettingsGroup title={t('siteTypesPublished')}>
         {result.types.length ? (
-          result.types.map((type) => <SiteTypeRow key={type.uid} type={type} />)
+          result.types.map((type) => <SiteTypeRow key={type.uid} type={type} onChanged={load} onSaid={setSaid} />)
         ) : (
           <SettingsRow label={t('siteTypesEmptyTitle')} hint={t(canAdd ? 'siteTypesEmptyAdd' : 'siteTypesEmpty')} />
         )}
       </SettingsGroup>
+      {said && (
+        <SettingsNote tone={said.tone} {...(said.tone === 'success' ? { role: 'status' } : {})}>
+          {said.text}
+        </SettingsNote>
+      )}
       {builtins}
       <details className="oa-site-advanced">
         <summary>{t('siteTypesFromComputer')}</summary>

@@ -127,13 +127,31 @@ export function siteTypeRoutes(router: Router<AppCtx>): void {
   router.post(siteTypeApiPath(SITE_TYPE_ROUTES.update), async (request, ctx) => {
     const body = await readJson<unknown>(request, BODY_BYTES);
     const id = bodyId(body);
-    const visibility = (body as { visibility?: unknown }).visibility;
+    const { visibility, enabled } = body as { visibility?: unknown; enabled?: unknown };
+    // On and off: off delists (nothing is removed, its artifacts keep running), on lists it again.
+    if (enabled !== undefined) {
+      if (typeof enabled !== 'boolean' || visibility !== undefined) throw httpError('invalid_argument', 'Send {"id", "enabled": true or false} alone.', { status: 400 });
+      const { row, person } = await managed(request, ctx, id, 'turn it on or off');
+      if (enabled === !row.unpublished) return json(await siteTypeDetail(ctx, row, person));
+      // Turning it on shows it to people again: publishing, so only someone the site lets publish now.
+      if (enabled) {
+        const refusal = typesPublishRefusal(ctx.config.typesPublish ?? 'admins', person.siteRole, ctx.config.contentSameSite === true);
+        if (refusal) throw httpError('not_granted', refusal, { status: 403, fix: 'Ask a site admin.' });
+      }
+      const catalog = new SiteTypes(ctx.catalog.driver, () => ctx.now());
+      if (enabled) await catalog.relist(row.uid);
+      else await catalog.delist(row.uid);
+      const next = (await catalog.get(row.uid))!;
+      await ctx.siteTypes!.activated(next);
+      await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, action: enabled ? 'type.enable' : 'type.disable', detail: { id: row.id, uid: row.uid, version: row.version, user: person.id } });
+      return json(await siteTypeDetail(ctx, next, person));
+    }
     if (typeof visibility !== 'string' || !(SITE_TYPE_VISIBILITIES as readonly string[]).includes(visibility)) {
       throw httpError('invalid_argument', 'visibility is private, site or link.', { status: 400 });
     }
     const { row, person } = await managed(request, ctx, id, 'change who sees it');
     const to = visibility as SiteTypeVisibility;
-    if (row.unpublished) throw httpError('conflict', `${row.id} is unpublished: publish it again to list it.`, { status: 409, fix: `open-handoff types publish ${row.id} --remote <this site>` });
+    if (row.unpublished) throw httpError('conflict', `${row.id} is turned off: turn it on to change who sees it.`, { status: 409, fix: 'Turn it on in Settings → Types.' });
     // Showing it to more people is publishing it to them: only someone the site lets publish now.
     if (REACH[to] > REACH[row.visibility]) {
       const refusal = typesPublishRefusal(ctx.config.typesPublish ?? 'admins', person.siteRole, ctx.config.contentSameSite === true);

@@ -384,7 +384,7 @@ export interface LinkTypesResult {
  * - `type` (`GET ?id=`) → {@link SiteTypeDetail}: one type the asker may download (listed, or `link`), with its
  *   SKILL.md. An anonymous visitor gets a `link` type only where the site allows public access (`OA_PUBLIC_ACCESS`).
  * - `types.package` (`GET ?id=`) → the current version's package (`application/zip`, an attachment), by the same rule.
- * - `types.update` (`POST {id, visibility}`) and `types.unpublish` (`POST {id}`): its publisher or a site admin.
+ * - `types.update` (`POST {id, visibility}`, or `{id, enabled}` to turn it off and on) and `types.unpublish` (`POST {id}`): its publisher or a site admin.
  *
  * A type the asker may not see is answered as an unknown id: 404 to a signed-in person, 401 to anyone else.
  */

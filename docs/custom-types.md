@@ -918,10 +918,16 @@ that on its page. `OA_TYPES_PUBLISH=off` hides the button.
   they are not told a publisher's name when it is an email address (an account with no name of its own).
   For anyone else the page and the API answer exactly as for an id that does not exist: they never say a private type
   is there.
+- **Turning it off and deleting it.** In **Settings → Types**, its publisher or a site admin has a switch on the
+  type's row. While it is off, nobody makes new artifacts of it, it is listed only to those two, and its artifacts keep
+  opening; turning it on lists it again, which needs someone the site lets publish now. The row's menu changes who sees
+  it and **Delete** unpublishes it: removed for good when no artifact uses it, else it stays, off. **Create type** there
+  gives a request to paste into your agent; the site itself runs none.
 - **Managing it there.** Its publisher or a site admin changes who sees it and unpublishes it from the page. Showing it
   to more people (private → link → site) is publishing it to them, so it needs someone the site lets publish now
-  (`OA_TYPES_PUBLISH`); fewer people is always allowed. A delisted type is shown to them only, marked: publish it again
-  from the computer to list it. Each change is in the site's audit log (`type.visibility`, `type.unpublish`).
+  (`OA_TYPES_PUBLISH`); fewer people is always allowed. A delisted type is shown to them only, marked: turn it on in
+  Settings → Types to list it. Each change is in the site's audit log (`type.visibility`, `type.enable`,
+  `type.disable`, `type.unpublish`).
 - **Install it on your computer.**
 
   ```bash
