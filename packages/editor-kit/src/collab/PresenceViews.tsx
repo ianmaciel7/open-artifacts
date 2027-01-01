@@ -7,8 +7,8 @@
  * its peers' state into world boxes ({@link PeerBox}); these draw them.
  */
 
-import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { Bot } from 'lucide-react';
+import type { CSSProperties, ComponentType, ReactElement, ReactNode } from 'react';
+import { Bot, Check } from 'lucide-react';
 import { Tooltip, cn } from '@openhandoff/ui';
 import { AGENT_COLOR, type PeerView } from './presence.ts';
 import { screenBox, type Box, type Camera } from './pins.ts';
@@ -21,8 +21,10 @@ export interface PeerBox {
   rect: Box;
   /** A chip over its top-right corner ("Ana is editing", "Agent edited"). */
   label?: string;
-  /** The chip carries the agent's mark and shines, and the outline pulses. */
-  agent?: boolean;
+  /** The agent's box: `working` passes a light over the box, `done` draws a check in the chip, `element` rings what it changed. */
+  agent?: 'working' | 'done' | 'element';
+  /** No outline, only the chip. */
+  quiet?: boolean;
 }
 
 /** Peers' outlines and chips, in screen space. */
@@ -34,16 +36,17 @@ export function PeerBoxes({ camera, boxes }: { camera: Camera; boxes: readonly P
         return (
           <div
             key={b.key}
-            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'animate-pulse')}
-            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.color }}
+            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'agent-box', b.agent === 'working' && 'agent-glow', b.agent === 'element' && 'agent-glow agent-part')}
+            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.quiet ? 'transparent' : b.color, '--agent-color': b.color } as CSSProperties}
           >
             {b.label ? (
               <span
                 role="status"
-                className={cn('absolute -top-6 right-0 flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-white shadow', b.agent && 'agent-shine')}
+                className={cn('absolute -top-6 right-0 flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-white shadow', b.agent === 'working' && 'agent-shine')}
                 style={{ background: b.color }}
               >
-                {b.agent ? <Bot className="size-3" /> : null}
+                {b.agent === 'working' ? <Bot className="size-3" /> : null}
+                {b.agent === 'done' ? <Check className="agent-check size-3" aria-hidden="true" /> : null}
                 {b.label}
               </span>
             ) : null}

@@ -8,6 +8,7 @@ import type { ChromeCommand, ChromeReport } from '@openhandoff/runtime';
 import { createCollab, type CollabAsideKind, type CollabKey } from '@openhandoff/editor-kit';
 import { canComment, commentOnSelection, designComments, pinChoice, pinsHeld, startComments, useComments } from './comments.ts';
 import { designHistory, startHistory } from './history.ts';
+import { startAgentRise } from './agent-rise.ts';
 import { startCollabPresence } from './presence.ts';
 import { useDocument } from '../state/document.ts';
 import { session } from './session.ts';
@@ -41,6 +42,7 @@ export function startCollab(): void {
   pinChoice.loadPinsChoice();
   void startComments();
   void startHistory();
+  startAgentRise();
   void startCollabPresence().catch(() => undefined);
   // Picking a drawing tool ends comment mode.
   useView.subscribe((state, previous) => {

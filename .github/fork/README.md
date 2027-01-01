@@ -7,7 +7,7 @@ never conflicts.
 
 | Workflow | File | What it does |
 | --- | --- | --- |
-| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test pull requests and every commit on `main`; Check (Windows) skips drafts. |
+| Check, Check (Windows) | `ci.yml`, `ci-windows.yml` (upstream's) | Test pull requests and every commit on `main`; Check (Windows) skips drafts. On `main`, both skip the tests when Linux and Windows already passed on that very tree (`tested-tree.mjs`). |
 | Deploy (fork) | `fork-deploy.yml` | Publishes the site to Cloudflare after **Check** passed for the SAME `main` commit. It uploads the bundle Check built beside its tests, then checks that the site serves it. Off by default. |
 | Audit (fork) | `fork-audit.yml` | Daily `npm audit` of what ships. Not required on any pull request. |
 | Linked issue (fork) | `fork-linked-issue.yml` | Fails a pull request with no open issue (`Closes #N`), or a second one for the same issue. Dependabot and the `no-issue` label pass. |
