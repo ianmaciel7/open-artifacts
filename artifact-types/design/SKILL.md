@@ -99,7 +99,7 @@ Work in ONE folder, `<root>` (make it first), each file at its canvas path under
    has), a `boards` entry and an `order` slot per artboard, `launch`, your `notes`, step 4's record. Then the first
    artboard. Show the page now so the person can watch the rest arrive. Follow the create result above or,
    standalone, `reference/cli.md` (Opening it).
-6. Follow `order`. Write ONE artboard per message (a file only it uses may go along). After the last file run `open-handoff check <root>`. Fix errors and screens that only import Main.
+6. Follow `order`. Write ONE artboard per message (a file only it uses may go along). After the last file run `open-handoff check <root>`. Review contrast, target size and token warnings. Fix errors and screens that only import Main.
 7. **Review each new canvas.** Follow the session's visual checks if available. Otherwise use
    `reference/checking.md`. Report the folder, link, result, assumptions, checks run and fixes.
 

@@ -1,5 +1,7 @@
 # Reviewing a new canvas from its files
 
+`check` flags low contrast, targets under 44px and colors outside installed palettes in simple inline styles. Inspect styled and dynamic content separately.
+
 Use this fallback at step 7 after a clean `open-handoff check` if the session has no visual review procedure
 or lacks the tools it needs. Work from the files. In your report, make clear that you reviewed the source.
 
