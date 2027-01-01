@@ -608,6 +608,8 @@ export class HostTools {
         return this.#read(args);
       case 'history':
         return this.#history(args);
+      case 'restore':
+        return this.#restore(args);
       case 'open': {
         const { artifact } = await this.#reach(args.url, 'viewer', 'artifacts.read', 'open it');
         const panel = args.panel;
@@ -1416,6 +1418,22 @@ export class HostTools {
       ...out,
       ...(versions.length ? { next: 'Read a file as a version left it with Artifact {action: "read", url, path, at: <n>}.' } : {}),
     };
+  }
+
+  /** `restore {url, at, paths?}`: version `at` back, as a new version. For who may write the artifact. */
+  async #restore(args: ArtifactArgs): Promise<ToolCallResult> {
+    const { artifact } = await this.#reach(args.url, 'editor', 'artifacts.write', 'bring a version back');
+    const n = args.at;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) throw invalid('at: the version to bring back, as history lists them.', 'Artifact {action: "history", url} lists the versions.');
+    const author = { id: this.#agent.id, name: this.#agent.label };
+    const out = await this.#historyCall(artifact, HISTORY_ACTIONS.restore, { n, ...(args.paths ? { paths: args.paths } : {}), author });
+    const paths = (Array.isArray(out.changed) ? out.changed : []) as string[];
+    if (paths.length) {
+      await this.#ctx.catalog.touchContent(artifact, () => this.#s.contentTitle(artifact.id, artifact.type, paths).catch(() => undefined));
+      this.#s.events.emit('artifact-touched', { id: artifact.id, author: MCP_AUTHOR, paths });
+      emitEvent(this.#ctx, 'artifact.changed', { ...eventBase(artifact, this.#agent), changes: { files: paths } });
+    }
+    return { url: artifactUrl(artifact.id), restored: n, ...out };
   }
 
   /**

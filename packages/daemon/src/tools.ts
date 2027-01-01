@@ -1120,6 +1120,9 @@ export class Tools {
         return this.read(args, caller);
       case 'history':
         return this.history(args, caller);
+      case 'restore':
+        this.allow(caller, 'modify', 'Artifact restore');
+        return this.restore(args, caller);
       case 'open':
         return this.open(args, caller);
       case 'call':
@@ -2636,6 +2639,18 @@ export class Tools {
       ...out,
       ...(versions.length ? { next: 'Read a file as a version left it with Artifact {action: "read", url, path, at: <n>}.' } : {}),
     };
+  }
+
+  /** `restore {url, at, paths?}`: version `at` back, as a new version. */
+  private async restore(args: ArtifactArgs, caller: SessionRef): Promise<ToolCallResult> {
+    const record = this.o.store.require(args.url);
+    const n = args.at;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) {
+      throw new OpenHandoffError('invalid_argument', 'at: the version to bring back, as history lists them.', { fix: 'Artifact {action: "history", url} lists the versions.' });
+    }
+    const author = { id: caller.session ?? caller.harness ?? 'agent', name: 'Agent' };
+    const out = await this.historyCall(record, HISTORY_ACTIONS.restore, { n, ...(args.paths ? { paths: args.paths } : {}), author }, caller);
+    return { url: artifactUrl(record.id), restored: n, ...out };
   }
 
   /** `read {url, path | paths, at}`: files as version `at` left them, shaped as `read` answers them; without a path, the files it held. */

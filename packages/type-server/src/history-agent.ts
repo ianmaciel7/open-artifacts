@@ -6,6 +6,7 @@
  * | --- | --- | --- |
  * | `open-handoff.history.list` | `{all?}` | `{versions, more?}`: newest first, after catching up with the files |
  * | `open-handoff.history.read` | `{n, paths?, encoding?}` | `{n, files}`: the files version `n` left (all of them without `paths`) |
+ * | `open-handoff.history.restore` | `{n, paths?, author?}` | `{version, changed}`: version `n` back as a new version; the later ones stay |
  * | `open-handoff.history.start` | `{}` | `{started}`: an empty history first records the files as they are |
  * | `open-handoff.history.record` | `{paths, author: {id, name, kind?}}` | `{n}`: a host's write of `paths`, as that agent's, or with `kind: "person"` that person's |
  *
@@ -20,7 +21,7 @@ import type { HistoryAuthor, HistoryVersion } from '@openhandoff/runtime/capabil
 import { DB_DIR, DbStore } from '@openhandoff/server-sdk/db';
 import { HttpError } from './http.ts';
 import { History, textOf } from './history.ts';
-import { catchUpHistory, docBytes, isTrackedPath, versionView, type DocFilter, type HistoryHost } from './history-host.ts';
+import { catchUpHistory, docBytes, isTrackedPath, restoreOnDisk, versionView, type DocFilter, type HistoryHost } from './history-host.ts';
 import { ArtifactStore, PROJECT_DIR } from './store.ts';
 import { TYPES, historyTracksOf, type TypeName } from './types.ts';
 
@@ -231,6 +232,23 @@ export async function runHistoryAction(name: string, target: HistoryTarget, args
         return typeof text === 'string' ? { path, sha256: sha, size: bytes.byteLength, content: text } : { path, sha256: sha, size: bytes.byteLength, binary: true };
       });
       return { n, files };
+    }
+    case HISTORY_ACTIONS.restore: {
+      const n = args.n;
+      if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) throw new HttpError(400, 'invalid_argument', 'n: a version number, from the history.');
+      const asked = args.paths;
+      if (asked !== undefined && !(Array.isArray(asked) && asked.length && asked.every((p) => typeof p === 'string' && historyPathOf(p)))) {
+        throw new HttpError(400, 'invalid_argument', 'paths: files of the artifact the history keeps (project/… or db/….json).');
+      }
+      const paths = (asked as string[] | undefined)?.map((p) => historyPathOf(p)!);
+      const who = authorOf(args.author);
+      // What is on disk and not yet a version is recorded first, so restoring never loses it.
+      await run(target, () => catchUp(target, history, tracks));
+      const state = history.version(n) ? history.stateAt(n) : null;
+      if (!state) throw noSuchVersion(history, n);
+      const result = target.host ? await target.host.restore(n, paths, who) : await run(target, () => restoreOnDisk(history, target.root, n, paths, who, tracks));
+      const version = typeof result.version === 'number' ? result.version : (result.version?.n ?? null);
+      return { version, changed: result.changed.map(agentPathOf) };
     }
     case HISTORY_ACTIONS.start:
       return run(target, async () => {
