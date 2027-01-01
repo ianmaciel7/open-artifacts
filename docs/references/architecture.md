@@ -3124,5 +3124,8 @@ its canvas size and calls `artifact.replyBoardSnapshot`. POST `_api/board-snapsh
 a single-use ticket bound to the artifact, viewer and connection for 20 seconds. The type server checks the
 8 MiB limit and PNG chunks. It keeps the usual local snapshot file or returns a data URL for hosted MCP to send
 as image content. Locally, adding `inspect` (a CSS selector up to 500 characters) runs Page’s outline code in
-the board’s export iframe. Only these replies prefix the PNG with a two-byte big-endian byte count and a UTF-8
-outline (up to 9000 characters). The server returns it as `element` and saves only the PNG. Ordinary hosted snapshots still return temporary read-only page addresses.
+the board’s export iframe. Inspection replies prefix the PNG with a two-byte big-endian byte count and a UTF-8
+outline (up to 9000 characters). The server returns it as `element` and saves only the PNG. Local `before: n` requests a separate
+ticket first. The editor reads the saved canvas, source and imports through history, using current asset URLs.
+The version number and a newline prefix that PNG so an older editor cannot return today's board as `before.image`.
+Ordinary hosted snapshots still return temporary read-only page addresses.
