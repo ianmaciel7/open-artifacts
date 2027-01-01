@@ -35,6 +35,9 @@ jobs:
 
       - run: npm run typecheck
 
+      # This fork: errors fail the check, warnings are left for `npm run lint`.
+      - run: npm run lint -- --quiet
+
   tests:
     strategy:
       fail-fast: false

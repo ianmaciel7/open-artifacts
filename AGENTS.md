@@ -33,6 +33,7 @@ npm run desktop                # Fresh local Desktop + Vite React/CSS hot update
 npm run build -- --only cli    # Partial build: cli|support|editors|types|shell|frame|dsh|opencode|media (sea: single executable, only when asked)
 node scripts/build-plugins.mjs # Build unified skill + dist/plugins/<name>/ (the skill also carries vendor/agent-plugins/)
 npm run typecheck              # TypeScript check across the workspace
+npm run lint                   # Oxlint, lint only; CI fails on errors, not warnings
 npm test                       # Unit & integration tests (scripts/run-tests.mjs: shared-process pure pool + isolated pool)
 npm run test:unit              # Pure shared-process unit pool only
 npm run test:integration       # Process-isolated stateful/server/subprocess pool only
