@@ -905,7 +905,7 @@ or **Sign in** beside it and, when you are signed in, a link back to Settings �
 its name, version, who published it, when it changed, what its page may use and which sites it may reach (the words
 the install shows), its `SKILL.md` as plain text, the command that installs it, and a download of its package.
 
-On such a site, **Settings → Types** shows the added types first; admins also see the built-in editors below them,
+On such a site, **Settings → Types** shows the custom types first; admins also see the built-in editors below them,
 and publishing from a computer is folded under **Publish from a computer (advanced)**. An admin turns a built-in type
 off with its switch: it leaves **New** and the site's agents make no new artifact of it. The artifacts already made keep
 opening, and computers connected to the site are not affected.
