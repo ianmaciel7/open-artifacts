@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "కృతి మొత్తంపై వ్యాఖ్య జోడించండి లేదా మీరు వ్యాఖ్యానించాలనుకునే చోట క్లిక్ చేయండి.",
   "Resize comment box": "వ్యాఖ్య బాక్స్ పరిమాణం మార్చండి",
   "Drag to resize": "పరిమాణం మార్చడానికి లాగండి",
-  "Left and Right arrows resize this box": "ఎడమ, కుడి బాణాలు ఈ బాక్స్ పరిమాణాన్ని మారుస్తాయి"
+  "Left and Right arrows resize this box": "ఎడమ, కుడి బాణాలు ఈ బాక్స్ పరిమాణాన్ని మారుస్తాయి",
+  "Request variations…": "వైవిధ్యాలను అడగండి…",
+  "Variations of {1}": "{1} వైవిధ్యాలు",
+  "How many": "ఎన్ని",
+  "How much to change": "ఎంత మార్చాలి",
+  "Refine": "మెరుగుపరచు",
+  "Explore": "అన్వేషించు",
+  "Reimagine": "కొత్తగా ఊహించు",
+  "What can change": "ఏమి మారవచ్చు",
+  "Images": "చిత్రాలు",
+  "Anything else? (optional)": "ఇంకేమైనా? (ఐచ్ఛికం)",
+  "Copy request": "అభ్యర్థనను కాపీ చేయి",
+  "New layout": "కొత్త లేఅవుట్",
+  "New colors": "కొత్త రంగులు",
+  "New style": "కొత్త శైలి",
+  "Variations": "వైవిధ్యాలు"
 }

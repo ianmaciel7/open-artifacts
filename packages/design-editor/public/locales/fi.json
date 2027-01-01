@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Kommentoi koko työtä tai napsauta kohtaa, jota haluat kommentoida.",
   "Resize comment box": "Muuta kommenttiruudun kokoa",
   "Drag to resize": "Muuta kokoa vetämällä",
-  "Left and Right arrows resize this box": "Vasen ja oikea nuolinäppäin muuttavat ruudun kokoa"
+  "Left and Right arrows resize this box": "Vasen ja oikea nuolinäppäin muuttavat ruudun kokoa",
+  "Request variations…": "Pyydä muunnelmia…",
+  "Variations of {1}": "Muunnelmat: {1}",
+  "How many": "Kuinka monta",
+  "How much to change": "Kuinka paljon muutetaan",
+  "Refine": "Hio",
+  "Explore": "Tutki",
+  "Reimagine": "Keksi uudelleen",
+  "What can change": "Mitä saa muuttaa",
+  "Images": "Kuvat",
+  "Anything else? (optional)": "Muuta? (valinnainen)",
+  "Copy request": "Kopioi pyyntö",
+  "New layout": "Uusi asettelu",
+  "New colors": "Uudet värit",
+  "New style": "Uusi tyyli",
+  "Variations": "Muunnelmat"
 }

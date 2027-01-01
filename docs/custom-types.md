@@ -905,9 +905,12 @@ or **Sign in** beside it and, when you are signed in, a link back to Settings �
 its name, version, who published it, when it changed, what its page may use and which sites it may reach (the words
 the install shows), its `SKILL.md` as plain text, the command that installs it, and a download of its package.
 
-On such a site, admins also see the built-in editors in **Settings → Types**, above the published types.
+On such a site, **Settings → Types** shows the custom types first; admins also see the built-in editors below them,
+and publishing from a computer is folded under **Publish from a computer (advanced)**. An admin turns a built-in type
+off with its switch: it leaves **New** and the site's agents make no new artifact of it. The artifacts already made keep
+opening, and computers connected to the site are not affected.
 
-A site admin can also add a type there, without a computer connected: **Add type** takes the `.zip` that
+A site admin can also add a type there, without a computer connected: **New type → Upload a .zip** takes the `.zip` that
 `open-handoff types pack` makes, asks for confirmation (a type runs code), and keeps it `private` until you change
 that on its page. `OA_TYPES_PUBLISH=off` hides the button.
 
@@ -917,10 +920,17 @@ that on its page. `OA_TYPES_PUBLISH=off` hides the button.
   they are not told a publisher's name when it is an email address (an account with no name of its own).
   For anyone else the page and the API answer exactly as for an id that does not exist: they never say a private type
   is there.
+- **Turning it off and deleting it.** In **Settings → Types**, its publisher or a site admin has a switch on the
+  type's row. While it is off, nobody makes new artifacts of it, it is listed only to those two, and its artifacts keep
+  opening; turning it on lists it again, which needs someone the site lets publish now. The row's menu changes who sees
+  it and **Delete** unpublishes it: removed for good when no artifact uses it, else it stays, off. The list holds added and built-in
+  types with a search and a filter; **New type** there gives a request to paste into your agent (the site itself runs
+  none) or, for an admin, uploads a `.zip`.
 - **Managing it there.** Its publisher or a site admin changes who sees it and unpublishes it from the page. Showing it
   to more people (private → link → site) is publishing it to them, so it needs someone the site lets publish now
-  (`OA_TYPES_PUBLISH`); fewer people is always allowed. A delisted type is shown to them only, marked: publish it again
-  from the computer to list it. Each change is in the site's audit log (`type.visibility`, `type.unpublish`).
+  (`OA_TYPES_PUBLISH`); fewer people is always allowed. A delisted type is shown to them only, marked: turn it on in
+  Settings → Types to list it. Each change is in the site's audit log (`type.visibility`, `type.enable`,
+  `type.disable`, `type.unpublish`).
 - **Install it on your computer.**
 
   ```bash

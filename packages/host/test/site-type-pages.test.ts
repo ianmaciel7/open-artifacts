@@ -175,6 +175,38 @@ describe('the site type routes and the type page', () => {
     assert.equal(site.activatedRows.length, 0, 'a change of who sees it reloads no page');
   });
 
+  it('turns a type off and on again, keeping it, for its publisher or an admin only', async () => {
+    const update = (cookie: string, body: unknown) => app.fetch('/api/open-handoff.types.update', { cookie, body });
+    const listed = async () => ((await (await app.fetch('/api/open-handoff.types', { cookie: bob.cookie })).json()) as SiteTypesResult).types.map((t) => t.id);
+    assert.equal((await update(bob.cookie, { id: 'poll-kit', enabled: false })).status, 403);
+    assert.equal((await update(ada.cookie, { id: 'poll-kit', enabled: 'no' })).status, 400);
+    const off = await update(ada.cookie, { id: 'poll-kit', enabled: false });
+    assert.equal(((await off.json()) as SiteTypeDetail).unpublished, true);
+    assert.deepEqual(await listed(), [], 'not listed to others while off');
+    assert.equal((await update(ada.cookie, { id: 'poll-kit', visibility: 'private' })).status, 409);
+    const on = await update(ada.cookie, { id: 'poll-kit', enabled: true });
+    assert.equal(((await on.json()) as SiteTypeDetail).unpublished, false);
+    assert.deepEqual(await listed(), ['poll-kit'], 'back as it was, with nothing uploaded again');
+    const audit = await app.catalog.listAudit({ actionPrefix: 'type.' });
+    assert.deepEqual(audit.map((e) => e.action).filter((a) => a === 'type.enable' || a === 'type.disable').sort(), ['type.disable', 'type.enable']);
+  });
+
+  it('turns a built-in type off for the whole site, for an admin only', async () => {
+    const update = (cookie: string, enabled: boolean) => app.fetch('/api/open-handoff.types.update', { cookie, body: { id: 'docs', enabled } });
+    app.ctx.createContent = async () => {};
+    const offered = async () => ((await (await app.fetch('/api/open-handoff.artifacts.types', { cookie: bob.cookie })).json()) as { types: { id: string }[] }).types.map((t) => t.id);
+    const off = async () => ((await (await app.fetch('/api/open-handoff.types', { cookie: root.cookie })).json()) as SiteTypesResult).builtinOff;
+    assert.equal((await update(ada.cookie, false)).status, 403);
+    assert.equal((await update(root.cookie, false)).status, 200);
+    assert.deepEqual(await off(), ['docs']);
+    assert.ok(!(await offered()).includes('docs'));
+    const refused = await app.fetch('/api/open-handoff.artifacts.create', { cookie: bob.cookie, body: { type: 'docs' } });
+    assert.equal(refused.status, 400);
+    assert.match(JSON.stringify(await refused.json()), /turned off/);
+    assert.equal((await update(root.cookie, true)).status, 200);
+    assert.deepEqual(await off(), []);
+  });
+
   it('hands out the package as a download that never runs: zip, attachment, nosniff, no-store', async () => {
     const pkg = await app.fetch('/api/open-handoff.types.package?id=poll-kit', { cookie: bob.cookie });
     assert.equal(pkg.status, 200);

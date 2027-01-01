@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "पूरा रचना पर टिप्पणी करीं भा जवना जगह पर टिप्पणी करे के बा ओकरा पर क्लिक करीं।",
   "Resize comment box": "टिप्पणी बॉक्स के आकार बदलीं",
   "Drag to resize": "आकार बदले खातिर खींचीं",
-  "Left and Right arrows resize this box": "बायाँ आ दायाँ तीर से एह बॉक्स के आकार बदलेला"
+  "Left and Right arrows resize this box": "बायाँ आ दायाँ तीर से एह बॉक्स के आकार बदलेला",
+  "Request variations…": "वेरिएशन माँगीं…",
+  "Variations of {1}": "{1} के वेरिएशन",
+  "How many": "केतना",
+  "How much to change": "केतना बदले के बा",
+  "Refine": "निखारीं",
+  "Explore": "खोजीं",
+  "Reimagine": "नया से सोचीं",
+  "What can change": "का बदल सकेला",
+  "Images": "तस्वीर",
+  "Anything else? (optional)": "अउर कुछ? (वैकल्पिक)",
+  "Copy request": "अनुरोध कॉपी करीं",
+  "New layout": "नया लेआउट",
+  "New colors": "नया रंग",
+  "New style": "नया शैली",
+  "Variations": "बदलाव रूप"
 }

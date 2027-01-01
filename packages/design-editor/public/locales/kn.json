@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "ಇಡೀ ಕೃತಿಗೆ ಕಾಮೆಂಟ್ ಸೇರಿಸಿ ಅಥವಾ ನೀವು ಕಾಮೆಂಟ್ ಮಾಡಲು ಬಯಸುವ ಸ್ಥಳದ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ.",
   "Resize comment box": "ಕಾಮೆಂಟ್ ಬಾಕ್ಸ್‌ನ ಗಾತ್ರ ಬದಲಿಸಿ",
   "Drag to resize": "ಗಾತ್ರ ಬದಲಿಸಲು ಎಳೆಯಿರಿ",
-  "Left and Right arrows resize this box": "ಎಡ ಮತ್ತು ಬಲ ಬಾಣದ ಕೀಲಿಗಳು ಈ ಬಾಕ್ಸ್‌ನ ಗಾತ್ರ ಬದಲಿಸುತ್ತವೆ"
+  "Left and Right arrows resize this box": "ಎಡ ಮತ್ತು ಬಲ ಬಾಣದ ಕೀಲಿಗಳು ಈ ಬಾಕ್ಸ್‌ನ ಗಾತ್ರ ಬದಲಿಸುತ್ತವೆ",
+  "Request variations…": "ವ್ಯತ್ಯಾಸಗಳನ್ನು ಕೇಳಿ…",
+  "Variations of {1}": "{1} ನ ವ್ಯತ್ಯಾಸಗಳು",
+  "How many": "ಎಷ್ಟು",
+  "How much to change": "ಎಷ್ಟು ಬದಲಿಸಬೇಕು",
+  "Refine": "ಪರಿಷ್ಕರಿಸಿ",
+  "Explore": "ಅನ್ವೇಷಿಸಿ",
+  "Reimagine": "ಹೊಸದಾಗಿ ಕಲ್ಪಿಸಿ",
+  "What can change": "ಏನು ಬದಲಾಗಬಹುದು",
+  "Images": "ಚಿತ್ರಗಳು",
+  "Anything else? (optional)": "ಇನ್ನೇನಾದರೂ? (ಐಚ್ಛಿಕ)",
+  "Copy request": "ವಿನಂತಿಯನ್ನು ನಕಲಿಸಿ",
+  "New layout": "ಹೊಸ ವಿನ್ಯಾಸ",
+  "New colors": "ಹೊಸ ಬಣ್ಣಗಳು",
+  "New style": "ಹೊಸ ಶೈಲಿ",
+  "Variations": "ವ್ಯತ್ಯಾಸಗಳು"
 }

@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Прокоментуйте весь матеріал або натисніть місце, якого стосується коментар.",
   "Resize comment box": "Змінити розмір вікна коментаря",
   "Drag to resize": "Перетягніть, щоб змінити розмір",
-  "Left and Right arrows resize this box": "Стрілки вліво та вправо змінюють розмір цього вікна"
+  "Left and Right arrows resize this box": "Стрілки вліво та вправо змінюють розмір цього вікна",
+  "Request variations…": "Попросити варіанти…",
+  "Variations of {1}": "Варіанти: {1}",
+  "How many": "Скільки",
+  "How much to change": "Наскільки змінювати",
+  "Refine": "Доопрацювати",
+  "Explore": "Дослідити",
+  "Reimagine": "Переосмислити",
+  "What can change": "Що можна змінювати",
+  "Images": "Зображення",
+  "Anything else? (optional)": "Щось іще? (необов’язково)",
+  "Copy request": "Скопіювати запит",
+  "New layout": "Інший макет",
+  "New colors": "Інші кольори",
+  "New style": "Інший стиль",
+  "Variations": "Варіанти"
 }

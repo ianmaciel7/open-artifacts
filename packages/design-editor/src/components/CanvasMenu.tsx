@@ -17,6 +17,7 @@ import { zoomToFit } from '../services/viewport.ts';
 import { announce } from '../services/announce.ts';
 import { useDocument } from '../state/document.ts';
 import { useView, type Selection } from '../state/view.ts';
+import { useVariations } from '../state/variations.ts';
 import {
   deleteSelection,
   detachSelection,
@@ -404,6 +405,9 @@ function MenuItems() {
       {loneBoard ? (
         <>
           <ChromeMenuSeparator />
+          {!readOnly && !loosePiece && (
+            <ChromeMenuItem onSelect={() => useVariations.setState({ board: loneBoard })}>{uiText("Request variations\u2026")}</ChromeMenuItem>
+          )}
           <ChromeMenuItem disabled={readOnly || loosePiece} title={loosePiece ? LOOSE_PIECE_RENAME : undefined} onSelect={() => renameBoardOnCanvas(loneBoard)}>
             {uiText("Rename")}
           </ChromeMenuItem>

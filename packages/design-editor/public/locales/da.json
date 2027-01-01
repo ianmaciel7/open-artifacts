@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Tilføj en kommentar til hele artefaktet, eller klik på det sted, du vil kommentere.",
   "Resize comment box": "Tilpas størrelsen på kommentarfeltet",
   "Drag to resize": "Træk for at ændre størrelsen",
-  "Left and Right arrows resize this box": "Venstre og højre pil ændrer feltets størrelse"
+  "Left and Right arrows resize this box": "Venstre og højre pil ændrer feltets størrelse",
+  "Request variations…": "Bed om variationer…",
+  "Variations of {1}": "Variationer af {1}",
+  "How many": "Hvor mange",
+  "How much to change": "Hvor meget må ændres",
+  "Refine": "Finjuster",
+  "Explore": "Udforsk",
+  "Reimagine": "Gentænk",
+  "What can change": "Hvad må ændres",
+  "Images": "Billeder",
+  "Anything else? (optional)": "Andet? (valgfrit)",
+  "Copy request": "Kopiér anmodningen",
+  "New layout": "Nyt layout",
+  "New colors": "Nye farver",
+  "New style": "Ny stil",
+  "Variations": "Variationer"
 }

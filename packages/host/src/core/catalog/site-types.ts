@@ -236,6 +236,12 @@ export class SiteTypes {
     await this.#driver.run('UPDATE types SET unpublished = 1, updated_at = ? WHERE uid = ?', [this.#now().toISOString(), uid]);
   }
 
+  /** Lists a delisted type again (turned back on from the site); answers the row. */
+  async relist(uid: string): Promise<SiteTypeRow | undefined> {
+    await this.#driver.run('UPDATE types SET unpublished = 0, updated_at = ? WHERE uid = ?', [this.#now().toISOString(), uid]);
+    return this.get(uid);
+  }
+
   async remove(uid: string): Promise<void> {
     await this.#driver.run('DELETE FROM types WHERE uid = ?', [uid]);
   }

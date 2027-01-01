@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Magkomento sa buong artifact o i-click ang lugar na gusto mong komentuhan.",
   "Resize comment box": "Baguhin ang laki ng kahon ng komento",
   "Drag to resize": "I-drag para baguhin ang laki",
-  "Left and Right arrows resize this box": "Binabago ng kaliwa at kanang arrow ang laki ng kahong ito"
+  "Left and Right arrows resize this box": "Binabago ng kaliwa at kanang arrow ang laki ng kahong ito",
+  "Request variations…": "Humiling ng mga baryasyon…",
+  "Variations of {1}": "Mga baryasyon ng {1}",
+  "How many": "Ilan",
+  "How much to change": "Gaano karami ang babaguhin",
+  "Refine": "Pakinisin",
+  "Explore": "Mag-explore",
+  "Reimagine": "Muling likhain",
+  "What can change": "Ano ang puwedeng magbago",
+  "Images": "Mga larawan",
+  "Anything else? (optional)": "May iba pa? (opsyonal)",
+  "Copy request": "Kopyahin ang kahilingan",
+  "New layout": "Bagong layout",
+  "New colors": "Bagong kulay",
+  "New style": "Bagong istilo",
+  "Variations": "Mga baryasyon"
 }
