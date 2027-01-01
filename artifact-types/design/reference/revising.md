@@ -210,3 +210,9 @@ A delayed save keeps the new selection, so locate the earlier comment by its thr
 
 Listing, answering and closing threads: under a host, `ArtifactComments`, as above; standalone, the
 comment commands in `reference/cli.md`, Comments.
+
+## Variations of an artboard
+
+Asked for variations (in chat, or from the artboard's menu, "Request variations"): add each as a new artboard beside
+the original and never edit the original. Keep to what the request lets change, and to how far it says: refine (close
+to it), explore (clearly different takes), reimagine (question it). Nothing said: 3, explore, anything.

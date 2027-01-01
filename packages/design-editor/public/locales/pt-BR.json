@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Comente o artefato inteiro ou clique no ponto que você quer comentar.",
   "Resize comment box": "Redimensionar a caixa de comentário",
   "Drag to resize": "Arraste para redimensionar",
-  "Left and Right arrows resize this box": "As setas esquerda e direita redimensionam esta caixa"
+  "Left and Right arrows resize this box": "As setas esquerda e direita redimensionam esta caixa",
+  "Request variations…": "Pedir variações…",
+  "Variations of {1}": "Variações de {1}",
+  "How many": "Quantas",
+  "How much to change": "Quanto mudar",
+  "Refine": "Ajustar",
+  "Explore": "Explorar",
+  "Reimagine": "Reimaginar",
+  "What can change": "O que pode mudar",
+  "Images": "Imagens",
+  "Anything else? (optional)": "Algo mais? (opcional)",
+  "Copy request": "Copiar pedido"
 }

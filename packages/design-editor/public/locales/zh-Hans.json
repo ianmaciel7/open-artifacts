@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "为整个作品添加评论，或点按要评论的位置。",
   "Resize comment box": "调整评论框宽度",
   "Drag to resize": "拖动以调整宽度",
-  "Left and Right arrows resize this box": "按左右方向键调整此框的宽度"
+  "Left and Right arrows resize this box": "按左右方向键调整此框的宽度",
+  "Request variations…": "请求变体…",
+  "Variations of {1}": "{1} 的变体",
+  "How many": "数量",
+  "How much to change": "改动幅度",
+  "Refine": "微调",
+  "Explore": "探索",
+  "Reimagine": "重新构想",
+  "What can change": "可以改动的内容",
+  "Images": "图片",
+  "Anything else? (optional)": "还有其他要求吗？（可选）",
+  "Copy request": "复制请求"
 }

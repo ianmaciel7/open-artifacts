@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Yi sharhi kan aikin duka ko danna wurin da kake son yin sharhi a kai.",
   "Resize comment box": "Sauya girman akwatin sharhi",
   "Drag to resize": "Ja don sauya girma",
-  "Left and Right arrows resize this box": "Kibiyoyin hagu da dama suna sauya girman wannan akwatin"
+  "Left and Right arrows resize this box": "Kibiyoyin hagu da dama suna sauya girman wannan akwatin",
+  "Request variations…": "Nemi bambance-bambance…",
+  "Variations of {1}": "Bambance-bambancen {1}",
+  "How many": "Guda nawa",
+  "How much to change": "Nawa za a canza",
+  "Refine": "Inganta",
+  "Explore": "Bincika",
+  "Reimagine": "Sake tunani",
+  "What can change": "Me zai iya canzawa",
+  "Images": "Hotuna",
+  "Anything else? (optional)": "Akwai wani abu? (na zaɓi)",
+  "Copy request": "Kwafi buƙatar"
 }
