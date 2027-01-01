@@ -216,7 +216,6 @@ export async function compareBranch(copy: ArtifactRecord, lookup: (id: string) =
     }
     try {
       for (const [path, bytes] of writes) put(join(original.root, path), bytes, here.get(path));
-      put(metaFile, encode({ originalId: original.id, version, files: hashes(there) }), raw);
       target.record(writes, { kind: 'agent', id: merge.author, name: 'Agent' }, { mergedFrom: copy.id });
     } catch (error) {
       const failures: unknown[] = [];
@@ -227,6 +226,9 @@ export async function compareBranch(copy: ArtifactRecord, lookup: (id: string) =
       rmSync(journalFile, { force: true });
       throw error;
     }
+    // The base moves only once the history has the merge: moved first, a process dying in between would leave
+    // the branch's changes looking already taken, and no later merge would bring them.
+    put(metaFile, encode({ originalId: original.id, version, files: hashes(there) }), raw);
     rmSync(journalFile, { force: true });
     return { url, version, ...plan };
   });

@@ -182,3 +182,20 @@ test('a merge and a lock left by a process that died are cleared by the next cal
   assert.equal(existsSync(join(root, 'history/merge.json')), false);
   assert.equal(existsSync(join(root, '.design-write.lock')), false);
 });
+
+test('the branch base moves only after the history has the merge', async (t) => {
+  const { copy, diff, merge } = await fixture();
+  put(copy, file, 'edited');
+  const { revision } = await diff();
+  const meta = join(copy, 'history/branch.json');
+  const before = readFileSync(meta, 'utf8');
+  let atRecord = '';
+  const record = History.prototype.record;
+  t.mock.method(History.prototype, 'record', function (this: History, ...args: Parameters<History['record']>) {
+    if (args[2]?.mergedFrom) atRecord = readFileSync(meta, 'utf8');
+    return record.apply(this, args);
+  });
+  assert.equal((await merge(revision)).error, undefined);
+  assert.equal(atRecord, before);
+  assert.notEqual(readFileSync(meta, 'utf8'), before);
+});
