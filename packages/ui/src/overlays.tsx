@@ -68,7 +68,7 @@ function PopoverPopup({
 }) {
   const handoffRef = useEscapeHandoffRef();
   return (
-    <BasePopover.Popup ref={handoffRef} initialFocus={initialFocus} finalFocus={finalFocus} className={cn(POPUP_CLASS, 'p-3', className)}>
+    <BasePopover.Popup ref={handoffRef} initialFocus={initialFocus} finalFocus={finalFocus} className={cn(POPUP_CLASS, 'p-2.5', className)}>
       {children}
     </BasePopover.Popup>
   );
@@ -225,7 +225,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
         {place != null ? (
           <BaseDialog.Backdrop data-dialog-backdrop="" className="fixed inset-0 z-[900] cursor-progress" />
         ) : (
-          <BaseDialog.Backdrop data-dialog-backdrop="" className="fixed inset-0 z-[900] bg-black/30 transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+          <BaseDialog.Backdrop data-dialog-backdrop="" className="fixed inset-0 z-[900] bg-black/10 supports-backdrop-filter:backdrop-blur-xs transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
         )}
         <BaseDialog.Popup
           data-modal-dialog=""
@@ -234,7 +234,7 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             place != null
               ? 'fixed z-[901] flex overflow-hidden rounded-md bg-surface/95 text-fg shadow-popup outline-none'
               : cn(
-                  'fixed left-1/2 top-1/2 z-[901] max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl bg-surface p-5 text-fg shadow-popup outline-none',
+                  'fixed left-1/2 top-1/2 z-[901] max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none',
                   'transition-[opacity,transform] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0',
                   className,
                 )
@@ -255,10 +255,10 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
           <>
           <div className="mb-3 flex items-start gap-3">
             <div className="flex-1">
-              <BaseDialog.Title className="text-[15px] font-semibold">{title}</BaseDialog.Title>
-              {description ? <BaseDialog.Description className="mt-1 text-fg-muted">{description}</BaseDialog.Description> : null}
+              <BaseDialog.Title className="text-base font-medium leading-none">{title}</BaseDialog.Title>
+              {description ? <BaseDialog.Description className="mt-2 text-muted-foreground">{description}</BaseDialog.Description> : null}
             </div>
-            <BaseDialog.Close aria-label={uiText('Close')} className="rounded-md p-1 text-fg-muted hover:bg-hover">
+            <BaseDialog.Close aria-label={uiText('Close')} className="inline-flex size-7 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <X className="size-4" />
             </BaseDialog.Close>
           </div>
@@ -323,7 +323,7 @@ export const DialogPanel = forwardRef<HTMLDivElement, DialogPanelProps>(function
             aria-label={label}
             className={cn(
               '[--panel-top:max(calc(1rem_+_env(safe-area-inset-top,0px)),calc(50vh_-_19rem))] [--panel-room:calc(100dvh_-_var(--panel-top)_-_1rem)]',
-              'fixed inset-x-0 top-(--panel-top) z-[901] mx-auto flex max-h-[max(min(var(--panel-room),15rem),calc(var(--panel-room)_-_5rem))] w-[min(520px,calc(100vw-24px))] flex-col overflow-clip rounded-2xl bg-surface text-sm text-fg shadow-popup outline-none [@media(max-height:30em)]:max-h-(--panel-room)',
+              'fixed inset-x-0 top-(--panel-top) z-[901] mx-auto flex max-h-[max(min(var(--panel-room),15rem),calc(var(--panel-room)_-_5rem))] w-[min(520px,calc(100vw-24px))] flex-col overflow-clip rounded-xl bg-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none [@media(max-height:30em)]:max-h-(--panel-room)',
               'transition-[opacity,scale] duration-200 ease-out data-[ending-style]:transition-none data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 motion-reduce:transition-none',
               className,
             )}

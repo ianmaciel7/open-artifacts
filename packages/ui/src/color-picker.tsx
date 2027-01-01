@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { cn } from './cn.ts';
+import { fieldBoxClass } from './components/input.tsx';
 import {
   colorRevertMessage,
   contrastLevel,
@@ -801,7 +802,8 @@ export function ColorPicker({
         aria-label={`${label}: ${text}`}
         aria-describedby={describedBy}
         className={cn(
-          'flex h-7 w-full min-w-0 items-center gap-1.5 rounded-control border border-line bg-surface-2 pl-1 pr-2 text-left text-[13px] text-fg outline-none',
+          'flex w-full items-center gap-1.5 pl-1 pr-2 text-left outline-none',
+          fieldBoxClass,
           'focus-visible:border-accent data-[popup-open]:border-accent disabled:opacity-45',
           triggerClassName,
         )}

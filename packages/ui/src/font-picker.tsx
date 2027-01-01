@@ -10,6 +10,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { cn } from './cn.ts';
+import { fieldBoxClass } from './components/input.tsx';
 import {
   FONT_CATEGORIES,
   detectInstalledFonts,
@@ -227,8 +228,9 @@ export function FontPicker({
       type="button"
       aria-label={`${label}: ${text}`}
       className={cn(
-        'flex h-7 w-full min-w-0 items-center gap-1 rounded-control border border-line bg-surface-2 pl-2 pr-1.5 text-left text-[13px] text-fg outline-none',
-        'focus-visible:border-accent data-[popup-open]:border-accent disabled:opacity-45',
+        'flex w-full items-center gap-1.5 pl-2.5 pr-2 text-left outline-none',
+        fieldBoxClass,
+        'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:border-ring disabled:opacity-50',
         className,
       )}
     >

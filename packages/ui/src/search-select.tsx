@@ -35,13 +35,13 @@ export interface SearchSelectLook {
 }
 
 const LOOK: Required<SearchSelectLook> = {
-  trigger: `${INPUT_CLASS} flex items-center justify-between gap-1 text-left`,
+  trigger: `${INPUT_CLASS} flex items-center justify-between gap-1.5 pr-2 text-left text-sm md:text-sm`,
   popup: `${POPUP_CLASS} flex max-h-[min(420px,var(--available-height))] min-w-[max(var(--anchor-width),13rem)] max-w-[var(--available-width)] flex-col`,
   search: `${INPUT_CLASS} mb-1 shrink-0`,
-  empty: 'px-2 py-1.5 text-fg-muted empty:hidden',
-  heading: 'px-2 pb-1 pt-2 text-[11px] font-medium text-fg-subtle',
-  item: 'flex min-h-7 cursor-default select-none items-center gap-2 rounded-md px-2 py-1 outline-none data-[highlighted]:bg-hover data-[disabled]:text-fg-subtle',
-  check: 'size-3.5',
+  empty: 'px-2 py-1.5 text-muted-foreground empty:hidden',
+  heading: 'px-1.5 py-1 text-xs font-medium text-muted-foreground',
+  item: 'flex min-h-7 cursor-default select-none items-center gap-1.5 rounded-md px-1.5 py-1 outline-none data-highlighted:bg-muted data-disabled:opacity-50',
+  check: 'size-4',
   detail: 'ml-auto shrink-0 pl-2 text-[11px] text-fg-subtle',
 };
 
@@ -185,7 +185,7 @@ export function SearchSelect({
                 <span className="sr-only">. {current.detail.tip}</span>
               </span>
             ) : null}
-            <ChevronDown className="size-3.5 shrink-0 text-fg-subtle" />
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
           </>
         )}
       </Combobox.Trigger>

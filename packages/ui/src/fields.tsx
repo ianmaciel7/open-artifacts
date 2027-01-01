@@ -10,7 +10,7 @@ import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Toggle } from '@base-ui/react/toggle';
 import { forwardRef, useEffect, useId, useMemo, useRef, useState, type FocusEvent, type InputHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { cn } from './cn.ts';
-import { Input, inputClass } from './components/input.tsx';
+import { fieldBoxClass, fieldBoxFocusClass, Input, inputClass } from './components/input.tsx';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select.tsx';
 import { Switch } from './components/switch.tsx';
 import { blurredWithWindow } from './focusables.ts';
@@ -250,7 +250,7 @@ export function NumberInput({ value, onChange, onCommit, emptyStepFrom, label, u
       onValueChange={(next, details) => onChange?.(typedValue(next, details.reason, details.event, false))}
       onValueCommitted={(next, details) => onCommit(typedValue(next, details.reason, details.event, true))}
       data-ui-field=""
-      className={cn('flex h-7 min-w-0 items-center rounded-control border border-line bg-surface-2 focus-within:border-accent', className)}
+      className={cn('flex items-center', fieldBoxClass, fieldBoxFocusClass, className)}
     >
       {label !== undefined ? (
         <BaseNumberField.ScrubArea className="flex h-full w-6 shrink-0 cursor-ew-resize items-center justify-center text-[11px] text-fg-subtle">
@@ -304,7 +304,7 @@ export function NumberInput({ value, onChange, onCommit, emptyStepFrom, label, u
             tell(stepped.limits);
           }
         }}
-        className={cn('h-full w-full min-w-0 bg-transparent text-[13px] text-fg outline-none', label === undefined && 'pl-2')}
+        className={cn('h-full w-full min-w-0 bg-transparent text-sm text-fg outline-none', label === undefined && 'pl-2')}
       />
       {unit ? <span id={unitId} className={cn('text-[11px] text-fg-subtle', caret === undefined ? 'pr-2' : 'pr-0.5')}>{unit}</span> : null}
       {caret}
@@ -386,7 +386,7 @@ export interface SegmentedProps<T extends string> {
 /** A segmented control (one of a few options, all visible). */
 export function Segmented<T extends string>({ value, options, onChange, onRepick, className, ...aria }: SegmentedProps<T>) {
   return (
-    <SegmentStrip picked={value} data-ui-field="" className={cn('h-7 rounded-control bg-surface-2 p-0.5', className)}>
+    <SegmentStrip picked={value} data-ui-field="" className={cn('h-8 rounded-lg bg-muted p-[3px]', className)}>
       <ToggleGroup
         value={value === null ? [] : [value]}
         onValueChange={(next) => {
@@ -405,7 +405,7 @@ export function Segmented<T extends string>({ value, options, onChange, onRepick
             aria-label={option.title}
             title={option.title}
             disabled={option.disabled}
-            className="flex h-full flex-1 items-center justify-center whitespace-nowrap rounded-[4px] px-1.5 text-fg-muted outline-none hover:text-fg data-[pressed]:bg-surface data-[pressed]:text-fg data-[pressed]:shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent contrast-more:focus-visible:outline-[3px] data-[disabled]:pointer-events-none data-[disabled]:opacity-40"
+            className="flex h-full flex-1 items-center justify-center whitespace-nowrap rounded-md border border-transparent px-1.5 text-sm font-medium text-fg-muted outline-none hover:text-fg data-pressed:bg-background data-pressed:text-fg data-pressed:shadow-sm dark:data-pressed:bg-input/30 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring contrast-more:focus-visible:outline-[3px] data-[disabled]:pointer-events-none data-[disabled]:opacity-40"
           >
             {option.label}
           </Toggle>
@@ -452,8 +452,8 @@ const SLIDER_LOOK: Required<SliderLook> = {
   root: 'flex h-7 w-full items-center data-[disabled]:opacity-40',
   control: 'flex h-4 w-full items-center',
   track: 'h-1 w-full rounded-full bg-line-strong',
-  indicator: 'rounded-full bg-accent',
-  thumb: 'size-3.5 rounded-full border border-line-strong bg-white shadow outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent',
+  indicator: 'rounded-full bg-primary',
+  thumb: 'size-3 rounded-full border border-ring bg-white outline-none ring-ring/50 transition-[box-shadow] hover:ring-3 focus-visible:ring-3 active:ring-3',
 };
 
 /** Props of {@link SliderInput}. */
