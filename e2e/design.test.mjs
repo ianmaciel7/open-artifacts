@@ -2816,7 +2816,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
           return { x: rect.x + rect.width * 0.4, y: rect.y + rect.height * 0.5 };
         })()`);
         await page.rightClick(at.x, at.y);
-        await clickOn(page, `[...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim().startsWith('Paste⌘V'))`);
+        await clickOn(page, `[...document.querySelectorAll('[role="menuitem"]')].find(item => /^Paste(⌘V|Ctrl\\+V)/.test(item.textContent.trim()))`);
         assert.ok(await until(() => /<img src="\/_blob\//.test(fs.readFileSync(path.join(root, BOARD), 'utf8')), 10000));
         assert.equal(Object.keys(canvasOf(root).notes).length, 0);
         assert.deepEqual(page.problems, []);

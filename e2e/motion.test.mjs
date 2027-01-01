@@ -214,6 +214,8 @@ describe(TYPE, { skip: skip() }, () => {
       const editor = await local.load(url, { ready: `document.querySelector('[data-video-transport] button')` });
       assert.equal(await editor.evaluate('document.documentElement.lang'), 'zh-Hans');
       assert.ok(await editor.waitFor(`document.querySelector('.headline')?.textContent === 'Hello motion'`, 10_000));
+      // Disabled until the film is ready: a click before that does nothing.
+      assert.ok(await editor.waitFor(`document.querySelector('button[aria-label="\u5bfc\u51fa"]:not(:disabled)')`, 10_000));
       await editor.evaluate(`document.querySelector('button[aria-label="\u5bfc\u51fa"]').click()`);
       const dialog = `document.querySelector('.motion-export-options')`;
       assert.ok(await editor.waitFor(`${dialog}?.textContent.includes('\u683c\u5f0f')`, 10_000));
@@ -5029,7 +5031,8 @@ describe(`${TYPE} music and effects rows`, { skip: skip() || (browserSkip && 'no
     await page.rightClick(at.x, at.y);
     assert.ok(await page.waitFor(`document.querySelector('[data-score-menu="music"]')`, 10_000), 'the menu opens');
     const items = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].map((item) => item.textContent.trim()))`));
-    assert.deepEqual(items, ['Mute', 'Properties', 'Remove⌫Delete']);
+    // A row's shortcut is shown, then said: "⌫" and "Delete" on a Mac, "Backspace" twice elsewhere.
+    assert.deepEqual(items, ['Mute', 'Properties', process.platform === 'darwin' ? 'Remove⌫Delete' : 'RemoveBackspaceBackspace']);
     await page.press('Escape');
   });
 });
@@ -5836,8 +5839,9 @@ describe(`${TYPE} text layer sizing`, { skip: skip() || (browserSkip && 'no Chro
     assert.deepEqual(await tryTrack(0, 0, true), { before: '45', prevented: false });
     assert.equal(rpm(), undefined);
     assert.deepEqual(await tryTrack(0, 0), { before: '45', prevented: false });
-    assert.ok(await until(() => rpm() === 39, 10_000), 'a tap commits once on release');
-    assert.deepEqual(await tryTrack(30, 1), { before: '39', prevented: true });
+    // 104 px along a 260 px track, the 12 px thumb kept inside its ends: (104 - 6) / 248 of 0 to 100.
+    assert.ok(await until(() => rpm() === 40, 10_000), 'a tap commits once on release');
+    assert.deepEqual(await tryTrack(30, 1), { before: '40', prevented: true });
     assert.ok(await until(() => rpm() === 52, 10_000), 'a horizontal drag claims the track');
     await page.evaluate(`${track}.querySelector('input[type=range]').focus()`);
     await page.press('ArrowLeft');
@@ -6207,7 +6211,8 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     }
     const number = "document.querySelector('[data-voice-line=\"1\"] [data-voice-start] [data-ui-field]')";
     assert.ok(await page.waitFor(number));
-    const look = (field) => page.evaluate("(() => {const s = getComputedStyle(" + field + ");return [s.backgroundColor, s.borderTopColor]})()");
+    // A field fades to its new colours, so they are read once the fade is over.
+    const look = (field) => page.evaluate("(() => {const el = " + field + "; const s = getComputedStyle(el); s.backgroundColor; return Promise.all(el.getAnimations().map((a) => a.finished)).then(() => [s.backgroundColor, s.borderTopColor])})()");
     const hover = async (target) => {
       await page.evaluate(target + ".scrollIntoView({block:'center'})");
       await page.hover(5, 5);
