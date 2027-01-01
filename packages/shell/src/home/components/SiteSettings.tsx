@@ -294,7 +294,7 @@ function NativeTypeRow({ id, title, off, onChanged }: { id: string; title: strin
           <SwitchInput checked={!off} disabled={busy} aria-label={t('siteTypeEnabled', { name: title })} onChange={(on) => void toggle(on)} />
         </span>
         {/* Keeps the switches in one column with the rows that have a menu. */}
-        <span aria-hidden="true" className="size-7" />
+        <span aria-hidden="true" className="size-8" />
       </ItemActions>
     </Item>
   );

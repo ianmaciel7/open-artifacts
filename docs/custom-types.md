@@ -906,7 +906,9 @@ its name, version, who published it, when it changed, what its page may use and 
 the install shows), its `SKILL.md` as plain text, the command that installs it, and a download of its package.
 
 On such a site, **Settings → Types** shows the added types first; admins also see the built-in editors below them,
-and publishing from a computer is folded under **Publish from a computer (advanced)**.
+and publishing from a computer is folded under **Publish from a computer (advanced)**. An admin turns a built-in type
+off with its switch: it leaves **New** and the site's agents make no new artifact of it. The artifacts already made keep
+opening, and computers connected to the site are not affected.
 
 A site admin can also add a type there, without a computer connected: **New type → Upload a .zip** takes the `.zip` that
 `open-handoff types pack` makes, asks for confirmation (a type runs code), and keeps it `private` until you change
