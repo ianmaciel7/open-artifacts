@@ -10,7 +10,9 @@ export default defineConfig({
   // Served under /sheets/<token>/, so every URL must be relative.
   base: './',
   plugins: [tailwindcss(), chartFramePage()],
-  worker: { format: 'es' },
+  // workbook.ts and the number formats import each other: without this, Rolldown's order makes the
+  // worker read a constant before it is set, and no workbook opens.
+  worker: { format: 'es', rolldownOptions: { output: { strictExecutionOrder: true } } },
   build: {
     outDir: fileURLToPath(new URL('../../dist/server/editors/sheets', import.meta.url)),
     emptyOutDir: true,
