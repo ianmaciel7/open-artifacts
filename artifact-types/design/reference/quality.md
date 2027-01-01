@@ -73,7 +73,7 @@ yours, or your browser on the editor's URL with `#preview-<name>`. Then judge it
 4. Any lone word on a heading's last line, wrapped button label, clipped or overlapping text, squeezed image?
 5. Is quiet text still easy to read? Is the accent used in more than its role?
 6. Could this be any other product? Cards inside cards, gradient washes, icons in tinted squares and centered
-   everything are the usual tells.
+   everything are the usual tells. A cartoon, mascot or scenery that carries no information: delete it.
 
 Name the three worst faults, fix them, and take the picture again. Two rounds are enough. If you cannot get a
 picture, use `checking.md`.
