@@ -26,10 +26,12 @@
 
 | 工具 | 支持的动作（action） | 用途 |
 | --- | --- | --- |
-| `Artifact` | `quickstart`、`list`、`publish`、`read`、`open`、`call`、`adopt`、`import`、`delete`、`share`、`sync` | 发现类型和已有作品、创建/更新项目文件、调用类型专属动作（`check`、`upload`、`context`、`snapshot`、`capture`、`read-captions`、`read`、`update`、`export`、`import`、`asking` 等；page 的 `capture` 在本机把一张网页镜像到它的文件夹）、打开页面或面板、用复制链接在本机复制一份分享到网上的作品，或用链接复制一份 claude.ai 上分享的设计画布、幻灯片、设计系统或网页（`import`），以及让已发布作品的本地副本和站点对齐（[`sync`](#已发布的作品和它的本地副本sync)）。 |
+| `Artifact` | `quickstart`、`list`、`publish`、`read`、`history`、`restore`、`open`、`call`、`adopt`、`import`、`delete`、`share`、`sync` | 发现类型和已有作品、创建/更新项目文件、调用类型专属动作（`check`、`upload`、`context`、`snapshot`、`capture`、`read-captions`、`read`、`update`、`export`、`import`、`asking` 等；page 的 `capture` 在本机把一张网页镜像到它的文件夹）、打开页面或面板、用复制链接在本机复制一份分享到网上的作品，或用链接复制一份 claude.ai 上分享的设计画布、幻灯片、设计系统或网页（`import`），以及让已发布作品的本地副本和站点对齐（[`sync`](#已发布的作品和它的本地副本sync)）。 |
 | `ArtifactData` | `get`、`list`、`query`、`set`、`update`、`delete`、`str_replace`、`batch` | 读写 `db` 文档库类型（`whiteboard`、`data`、`motion`）的 JSON 文档，支持原子批处理。 |
 | `ArtifactComments` | `read`、`reply`、`resolve`、`reopen`、`wait` | 读取评论线程、以 Agent 身份回复、标记已解决/重新打开，或阻塞等待页面发来的评论。 |
 | `ShowArtifact` | `{url?}` | 仅在声明支持 MCP Apps（`io.modelcontextprotocol/ui`）的应用中可用。传入作品的 `url` 在对话里展示作品，省略 `url` 则展示 Open Handoff 作品库。 |
+
+`Artifact {action: "history", url}` 列出作品的版本，带 `at` 的 `read` 读取某一版。`restore {url, at, paths?}` 把第 `at` 版（全部文件，或只有 `paths`）作为一个新版本找回来：之后的版本都保留。在托管站点上需要编辑者角色。Docs 和 Sheets 用自己的版本记录，会返回 `unsupported`。
 
 这几个工具对自己的说明写得很短，因为每次请求都要带上它们（[各插件的做法](../plugins/README.md#when-a-session-gets-the-tools)）。其余的内容见 `quickstart` 返回的步骤、技能，以及被拒调用的 `fix`；对三个工具中的任何一个调用 `{action: "help", name: "<动作>"}`，都会说明那个动作接受什么。只在部分情况下才用得到的内容分成九个主题，用 `Artifact {action: "help", name: "<主题>"}` 读取：`comments`、`changing`、`sharing`、`sites`、`folders`、`import`、`ownership`、`embedding`、`plugins`；不带 `name` 时，会把它们和各个动作一起列出来。工具没有列出的参数放在 `args` 里：`{action: "move", url, args: {library_folder}}`。带工具的插件里，skill 也很短，只写怎样开始、其余内容去哪里读；给命令行用的 skill 才写全。在 Codex 里，使用说明以一段更短的文字开头，写明主要规则和已安装的类型，因为 Codex 会截掉过长的说明。
 

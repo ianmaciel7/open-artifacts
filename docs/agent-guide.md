@@ -27,10 +27,12 @@ Check available types silently with `Artifact {action: "list", scope: "types"}` 
 
 | Tool | Actions | Purpose |
 | --- | --- | --- |
-| `Artifact` | `quickstart`, `list`, `publish`, `read`, `open`, `call`, `adopt`, `import`, `delete`, `share`, `sync` | Discover types/artifacts, create/update project files, invoke type actions (`check`, `upload`, `context`, `snapshot`, `capture`, `read-captions`, `read`, `update`, `export`, `import`, `asking`, …; a page's `capture` mirrors a web page into its folder on this computer), open pages/panels, make a local copy of an artifact shared to the web from its copy link, or of a design canvas, slide deck, design system or page shared on claude.ai from its link (`import`), and bring the local copy of a published artifact and its site together ([`sync`](#a-published-artifact-and-its-local-copy-sync)). |
+| `Artifact` | `quickstart`, `list`, `publish`, `read`, `history`, `restore`, `open`, `call`, `adopt`, `import`, `delete`, `share`, `sync` | Discover types/artifacts, create/update project files, invoke type actions (`check`, `upload`, `context`, `snapshot`, `capture`, `read-captions`, `read`, `update`, `export`, `import`, `asking`, …; a page's `capture` mirrors a web page into its folder on this computer), open pages/panels, make a local copy of an artifact shared to the web from its copy link, or of a design canvas, slide deck, design system or page shared on claude.ai from its link (`import`), and bring the local copy of a published artifact and its site together ([`sync`](#a-published-artifact-and-its-local-copy-sync)). |
 | `ArtifactData` | `get`, `list`, `query`, `set`, `update`, `delete`, `str_replace`, `batch` | Read and atomically write JSON documents for `db`-backed types (`whiteboard`, `data`, `motion`). |
 | `ArtifactComments` | `read`, `reply`, `resolve`, `reopen`, `wait` | Read comment threads, reply as the agent, resolve/reopen threads, or block waiting for user comments. |
 | `ShowArtifact` | `{url?}` | Available in apps that declare MCP Apps (`io.modelcontextprotocol/ui`). Pass the artifact's `url` to show it in chat. Omit `url` for the Open Handoff library. |
+
+`Artifact {action: "history", url}` lists an artifact's versions, and `read` with `at` reads one. `restore {url, at, paths?}` brings version `at` back (all its files, or only `paths`) as a new version: later versions are kept. On a hosted site it needs the editor role. Docs and Sheets keep their own versions and answer `unsupported`.
 
 The tools describe themselves in few words, since those are in every request
 ([how each plugin does it](../plugins/README.md#when-a-session-gets-the-tools)). `quickstart`'s steps, the skill and the

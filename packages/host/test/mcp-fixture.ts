@@ -222,6 +222,8 @@ export async function makeMcpHost(
         case 'open-handoff.history.read':
           if (args.n === 999) throw new OpenHandoffError('not_found', 'There is no version 999: the versions kept are 1 to 2.', { status: 404, fix: 'Artifact {action: "history", url} lists the versions kept.' });
           return { n: args.n, files: ((args.paths as string[] | undefined) ?? ['project/board.json']).map((path) => (path === 'project/board.json' ? { path, sha256: 'b'.repeat(64), size: 17, content: '{"title":"Then"}\n' } : { path, sha256: null })) };
+        case 'open-handoff.history.restore':
+          return { version: 3, changed: ['project/board.json'] };
         case 'open-handoff.history.start':
           return { started: false };
         case 'open-handoff.history.record':

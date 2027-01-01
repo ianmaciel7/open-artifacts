@@ -586,7 +586,7 @@ one per artifact where the adapter names it (`sendChoiceOf`, Sheets). Only the b
 (`setSendNew(send, true)`).
 
 - **Tools** (defined in `packages/protocol/src/tools.ts`, implemented in `packages/daemon/src/tools.ts`):
-  - `Artifact`: `quickstart`, `list`, `publish`, `read`, `open`, `call`, `adopt`, `import`, `delete`, `share`. `import`
+  - `Artifact`: `quickstart`, `list`, `publish`, `read`, `history`, `restore` (version `at` back as a new version), `open`, `call`, `adopt`, `import`, `delete`, `share`. `import`
     (kind `write`, needs `create`) makes a local copy of an artifact shared to the web from its copy link
     (`packages/daemon/src/share-copy.ts`), or of a design canvas, a slide deck, a design system or a page shared on
     claude.ai from its link (`packages/daemon/src/claude-artifact.ts`); `packages/daemon/src/import-link.ts` tells the two apart. An

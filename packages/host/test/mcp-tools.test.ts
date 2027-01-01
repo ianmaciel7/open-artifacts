@@ -413,6 +413,19 @@ describe('MCP tools', () => {
     assert.ok(refused.error, JSON.stringify(refused));
   });
 
+  it('refuses restore to a viewer, and runs it for who may write, as the agent', async () => {
+    const row = await host.artifact(ada);
+    const url = `open-handoff://artifact/${row.id}`;
+    await host.catalog.upsertGrant({ artifactId: row.id, subjectKind: 'user', subject: bo.id, role: 'viewer', createdBy: ada.id });
+    host.actions.length = 0;
+    const refused = await host.tool(boToken, 'Artifact', { action: 'restore', url, at: 2 });
+    assert.equal((refused.error as { code: string }).code, 'not_granted', JSON.stringify(refused));
+    assert.equal(host.actions.length, 0);
+    const done = await host.tool(adaToken, 'Artifact', { action: 'restore', url, at: 2 });
+    assert.ok(!done.error, JSON.stringify(done));
+    assert.deepEqual([host.actions[0]!.name, host.actions[0]!.args.n], ['open-handoff.history.restore', 2]);
+  });
+
   it('hands out a short-lived read-only page address for snapshot, as a viewer, audited', async () => {
     const row = await host.artifact(ada);
     const url = `open-handoff://artifact/${row.id}`;

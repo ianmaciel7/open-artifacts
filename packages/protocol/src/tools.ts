@@ -69,7 +69,7 @@ export interface ToolAnnotations {
 }
 
 /** `Artifact` actions. */
-export const ARTIFACT_ACTIONS = ['quickstart', 'list', 'publish', 'move', 'read', 'history', 'open', 'call', 'adopt', 'import', 'delete', 'share', 'sync'] as const;
+export const ARTIFACT_ACTIONS = ['quickstart', 'list', 'publish', 'move', 'read', 'history', 'restore', 'open', 'call', 'adopt', 'import', 'delete', 'share', 'sync'] as const;
 
 /**
  * The action that says what the others take, and answers the topics of `helpTopic` (`skill.ts`). Only looks: no
@@ -85,6 +85,7 @@ export const HELP_ACTION = 'help';
 export const HISTORY_ACTIONS = {
   list: 'open-handoff.history.list',
   read: 'open-handoff.history.read',
+  restore: 'open-handoff.history.restore',
   start: 'open-handoff.history.start',
   record: 'open-handoff.history.record',
 } as const;
@@ -479,7 +480,7 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     action: {
       type: 'string',
       enum: [...ARTIFACT_ACTIONS, HELP_ACTION],
-      description: 'What to do: quickstart, list, publish, move, read, history, open, call, adopt, import, delete, share, sync or help. Omitted: publish.',
+      description: 'What to do: quickstart, list, publish, move, read, history, restore, open, call, adopt, import, delete, share, sync or help. Omitted: publish.',
     },
     intent: {
       type: 'string',
@@ -563,9 +564,9 @@ const ARTIFACT_SCHEMA: ToolInputSchema = {
     },
     related: { type: 'boolean', description: 'quickstart: list existing artifacts the recommended type can build on{{#design-system}}, such as design systems{{/}} (default true){{#design-system}}; a default design system comes first, marked default{{/}}.' },
     path: { type: 'string', description: "read: one file or folder under the root (omitted: the record and the file list). With type_url: one of the type's reference files (reference/<file>)." },
-    paths: { type: 'array', items: { type: 'string' }, description: 'read: several files under the root at once.' },
+    paths: { type: 'array', items: { type: 'string' }, description: 'read: several files under the root at once. restore: bring back only these.' },
     lines: { type: 'string', description: 'read with path: only these lines of the file, as "12-40" (from 1); the result has total_lines and next_line.' },
-    at: { type: 'integer', description: 'read: the files (path, paths, or without either the file list) as this version left them: its n from history.' },
+    at: { type: 'integer', description: 'read: the files (path, paths, or without either the file list) as this version left them: its n from history. restore: the version to bring back.' },
     all: { type: 'boolean', description: 'history: every kept version, not only the newest 30.' },
     name: { type: 'string', description: "call: the action's name (check, upload, ...; read with url lists them; media is every local type's{{#docs}}, send a doc's{{/}}). help: an action of this tool, or a topic." },
     args: {
@@ -688,6 +689,7 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     '- move {url, library_folder, from?}: file an artifact in a library folder (fld_..., from list scope "folders"), or at the top level ("top"). Only when the person asks.',
     "- read {url, path? | paths?, limit?, cursor?, lines?}: the artifact's record, files and actions, or some of its files with their sha256 (file listings page with limit and cursor). With path, lines 12-40: part of one file. With at: the files as that version left them. read {type_url}: a type's instructions, before creating; with path (reference/<file>), one of the reference files those instructions name.",
     '- history {url, all?}: its versions, newest first, as the page\'s History panel numbers them: who changed which files when, notes, restores. open marks a newest version its author may still add to.{{#docs|sheets}} {{or docs:A doc|sheets: a Sheet}} keeps its versions its own way.{{/}}',
+    '- restore {url, at, paths?}: bring version at back, all its files or only paths, as a new version. Later versions are kept.',
     '- open {url, panel?}: show it to the person in the computer\'s browser (or the app, when it shows pages), once its content is written. When your app has a built-in browser, open view_url there instead. panel "share" or "export" opens its Share panel or Export page for them.',
     "- call {url, name, args?}: run one of the type's actions (check, upload, ...). A long one answers {task, pending: true}; its result comes later as a message.",
     '- adopt {url | folder}: take over an artifact, or add an existing folder. Only when the person asks.',
@@ -728,7 +730,7 @@ export const TOOL_ANNOTATIONS: Record<ToolName, ToolAnnotations> = {
  * their `effect` instead, wherever they are listed.
  */
 export const TOOL_ACTION_KINDS: Record<ToolName, Record<string, ActionKind>> = {
-  Artifact: { quickstart: 'read', list: 'read', read: 'read', history: 'read', publish: 'write', move: 'write', call: 'write', import: 'write', open: 'ui', delete: 'remove', adopt: 'remove', share: 'person', sync: 'write' },
+  Artifact: { quickstart: 'read', list: 'read', read: 'read', history: 'read', restore: 'write', publish: 'write', move: 'write', call: 'write', import: 'write', open: 'ui', delete: 'remove', adopt: 'remove', share: 'person', sync: 'write' },
   // `delete` removes one document inside the artifact (an element of a board): an edit, not removing the artifact.
   ArtifactData: { get: 'read', list: 'read', query: 'read', set: 'write', update: 'write', str_replace: 'write', batch: 'write', delete: 'write' },
   ArtifactComments: { read: 'read', wait: 'read', reply: 'write', resolve: 'write', reopen: 'write' },
