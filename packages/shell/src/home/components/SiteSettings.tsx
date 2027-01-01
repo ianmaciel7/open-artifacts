@@ -113,9 +113,9 @@ function AddTypeRow({ onAdded }: { onAdded: () => void }) {
   return (
     <>
       <SettingsGroup>
-        <SettingsRow data-add-type="" label={t('siteTypeAdd')} hint={t('siteTypeAddHint')}>
-          <SettingsButton disabled={busy} onClick={() => input.current?.click()}>
-            {t('siteTypeChoose')}
+        <SettingsRow data-add-type="" hint={t('siteTypeAddHint')}>
+          <SettingsButton variant="primary" disabled={busy} onClick={() => input.current?.click()}>
+            {t('siteTypeAdd')}
           </SettingsButton>
           <input
             ref={input}
