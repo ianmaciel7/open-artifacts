@@ -5,6 +5,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { useControlLabels } from './control-language.ts';
 import { cn } from './cn.ts';
+import { fieldBoxClass, fieldBoxFocusClass } from './components/input.tsx';
 import { isComposingKey, shortcutLetter } from './keys.ts';
 import { blurredWithWindow } from './focusables.ts';
 import { noticeFromField, prepareFieldAnnounce } from './field-announce.ts';
@@ -384,9 +385,11 @@ export function ScrubNumberField({
     <div
       data-ui-field=""
       className={cn(
-        'flex h-7 min-w-0 items-center rounded-control border border-line bg-surface-2 text-[13px] text-fg focus-within:border-accent focus-within:bg-surface',
+        'flex items-center',
+        fieldBoxClass,
+        fieldBoxFocusClass,
         disabled && 'opacity-50',
-        scrubbing && 'border-accent',
+        scrubbing && 'border-ring',
         className,
       )}
     >
