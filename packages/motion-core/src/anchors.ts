@@ -228,7 +228,7 @@ export function describeAnimationAnchor(
   const track = trackName(anchor.on);
   if (track) {
     plain.label += ' \u00b7 ' + track;
-    if (anchor.kind === 'point') plain.detail = plain.detail.replace(/, the point at .+$/, '');
+    if (anchor.kind === 'point') plain.detail = plain.detail.replace(/(?<!.).*$/, (line) => line.replace(/, the point at .+/, ''));
     plain.detail += ' on the timeline (' + track + ')';
   }
   const view = anchor.view;

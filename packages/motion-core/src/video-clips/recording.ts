@@ -266,7 +266,7 @@ export function parseRecordingModule(text: string): RecordingTake | null {
 export function readRecordingModule(text: string): RecordingTake | null {
   const take = parseRecordingModule(text);
   if (take === null) return null;
-  const plain = text.replace(/\s*$/, '\n');
+  const plain = text.trimEnd() + '\n';
   const said = take.said === undefined ? null : readSaidLine(plain);
   const written = said === null ? plain : plain.slice(0, said.start) + saidLineCode(said.lines) + plain.slice(said.end);
   return recordingSceneModule(take) === written ? take : null;

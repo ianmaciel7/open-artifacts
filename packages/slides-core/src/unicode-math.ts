@@ -485,7 +485,7 @@ export function joinEquations(runs: readonly Run[]): Run[] {
   return joined.flatMap((run) => {
     if (!run.marks?.math) return [run];
     const { math: _, ...marks } = run.marks;
-    const text = run.text.replace(/^[ \u00a0]+|[ \u00a0]+$/g, '');
+    const text = run.text.replace(/^[ \u00a0]+|(?<![ \u00a0])[ \u00a0]+$/g, '');
     if (text === run.text) return [run];
     const start = text ? run.text.indexOf(text) : run.text.length;
     return [

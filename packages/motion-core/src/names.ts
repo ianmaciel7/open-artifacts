@@ -224,7 +224,7 @@ export function blobIdOfRef(ref: string): string | null {
 /** The segments of a document path (`collection/doc_id`, pairs at any depth), or `null` when it is not one. */
 export function documentSegments(path: unknown): string[] | null {
   if (typeof path !== 'string') return null;
-  const clean = path.replace(/^\/+|\/+$/g, '');
+  const clean = path.replace(/^\/+|(?<!\/)\/+$/g, '');
   const segments = clean === '' ? [] : clean.split('/');
   if (segments.length === 0 || segments.length > 16 || segments.length % 2 !== 0) return null;
   return segments.every((segment) => DOC_SEGMENT_PATTERN.test(segment)) ? segments : null;

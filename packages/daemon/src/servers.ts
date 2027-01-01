@@ -99,7 +99,7 @@ const where = (type: TypeInfo, url: URL): string => (typeLocation(type).remote ?
 const withSlash = (url: string): string => (url.endsWith('/') ? url : `${url}/`);
 
 /** The base of a URL template: what comes before its first placeholder, ending with `/`. */
-export const templateBase = (template: string): string => withSlash(new URL(template.replace(/\{[a-z]+\}.*$/, '')).href);
+export const templateBase = (template: string): string => withSlash(new URL(template.replace(/(?<!.).*$/, (line) => line.replace(/\{[a-z]+\}.*/, ''))).href);
 
 /**
  * Why a fetch failed, in a few words: the network's code (`ECONNREFUSED`, `ENOTFOUND`), a timeout, or the message.

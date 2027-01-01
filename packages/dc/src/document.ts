@@ -10,9 +10,19 @@ import { parseProps, type PropsSpec } from './props.ts';
 /** The line every artboard's `<head>` must carry; the editor swaps it for the runtime. */
 export const SUPPORT_SCRIPT_TAG = '<script src="./support.js"></script>';
 
+function elementBody(source: string, opening: RegExp, closing: RegExp): string | undefined {
+  const start = source.search(opening);
+  if (start < 0) return;
+  const end = source.indexOf('>', start);
+  if (end < 0) return;
+  const rest = source.slice(end + 1);
+  const close = rest.search(closing);
+  return close < 0 ? undefined : rest.slice(0, close);
+}
+
 /** Finds the runtime tag in the head. Nested boards can address the project root. */
 export function supportScriptTag(source: string): string | null {
-  const head = /<head(?:\s[^>]*)?>([\s\S]*?)<\/head>/i.exec(source)?.[1];
+  const head = elementBody(source, /<head(?=\s|>)/i, /<\/head>/i);
   return head?.match(/<script src="(?:\.\/|(?:\.\.\/)+)support\.js"><\/script>/)?.[0] ?? null;
 }
 
@@ -105,7 +115,7 @@ function readsWithoutClose(source: string, openAt: number, markup: string, scrip
 
 /** Finds the markup: from `<x-dc>` to its `</x-dc>`, or up to the logic script when the file leaves `</x-dc>` out. */
 function findTemplate(source: string): DcDocument['template'] {
-  const open = /<x-dc(\s[^>]*)?>/i.exec(source);
+  const open = /<x-dc(\s[^>]*)?>/i.exec(source.slice(0, source.lastIndexOf('>') + 1));
   if (!open) return null;
   const start = open.index + open[0].length;
   const last = source.toLowerCase().lastIndexOf('</x-dc>');
@@ -167,9 +177,9 @@ export function parseDcDocument(source: string): DcDocument {
     else propsError = parsed.error;
   }
 
-  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(template ? source.slice(0, template.start) : source);
+  const title = elementBody(template ? source.slice(0, template.start) : source, /<title/i, /<\/title>/i);
   const langMatch = /<html\b[^>]*\blang\s*=\s*["']([^"']*)["']/i.exec(source);
-  const headOpen = /<head(\s[^>]*)?>/i.exec(source);
+  const headOpen = /<head(\s[^>]*)?>/i.exec(source.slice(0, source.lastIndexOf('>') + 1));
   const headClose = source.toLowerCase().indexOf('</head>');
   const head =
     headOpen && headClose > headOpen.index
@@ -186,7 +196,7 @@ export function parseDcDocument(source: string): DcDocument {
     script,
     props,
     propsError,
-    title: titleMatch ? decodeEntities(titleMatch[1]!.trim()) : null,
+    title: title === undefined ? null : decodeEntities(title.trim()),
     lang: langMatch ? langMatch[1]! : null,
     hasSupportScript: supportScriptTag(source) !== null,
     head,

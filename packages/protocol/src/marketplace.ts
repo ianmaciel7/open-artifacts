@@ -258,7 +258,7 @@ export function marketplaceSourceText(source: MarketplaceSource): string {
 export function freeMarketplaceName(name: string, source: MarketplaceSource, taken: readonly string[]): string {
   const used = new Set([...taken, OFFICIAL_MARKETPLACE.name]);
   const fit = (base: string, suffix: string): string => `${base.slice(0, 40 - suffix.length).replace(/-+$/, '')}${suffix}`;
-  const owner = source.source === 'github' ? source.repo.split('/')[0]!.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 20) : '';
+  const owner = source.source === 'github' ? source.repo.split('/')[0]!.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|(?<!-)-+$/g, '').slice(0, 20) : '';
   const tries = [...(owner && owner !== name && !name.endsWith(`-${owner}`) ? [fit(name, `-${owner}`)] : []), ...Array.from({ length: 98 }, (_, i) => fit(name, `-${i + 2}`))];
   return tries.find((n) => MARKETPLACE_NAME.test(n) && !used.has(n)) ?? fit(name, `-${Date.now().toString(36)}`);
 }

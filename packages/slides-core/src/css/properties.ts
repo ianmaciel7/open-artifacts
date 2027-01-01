@@ -334,8 +334,10 @@ function parseFlex(raw: string): DeclResult {
 /** Reads `font` shorthand into longhands. */
 function parseFontShorthand(raw: string, ctx: StyleContext): DeclResult {
   const value = raw.trim();
-  const m = /^((?:(?:italic|normal|bold|[1-9]00)\s+)*)([\d.]+(?:px|pt)?)(?:\s*\/\s*([\d.]+(?:px|%)?))?\s+(.+)$/i.exec(value);
-  if (!m) return fail(`font:${value} — use [italic] [weight] SIZE[/LINE] FAMILY`);
+  const m = /^((?:(?:italic|normal|bold|[1-9]00)\s+)*)([\d.]+(?:px|pt)?)(?:\s*\/\s*([\d.]+(?:px|%)?))?\s+(\S[\s\S]*)$/i.exec(value);
+  // Reject line breaks after matching. Retrying an earlier numeric weight
+  // as the size would only add more text before the same line break.
+  if (!m || /[\r\n\u2028\u2029]/.test(m[4]!)) return fail(`font:${value} — use [italic] [weight] SIZE[/LINE] FAMILY`);
   const set: Array<[CssProperty, string]> = [];
   for (const word of m[1]!.trim().split(/\s+/).filter(Boolean)) {
     const lower = word.toLowerCase();

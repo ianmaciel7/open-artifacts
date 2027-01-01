@@ -2650,7 +2650,7 @@ export class Tools {
     }
     const url = artifactUrl(record.id);
     const asked = args.paths ?? (args.path ? [args.path] : undefined);
-    const clean = (p: string): string => p.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '');
+    const clean = (p: string): string => p.replace(/\\/g, '/').replace(/^\/+/, '').replace(/(?<!\/)\/+$/, '');
     const out = await this.historyCall(record, HISTORY_ACTIONS.read, { n, ...(asked ? { paths: asked.map(clean) } : {}) }, caller);
     const files = (Array.isArray(out.files) ? out.files : []) as Array<{ path: string; sha256: string | null; size?: number; content?: string; binary?: boolean; note?: string }>;
     if (!asked) {

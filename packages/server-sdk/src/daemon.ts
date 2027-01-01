@@ -7,6 +7,7 @@
  * `no_daemon`; its pages simply cannot wake the agent.
  */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import { OpenHandoffError, SAMPLE_STREAM_CONTENT_TYPE, TYPE_API_ROUTES, readSse, type SampleLimits, type TypeApiArtifact, type ArtifactMatches, type TypeApiArtifactInfo, type TypeApiArtifactPictureRequest, type TypeApiSystemSource, type TypeApiEvent, type TypeApiPresence, type MediaOffers, type MediaProvenanceResponse, type TypeApiMediaRequest, type TypeApiSampleLimitsQuery, type TypeApiSampleRequest, type TypeApiSampleToolRequest, type TypeApiTask, type TypeApiTouch, type TypeApiWakeRequest, type TypeApiWakeResult, type TypeServerEnv } from '@openhandoff/protocol';
 import type {
   FrameMcpState,
@@ -83,7 +84,7 @@ export class TypeApi {
   constructor(options: TypeApiOptions = {}) {
     const url = options.url === undefined ? process.env.OPEN_HANDOFF_DAEMON_URL : options.url;
     const token = options.token === undefined ? process.env.OPEN_HANDOFF_TYPE_TOKEN : options.token;
-    this.url = url ? url.replace(/\/+$/, '') : null;
+    this.url = url ? stripTrailingSlashes(url) : null;
     this.token = token || null;
     this.timeoutMs = options.timeoutMs ?? 15_000;
   }

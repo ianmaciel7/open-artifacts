@@ -365,7 +365,12 @@ export const AGENT_PROMPT = agentPrompt();
 
 /** What changes in the prompt for a session that has Artifact but not the other two tools ({@link sessionPrompt}). */
 const ALL_TOOLS = 'the Artifact, ArtifactData and ArtifactComments tools';
-const ANSWER_IN_THREAD = /- Answer each comment in its thread[\s\S]*?(?=\n<\/comments>)/;
+function answerInConversation(named: string): string {
+  const at = named.indexOf('- Answer each comment in its thread');
+  if (at < 0) return named;
+  const end = named.indexOf('\n</comments>', at);
+  return end < 0 ? named : named.slice(0, at) + ANSWER_IN_CONVERSATION + named.slice(end);
+}
 const ANSWER_IN_CONVERSATION =
   '- You have no tool to answer in the thread in this session: say in the conversation what you changed, or why you did not.';
 
@@ -393,15 +398,21 @@ export function sessionPrompt(prompt: string, has: (tool: ToolName) => boolean):
   if (!tools.includes('Artifact')) return withoutArtifact(tools);
   const narrow = (text: string): string => {
     const named = text.replace(ALL_TOOLS, `the ${tools.join(' and ')} ${tools.length > 1 ? 'tools' : 'tool'}`);
-    return tools.includes('ArtifactComments') ? named : named.replace(ANSWER_IN_THREAD, ANSWER_IN_CONVERSATION);
+    return tools.includes('ArtifactComments') ? named : answerInConversation(named);
   };
   // `prompt` comes from the running daemon, whose version may word it another way: then the text this build has.
   const narrowed = narrow(prompt);
   return TOOL_NAMES.some((name) => !tools.includes(name) && new RegExp(`\\b${name}\\b`).test(narrowed)) ? narrow(AGENT_PROMPT) : narrowed;
 }
 
-const INSTALLED = /<installed_types>[\s\S]*?<\/installed_types>/;
-const TEMPLATES = /<installed_templates>[\s\S]*?<\/installed_templates>/;
+function installedBlock(prompt: string, tag: string): string | undefined {
+  const start = prompt.indexOf(`<${tag}>`);
+  if (start < 0) return;
+  const close = `</${tag}>`;
+  const end = prompt.indexOf(close, start);
+  return end < 0 ? undefined : prompt.slice(start, end + close.length);
+}
+
 /** The ids of a list in the always-on prompt (`- slides: …`, `- translate (translate@sample): …`). */
 const listedIds = (list: string | undefined): string[] => [...(list ?? '').matchAll(/^- ([^:\s]+)(?: \([^)]*\))?:/gm)].map((m) => m[1]!);
 
@@ -412,11 +423,11 @@ const listedIds = (list: string | undefined): string[] => [...(list ?? '').match
  */
 export function onDemandPrompt(prompt: string, entry: string): string {
   // The static prompt lists no types: then the built-in ones.
-  const listed = listedIds(INSTALLED.exec(prompt)?.[0]);
+  const listed = listedIds(installedBlock(prompt, 'installed_types'));
   const types = listed.length ? listed : BUILTIN_TYPE_IDS;
   // By name alone: a request for one ("translate this") is a request for an artifact, which the model cannot know else.
   // The prompt lists them used last first; by id, the text stays the same when one is used.
-  const templates = listedIds(TEMPLATES.exec(prompt)?.[0]).sort();
+  const templates = listedIds(installedBlock(prompt, 'installed_templates')).sort();
   return [
     '<open_handoff>',
     `Open Handoff makes artifacts: live pages the person can edit, comment on and export (${types.join(', ')}).`,

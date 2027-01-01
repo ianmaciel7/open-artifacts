@@ -1,5 +1,6 @@
 /** What the fetch-based sources share: posting a request, reading an error answer, and the options they take. */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import type { TierModels } from '@openhandoff/protocol';
 import { cancelled, errorMessageOf, failureFromStatus, isRedirect, NO_REDIRECT, REDIRECT_MESSAGE, SampleFailure, toSampleFailure } from '../failure.ts';
 import type { FetchLike, ProviderDescription } from '../types.ts';
@@ -23,7 +24,7 @@ export interface KeySourceOptions {
 
 /** The base URL without trailing slashes. */
 export function trimBase(url: string): string {
-  return url.replace(/\/+$/, '');
+  return stripTrailingSlashes(url);
 }
 
 /** The host name of a URL ('' when it is not one). */

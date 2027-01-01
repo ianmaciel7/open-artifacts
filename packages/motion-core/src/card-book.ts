@@ -363,7 +363,7 @@ export function cardColors(book: CardBook): Record<string, string> {
 // A script can show a snippet of example code or keep a previous cut in a comment.
 export function usesCardBook(script: string): boolean {
   if (!script.includes('kit')) return false;
-  const code = script.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/g, ' ');
+  const code = scriptCode(script);
   return /\bkit\s*\.\s*(?:stills|look)\s*\(/.test(code);
 }
 
@@ -375,4 +375,49 @@ export function cardFontModules(script: string, modules: readonly FontModule[]):
   const scenes = parseJsonRecord(modules.find((m) => m.name === 'scenes.json')?.text);
   const fonts = { ...book.fonts, ...object(scenes?.fonts) };
   return [{ name: 'scenes.json', kind: 'json', text: JSON.stringify({ v: 1, fonts }) }, ...modules.filter((m) => m.name !== 'scenes.json')];
+}
+
+// After a failed string, a quote inside the scanned range can only
+// reach the same failure. Cache that boundary separately per delimiter.
+function quoteReader(text: string) {
+  const failed = new Map<string, number>();
+  return (start: number): number => {
+    const quote = text[start]!;
+    if (start < (failed.get(quote) ?? 0)) return -1;
+    let i = start + 1;
+    for (; i < text.length; i++) {
+      if (text[i] === quote) return i + 1;
+      if (text[i] === '\\') {
+        i++;
+        if (/[\r\n\u2028\u2029]/.test(text[i] ?? '')) break;
+      }
+    }
+    failed.set(quote, i);
+    return -1;
+  };
+}
+
+function scriptCode(script: string): string {
+  const quotedEnd = quoteReader(script);
+  const lastClose = script.lastIndexOf('*/');
+  const tokens = /\/\/[^\r\n]*|\/\*|["'`]/g;
+  const parts: string[] = [];
+  let from = 0;
+  for (let match; (match = tokens.exec(script));) {
+    const at = match.index;
+    if (match[0] === '/*') {
+      if (at + 2 > lastClose) {
+        tokens.lastIndex = at + 1;
+        continue;
+      }
+      tokens.lastIndex = script.indexOf('*/', at + 2) + 2;
+    } else if (match[0].length === 1) {
+      const end = quotedEnd(at);
+      if (end < 0) continue;
+      tokens.lastIndex = end;
+    }
+    parts.push(script.slice(from, at), ' ');
+    from = tokens.lastIndex;
+  }
+  return parts.join('') + script.slice(from);
 }

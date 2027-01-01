@@ -86,9 +86,9 @@ export function markdownInline(line: string): string {
     .replace(new RegExp(`${CODE_AT}(\\d+)${CODE_AT}`, 'g'), (_, at: string) => (codes[Number(at)] === undefined ? '' : `<code>${codes[Number(at)]}</code>`));
 }
 
-const HEADING = /^ {0,3}(?<marks>#{1,6})\s+(?<words>.*)$/;
+const HEADING = /^ {0,3}(?<marks>#{1,6})\s+(?!\s)(?<words>.*)$/;
 const RULE = /^\s*(?:-{3,}|\*{3,})\s*$/;
-const DIVIDER = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+const DIVIDER = /^\s*(?:\|\s*)?:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*(?:\|\s*)?$/;
 
 const isRow = (line: string): boolean => /^\|.*\|$/.test(line.trim());
 

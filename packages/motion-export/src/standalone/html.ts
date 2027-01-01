@@ -52,7 +52,7 @@ export function standaloneFilm(film: StageFilm, takes: readonly StageAsset[] = [
 export const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Text that cannot end the HTML comment it sits in. */
-export const escapeHtmlComment = (text: string): string => text.replace(/--+(!?)>/g, '- $1>').replace(/<!-/g, '< !-');
+export const escapeHtmlComment = (text: string): string => text.replace(/(?<!-)--+(!?)>/g, '- $1>').replace(/<!-/g, '< !-');
 
 const CSS_COLOR = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|(rgb|hsl)a?\([0-9.,%\s/]{1,40}\))$/;
 

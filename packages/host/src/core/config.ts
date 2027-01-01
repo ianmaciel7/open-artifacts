@@ -46,6 +46,7 @@
  * Over http the session cookie drops its `__Host-` prefix and `Secure` flag, which browsers only keep over https.
  */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import { FOLDER_ID, isHttpsOrigin, isPrivateNetworkHostName, PRIVATE_NETWORK_HTTP_RULE, TYPES_PUBLISH_POLICIES, type TypesPublishPolicy } from '@openhandoff/protocol';
 import { PAGE_TOKEN_TTL_SECONDS } from './page-token.ts';
 import type { AccountLinking, AuthConfig, HostConfig, SharePeopleKind, ShareRole, SignupPolicy, SiteMediaSetting, SiteSampleSetting } from './types.ts';
@@ -251,7 +252,7 @@ function parseSiteIcon(text: string | undefined): string | undefined {
 export function parsePageCdnOrigins(text: string | undefined): string[] {
   const out: string[] = [];
   for (const item of (text ?? '').split(/[\s,]+/).filter(Boolean)) {
-    const origin = item.replace(/\/+$/, '');
+    const origin = stripTrailingSlashes(item);
     if (!isHttpsOrigin(origin)) throw new ConfigError('OA_PAGE_CDN_ORIGINS', `takes https origins separated by commas (https://cdn.jsdelivr.net), not "${item}".`);
     if (!out.includes(origin.toLowerCase())) out.push(origin.toLowerCase());
   }
@@ -530,7 +531,7 @@ function parseSample(mode: string | undefined, endpoints: string | undefined, al
   if (m !== 'viewer-key' && m !== 'off') throw new ConfigError('OA_SAMPLE', `must be viewer-key or off, not "${mode}".`);
   if (m === 'off') return { mode: 'off' };
   if (endpoints === undefined) return { mode: 'viewer-key' };
-  const list = [...new Set(endpoints.split(',').map((e) => e.trim()).filter(Boolean).map((e) => parseOrigin('OA_SAMPLE_ENDPOINTS', e.replace(/\/+$/, ''), allowHttp)))];
+  const list = [...new Set(endpoints.split(',').map((e) => e.trim()).filter(Boolean).map((e) => parseOrigin('OA_SAMPLE_ENDPOINTS', stripTrailingSlashes(e), allowHttp)))];
   if (!list.length) throw new ConfigError('OA_SAMPLE_ENDPOINTS', 'lists no origin (leave it unset for any https origin).');
   return { mode: 'viewer-key', endpoints: list };
 }
@@ -544,7 +545,7 @@ function parseMedia(mode: string | undefined, endpoints: string | undefined, all
   if (m !== 'viewer-key' && m !== 'off') throw new ConfigError('OA_MEDIA', `must be viewer-key or off, not "${mode}".`);
   if (m === 'off') return { mode: 'off' };
   if (endpoints === undefined) return { mode: 'viewer-key' };
-  const list = [...new Set(endpoints.split(',').map((e) => e.trim()).filter(Boolean).map((e) => parseOrigin('OA_MEDIA_ENDPOINTS', e.replace(/\/+$/, ''), allowHttp)))];
+  const list = [...new Set(endpoints.split(',').map((e) => e.trim()).filter(Boolean).map((e) => parseOrigin('OA_MEDIA_ENDPOINTS', stripTrailingSlashes(e), allowHttp)))];
   if (!list.length) throw new ConfigError('OA_MEDIA_ENDPOINTS', 'lists no origin (leave it unset for any https origin).');
   return { mode: 'viewer-key', endpoints: list };
 }

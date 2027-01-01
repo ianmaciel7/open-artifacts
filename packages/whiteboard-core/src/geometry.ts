@@ -118,7 +118,7 @@ export interface GeometryHooks {
 
 /** Strips inline markup (`[text](url)`, `*`, `` ` ``, `\`) and keeps everything else. */
 function stripInlineMarkup(text: string): string {
-  return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`\\]/g, '');
+  return linkLabels(text).replace(/[*`\\]/g, '');
 }
 
 let hooks: GeometryHooks = { plainTextWithListPrefixes: stripInlineMarkup };
@@ -378,7 +378,7 @@ export function estimateNoteHeight(note: Pick<NoteElement, 'w' | 'text' | 'size'
     word.length + 1.2 * (word.match(WIDE_CHARS)?.length ?? 0) + 0.4 * (word.match(/\p{Lu}/gu)?.length ?? 0) + 0.7 * (word.match(ARROW_CHARS)?.length ?? 0);
   let lineCount = 0;
   let continuesList = false;
-  const stripMarkup = (text: string): string => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`\\]/g, '');
+  const stripMarkup = stripInlineMarkup;
   const lines = stripMarkup(note.text) === '' ? [] : note.text.split(/\r\n?|\n/);
   const markerWidth = lines.reduce((widest, line) => Math.max(widest, (/^(\d{1,3})\. /.exec(line)?.[1]?.length ?? 1) + 2), 3);
   for (const line of lines) {
@@ -632,4 +632,24 @@ export function gridLayoutOfRects(items: ReadonlyArray<{ id: ElementId; rect: Bo
   const values = wbGeom().grid_layout_of_rects(encodeBoxes(items.map((item) => item.rect)), gap);
   for (let at = 0; at < values.length; at += 3) positions.set(items[values[at]!]!.id, { x: values[at + 1]!, y: values[at + 2]! });
   return positions;
+}
+
+function linkLabels(text: string): string {
+  const parts: string[] = [];
+  let from = 0;
+  for (let at = text.indexOf('['); at >= 0;) {
+    const close = text.indexOf(']', at + 1);
+    if (close < 0) break;
+    if (text[close + 1] !== '(') {
+      // All nested openers share this same closing bracket.
+      at = text.indexOf('[', close + 1);
+      continue;
+    }
+    const end = text.indexOf(')', close + 2);
+    if (end < 0) break;
+    parts.push(text.slice(from, at), text.slice(at + 1, close));
+    from = end + 1;
+    at = text.indexOf('[', from);
+  }
+  return parts.join('') + text.slice(from);
 }

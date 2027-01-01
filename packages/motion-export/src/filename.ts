@@ -58,8 +58,8 @@ export function downloadFileName(title: string, extension: string): string {
     .replace(UNSEEN, '')
     .replace(RESERVED, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/^[\s.]+|[\s.]+$/g, '');
-  const name = fitName(kept, MAX_NAME_CODE_POINTS, MAX_NAME_BYTES - 1 - utf8.encode(extension).length).replace(/[\s.]+$/, '');
+    .replace(/^[\s.]+|(?<![\s.])[\s.]+$/g, '');
+  const name = fitName(kept, MAX_NAME_CODE_POINTS, MAX_NAME_BYTES - 1 - utf8.encode(extension).length).replace(/(?<![\s.])[\s.]+$/, '');
   return (name === '' ? FALLBACK_FILE_STEM : name) + '.' + extension;
 }
 

@@ -59,10 +59,17 @@ function signature(element: XmlElement): string {
   return `${element.localName} ${geometry.sort().join(',')}`;
 }
 
+function shapeTags(svg: string) {
+  // CDATA may itself contain incomplete comment or tag openers.
+  const end = svg.lastIndexOf('-->') + 3;
+  const masked = svg.slice(0, end).replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length)) + svg.slice(end);
+  return masked.slice(0, masked.lastIndexOf('>') + 1).matchAll(SHAPE_TAG);
+}
+
 function readFillShapes(svg: string): FillShape[] {
   const root = parseSvgTree(svg);
   if (typeof root === 'string') return [];
-  const tags = [...svg.replace(/<!--[\s\S]*?-->/g, (comment) => ' '.repeat(comment.length)).matchAll(SHAPE_TAG)];
+  const tags = [...shapeTags(svg)];
   const elements = everyShapeElement(root);
   if (tags.length !== elements.length) return [];
   const textOf = new Map(elements.map((element, index) => [element, tags[index]!]));
