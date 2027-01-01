@@ -38,7 +38,9 @@ const COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|(?:rgba?|hsla?)\([^()]*\)|\b[a-zA-Z]+\b
  * gets each colour's `#rrggbb` and its spelling.
  */
 export function mapValueColors(value: string, visit: (hex: string, raw: string) => string | undefined): string {
-  const parts = value.split(/(url\([^)]*\))/i);
+  const end = value.lastIndexOf(')') + 1;
+  const parts = value.slice(0, end).split(/(url\([^)]*\))/i);
+  parts[parts.length - 1] += value.slice(end);
   let changed = false;
   const out = parts.map((part, i) => {
     if (i % 2 === 1) return part;

@@ -90,7 +90,7 @@ export const MAX_SHOWN_ADDRESS_CHARS = 300;
 
 /** The address split for display: the site in front, the rest after it. */
 export function shownLink(target: string): { site: string; rest: string } {
-  const web = /^https?:\/\/([^/?#]+)(.*)$/i.exec(target);
+  const web = /^https?:\/\/([^/?#]+)((?:[/?#].*)?)$/i.exec(target);
   if (web) return { site: web[1]!.replace(/^www\./i, ''), rest: web[2] === '/' ? '' : web[2]! };
   const mail = /^mailto:(.*)$/i.exec(target);
   if (mail) {

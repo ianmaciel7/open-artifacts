@@ -86,7 +86,9 @@ function weightOfWords(words: string): string {
  * spelled as one of the `known` families when it is one.
  */
 export function faceFromFileName(name: string, known: readonly string[]): FontFileFace {
-  let base = name.replace(/\.[^.]+$/, '').replace(/\[[^\]]*\]/g, '');
+  const stemName = name.replace(/\.[^.]+$/, '');
+  const end = stemName.lastIndexOf(']') + 1;
+  let base = stemName.slice(0, end).replace(/\[[^\]]*\]/g, '') + stemName.slice(end);
   // "Name-VariableFont_wght,opsz": the axes after the marker say nothing about the face.
   const marker = base.toLowerCase().indexOf('variablefont_');
   if (marker >= 0) base = base.slice(0, marker + 'variablefont'.length);

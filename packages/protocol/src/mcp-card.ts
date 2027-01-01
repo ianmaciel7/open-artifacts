@@ -10,6 +10,7 @@
  * import the daemon; there are no Node or DOM imports.
  */
 
+import { stripTrailingSlashes } from './network.ts';
 import { INLINE_VIEW_FRAGMENT } from './shell.ts';
 
 /** The MCP Apps protocol version the cards speak. */
@@ -282,7 +283,7 @@ export const CARD_LISTING = { uri: CARD_URI, name: 'open-handoff-card', title: '
  * per artifact). A content policy has a wildcard only for a whole first label, so `{id}-x.example` is `*.example`.
  */
 export function cardFrameDomains(contentOrigin: string): string[] {
-  return [contentOrigin.replace(/\/\/[^/.]*\{id\}[^/.]*/, '//*').replace(/\/+$/, '')];
+  return [stripTrailingSlashes(contentOrigin.replace(/\/\/[^/.]*\{id\}[^/.]*/, '//*'))];
 }
 
 /**

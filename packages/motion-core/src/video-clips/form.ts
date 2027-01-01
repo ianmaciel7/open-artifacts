@@ -37,8 +37,8 @@ interface Header {
   body: string;
 }
 
-const FROM_LINE = /^const FROM = (\d+(?:\.\d+)?);(?:[ \t]*\/\/[^\n]*)?[ \t]*\r?$/;
-const SPEED_LINE = /^const SPEED = (\d+(?:\.\d+)?);(?:[ \t]*\/\/[^\n]*)?[ \t]*\r?$/;
+const FROM_LINE = /^const FROM = (\d+(?:\.\d+)?);[ \t]*(?:\/\/[^\n]*)?\r?$/;
+const SPEED_LINE = /^const SPEED = (\d+(?:\.\d+)?);[ \t]*(?:\/\/[^\n]*)?\r?$/;
 const FORBIDDEN_OPTIONS: readonly string[] = ['dur', 'start', 'loop', '__proto__'];
 const SIMPLE_VALUE = /^(?:FROM|SPEED|SAID|true|false|null|-?\d+(?:\.\d+)?|'[^'\\\n]*'|"[^"\\\n]*")$/;
 const MEMBER = /^\s*(?:([A-Za-z_$][\w$]*)|'([^'\\\n]*)'|"([^"\\\n]*)")\s*:\s*([\s\S]*?)\s*$/;
@@ -147,7 +147,7 @@ function videoCall(body: string): { asset: string; options: Map<string, string> 
 
 function bareScene(body: string, sceneId: string, options: ReadonlyMap<string, string>): boolean {
   const shape =
-    /^\s*kit\.scene\(\s*(['"])([a-z][a-z0-9-]*)\1\s*,\s*\{\s*init\s*\(\s*kit\s*\)\s*\{\s*kit\.stage\.append\(\s*kit\.video\(\s*(['"])[^'"\\\n]+\3\s*,\s*\{[^{}]*\}\s*\)\s*\)\s*;?\s*\}\s*,\s*render\s*\([\w\s,$]*\)\s*\{\s*\}\s*,?\s*\}\s*\)\s*;?\s*$/.exec(
+    /^\s*kit\.scene\(\s*(['"])([a-z][a-z0-9-]*)\1\s*,\s*\{\s*init\s*\(\s*kit\s*\)\s*\{\s*kit\.stage\.append\(\s*kit\.video\(\s*(['"])[^'"\\\n]+\3\s*,\s*\{[^{}]*\}\s*\)\s*\)\s*(?:;\s*)?\}\s*,\s*render\s*\([\w\s,$]*\)\s*\{\s*\}\s*(?:,\s*)?\}\s*\)\s*(?:;\s*)?$/.exec(
       body,
     );
   return shape !== null && shape[2] === sceneId && [...options.values()].every((value) => SIMPLE_VALUE.test(value));

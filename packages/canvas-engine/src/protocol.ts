@@ -254,7 +254,7 @@ export function parseColor(c: Color | undefined | null, fallback = 0): number {
       if (h.length === 8) return parseInt(h, 16) >>> 0;
     }
   }
-  const m = /^(rgba?|hsla?)\(\s*([^()]*)\)$/.exec(s);
+  const m = /^(rgba?|hsla?)\(\s*(?!\s)([^()]*)\)$/.exec(s);
   const args = m ? colorArgs(m[2]!) : null;
   if (m && args) {
     const [x, y, z, alpha] = args;

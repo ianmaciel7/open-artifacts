@@ -80,13 +80,12 @@ function readDoc(comment: string): { doc?: string; defaultValue?: string } {
  */
 export function readProps(dts: string, component: string, options: { shared?: boolean } = {}): PropInfo[] | null {
   const patterns = [
-    new RegExp(`(?:interface|type)\\s+${component}Props\\b[^{=]*=?\\s*{`),
-    // A shared `index.d.ts` declares every component: only a named match counts there.
-    ...(options.shared ? [] : [/export\s+interface\s+\w+[^{]*{/]),
-    new RegExp(`function\\s+${component}\\s*\\(\\s*\\w*\\s*:\\s*{`),
+    new RegExp(`(?:interface|type)\\s+${component}Props\\b[^{=]*`, 'g'),
+    ...(options.shared ? [] : [/export\s+interface\s+\w[^{]*/g]),
+    new RegExp(`function\\s+${component}\\s*\\(\\s*(?:\\w+\\s*)?:\\s*{`, 'g'),
   ];
   for (const pattern of patterns) {
-    const match = pattern.exec(dts);
+    const match = declaration(pattern, dts);
     if (!match) continue;
     const body = braced(dts, match.index + match[0].length - 1);
     if (body !== null) return parseMembers(body);
@@ -136,4 +135,20 @@ export function componentProps(read: (path: string) => string | undefined, compo
   if (typeof index !== 'string') return null;
   const props = readProps(index, component, { shared: true });
   return props ? { path: 'components/index.d.ts', dts: index, props } : null;
+}
+
+// A declaration stops at its first brace or equals sign. Starting again
+// inside that prefix could only reach the same delimiter.
+function declaration(pattern: RegExp, dts: string) {
+  const brace = /(?:=\s*)?\{/y;
+  for (const match of dts.matchAll(pattern)) {
+    if (match[0].endsWith('{')) return match;
+    brace.lastIndex = match.index + match[0].length;
+    const suffix = brace.exec(dts);
+    if (suffix) {
+      match[0] += suffix[0];
+      return match;
+    }
+  }
+  return null;
 }

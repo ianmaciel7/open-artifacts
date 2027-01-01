@@ -819,7 +819,7 @@ export function renderSkillBody(o: SkillOptions = {}, form: 'entry' | 'full' = '
 /** A skill file: front matter, a blank line, the body. `extra` adds front-matter keys (`generated-by`, `etag`). */
 export function skillFile(meta: { name: string; description: string; argumentHint: string; body: string; extra?: Record<string, string> }): string {
   const extra = Object.entries(meta.extra ?? {}).map(([key, value]) => `${key}: ${oneLine(value, 200)}`);
-  return ['---', `name: ${meta.name}`, `description: ${meta.description}`, `argument-hint: ${meta.argumentHint}`, ...extra, '---', '', `${meta.body.replace(/\s+$/, '')}\n`].join('\n');
+  return ['---', `name: ${meta.name}`, `description: ${meta.description}`, `argument-hint: ${meta.argumentHint}`, ...extra, '---', '', `${meta.body.trimEnd()}\n`].join('\n');
 }
 
 /**
@@ -841,13 +841,13 @@ export function skillFileKey(text: string, key: string): string | null {
   let inMetadata = false;
   let nested: string | null = null;
   for (const line of match[1]!.split(/\r?\n/)) {
-    const kv = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line);
+    const kv = /^([A-Za-z0-9_-]+):\s*(?!\s)(.*)$/.exec(line);
     if (kv) {
       if (kv[1] === key) return kv[2]!.trim();
       inMetadata = kv[1] === 'metadata' && !kv[2]!.trim();
       continue;
     }
-    const inner = inMetadata ? /^[ \t]+([A-Za-z0-9_-]+):\s*(.*)$/.exec(line) : null;
+    const inner = inMetadata ? /^[ \t]+([A-Za-z0-9_-]+):\s*(?!\s)(.*)$/.exec(line) : null;
     if (inner && inner[1] === key && nested === null) nested = inner[2]!.trim();
   }
   return nested;

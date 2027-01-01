@@ -310,7 +310,7 @@ export function localizedStartPrompts(templates: readonly ManifestTemplate[], wo
 /** The input names a prompt refers to, `{{id}}`, `{{#id}}…{{/id}}` and `{{^id}}…{{/id}}` alike. */
 export function promptReferences(prompt: string): string[] {
   const out = new Set<string>();
-  for (const m of prompt.matchAll(/\{\{\s*[#^/]?\s*([A-Za-z0-9_-]+)\s*\}\}/g)) out.add(m[1]!);
+  for (const m of prompt.matchAll(/\{\{\s*(?:[#^/]\s*)?([A-Za-z0-9_-]+)\s*\}\}/g)) out.add(m[1]!);
   return [...out];
 }
 

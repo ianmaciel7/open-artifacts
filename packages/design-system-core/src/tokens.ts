@@ -133,9 +133,9 @@ export const KNOWN_FAMILIES = ['color', 'type', 'spacing', 'radius', 'shadow'] a
 const META_KEYS = new Set(['name', 'version', '$schema', 'description']);
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const COLOR_FN = /^(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(\s*[A-Za-z0-9.%,/\s+-]*\)$/i;
+const COLOR_FN = /^(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([A-Za-z0-9.%,/\s+-]*\)$/i;
 const ALIAS = /^\{(?:--)?([A-Za-z0-9][A-Za-z0-9_.-]{0,63})\}$/;
-const LENGTH = /^-?(?:\d+\.?\d*|\.\d+)(?:px|rem|em|%)$/;
+const LENGTH = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:px|rem|em|%)$/;
 const PLAIN_VALUE = /^[A-Za-z0-9 #%(),./+_-]+$/;
 
 /** Strips a leading `--` or `.` and validates; `null` when invalid. */
@@ -179,7 +179,7 @@ export function length(value: unknown): string | null {
 /** A line height: a length or a unitless number below 10. */
 export function lineHeight(value: unknown): string | null {
   if (typeof value === 'number' && Number.isFinite(value)) return value > 0 && value < 10 ? String(value) : `${value}px`;
-  if (typeof value === 'string' && /^\d*\.?\d+$/.test(value.trim())) {
+  if (typeof value === 'string' && /^(?:\d*\.)?\d+$/.test(value.trim())) {
     const n = Number(value);
     return n > 0 && n < 10 ? withLeadingZero(value.trim()) : null;
   }

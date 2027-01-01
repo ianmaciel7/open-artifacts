@@ -61,7 +61,7 @@ function adopted(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
  * its own release. Choosing among runtimes uses full semver order (`compareVersions`).
  */
 export function isOlderVersion(a: string, b: string): boolean {
-  const core = (v: string): string => v.replace(/[-+].*$/, '');
+  const core = (v: string): string => v.replace(/(?<!.).*$/, (line) => line.replace(/[-+].*/, ''));
   return compareVersions(core(a), core(b)) < 0;
 }
 

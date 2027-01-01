@@ -22,6 +22,7 @@
  * longer follow the sheet.
  */
 
+import { quoteReader } from './quote-reader.ts';
 import {
   attributeValue,
   escapeAttribute,
@@ -198,7 +199,7 @@ function fmt(n: number): string {
 
 /** Converts every relative or absolute length in a value to px. */
 export function resolveUnits(value: string, base: UnitBase): string {
-  const replaced = value.replace(/(^|[\s(,*/+-])(-?(?:\d+\.?\d*|\.\d+))(em|rem|vw|vh|vmin|vmax|pt|pc|in|cm|mm|q|ch|ex)\b/gi, (_m, lead: string, num: string, unit: string) => {
+  const replaced = value.replace(/(^|[\s(,*/+-])(-?(?:\d+(?:\.\d*)?|\.\d+))(em|rem|vw|vh|vmin|vmax|pt|pc|in|cm|mm|q|ch|ex)\b/gi, (_m, lead: string, num: string, unit: string) => {
     const n = Number(num);
     const u = unit.toLowerCase();
     let px: number;
@@ -924,14 +925,13 @@ class SourceReader {
     const trimmed = value.trim();
     if (trimmed === 'none' || trimmed === 'normal') return undefined;
     let out = '';
-    const re = /"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|counter\(\s*([\w-]+)[^)]*\)|attr\(\s*([\w-]+)\s*\)|(\S+)/g;
-    for (let match = re.exec(trimmed); match; match = re.exec(trimmed)) {
-      if (match[1] !== undefined || match[2] !== undefined) {
-        out += (match[1] ?? match[2]!).replace(/\\([0-9a-f]{1,6})\s?/gi, (_m, hex: string) => String.fromCodePoint(parseInt(hex, 16))).replace(/\\(.)/g, '$1');
-      } else if (match[3] !== undefined) {
-        out += this.counters.has(match[3]) ? String((this.options.index ?? 0) + 1) : '0';
-      } else if (match[4] !== undefined) {
-        out += element.el ? (attributeValue(element.el, match[4]) ?? '') : '';
+    for (const { literal, counter, attr } of contentTokens(trimmed)) {
+      if (literal !== undefined) {
+        out += literal.replace(/\\([0-9a-f]{1,6})\s?/gi, (_m, hex: string) => String.fromCodePoint(parseInt(hex, 16))).replace(/\\(.)/g, '$1');
+      } else if (counter !== undefined) {
+        out += this.counters.has(counter) ? String((this.options.index ?? 0) + 1) : '0';
+      } else if (attr !== undefined) {
+        out += element.el ? (attributeValue(element.el, attr) ?? '') : '';
       }
     }
     return out;
@@ -1907,4 +1907,32 @@ function patchOnce(source: string, saved: Slide, edited: Slide, deck: SourceDeck
   const want = serializeSlide(withoutResets(stripSourcePlaces({ ...edited, flat: undefined })));
   const got = serializeSlide(withoutResets(stripSourcePlaces({ ...back.slide, flat: undefined })));
   return want === got ? out : undefined;
+}
+
+function* contentTokens(text: string): Generator<{ literal?: string; counter?: string; attr?: string }> {
+  const quotedEnd = quoteReader(text);
+  const close = text.lastIndexOf(')');
+  const tokens = /\S+/g;
+  const fn = /counter\(\s*([\w-]+)[^)]*\)|attr\(\s*([\w-]+)\s*\)/y;
+  for (let at = text.search(/\S/); at >= 0 && at < text.length;) {
+    if (text[at] === '"' || text[at] === "'") {
+      const end = quotedEnd(at);
+      if (end >= 0) {
+        yield { literal: text.slice(at + 1, end - 1) };
+        at = end;
+        continue;
+      }
+    }
+    fn.lastIndex = at;
+    const call = at < close ? fn.exec(text) : null;
+    if (call) {
+      yield { counter: call[1], attr: call[2] };
+      at = fn.lastIndex;
+    } else if (/\s/.test(text[at]!)) at++;
+    else {
+      tokens.lastIndex = at;
+      tokens.exec(text);
+      at = tokens.lastIndex;
+    }
+  }
 }

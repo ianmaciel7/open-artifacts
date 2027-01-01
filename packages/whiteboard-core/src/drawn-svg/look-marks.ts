@@ -211,7 +211,7 @@ export function geometryStatus(element: XmlElement): 'trace' | 'skip' | 'keep' {
   if (tag === 'polyline' || tag === 'polygon') {
     const points = (element.getAttribute('points') ?? '').trim();
     if (!points) return 'skip';
-    const fields = points.split(/\s*,\s*|\s+|(?=-)/);
+    const fields = points.split(/\s+(?:,\s*)?|,\s*|(?=-)/);
     return fields.every((n, i) => isDecimal(n, true) || (!n && i === fields.length - 1)) ? 'trace' : 'keep';
   }
   const needed = dimensions[tag] ?? [];

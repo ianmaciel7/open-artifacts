@@ -346,9 +346,9 @@ function plainProse(text: string): string {
 export function plainInline(markdown: string): string {
   let out = '';
   let last = 0;
-  for (const match of markdown.matchAll(/(`+)([\s\S]*?[^`])\1(?!`)/g)) {
-    out += plainProse(markdown.slice(last, match.index)) + match[2]!.trim();
-    last = match.index + match[0].length;
+  for (const match of codeSpans(markdown)) {
+    out += plainProse(markdown.slice(last, match.index)) + match.text.trim();
+    last = match.end;
   }
   return out + plainProse(markdown.slice(last));
 }
@@ -401,7 +401,7 @@ export interface DocSection {
 
 /** Title of a markdown file: its first `#` heading, else its name. */
 export function markdownTitle(path: string, text: string): string {
-  const heading = /^\s*#\s+(.+)$/m.exec(text);
+  const heading = /^[^\S\r\n\u2028\u2029]*#\s+(?=\S|.$)(.+)$/m.exec(text);
   if (heading) return heading[1]!.trim();
   const base = path.split('/').pop()!.replace(/\.mdx?$/i, '');
   return base.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
@@ -561,4 +561,30 @@ export function buildManifest(index: SystemIndex, files: ReadonlyMap<string, str
   const sections = Object.keys(index.sections).length ? index.sections : previous?.sections;
   if (sections && Object.keys(sections).length) manifest.sections = sections;
   return manifest;
+}
+
+// An opener may shorten until it finds a whole closing run of that length.
+// Index the nearest later run for each width, then skip spans already used.
+function* codeSpans(markdown: string) {
+  const runs = [...markdown.matchAll(/`+/g)];
+  const next = new Map<number, number>();
+  const pairs = new Map<number, [number, number]>();
+  for (const run of runs.reverse()) {
+    for (let width = run[0].length; width; width--) {
+      const end = next.get(width);
+      if (end !== undefined) {
+        pairs.set(run.index, [width, end]);
+        break;
+      }
+    }
+    next.set(run[0].length, run.index);
+  }
+  let from = 0;
+  for (const { index } of runs.reverse()) {
+    const pair = pairs.get(index);
+    if (!pair || index < from) continue;
+    const [width, end] = pair;
+    from = end + width;
+    yield { index, end: from, text: markdown.slice(index + width, end) };
+  }
 }

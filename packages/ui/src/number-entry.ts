@@ -116,7 +116,7 @@ export function commaIsDecimal(text: string, bounds: NumberBounds): boolean {
   if (typeof decimalComma === 'boolean') return decimalComma;
   const narrow = min !== undefined && min > -NARROW_BOUND && max !== undefined && max < NARROW_BOUND;
   if (!narrow && decimalComma === undefined) return false;
-  return !/[1-9][0-9]*,[0-9]{3}(?![0-9])/.test(text.normalize('NFKC'));
+  return !/(?<!\d)0*[1-9][0-9]*,[0-9]{3}(?![0-9])/.test(text.normalize('NFKC'));
 }
 
 /** The number in typed text for a field with these bounds (see {@link readTypedNumber} and {@link commaIsDecimal}). */

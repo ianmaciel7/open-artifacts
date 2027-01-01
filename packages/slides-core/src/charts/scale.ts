@@ -162,11 +162,27 @@ export function axisScale(wish: AxisWish): AxisScale {
 
 /** The smallest difference a number format shows: 0.01 for `0.00`, 1000 for `0,K`. 0 when it shows any number. */
 export function finestStep(format: string | undefined): number {
-  const words = (format ?? '').split(';')[0]!.replace(/"[^"]*"|\[[^\]]*\]|\\.|[_*]./g, ' ');
+  const words = formatWords((format ?? '').split(';')[0]!);
   if (/^[\s\-/:.,ymdhs]*$/i.test(words)) return 0;
   const digits = /[#0?][#0?,]*(?:\.[#0?]*)?,*|\.[#0?]+,*/.exec(words)?.[0];
   if (digits === undefined || /^E[+-]0/i.test(words.slice(words.indexOf(digits) + digits.length))) return 0;
   const thousands = /,*$/.exec(digits)![0].length;
   const places = digits.replace(/,+$/, '').split('.')[1]?.length ?? 0;
   return (10 ** -places * 1000 ** thousands) / (words.includes('%') ? 100 : 1);
+}
+
+function formatWords(format: string): string {
+  const lastBracket = format.lastIndexOf(']');
+  const tokens = /"[^"]*"|\[|\\.|[_*]./g;
+  let at = 0;
+  const parts: string[] = [];
+  for (let match; (match = tokens.exec(format));) {
+    if (match[0] === '[') {
+      if (match.index > lastBracket) continue;
+      tokens.lastIndex = format.indexOf(']', match.index) + 1;
+    }
+    parts.push(format.slice(at, match.index), ' ');
+    at = tokens.lastIndex;
+  }
+  return parts.join('') + format.slice(at);
 }

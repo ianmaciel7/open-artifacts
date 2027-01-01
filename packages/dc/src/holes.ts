@@ -111,7 +111,7 @@ export function parseHole(inner: string): Hole {
 
 /** Parsed holes with the exact range of each placeholder, braces and whitespace included. */
 export function* holeRanges(text: string): Generator<{ hole: Hole; start: number; end: number }> {
-  for (const match of text.matchAll(HOLE)) {
+  for (const match of text.slice(0, text.lastIndexOf('}}') + 2).matchAll(HOLE)) {
     yield { hole: parseHole(match[1]!), start: match.index, end: match.index + match[0].length };
   }
 }
@@ -131,7 +131,8 @@ export function splitHoles(text: string): Part[] {
 
 /** True when the text contains at least one hole. */
 export function hasHoles(text: string): boolean {
-  return /\{\{[\s\S]*?\}\}/.test(text);
+  const start = text.indexOf('{{');
+  return start >= 0 && text.indexOf('}}', start + 2) >= 0;
 }
 
 /** When the whole text is exactly one hole (ignoring surrounding spaces), returns it. */

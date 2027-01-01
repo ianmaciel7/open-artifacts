@@ -102,7 +102,7 @@ function alphaValue(part: string): number | null {
 
 /** Reads a hue: a bare number (degrees) or an angle. */
 function hueValue(part: string): number | null {
-  const match = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|turn|rad|grad)?$/i.exec(part);
+  const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(deg|turn|rad|grad)?$/i.exec(part);
   if (!match) return null;
   const n = Number(match[1]);
   switch ((match[2] ?? 'deg').toLowerCase()) {

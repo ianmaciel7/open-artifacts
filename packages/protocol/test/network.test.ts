@@ -4,6 +4,7 @@
  * token and artifact contents over the internet in clear text, so the cases that must be refused matter most.
  */
 
+import * as network from '../src/network.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { httpAllowance, isLoopbackHostName, isPrivateNetworkHostName, type HttpAllowance } from '../src/network.ts';
@@ -167,5 +168,21 @@ test('a URL\'s hostname gets the same answer as the text it came from', () => {
 test('the tricks are refused as URLs too', () => {
   for (const raw of ['http://evil.com#@10.0.0.1', 'http://10.0.0.1@evil.com/', 'http://evil.com/10.0.0.1', 'http://10.0.0.1.evil.com/', 'http://localhost.evil.com/', 'http://nas.lаn/']) {
     assert.equal(httpAllowance(new URL(raw).hostname), 'refused', raw);
+  }
+});
+
+test('stripTrailingSlashes preserves URL text before the final slash run', () => {
+  const seed = 169106;
+  console.log('URL normalization seed', seed);
+  let state = seed;
+  const alphabet = '/a/b/:?/#\\ \r\n中';
+  for (let i = 0; i < 10000; i++) {
+    let url = '';
+    for (let j = 0; j < i % 61; j++) {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      url += alphabet[state % alphabet.length];
+    }
+    url += '/'.repeat(i % 9);
+    assert.equal(network.stripTrailingSlashes(url), url.replace(/\/+$/, ''));
   }
 });
