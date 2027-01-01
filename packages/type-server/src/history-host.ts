@@ -22,6 +22,8 @@
  * first and then writes, so a running server's watcher finds nothing new.
  */
 
+import { existsSync } from 'node:fs';
+import { takeWriteLock } from './write-lock.ts';
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -54,6 +56,19 @@ import { readWhole } from '@openhandoff/protocol/workspace-files';
 import { HttpError, asInertFile, mimeOf, readJson, send, sendJson } from './http.ts';
 import { HISTORY_AGENT, HISTORY_SYSTEM, History, MAX_DIFF_BYTES, textOf, type HistoryOptions, type StoredVersion } from './history.ts';
 import { ArtifactStore, PROJECT_DIR, pagePathProblem, writeAtomic } from './store.ts';
+
+/** Serialize local Design editor turns and offline history writes with branch commits. */
+export const DESIGN_WRITE_LOCK = '.design-write.lock';
+
+export async function designTurn<T>(root: string, task: () => Promise<T>): Promise<T> {
+  if (!existsSync(root)) return task();
+  const release = takeWriteLock(join(root, DESIGN_WRITE_LOCK), () => new HttpError(409, 'conflict', 'Design is busy.'));
+  try {
+    return await task();
+  } finally {
+    release();
+  }
+}
 
 /** Prefix of a db document's history path. */
 const DOC_PREFIX = `${DB_DIR}/`;
@@ -127,8 +142,8 @@ function readDoc(db: DbStore, path: string): JsonRecord | null {
  * Records whatever differs between the disk and the history's head: as the
  * system's first version when the history is empty, else as the agent's.
  */
-export async function catchUpHistory(history: History, root: string, documents: boolean, store?: ArtifactStore, tracks?: DocFilter): Promise<StoredVersion | null> {
-  const now = await currentContents(root, documents, store, tracks);
+export async function catchUpHistory(history: History, root: string, documents: boolean, store?: ArtifactStore, tracks?: DocFilter, snapshot?: ReadonlyMap<string, Buffer>): Promise<StoredVersion | null> {
+  const now = snapshot ?? await currentContents(root, documents, store, tracks);
   const changes = new Map<string, Buffer | null>();
   for (const [path, bytes] of now) changes.set(path, bytes);
   // A path the type no longer tracks (an older history may hold one) is left as it was, not deleted.
@@ -176,6 +191,7 @@ export function versionView(version: StoredVersion, files: HistoryVersion['files
     at: version.at,
     author: { ...version.author },
     files,
+    ...(version.mergedFrom ? { mergedFrom: version.mergedFrom } : {}),
     ...(version.restoredFrom !== undefined ? { restoredFrom: version.restoredFrom } : {}),
     ...(current ? { current: true as const } : {}),
     ...(version.overwrote?.length ? { overwrote: version.overwrote.map((o) => ({ path: o.path, n: o.n, author: { ...o.author } })) } : {}),
