@@ -908,7 +908,7 @@ the install shows), its `SKILL.md` as plain text, the command that installs it, 
 On such a site, **Settings → Types** shows the added types first; admins also see the built-in editors below them,
 and publishing from a computer is folded under **Publish from a computer (advanced)**.
 
-A site admin can also add a type there, without a computer connected: **Add type** takes the `.zip` that
+A site admin can also add a type there, without a computer connected: **New type → Upload a .zip** takes the `.zip` that
 `open-handoff types pack` makes, asks for confirmation (a type runs code), and keeps it `private` until you change
 that on its page. `OA_TYPES_PUBLISH=off` hides the button.
 
@@ -921,8 +921,9 @@ that on its page. `OA_TYPES_PUBLISH=off` hides the button.
 - **Turning it off and deleting it.** In **Settings → Types**, its publisher or a site admin has a switch on the
   type's row. While it is off, nobody makes new artifacts of it, it is listed only to those two, and its artifacts keep
   opening; turning it on lists it again, which needs someone the site lets publish now. The row's menu changes who sees
-  it and **Delete** unpublishes it: removed for good when no artifact uses it, else it stays, off. **Create type** there
-  gives a request to paste into your agent; the site itself runs none.
+  it and **Delete** unpublishes it: removed for good when no artifact uses it, else it stays, off. The list holds added and built-in
+  types with a search and a filter; **New type** there gives a request to paste into your agent (the site itself runs
+  none) or, for an admin, uploads a `.zip`.
 - **Managing it there.** Its publisher or a site admin changes who sees it and unpublishes it from the page. Showing it
   to more people (private → link → site) is publishing it to them, so it needs someone the site lets publish now
   (`OA_TYPES_PUBLISH`); fewer people is always allowed. A delisted type is shown to them only, marked: turn it on in
