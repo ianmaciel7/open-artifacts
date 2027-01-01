@@ -48,6 +48,14 @@ If your screens are all in Main, ask the agent to **split Main into screen files
 layout and behavior**. It can reuse the screen files and their positions. `check` warns when a board only
 imports the first board in `order` or an interactive board. The warning does not cause the check to fail.
 
+**Automatic design review.** `check` gives up to five detailed warnings per `.dc.html` file and counts any others. Warnings alone let the check pass.
+
+- Text needs 4.5:1 contrast, or 3:1 at 24px and above. The reviewer follows inline text color, font size and solid backgrounds through ancestors.
+- A `button`, `a` or `input` with an inline width or height under 44px gets a warning. Check the actual hit area in the preview.
+- With a design system installed, the reviewer compares literal colors with color token values across all themes in `project/ds/*/tokens.json`.
+
+The reviewer recognizes opaque hex, integer RGB, black and white. It skips files with stylesheets and avoids guesses about classes, variables, images, gradients, opacity and template holes. Review the rendered layout separately.
+
 A design of several artboards opens on the canvas. `check` also warns when its `launch` opens one of them
 full window instead: everyone who opens the design, a shared link too, would land in that artboard, running
 if it is interactive. To choose yourself, select nothing and set **Opens** in the properties panel.

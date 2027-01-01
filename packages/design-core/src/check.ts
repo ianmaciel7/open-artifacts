@@ -22,6 +22,7 @@ import {
   SECTION_MAX,
   noteFontSize,
 } from './canvas.ts';
+import { installedColors, reviewDesign } from './review.ts';
 import { droppedNoteCss } from './note-css.ts';
 import { droppedNoteMedia } from './note-media.ts';
 
@@ -296,6 +297,7 @@ export function checkDesignProject(files: ReadonlyMap<string, string>, options: 
   }
 
   // Artboard files.
+  const palette = installedColors(files);
   for (const [path, source] of files) {
     if (!path.endsWith('.dc.html')) continue;
     const entry = boards[path];
@@ -304,6 +306,7 @@ export function checkDesignProject(files: ReadonlyMap<string, string>, options: 
     for (const diagnostic of checkDcFile(path, source, { files: allPaths, ...(board ? { board } : {}), ...(blobExists ? { blobExists } : {}), ...(entry?.handmade === true ? { handmade: true } : {}) })) {
       out.push({ file: path, ...diagnostic });
     }
+    for (const diagnostic of reviewDesign(source, palette)) out.push({ file: path, ...diagnostic });
     if (!entry || path.startsWith('ds/')) continue;
     const name = onlyImport(source);
     if (!name || name.includes('/')) continue;
