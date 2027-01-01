@@ -181,4 +181,17 @@ describe('generated files', () => {
     assert.match(cards['api/components/Button.md']!, /\| `size\?` \| `"s" \\\| "m"` \|  \| Size\. \|/);
     assert.match(cards['api/tokens.md']!, /`--link`/);
   });
+
+  it('escapes backslashes before pipes in generated markdown table cells', () => {
+    const files = new Map([
+      ['components/bundle.js', '/* @ds-bundle: {"format":1,"namespace":"Acme","components":[{"name":"Button"}]} */\nwindow.Acme={};'],
+      ['components/Button/README.md', '# Button\n\nThe main action.'],
+      ['components/Button/Button.d.ts', 'export interface ButtonProps { /** Pattern a\\|b and path C:\\foo */ pattern?: "a\\|b" | "c"; }'],
+    ]);
+    const cards = buildApiCards({ index: emptySystemIndex('Acme'), tokens: normalizeTokens(RAW).tokens, files });
+    const md = cards['api/components/Button.md']!;
+    const row = md.split('\n').find((line) => line.startsWith('| `pattern?` |')) ?? '';
+    assert.ok(row.includes('Pattern a\\\\\\|b and path C:\\foo'), `expected odd backslashes before pipe and untouched C:\\foo in ${row}`);
+    assert.ok(!/(?<!\\)(?:\\\\)+\|/.test(row.slice(2, -2)), `unexpected even-backslash pipe in ${row}`);
+  });
 });

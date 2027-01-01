@@ -63,6 +63,29 @@ export function itemNumbers(values: readonly (number | undefined)[], start: numb
   });
 }
 
+function escapeCellPipes(text: string): string {
+  if (!text.includes('|')) return text;
+  let out = '';
+  let slashes = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if (ch === '\\') {
+      slashes++;
+    } else if (ch === '|') {
+      out += '\\'.repeat(slashes * 2 + 1) + '|';
+      slashes = 0;
+    } else {
+      if (slashes > 0) {
+        out += '\\'.repeat(slashes);
+        slashes = 0;
+      }
+      out += ch;
+    }
+  }
+  if (slashes > 0) out += '\\'.repeat(slashes);
+  return out;
+}
+
 function tickFence(text: string, shortest: number): string {
   let width = shortest;
   for (const run of text.matchAll(/`+/g)) width = Math.max(width, run[0].length + 1);
@@ -112,7 +135,7 @@ export function markdownOf(node: Node): string {
       const rows = Array.from((node as HTMLTableElement).rows);
       if (!rows[0]) return '';
       const cells = (values: string[]) => '| ' + values.join(' | ') + ' |';
-      const row = (tr: HTMLTableRowElement) => cells(Array.from(tr.cells, (cell) => childrenOf(cell).trim().replace(/\|/g, '\\|')));
+      const row = (tr: HTMLTableRowElement) => cells(Array.from(tr.cells, (cell) => escapeCellPipes(childrenOf(cell).trim())));
       const alignment = Array.from(rows[0].cells, (cell) => ({ center: ':---:', left: ':---', right: '---:' })[cell.style.textAlign] ?? '---');
       return [row(rows[0]), cells(alignment), ...rows.slice(1).map(row)].join('\n') + '\n\n';
     }

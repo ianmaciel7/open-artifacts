@@ -62,7 +62,7 @@ export function card(p: Pen): string {
       p.fill(path('M-92-6c60-30 120 26 184-6v64h-184z'), p.darker(p.a, 14)) +
       p.body(rect(-70, -30, 34, 26, 5), GOLD) +
       p.line('M-70-17h34M-53-30v26', p.darker(GOLD, 25), 2) +
-      p.bars(-70, 14, [40, 40, 40], p.paper, 8, 0).replace(/x="-70"/g, 'x="-70"') +
+      p.bars(-70, 14, [40, 40, 40], p.paper, 8, 0) +
       p.bars(-70, 14, [36], p.paper, 8) +
       p.bars(-26, 14, [36], p.paper, 8) +
       p.bars(18, 14, [36], p.paper, 8) +
