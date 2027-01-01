@@ -13,6 +13,7 @@
 - **Test responsive layouts** in **Fill** at Phone (`390`), Tablet (`768`), `1024`, `1280`, `1440` or `1920` widths. Capture full-page screenshots at any width (1× or 2×).
 - **Direct visual editing & tweaks**: Retype copy inline, move/resize frames, adjust colors and text styles, and compare variations side by side. Plain starter artboards ship with balanced headings, CJK–Latin font fallbacks, kerning, and automatic CJK–Latin spacing; an installed design system's fonts, leading, tracking, and styles take precedence.
 - **Design System integration**: Install a [Design System](design-system.md) to bind brand tokens to the editor's pickers and mount real UI components from the system's bundle (`window.<Ns>`). A component placed straight inside another is drawn as itself, with no box of its own, so the outer component's flex or grid lays it out like any child of its own.
+- **A quality bar for the agent**: before a new design the agent plans the hierarchy, grid and type scale, then looks at a picture of each artboard and fixes what it sees.
 - **Print & pagination support**: Configure Letter or A4 paper and flow pagination (`print: "flow"`) for multi-page print PDFs.
 - **Rich exports**:
   - **PNG / JPEG** (single artboards or responsive full-page captures at 1×/2×)

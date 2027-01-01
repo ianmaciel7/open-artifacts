@@ -69,10 +69,9 @@ intentionality, not intensity. Then execute with precision:
 - **Spatial composition**: unexpected layouts. Asymmetry. Overlap (never over text).
   Diagonal flow. Grid-breaking elements. Generous negative space OR
   controlled density.
-- **Backgrounds & visual details**: create atmosphere and depth rather
-  than defaulting to solid colors — gradient meshes, noise textures,
-  geometric patterns, layered transparencies, dramatic shadows,
-  decorative borders, grain overlays.
+- **Backgrounds & visual details**: a solid ground is a good default. Add
+  texture, pattern or depth only when it comes from the subject and the
+  direction calls for it; decoration never makes up for weak hierarchy.
 
 Vary between light and dark themes and different aesthetics — NEVER
 converge on the same look across generations.

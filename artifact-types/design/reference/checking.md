@@ -1,7 +1,7 @@
 # Reviewing a new canvas from its files
 
-Use this fallback at step 7 after a clean `open-handoff check` if the session has no visual review procedure
-or lacks the tools it needs. Work from the files. In your report, make clear that you reviewed the source.
+Use this fallback at step 7 after a clean `open-handoff check` only if you cannot get a picture of the artboards
+(`quality.md`, Look at it, then fix it). Work from the files. In your report, make clear that you reviewed the source.
 
 1. Take each artboard's source from the top and lay it out in your head the way a browser would.
 2. For every block of text, work out from its box width and `font-size` how many lines it breaks into. Lines times

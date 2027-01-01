@@ -100,8 +100,8 @@ Work in ONE folder, `<root>` (make it first), each file at its canvas path under
    artboard. Show the page now so the person can watch the rest arrive. Follow the create result above or,
    standalone, `reference/cli.md` (Opening it).
 6. Follow `order`. Write ONE artboard per message (a file only it uses may go along). After the last file run `open-handoff check <root>`. Fix errors and screens that only import Main.
-7. **Review each new canvas.** Follow the session's visual checks if available. Otherwise use
-   `reference/checking.md`. Report the folder, link, result, assumptions, checks run and fixes.
+7. **Review each new canvas by eye.** Get a picture of each artboard and fix what it shows (`reference/quality.md`,
+   Look at it, then fix it). No way to see it: `reference/checking.md`. Report the folder, link, result, assumptions, checks run and fixes.
 
 ## One artboard: the skeleton
 
@@ -163,6 +163,8 @@ Rules that bite (each fails silently):
 
 ## Designing well (full: `reference/craft.md`)
 
+**BEFORE the first artboard of a new canvas or a new look, read `reference/quality.md`.**
+
 - No filler, invented stats or lorem ipsum; missing facts become [YOUR PRICE] placeholders. Never a stock-photo URL.
 - Draw the picture, generate one (below), or let type carry the design. A real photo or logo that has to go there
   (one they asked for, or their own people, places or products) gets a picture slot (`reference/format.md`, A
@@ -209,6 +211,7 @@ Sharing is the person's: never turn it on yourself. When you work through the Ar
 | Read | Before |
 |---|---|
 | `reference/format.md` | a first artboard; an asset file; repeats, branches, events, child components (`<dc-import>`), prototype links |
+| `reference/quality.md` | FIRST for a new canvas or look: the plan, the numbers, the review by picture |
 | `reference/prototypes.md` | sharing state across screens or splitting a large Main |
 | `reference/sections.md` | importing a Figma design or creating, moving or copying a section |
 | `reference/canvas.md` | more of the index: notes, pages, pieces, guides, a live artifact on the canvas |
@@ -220,7 +223,7 @@ Sharing is the person's: never turn it on yourself. When you work through the Ar
 | `reference/diagrams.md` | FIRST for diagrams |
 | `reference/print.md` | FIRST for print or anything exported as PDF |
 | `reference/tables.md` | FIRST for a design that may hold a data table |
-| `reference/checking.md` | Creating, step 7, when a visual review is unavailable |
+| `reference/checking.md` | Creating, step 7, when no picture can be had |
 | `reference/shaders.md` | FIRST for a shader, WebGL, or a design about something that moves like light, water or smoke |
 | `reference/what-people-can-do.md` | suggesting how to use the editor; building what it may have |
 | `reference/make-from-this.md` | FIRST for an artifact (deck, document, another width) made FROM this canvas; downloads, print, another app |
