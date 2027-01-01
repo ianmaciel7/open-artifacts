@@ -5,14 +5,14 @@
 import { useControlLabels } from './control-language.ts';
 import { SegmentStrip } from './segment-strip.tsx';
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field';
-import { Select as BaseSelect } from '@base-ui/react/select';
 import { Slider as BaseSlider } from '@base-ui/react/slider';
-import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { Toggle } from '@base-ui/react/toggle';
-import { Check, ChevronDown } from 'lucide-react';
 import { forwardRef, useEffect, useId, useMemo, useRef, useState, type FocusEvent, type InputHTMLAttributes, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { fieldBoxClass, fieldBoxFocusClass, Input, inputClass } from './components/input.tsx';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/select.tsx';
+import { Switch } from './components/switch.tsx';
 import { blurredWithWindow } from './focusables.ts';
 import { isComposingKey, preventRepeatedActivation, shortcutLetter } from './keys.ts';
 import { POPUP_CLASS } from './menu.tsx';
@@ -28,8 +28,7 @@ import { onApplePlatform } from './key-chord.ts';
  * Shared look of single-line inputs. Every field's box also carries `data-ui-field`, so a page can give the fields
  * of one part of it another look (a compact inspector, say).
  */
-export const INPUT_CLASS =
-  'h-7 w-full min-w-0 rounded-control border border-line bg-surface-2 px-2 text-[13px] text-fg outline-none placeholder:text-fg-subtle focus:border-accent focus:bg-surface';
+export const INPUT_CLASS = inputClass;
 
 /**
  * A plain text input. As `type="number"`, a wheel turned over it while it has the focus steps the value without the
@@ -40,10 +39,10 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
   ref,
 ) {
   return (
-    <input
+    <Input
       ref={ref}
       data-ui-field=""
-      className={cn(INPUT_CLASS, '[&[data-ui-wheeling]::-webkit-inner-spin-button]:hidden', className)}
+      className={cn('[&[data-ui-wheeling]::-webkit-inner-spin-button]:hidden', className)}
       {...rest}
       onWheel={(event) => {
         onWheel?.(event);
@@ -95,9 +94,9 @@ export function CommitInput({ value, onCommit, onDraftChange, keepDraft = false,
     }
   };
   return (
-    <input
+    <Input
       data-ui-field=""
-      className={cn(INPUT_CLASS, className)}
+      className={className}
       value={draft}
       onChange={(event) => {
         if (keepDraft) started.current ??= value;
@@ -251,7 +250,7 @@ export function NumberInput({ value, onChange, onCommit, emptyStepFrom, label, u
       onValueChange={(next, details) => onChange?.(typedValue(next, details.reason, details.event, false))}
       onValueCommitted={(next, details) => onCommit(typedValue(next, details.reason, details.event, true))}
       data-ui-field=""
-      className={cn('flex h-7 min-w-0 items-center rounded-control border border-line bg-surface-2 focus-within:border-accent', className)}
+      className={cn('flex items-center', fieldBoxClass, fieldBoxFocusClass, className)}
     >
       {label !== undefined ? (
         <BaseNumberField.ScrubArea className="flex h-full w-6 shrink-0 cursor-ew-resize items-center justify-center text-[11px] text-fg-subtle">
@@ -305,7 +304,7 @@ export function NumberInput({ value, onChange, onCommit, emptyStepFrom, label, u
             tell(stepped.limits);
           }
         }}
-        className={cn('h-full w-full min-w-0 bg-transparent text-[13px] text-fg outline-none', label === undefined && 'pl-2')}
+        className={cn('h-full w-full min-w-0 bg-transparent text-sm text-fg outline-none', label === undefined && 'pl-2')}
       />
       {unit ? <span id={unitId} className={cn('text-[11px] text-fg-subtle', caret === undefined ? 'pr-2' : 'pr-0.5')}>{unit}</span> : null}
       {caret}
@@ -353,44 +352,20 @@ export function SelectInput<T extends string>({ value, options, onChange, placeh
   const announce = useSelectAnnouncement(current ? (typeof current.label === 'string' ? current.label : (current.title ?? current.value)) : '');
   const handoffRef = useEscapeHandoffRef();
   return (
-    <BaseSelect.Root value={value} onValueChange={(next) => next !== null && onChange(next as T)}>
-      <BaseSelect.Trigger
-        {...announce}
-        aria-label={aria['aria-label']}
-        data-ui-field=""
-        className={cn(INPUT_CLASS, 'flex items-center justify-between gap-1 text-left', className)}
-      >
-        <BaseSelect.Value>
+    <Select value={value} onValueChange={(next) => next !== null && onChange(next as T)}>
+      <SelectTrigger {...announce} aria-label={aria['aria-label']} data-ui-field="" className={className}>
+        <SelectValue>
           {(current: T | null) => options.find((option) => option.value === current)?.label ?? <span className="text-fg-subtle">{placeholder}</span>}
-        </BaseSelect.Value>
-        <BaseSelect.Icon>
-          <ChevronDown className="size-3.5 text-fg-subtle" />
-        </BaseSelect.Icon>
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal>
-        <BaseSelect.Positioner sideOffset={4} className="z-[1000]" alignItemWithTrigger={false}>
-          <BaseSelect.Popup ref={handoffRef} className={cn(POPUP_CLASS, 'max-h-80 min-w-[min(8rem,var(--available-width))] max-w-[var(--available-width)] overflow-auto')}>
-            <BaseSelect.List>
-              {options.map((option) => (
-                <BaseSelect.Item
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.disabled}
-                  className="flex min-h-7 cursor-default select-none items-center gap-2 rounded-md px-2 py-1 outline-none data-[highlighted]:bg-hover data-[disabled]:text-fg-subtle"
-                >
-                  <span className="flex size-4 shrink-0 items-center justify-center">
-                    <BaseSelect.ItemIndicator>
-                      <Check className="size-3.5" />
-                    </BaseSelect.ItemIndicator>
-                  </span>
-                  <BaseSelect.ItemText className="min-w-0 break-words">{option.label}</BaseSelect.ItemText>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent ref={handoffRef} className={POPUP_CLASS}>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -411,7 +386,7 @@ export interface SegmentedProps<T extends string> {
 /** A segmented control (one of a few options, all visible). */
 export function Segmented<T extends string>({ value, options, onChange, onRepick, className, ...aria }: SegmentedProps<T>) {
   return (
-    <SegmentStrip picked={value} data-ui-field="" className={cn('h-7 rounded-control bg-surface-2 p-0.5', className)}>
+    <SegmentStrip picked={value} data-ui-field="" className={cn('h-8 rounded-lg bg-muted p-[3px]', className)}>
       <ToggleGroup
         value={value === null ? [] : [value]}
         onValueChange={(next) => {
@@ -430,7 +405,7 @@ export function Segmented<T extends string>({ value, options, onChange, onRepick
             aria-label={option.title}
             title={option.title}
             disabled={option.disabled}
-            className="flex h-full flex-1 items-center justify-center whitespace-nowrap rounded-[4px] px-1.5 text-fg-muted outline-none hover:text-fg data-[pressed]:bg-surface data-[pressed]:text-fg data-[pressed]:shadow-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent contrast-more:focus-visible:outline-[3px] data-[disabled]:pointer-events-none data-[disabled]:opacity-40"
+            className="flex h-full flex-1 items-center justify-center whitespace-nowrap rounded-md border border-transparent px-1.5 text-sm font-medium text-fg-muted outline-none hover:text-fg data-pressed:bg-background data-pressed:text-fg data-pressed:shadow-sm dark:data-pressed:bg-input/30 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring contrast-more:focus-visible:outline-[3px] data-[disabled]:pointer-events-none data-[disabled]:opacity-40"
           >
             {option.label}
           </Toggle>
@@ -453,17 +428,14 @@ export interface SwitchInputProps {
 /** An on/off switch. A held Enter flips it once. */
 export function SwitchInput({ checked, onChange, disabled, ...aria }: SwitchInputProps) {
   return (
-    <BaseSwitch.Root
+    <Switch
       checked={checked}
       disabled={disabled}
       onCheckedChange={(next) => onChange(next)}
       onKeyDown={preventRepeatedActivation}
       aria-label={aria['aria-label']}
       aria-describedby={aria['aria-describedby']}
-      className="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-line-strong p-0.5 transition-colors data-[checked]:bg-accent disabled:opacity-40"
-    >
-      <BaseSwitch.Thumb className="size-3 rounded-full bg-white shadow transition-transform data-[checked]:translate-x-3" />
-    </BaseSwitch.Root>
+    />
   );
 }
 
@@ -480,8 +452,8 @@ const SLIDER_LOOK: Required<SliderLook> = {
   root: 'flex h-7 w-full items-center data-[disabled]:opacity-40',
   control: 'flex h-4 w-full items-center',
   track: 'h-1 w-full rounded-full bg-line-strong',
-  indicator: 'rounded-full bg-accent',
-  thumb: 'size-3.5 rounded-full border border-line-strong bg-white shadow outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent',
+  indicator: 'rounded-full bg-primary',
+  thumb: 'size-3 rounded-full border border-ring bg-white outline-none ring-ring/50 transition-[box-shadow] hover:ring-3 focus-visible:ring-3 active:ring-3',
 };
 
 /** Props of {@link SliderInput}. */

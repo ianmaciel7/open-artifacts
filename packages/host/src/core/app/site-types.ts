@@ -18,17 +18,17 @@
  * description and SKILL.md is the publisher's text: the page shows it as text, and the answers say so (`notice`).
  */
 
-import { SITE_TYPE_ROUTES, SITE_TYPE_VISIBILITIES, siteTypePagePath, THIRD_PARTY_NOTICE, TYPE_ID, type HomeBoot, type SiteTypeDetail, type SiteTypesResult, type SiteTypeVisibility } from '@openhandoff/protocol';
+import { ARCHIVE_CONTENT_TYPE, SITE_TYPE_ROUTES, SITE_TYPE_VISIBILITIES, siteTypePagePath, THIRD_PARTY_NOTICE, TYPE_ID, type HomeBoot, type SiteTypeDetail, type SiteTypesResult, type SiteTypeVisibility } from '@openhandoff/protocol';
 import { siteTitle } from '../auth/pages.ts';
 import { authenticate, type Authentication } from '../auth/session.ts';
 import { managesSiteType, mayDownloadSiteType, mayListSiteType, SiteTypes, typesPublishRefusal, type SiteTypeActor, type SiteTypeRow } from '../catalog/site-types.ts';
-import { httpError, json, readJson, type Router } from '../http.ts';
-import { linkSiteTypes, siteTypePackageResponse, unpublishSiteType } from '../link/types-routes.ts';
+import { httpError, json, readBody, readJson, type Router } from '../http.ts';
+import { linkSiteTypes, publishSiteType, siteTypePackageResponse, unpublishSiteType } from '../link/types-routes.ts';
 import { pageSiteName, withTitle } from '../site-identity.ts';
 import type { UserPrincipal } from '../types.ts';
 import { HOME_BOOT_PLACEHOLDER, signInRedirect } from './pages.ts';
 import { builtPage, inlineBoot } from './security.ts';
-import type { AppCtx } from './services.ts';
+import { IMPORT_MAX_BYTES, type AppCtx } from './services.ts';
 import { homeBoot, personOf, signedIn } from './views.ts';
 
 /** The API path of a site type route. */
@@ -149,6 +149,21 @@ export function siteTypeRoutes(router: Router<AppCtx>): void {
     const id = bodyId(await readJson<unknown>(request, BODY_BYTES));
     const { row, person } = await managed(request, ctx, id, 'unpublish it');
     return json(await unpublishSiteType(ctx, ctx.siteTypes!, row, { actorKind: 'user', actorId: person.id, user: person.id }));
+  });
+
+  // A package chosen in the browser. Its pages run code, so only a site admin adds one here; it starts `private`.
+  router.post(siteTypeApiPath(SITE_TYPE_ROUTES.upload), async (request, ctx) => {
+    const { auth, person } = await signedIn(request, ctx);
+    const site = ctx.siteTypes;
+    if (!site) throw httpError('unsupported', 'This site keeps no published types.', { status: 400 });
+    const refusal = person.siteRole === 'admin' ? typesPublishRefusal(ctx.config.typesPublish ?? 'admins', person.siteRole, ctx.config.contentSameSite === true) : 'Only a site admin adds types in the browser.';
+    if (refusal) throw httpError('not_granted', refusal, { status: 403 });
+    const type = (request.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
+    if (type !== ARCHIVE_CONTENT_TYPE && type !== 'application/x-zip-compressed') throw httpError('invalid_argument', 'Send the type package as Content-Type: application/zip.', { status: 415 });
+    const bytes = await readBody(request, ctx.importMaxBytes ?? IMPORT_MAX_BYTES);
+    if (bytes.byteLength === 0) throw httpError('invalid_argument', 'The package is empty.', { status: 400 });
+    const { row, plan } = await publishSiteType(ctx, site, bytes, undefined, { principal: auth.principal, kind: 'user', actorId: person.id, actor: actorOf(person) });
+    return json(await siteTypeDetail(ctx, row, person), { status: plan.change === 'new' ? 201 : 200 });
   });
 
   router.get('/t/:id', async (request, ctx) => {

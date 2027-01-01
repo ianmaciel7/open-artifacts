@@ -6,29 +6,26 @@ import { Button as ButtonPrimitive } from '@base-ui/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '#lib/utils';
 
-/** What the variants that carry a text label share. */
-const TEXT = 'select-none whitespace-nowrap font-medium transition-[background,filter] disabled:opacity-45';
-
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:pointer-events-none',
+  "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg border border-transparent bg-clip-padding text-sm font-medium outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: `${TEXT} bg-accent text-accent-fg hover:brightness-110 active:brightness-95`,
-        outline: `${TEXT} bg-surface border border-line hover:bg-hover`,
-        secondary: `${TEXT} bg-surface-2 hover:bg-hover`,
-        ghost: `${TEXT} bg-transparent hover:bg-hover`,
-        destructive: `${TEXT} bg-danger text-white hover:brightness-110`,
+        default: 'bg-primary text-primary-foreground hover:bg-primary/80',
+        outline: 'border-border bg-background hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--color-secondary),var(--color-foreground)_5%)]',
+        ghost: 'hover:bg-muted dark:hover:bg-muted/50',
+        destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30',
         /** A square button that holds an icon alone. */
-        icon: 'text-fg-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40',
+        icon: 'text-fg-muted hover:bg-muted hover:text-fg dark:hover:bg-muted/50',
       },
       size: {
-        sm: 'h-6 px-2 text-xs gap-1',
-        default: 'h-7 px-2.5 text-[13px] gap-1.5',
-        lg: 'h-8 px-3 text-[13px] gap-2',
-        'icon-sm': 'size-6',
-        icon: 'size-7',
-        'icon-lg': 'size-8',
+        sm: "h-7 gap-1 px-2.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5",
+        default: 'h-8 gap-1.5 px-2.5',
+        lg: 'h-9 gap-1.5 px-2.5',
+        'icon-sm': 'size-7',
+        icon: 'size-8',
+        'icon-lg': 'size-9',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

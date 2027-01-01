@@ -13,7 +13,7 @@ import { preventRepeatedActivation } from './keys.ts';
 
 /** Shared popup look of menus, popovers and selects. */
 export const POPUP_CLASS =
-  'rounded-lg bg-surface p-1 text-[13px] text-fg shadow-popup outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-100 data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0';
+  'rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-100 data-[starting-style]:opacity-0 data-[starting-style]:scale-95 data-[ending-style]:opacity-0';
 
 /** A popup that scrolls what does not fit; its height is the caller's. */
 export const SCROLLING_POPUP =
@@ -21,10 +21,10 @@ export const SCROLLING_POPUP =
 
 /** Shared look of a menu's rows. */
 export const MENU_ITEM_CLASS =
-  'flex h-7 min-w-40 cursor-default select-none items-center gap-2 rounded-md px-2 outline-none data-[highlighted]:bg-hover data-[disabled]:opacity-40';
+  'flex min-h-7 min-w-40 cursor-default select-none items-center gap-1.5 rounded-md px-1.5 py-1 outline-none data-highlighted:bg-muted data-disabled:opacity-50';
 /** A row with a check mark, or with a note under its name: it takes more than one line, the mark stays by the first. */
 const CHECK_ITEM_CLASS =
-  'flex min-h-7 min-w-40 cursor-default select-none items-start gap-2 rounded-md px-2 py-1 leading-5 outline-none data-[highlighted]:bg-hover data-[disabled]:opacity-40';
+  'flex min-h-7 min-w-40 cursor-default select-none items-start gap-1.5 rounded-md px-1.5 py-1 leading-5 outline-none data-highlighted:bg-muted data-disabled:opacity-50';
 
 const MenuTreeContext = createContext<string | null>(null);
 
@@ -397,7 +397,7 @@ export function MenuChoiceItem({ children, value, note, icon, data }: {
 export function MenuGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <BaseMenu.Group>
-      <BaseMenu.GroupLabel className="px-2 pb-0.5 pt-2 text-xs font-medium text-fg-muted">{label}</BaseMenu.GroupLabel>
+      <BaseMenu.GroupLabel className="px-1.5 py-1 text-xs font-medium text-muted-foreground">{label}</BaseMenu.GroupLabel>
       {children}
     </BaseMenu.Group>
   );

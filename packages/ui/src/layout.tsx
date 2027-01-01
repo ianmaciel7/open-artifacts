@@ -4,11 +4,12 @@
  */
 import { uiText } from './language.ts';
 import { Collapsible } from '@base-ui/react/collapsible';
-import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { Toast } from '@base-ui/react/toast';
 import { ChevronDown, CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { cn } from './cn.ts';
+import { Kbd as ShadcnKbd } from './components/kbd.tsx';
+import { Tabs as TabsRoot, TabsContent, TabsList, TabsTrigger } from './components/tabs.tsx';
 import { scrollStanding } from './focusables.ts';
 import { guardHeldActivation, isComposingKey } from './keys.ts';
 import { FIELD_NOTICE_MS, showFieldNoticesWith } from './field-announce.ts';
@@ -45,35 +46,31 @@ export interface TabsProps<T extends string> {
 /** A tab strip with panels. */
 export function Tabs<T extends string>({ value, onChange, items, className, trailing, label }: TabsProps<T>) {
   return (
-    <BaseTabs.Root value={value} onValueChange={(next) => onChange(next as T)} className={cn('flex min-h-0 flex-col', className)}>
-      <div className="flex h-9 shrink-0 items-center gap-1 border-b border-line px-2" data-ui-tabs-bar="">
-        <BaseTabs.List aria-label={label} className="relative flex items-center gap-1">
+    <TabsRoot value={value} onValueChange={(next) => onChange(next as T)} className={cn('flex min-h-0 flex-col', className)}>
+      <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-2" data-ui-tabs-bar="">
+        <TabsList aria-label={label}>
           {items.map((item) => (
-            <BaseTabs.Tab
-              key={item.value}
-              value={item.value}
-              className="h-7 rounded-md px-2 text-[13px] font-medium text-fg-muted outline-none hover:text-fg data-[active]:bg-hover data-[active]:text-fg focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
-            >
+            <TabsTrigger key={item.value} value={item.value}>
               {item.label}
-            </BaseTabs.Tab>
+            </TabsTrigger>
           ))}
-        </BaseTabs.List>
+        </TabsList>
         <div className="ml-auto flex items-center gap-1">{trailing}</div>
       </div>
       {items.map((item) => (
         // The open panel takes the focus after its tab (Tab from the strip), so it shows the focus ring then. The panel
         // being left stays in the page until its exit is over (a frame or two, longer on a busy machine): hidden at once,
         // it never pushes the new one down for that moment (a press aimed at the new panel then lands under it).
-        <BaseTabs.Panel
+        <TabsContent
           key={item.value}
           value={item.value}
           keepMounted={item.keepMounted}
           className="min-h-0 flex-1 overflow-auto outline-none focus-visible:rounded focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-1 focus-visible:outline-accent data-[ending-style]:hidden"
         >
           {item.content}
-        </BaseTabs.Panel>
+        </TabsContent>
       ))}
-    </BaseTabs.Root>
+    </TabsRoot>
   );
 }
 
@@ -132,7 +129,7 @@ export function Row({ label, children, className }: { label?: ReactNode; childre
 export function Bar({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('flex items-center gap-0.5 rounded-xl bg-surface p-1 shadow-popup', className)}
+      className={cn('flex items-center gap-0.5 rounded-xl bg-popover p-1 shadow-md ring-1 ring-foreground/10', className)}
       {...rest}
     />
   );
@@ -145,7 +142,7 @@ export function BarDivider() {
 
 /** A keyboard key hint. */
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line bg-surface-2 px-1 font-mono text-[11px] text-fg-muted">{children}</kbd>;
+  return <ShadcnKbd>{children}</ShadcnKbd>;
 }
 
 /** A centered empty or loading state. */
@@ -345,12 +342,12 @@ function ToastCard({ item, returnTo }: { item: ToastItem; returnTo: () => HTMLEl
       toast={item}
       data-toast=""
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => closeOnEscape(item, event, returnTo)}
-      className="pointer-events-auto flex w-80 items-start gap-3 rounded-lg bg-surface p-3 text-fg shadow-popup transition-[opacity,transform] data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
+      className="pointer-events-auto flex w-80 items-start gap-3 rounded-2xl bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-foreground/10 transition-[opacity,transform] data-[starting-style]:translate-y-2 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0"
     >
       <ToastIcon type={item.type} />
       <ToastBody>
-        <Toast.Title className="text-[13px] font-semibold" />
-        <Toast.Description className="text-xs text-fg-muted" />
+        <Toast.Title className="text-sm font-medium" />
+        <Toast.Description className="text-sm text-muted-foreground" />
         {item.actionProps ? (
           <Toast.Action
             className="mt-1 self-start rounded px-2 py-0.5 text-xs font-medium text-accent hover:bg-hover"

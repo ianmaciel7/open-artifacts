@@ -368,11 +368,14 @@ the site and your role.
 - **Types** lists the types published to the site that you can see, each with a link to its page. With
   [one domain for both](hosting.md#one-domain-for-both), only site admins see this section. It shows a read-only
   list of the built-in types the site can open, with their names and IDs. The
-  [site's MCP server](connecting-agents.md#remote-mcp) lists the types an agent can use.
+  [site's MCP server](connecting-agents.md#remote-mcp) lists the types an agent can use. A site admin can also
+  [add a type package](custom-types.md) (.zip) there.
 - **Models**, **Access & limits** and **Usage** apply when the site lets viewers use their own model keys in this browser.
 - [**Default folder**](library.md#folders-on-a-site) sets where new artifacts go.
 - **Language** shows the site's pages and editors in the language you choose, remembered by this browser.
 - [**Members**](hosting.md#members) lets a site admin invite people, sign them out everywhere and remove them.
+- [**Account**](hosting.md) shows how you sign in, your browser sessions (sign out one or all the others) and your
+  connected agents (disconnect).
 - **Trash** lets you restore an artifact. Its owner can also delete it forever.
 
 The older addresses `/#types`, `/#models` and `/#trash` open the corresponding sections when available.
