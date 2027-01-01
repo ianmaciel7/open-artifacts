@@ -2387,8 +2387,11 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
       case API.boardSnapshot: {
         if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST only.');
+        const client = url.searchParams.get('client') ?? '';
+        const ticket = url.searchParams.get('ticket') ?? '';
+        if (!boardSnapshots.awaits(artifact, client, ticket)) throw new HttpError(403, 'forbidden', 'No pending snapshot for this page.');
         const bytes = await readBody(req, BOARD_LIMIT);
-        boardSnapshots.accept(artifact, who, url.searchParams.get('client') ?? '', url.searchParams.get('ticket') ?? '', bytes);
+        boardSnapshots.accept(artifact, who, client, ticket, bytes);
         return sendJson(res, 200, { ok: true });
       }
 

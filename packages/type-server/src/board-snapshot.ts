@@ -5,6 +5,9 @@ import { canEdit } from '@openhandoff/runtime/capabilities';
 import { HttpError } from './http.ts';
 
 export const BOARD_LIMIT = 8 * 1024 * 1024;
+/** A PNG that unpacks to a huge picture is not handed to the agent. */
+const MAX_SIDE = 16_384;
+const MAX_PENDING_PER_ARTIFACT = 4;
 
 interface Page {
   viewer: Viewer;
@@ -23,7 +26,8 @@ function validPng(bytes: Buffer): boolean {
     const end = start + 8 + size;
     if (end + 4 > bytes.length || crc32(bytes.subarray(start + 4, end)) !== bytes.readUInt32BE(end)) return false;
     const kind = bytes.toString('latin1', start + 4, start + 8);
-    if (start === 8 && (kind !== 'IHDR' || size !== 13 || !bytes.readUInt32BE(16) || !bytes.readUInt32BE(20))) return false;
+    if (start === 8 && (kind !== 'IHDR' || size !== 13 || !bytes.readUInt32BE(16) || !bytes.readUInt32BE(20) ||
+        bytes.readUInt32BE(16) > MAX_SIDE || bytes.readUInt32BE(20) > MAX_SIDE)) return false;
     if (kind === 'IDAT' && size) pixels = true;
     if (kind === 'IEND') return pixels && !size && end + 4 === bytes.length;
     start = end + 4;
@@ -42,6 +46,9 @@ export class BoardSnapshots {
     const target = room && [...room.clients].find(([, page]) => canEdit(page.viewer.role));
     if (!room || !target) throw new HttpError(409, 'unavailable', 'No owner or editor page is open. Open this design as owner or editor and retry snapshot.');
     if (this.pending.size >= 32) throw new HttpError(429, 'busy', 'Too many pending board snapshots.');
+    if ([...this.pending.values()].filter((ask) => ask.room === room).length >= MAX_PENDING_PER_ARTIFACT) {
+      throw new HttpError(429, 'busy', 'Too many pending board snapshots of this artifact.');
+    }
     const [client, page] = target;
     const ticket = randomBytes(24).toString('hex');
     let timer: ReturnType<typeof setTimeout>;
@@ -53,6 +60,12 @@ export class BoardSnapshots {
       clearTimeout(timer);
       this.pending.delete(ticket);
     });
+  }
+
+  /** Whether `ticket` awaits a reply from this connection: asked before a body is read. */
+  awaits(room: Room, client: string, ticket: string): boolean {
+    const ask = this.pending.get(ticket);
+    return !!ask && ask.room === room && ask.client === client;
   }
 
   accept(room: Room, who: Viewer, client: string, ticket: string, bytes: Buffer): void {

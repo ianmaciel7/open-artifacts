@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { crc32 } from 'node:zlib';
 import { toolCallContent } from '@openhandoff/protocol';
 import { API } from '@openhandoff/runtime/http-api';
 import type { Viewer } from '@openhandoff/runtime/capabilities';
@@ -40,6 +41,23 @@ it('only the chosen owner or editor connection can reply once', async () => {
   accept();
   assert.throws(() => accept());
   assert.deepEqual(await answer, png);
+});
+
+it('refuses a huge picture, an unknown ticket, and a fifth pending request of one artifact', async () => {
+  const shots = new BoardSnapshots(50);
+  let ticket = '';
+  const viewer: Viewer = { id: 'me', name: 'Me', role: 'owner' };
+  const room = { clients: new Map([['a', { viewer, send(_: string, ask: { ticket: string }) { ticket = ask.ticket; } }]]) };
+  const first = shots.request(room, 'A.dc.html');
+  assert.equal(shots.awaits(room, 'a', ticket), true);
+  assert.equal(shots.awaits(room, 'a', 'unknown'), false);
+  const huge = Buffer.from(png);
+  huge.writeUInt32BE(100_000, 16);
+  huge.writeUInt32BE(crc32(huge.subarray(12, 29)), 29);
+  assert.throws(() => shots.accept(room, viewer, 'a', ticket, huge), /Expected a PNG/);
+  const rest = [1, 2, 3].map(() => shots.request(room, 'A.dc.html'));
+  assert.throws(() => shots.request(room, 'A.dc.html'), /Too many pending/);
+  await Promise.allSettled([first, ...rest]);
 });
 
 it('expires unanswered requests', async () => {
