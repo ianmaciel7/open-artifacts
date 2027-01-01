@@ -42,6 +42,8 @@ import { daemonFromEnv, envPort, typeServerEnv } from './daemon.ts';
 import { mimeOf } from './http.ts';
 import { createTypeServer, detectType, type OpenResult } from './server.ts';
 import { ArtifactStore, writeAtomic } from './store.ts';
+import { exportDesignMd, importDesignMd } from './design-md.ts';
+import { HttpError } from './http.ts';
 import { groupUploadRecord, prepareSystemUpload } from './design-system-upload.ts';
 import { assetKey, generateSystemFiles, hasMarker, normalizeSystemIndex } from '@openhandoff/design-system-core';
 import { TYPES, contentDirOf, isTypeName, type TypeName } from './types.ts';
@@ -278,6 +280,29 @@ async function cmdGenerate(args: Args): Promise<number> {
   }
   if (!changed) console.log('Generated files are up to date.');
   return 0;
+}
+
+/** `import-design-md <dir> <file> [--replace]` and `export-design-md <dir> [file]`. */
+async function cmdDesignMd(command: 'import-design-md' | 'export-design-md', args: Args): Promise<number> {
+  const root = artifactRoot(args);
+  if ((await typeOf(root, args)) !== 'design-system') throw new UsageError(`${command} works on design systems only.`);
+  const store = new ArtifactStore(root);
+  const file = args.positional[2] === undefined ? undefined : resolve(args.positional[2]);
+  try {
+    if (command === 'import-design-md') {
+      if (!file) throw new UsageError('Pass the DESIGN.md: import-design-md <dir> <file>.');
+      console.log(JSON.stringify(await importDesignMd(store, { file, replace: args.flags.has('replace') }), null, 2));
+      return 0;
+    }
+    const out = await exportDesignMd(store, { file });
+    if (out.text !== undefined) process.stdout.write(out.text);
+    else console.log(`wrote ${out.file}`);
+    for (const note of out.notes) console.error(note);
+    return 0;
+  } catch (error) {
+    if (error instanceof HttpError) throw new UsageError(error.message);
+    throw error;
+  }
 }
 
 async function cmdCheck(args: Args): Promise<number> {
@@ -700,6 +725,9 @@ const USAGE = `open-handoff-type-server <command>
       --lan also shares it on the local network and prints the role links.
   check <dir> [--json]          Check project files; exit 1 on errors.
   generate <dir>                Rewrite a design system's generated files (tokens.css, manifest.json, api/).
+  import-design-md <dir> <file> [--replace]
+                                Fill a design system from a DESIGN.md.
+  export-design-md <dir> [file] The design system as a DESIGN.md (to the file, else printed).
   upload <dir> <file>… [--group G] [--name N]
       Store files as uploads; prints /_blob/<id> URLs. With --group (design
       systems), prints the asset record to add under assetGroups.<G>.
@@ -857,6 +885,9 @@ export async function main(argv: string[]): Promise<number> {
         return await cmdCheck(args);
       case 'generate':
         return await cmdGenerate(args);
+      case 'import-design-md':
+      case 'export-design-md':
+        return await cmdDesignMd(command, args);
       case 'upload':
         await cmdUpload(args);
         return 0;

@@ -75,6 +75,15 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./brand     # 放�
 - `https://claude.ai/code/artifact/<id>` 和设计系统的内容地址（`https://<uuid>.frame.claudeusercontent.com/…`）也可以；`#` 后面和 `?` 后面的部分会被忽略。
 - 不会发出你的任何东西：不用登录，不带 cookie。任何一步失败都不会写下任何东西。claude.ai 要求做只有浏览器才能通过的验证时，这次就复制不了（`download_failed`），过一会儿再试。
 
+## DESIGN.md
+
+可以让 Agent 根据 [`DESIGN.md`](https://github.com/google-labs-code/design.md) 文件创建设计系统，或把设计系统导出为该文件。
+
+- **导入**：颜色、文字样式、圆角和间距写入 tokens，正文写入 README。系统里已有内容时，只有你同意才会替换。
+- **导出**：写回同样的内容。组件、动效以及 tokens 无法表示的部分会从导入的文件中保留。字体文件、阴影、预览和素材不属于 `DESIGN.md`。
+
+Agent 使用 `import-design-md` 和 `export-design-md` 操作，或命令 `open-handoff import-design-md <文件夹> <文件>` 和 `open-handoff export-design-md <文件夹> [文件]`。
+
 ## Agent 怎么用
 
 - **类型 ID**：`design-system`（`type_url: "open-handoff://type/design-system"`）
