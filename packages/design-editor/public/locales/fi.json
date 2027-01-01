@@ -2004,5 +2004,9 @@
   "What can change": "Mitä saa muuttaa",
   "Images": "Kuvat",
   "Anything else? (optional)": "Muuta? (valinnainen)",
-  "Copy request": "Kopioi pyyntö"
+  "Copy request": "Kopioi pyyntö",
+  "New layout": "Uusi asettelu",
+  "New colors": "Uudet värit",
+  "New style": "Uusi tyyli",
+  "Variations": "Muunnelmat"
 }

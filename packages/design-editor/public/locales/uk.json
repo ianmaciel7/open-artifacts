@@ -2004,5 +2004,9 @@
   "What can change": "Що можна змінювати",
   "Images": "Зображення",
   "Anything else? (optional)": "Щось іще? (необов’язково)",
-  "Copy request": "Скопіювати запит"
+  "Copy request": "Скопіювати запит",
+  "New layout": "Інший макет",
+  "New colors": "Інші кольори",
+  "New style": "Інший стиль",
+  "Variations": "Варіанти"
 }

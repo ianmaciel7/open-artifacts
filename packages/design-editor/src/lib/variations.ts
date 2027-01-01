@@ -6,6 +6,15 @@ export const VARIATION_ASPECTS = ['layout', 'colors', 'text', 'fonts', 'images']
 export type VariationRange = (typeof VARIATION_RANGES)[number];
 export type VariationAspect = (typeof VARIATION_ASPECTS)[number];
 
+/** The one-tap choices: each is a set of aspects. None pressed means anything may change. */
+export const VARIATION_PRESETS = { layout: ['layout'], colors: ['colors'], style: ['colors', 'fonts', 'images'] } as const satisfies Record<string, readonly VariationAspect[]>;
+export type VariationPreset = keyof typeof VARIATION_PRESETS;
+
+export function presetOf(aspects: readonly VariationAspect[]): VariationPreset | null {
+  const same = (set: readonly VariationAspect[]): boolean => set.length === aspects.length && set.every((aspect) => aspects.includes(aspect));
+  return (Object.keys(VARIATION_PRESETS) as VariationPreset[]).find((id) => same(VARIATION_PRESETS[id])) ?? null;
+}
+
 /** Longest free note, so the whole request stays under the Ask limit. */
 export const VARIATION_NOTE_LIMIT = 1000;
 
@@ -26,6 +35,8 @@ export function variationsRequest(ask: { board: string; count: number; range: Va
     RANGE[ask.range],
     `Change only: ${may.map((aspect) => ASPECT[aspect]).join(', ')}.${keep.length ? ` Keep the same: ${keep.map((aspect) => ASPECT[aspect]).join(', ')}.` : ''}`,
     'Add each as a new artboard beside the original and leave the original as it is.',
+    'Title each one with the original title, a letter and a short name of what is different (like "Home \u00b7 A \u00b7 Editorial").',
+    'Make them really differ from each other, check each one by picture, then say in one line what each changed.',
     ...(note ? [note] : []),
   ].join('\n');
 }

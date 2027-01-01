@@ -2004,5 +2004,9 @@
   "What can change": "สิ่งที่เปลี่ยนได้",
   "Images": "รูปภาพ",
   "Anything else? (optional)": "มีอะไรอีกไหม (ไม่บังคับ)",
-  "Copy request": "คัดลอกคำขอ"
+  "Copy request": "คัดลอกคำขอ",
+  "New layout": "เลย์เอาต์ใหม่",
+  "New colors": "สีใหม่",
+  "New style": "สไตล์ใหม่",
+  "Variations": "รูปแบบอื่น"
 }

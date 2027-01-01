@@ -2004,5 +2004,9 @@
   "What can change": "変更してよいもの",
   "Images": "画像",
   "Anything else? (optional)": "その他の希望（任意）",
-  "Copy request": "依頼をコピー"
+  "Copy request": "依頼をコピー",
+  "New layout": "別のレイアウト",
+  "New colors": "別の配色",
+  "New style": "別のスタイル",
+  "Variations": "バリエーション"
 }

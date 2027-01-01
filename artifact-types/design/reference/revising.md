@@ -213,6 +213,7 @@ comment commands in `reference/cli.md`, Comments.
 
 ## Variations of an artboard
 
-Asked for variations (in chat, or from the artboard's menu, "Request variations"): add each as a new artboard beside
+Asked for variations (in chat, or from the artboard's "Variations" button or menu): add each as a new artboard beside
 the original and never edit the original. Keep to what the request lets change, and to how far it says: refine (close
-to it), explore (clearly different takes), reimagine (question it). Nothing said: 3, explore, anything.
+to it), explore (clearly different takes), reimagine (question it). Nothing said: 3, explore, anything. Title each "<original> · A · <what differs>", check each by
+picture, and say in one line what each changed.

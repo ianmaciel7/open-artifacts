@@ -2004,5 +2004,9 @@
   "What can change": "可以變動的內容",
   "Images": "圖片",
   "Anything else? (optional)": "還有其他需求嗎？（選填）",
-  "Copy request": "複製請求"
+  "Copy request": "複製請求",
+  "New layout": "換個版面",
+  "New colors": "換個配色",
+  "New style": "換個風格",
+  "Variations": "變化版本"
 }

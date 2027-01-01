@@ -2004,5 +2004,9 @@
   "What can change": "可以改动的内容",
   "Images": "图片",
   "Anything else? (optional)": "还有其他要求吗？（可选）",
-  "Copy request": "复制请求"
+  "Copy request": "复制请求",
+  "New layout": "换个布局",
+  "New colors": "换个配色",
+  "New style": "换个风格",
+  "Variations": "变体"
 }

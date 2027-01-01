@@ -2004,5 +2004,9 @@
   "What can change": "바꿀 수 있는 항목",
   "Images": "이미지",
   "Anything else? (optional)": "추가 요청 (선택)",
-  "Copy request": "요청 복사"
+  "Copy request": "요청 복사",
+  "New layout": "새 레이아웃",
+  "New colors": "새 색상",
+  "New style": "새 스타일",
+  "Variations": "변형"
 }
