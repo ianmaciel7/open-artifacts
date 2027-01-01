@@ -72,24 +72,22 @@ function SiteTypeRow({ type }: { type: LinkSiteType }) {
   );
 }
 
-/** The editors the site is built with, for its admins: names and IDs from the home page's boot (no catalog API). */
+/** The editors the site is built with, for its admins, side by side: names from the home page's boot (no catalog API). */
 function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinTypes']> }) {
   return (
-    <SettingsGroup data-home-builtin-types="" title={t('siteBuiltinTypes')}>
-      {types.map(({ id, title }) => (
-        <SettingsRow
-          key={id}
-          data-builtin-type={id}
-          label={
-            <>
-              <SettingsTypeIcon id={id} builtin />
-              {title}
-            </>
-          }
-        >
-          <code className="oa-set-code">{id}</code>
-        </SettingsRow>
-      ))}
+    <SettingsGroup data-home-builtin-types="" title={`${t('siteBuiltinTypes')} (${types.length})`}>
+      <SettingsRow
+        label={
+          <span className="oa-site-builtins">
+            {types.map(({ id, title }) => (
+              <span key={id} data-builtin-type={id} title={id}>
+                <SettingsTypeIcon id={id} builtin />
+                {title}
+              </span>
+            ))}
+          </span>
+        }
+      />
     </SettingsGroup>
   );
 }
@@ -155,27 +153,42 @@ function AddTypeRow({ onAdded }: { onAdded: () => void }) {
   );
 }
 
-/** Settings → Types: the site's types the person may list, and whether they may publish here. */
-function TypesSection() {
+/**
+ * Settings → Types on a site with published types: Add type (a site admin), the added types, the built-in ones, and
+ * publishing from a computer, folded away.
+ */
+function TypesSection({ builtin }: { builtin: HomeCloud['builtinTypes'] }) {
   const [result, setResult] = useState<SiteTypesResult | null>(null);
   const [error, setError] = useState('');
   const load = (): void => void siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
   useEffect(load, []);
-  if (error) return <SettingsNote tone="danger">{error}</SettingsNote>;
-  if (!result) return <SettingsNote>{t('loading')}</SettingsNote>;
+  const builtins = builtin && <BuiltinTypesSection types={builtin} />;
+  if (error || !result) {
+    return (
+      <div className="oa-set-stack">
+        <SettingsNote {...(error ? { tone: 'danger' as const } : {})}>{error || t('loading')}</SettingsNote>
+        {builtins}
+      </div>
+    );
+  }
+  const canAdd = !!homeBoot.cloud?.siteAdmin && result.publish.allowed;
   return (
     <div data-home-site-types="" className="oa-set-stack">
-      <SettingsNote>
-        {sentences(t('siteTypesNote'), result.publish.allowed ? t('siteTypesYouMayPublish') : result.publish.refusal ? t('siteTypesNoPublish', { why: result.publish.refusal }) : null)}
-      </SettingsNote>
+      {canAdd && <AddTypeRow onAdded={load} />}
       <SettingsGroup title={t('siteTypesPublished')}>
         {result.types.length ? (
           result.types.map((type) => <SiteTypeRow key={type.uid} type={type} />)
         ) : (
-          <SettingsRow label={t('siteTypesEmptyTitle')} hint={t('siteTypesEmpty')} />
+          <SettingsRow label={t('siteTypesEmptyTitle')} hint={t(canAdd ? 'siteTypesEmptyAdd' : 'siteTypesEmpty')} />
         )}
       </SettingsGroup>
-      {homeBoot.cloud?.siteAdmin && result.publish.allowed && <AddTypeRow onAdded={load} />}
+      {builtins}
+      <details className="oa-site-advanced">
+        <summary>{t('siteTypesFromComputer')}</summary>
+        <SettingsNote>
+          {sentences(t('siteTypesNote'), result.publish.allowed ? t('siteTypesYouMayPublish') : result.publish.refusal ? t('siteTypesNoPublish', { why: result.publish.refusal }) : null)}
+        </SettingsNote>
+      </details>
     </div>
   );
 }
@@ -285,12 +298,7 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
           label: t('types'),
           icon: <Shapes {...ICON} />,
           description: t(!published ? oneDomain : builtin ? 'siteTypesAllSub' : 'siteTypesSub'),
-          render: () => (
-            <div className="oa-set-stack">
-              {builtin && <BuiltinTypesSection types={builtin} />}
-              {published && <TypesSection />}
-            </div>
-          ),
+          render: () => (published ? <TypesSection builtin={builtin} /> : builtin && <BuiltinTypesSection types={builtin} />),
         };
       }
       case 'default-folder':

@@ -905,7 +905,8 @@ or **Sign in** beside it and, when you are signed in, a link back to Settings �
 its name, version, who published it, when it changed, what its page may use and which sites it may reach (the words
 the install shows), its `SKILL.md` as plain text, the command that installs it, and a download of its package.
 
-On such a site, admins also see the built-in editors in **Settings → Types**, above the published types.
+On such a site, **Settings → Types** shows the added types first; admins also see the built-in editors below them,
+and publishing from a computer is folded under **Publish from a computer (advanced)**.
 
 A site admin can also add a type there, without a computer connected: **Add type** takes the `.zip` that
 `open-handoff types pack` makes, asks for confirmation (a type runs code), and keeps it `private` until you change
