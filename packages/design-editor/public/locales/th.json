@@ -1993,16 +1993,5 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "แสดงความคิดเห็นต่อผลงานทั้งหมดหรือคลิกตำแหน่งที่ต้องการแสดงความคิดเห็น",
   "Resize comment box": "ปรับขนาดกล่องความคิดเห็น",
   "Drag to resize": "ลากเพื่อปรับขนาด",
-  "Left and Right arrows resize this box": "ลูกศรซ้ายและขวาใช้ปรับขนาดกล่องนี้",
-  "Request variations…": "ขอรูปแบบอื่น…",
-  "Variations of {1}": "รูปแบบอื่นของ {1}",
-  "How many": "จำนวน",
-  "How much to change": "เปลี่ยนมากแค่ไหน",
-  "Refine": "ปรับแต่ง",
-  "Explore": "สำรวจ",
-  "Reimagine": "คิดใหม่",
-  "What can change": "สิ่งที่เปลี่ยนได้",
-  "Images": "รูปภาพ",
-  "Anything else? (optional)": "มีอะไรอีกไหม (ไม่บังคับ)",
-  "Copy request": "คัดลอกคำขอ"
+  "Left and Right arrows resize this box": "ลูกศรซ้ายและขวาใช้ปรับขนาดกล่องนี้"
 }

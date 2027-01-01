@@ -1993,16 +1993,5 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Plaats een opmerking bij het hele werk of klik op de plek waarbij je iets wilt opmerken.",
   "Resize comment box": "Formaat van opmerkingenvak wijzigen",
   "Drag to resize": "Sleep om het formaat te wijzigen",
-  "Left and Right arrows resize this box": "Met pijl-links en pijl-rechts wijzig je het formaat van dit vak",
-  "Request variations…": "Varianten aanvragen…",
-  "Variations of {1}": "Varianten van {1}",
-  "How many": "Hoeveel",
-  "How much to change": "Hoeveel veranderen",
-  "Refine": "Verfijnen",
-  "Explore": "Verkennen",
-  "Reimagine": "Herbedenken",
-  "What can change": "Wat mag veranderen",
-  "Images": "Afbeeldingen",
-  "Anything else? (optional)": "Nog iets? (optioneel)",
-  "Copy request": "Verzoek kopiëren"
+  "Left and Right arrows resize this box": "Met pijl-links en pijl-rechts wijzig je het formaat van dit vak"
 }

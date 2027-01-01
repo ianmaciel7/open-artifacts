@@ -65,7 +65,6 @@ import { FindBar } from './components/FindBar.tsx';
 import { RecoveryBanner } from './components/RecoveryBanner.tsx';
 import { ExportProgress } from './components/ExportProgress.tsx';
 import { ExportNotesDialog } from './components/ExportNotes.tsx';
-import { VariationsDialog } from './components/Variations.tsx';
 import { sayDelivered } from './services/export.ts';
 import { MissingFontDialog } from './components/MissingFont.tsx';
 import { loadAddedFonts } from './services/added-fonts.ts';
@@ -406,7 +405,6 @@ export function App() {
           <HistoryPreview />
           <ExportProgress />
           <ExportNotesDialog />
-          <VariationsDialog />
           <ExportDeliveryDialog downloads={session().downloads} onSaved={sayDelivered} />
           <MissingFontDialog />
           <FileChangedDialog />

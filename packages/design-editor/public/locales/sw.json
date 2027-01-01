@@ -1993,16 +1993,5 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Toa maoni kuhusu kazi yote au bofya sehemu unayotaka kutolea maoni.",
   "Resize comment box": "Badilisha ukubwa wa kisanduku cha maoni",
   "Drag to resize": "Buruta ili kubadilisha ukubwa",
-  "Left and Right arrows resize this box": "Mishale ya kushoto na kulia hubadilisha ukubwa wa kisanduku hiki",
-  "Request variations…": "Omba matoleo tofauti…",
-  "Variations of {1}": "Matoleo tofauti ya {1}",
-  "How many": "Mangapi",
-  "How much to change": "Ubadilishe kiasi gani",
-  "Refine": "Boresha",
-  "Explore": "Chunguza",
-  "Reimagine": "Fikiria upya",
-  "What can change": "Nini kinaweza kubadilika",
-  "Images": "Picha",
-  "Anything else? (optional)": "Kuna kingine? (si lazima)",
-  "Copy request": "Nakili ombi"
+  "Left and Right arrows resize this box": "Mishale ya kushoto na kulia hubadilisha ukubwa wa kisanduku hiki"
 }

@@ -1993,16 +1993,5 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Komentari seluruh artefak atau klik titik yang ingin Anda komentari.",
   "Resize comment box": "Ubah ukuran kotak komentar",
   "Drag to resize": "Seret untuk mengubah ukuran",
-  "Left and Right arrows resize this box": "Panah kiri dan kanan mengubah ukuran kotak ini",
-  "Request variations…": "Minta variasi…",
-  "Variations of {1}": "Variasi dari {1}",
-  "How many": "Berapa banyak",
-  "How much to change": "Seberapa banyak diubah",
-  "Refine": "Sempurnakan",
-  "Explore": "Jelajahi",
-  "Reimagine": "Rancang ulang",
-  "What can change": "Apa yang boleh berubah",
-  "Images": "Gambar",
-  "Anything else? (optional)": "Ada lagi? (opsional)",
-  "Copy request": "Salin permintaan"
+  "Left and Right arrows resize this box": "Panah kiri dan kanan mengubah ukuran kotak ini"
 }
