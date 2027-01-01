@@ -364,7 +364,7 @@ function Request({ work, task }: { work: Work; task: Task }): ReactNode {
               <span>{answer.notes.length === 1 ? uiText('1 note') : uiFormat`${answer.notes.length} notes`}</span>
               <button
                 type="button"
-                className="rounded px-1.5 py-0.5 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+                className="rounded-md px-1.5 py-0.5 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
                 onClick={() => {
                   setAnswer(null);
                   announce(uiText('Review notes cleared'));

@@ -227,7 +227,7 @@ export function EmbedTransport(): ReactElement {
   const name = offer && !full && (
     <button
       type="button"
-      className="flex min-w-0 items-center gap-1 rounded px-2 text-sm hover:bg-chrome-hover"
+      className="flex min-w-0 items-center gap-1 rounded-lg px-2 text-sm hover:bg-chrome-hover"
       title={offer.title}
       aria-description={offer.title ? offer.open : undefined}
       data-film-open=""
@@ -268,7 +268,7 @@ export function EmbedTransport(): ReactElement {
         <div data-film-footer="" className="flex shrink-0 items-center justify-between gap-2 border-t border-line px-1.5" style={{ height: offer.height }}>
           {name}
           {offer.share && (
-            <button type="button" className="shrink-0 rounded px-2 text-sm hover:bg-chrome-hover" onClick={() => request('share')}>
+            <button type="button" className="shrink-0 rounded-lg px-2 text-sm hover:bg-chrome-hover" onClick={() => request('share')}>
               {offer.share}
             </button>
           )}

@@ -212,7 +212,7 @@ function LineField({ line, lineKey, number, typed, locked, going, start, onEnter
         placeholder={typed !== undefined ? words.LINE_GOING : undefined}
         value={typed ?? own}
         className={cn(
-          'max-h-40 min-h-[26px] w-full min-w-0 resize-none rounded-[5px] border bg-chrome-field px-2 py-1 text-[13px] leading-4 outline-none [field-sizing:content]',
+          'max-h-40 min-h-[26px] w-full min-w-0 resize-none rounded-lg border bg-chrome-field px-2 py-1 text-[13px] leading-4 outline-none [field-sizing:content]',
           'focus:border-[var(--vid-played)] read-only:text-chrome-muted',
           changed ? 'border-[var(--vid-played)]' : 'border-chrome-line',
           going && 'line-through',

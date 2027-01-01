@@ -257,7 +257,7 @@ export function TableHandles() {
           ref={menu}
           role="menu"
           aria-label={TABLE_HANDLE_WORDS.name(open.axis)}
-          className="pointer-events-auto absolute z-10 min-w-[180px] rounded-[12px] bg-chrome p-1.5 text-[13px] text-chrome-fg shadow-chrome-popup"
+          className="pointer-events-auto absolute z-10 min-w-[180px] rounded-lg bg-chrome p-1 text-[13px] text-chrome-fg shadow-chrome-popup"
           style={{ left: open.x + 8, top: open.y + 8 }}
           onPointerDown={(event) => event.stopPropagation()}
         >
@@ -297,7 +297,7 @@ function MenuRow({ label, onSelect, danger, checked }: { label: string; onSelect
       type="button"
       role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
       aria-checked={checked}
-      className={cn('flex h-7 w-full items-center justify-between gap-3 rounded-[6px] px-2 text-left hover:bg-chrome-hover focus-visible:bg-chrome-hover focus-visible:outline-none', danger && 'text-[#c4432b]')}
+      className={cn('flex h-7 w-full items-center justify-between gap-3 rounded-lg px-2 text-left hover:bg-chrome-hover focus-visible:bg-chrome-hover focus-visible:outline-none', danger && 'text-[#c4432b]')}
       onClick={onSelect}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;

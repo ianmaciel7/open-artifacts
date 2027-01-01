@@ -311,7 +311,7 @@ export function TabList({ variant, onOpened, className }: TabListProps): ReactNo
                     data-tab-row={id}
                     aria-current={active ? 'page' : undefined}
                     title={name}
-                    className={cn('flex h-full min-w-0 flex-1 items-center rounded-[6px] pr-1 text-left outline-none focus-visible:outline-2 focus-visible:outline-chrome-focus',
+                    className={cn('flex h-full min-w-0 flex-1 items-center rounded-lg pr-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
                       compact ? 'pl-[26px]' : 'pl-[29px]', active && 'font-medium')}
                     onClick={() => open(node)}
                     onDoubleClick={writable ? () => setTabsUi({ renaming: { id, draft: node.file.name } }) : undefined}
@@ -399,8 +399,8 @@ function HeadingRows({ headings, top, depth, tabName, current, compact, onJump }
           data-outline-row={heading.key}
           aria-current={current === heading.key ? 'location' : undefined}
           title={heading.text}
-          className={cn('relative flex h-7 min-w-0 items-center pr-2 text-left outline-none hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus',
-            compact ? 'rounded-[8px] hover:bg-chrome-hover aria-current:bg-chrome-hover' : 'text-[13px]',
+          className={cn('relative flex h-7 min-w-0 items-center pr-2 text-left outline-none hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
+            compact ? 'rounded-lg hover:bg-chrome-hover aria-current:bg-chrome-hover' : 'text-[13px]',
             current === heading.key ? 'font-medium text-chrome-fg' : 'text-chrome-muted')}
           style={{ paddingLeft: 15 + (heading.level - top) * 16 }}
           onPointerDown={event => { touched.current = event.pointerType === 'touch'; }}

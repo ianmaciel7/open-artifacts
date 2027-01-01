@@ -337,7 +337,7 @@ function FindBarCard({ expanded, toggle, controller, fieldRef, replacementRef, s
           autoComplete="off"
           spellCheck={false}
           maxLength={MAX_FIND_QUERY_CHARS}
-          className="h-7 min-w-0 flex-1 rounded-[8px] bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent pointer-coarse:h-10"
+          className="h-7 min-w-0 flex-1 rounded-lg bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent pointer-coarse:h-10"
         />
         <span role="status" aria-atomic="true" className="min-w-[3.5em] whitespace-nowrap text-end text-[12px] tabular-nums text-chrome-muted">
           <span aria-hidden="true">{count}</span>
@@ -352,7 +352,7 @@ function FindBarCard({ expanded, toggle, controller, fieldRef, replacementRef, s
             <div className="flex w-full flex-wrap items-center gap-1">
               <input type="text" enterKeyHint="go" ref={replacementRef} aria-label={uiText("Replace with")} placeholder={uiText("Replace with")} value={replacement}
                 onChange={(event) => setReplacement(event.target.value)} autoComplete="off" spellCheck={false} maxLength={MAX_FIND_QUERY_CHARS}
-                className="h-7 min-w-16 flex-1 rounded-[8px] bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent pointer-coarse:h-10" />
+                className="h-7 min-w-16 flex-1 rounded-lg bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent pointer-coarse:h-10" />
               <ChromeButton disabled={disabled} onClick={() => change(false)}>{uiText("Replace")}</ChromeButton>
               <ChromeButton disabled={disabled || status.capped} onClick={() => change(true)}>{uiText("Replace all")}</ChromeButton>
             </div>

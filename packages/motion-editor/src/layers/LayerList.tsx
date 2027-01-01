@@ -307,7 +307,7 @@ function LayerItem({
           type="button"
           tabIndex={-1}
           aria-label={`${open ? uiText('Collapse') : uiText('Expand')} ${layerAccessibleLabel(row)}`}
-          className="flex size-5 shrink-0 items-center justify-center rounded text-fg-subtle hover:text-fg"
+          className="flex size-5 shrink-0 items-center justify-center rounded-md text-fg-subtle hover:text-fg"
           onClick={(event) => {
             event.stopPropagation();
             setOpen(row.id, !open);

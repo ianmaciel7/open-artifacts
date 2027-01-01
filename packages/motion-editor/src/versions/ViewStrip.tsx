@@ -102,7 +102,7 @@ function Tile({
         onFocus={() => warmView(tile.view)}
         onPointerLeave={coolView}
         onBlur={coolView}
-        className="relative shrink-0 overflow-hidden rounded-[5px] bg-chrome-hover outline-none ring-offset-1 ring-offset-chrome transition-shadow aria-checked:ring-2 aria-checked:ring-chrome-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus aria-disabled:opacity-60"
+        className="relative shrink-0 overflow-hidden rounded-lg bg-chrome-hover outline-none ring-offset-1 ring-offset-chrome transition-shadow aria-checked:ring-2 aria-checked:ring-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-focus/50 aria-disabled:opacity-60"
         style={{ width: tileWidth(tile.size), height: TILE_HEIGHT }}
       >
         <ViewWash colors={colors} at={at} state={still !== null ? 'gone' : 'still'} />
@@ -154,7 +154,7 @@ function MakingTile({ label, version, menu, at }: { label: string; version: stri
         aria-haspopup="menu"
         aria-keyshortcuts="Shift+F10"
         data-version-making={version ?? 'first'}
-        className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-[5px] border border-dashed border-chrome-line text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
+        className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-chrome-line text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
         style={{ width: MAKING_WIDTH, height: TILE_HEIGHT }}
         onClick={(event) => menu(event.currentTarget)}
         onContextMenu={(event) => {

@@ -77,7 +77,7 @@ export function AdjustSliders({
       <button
         type="button"
         disabled={off || !isAdjusted(read!.adjust)}
-        className="flex h-7 items-center rounded-[6px] px-1.5 text-left text-[13px] text-chrome-fg hover:bg-chrome-hover disabled:text-chrome-muted disabled:hover:bg-transparent"
+        className="flex h-7 items-center rounded-lg px-1.5 text-left text-[13px] text-chrome-fg hover:bg-chrome-hover disabled:text-chrome-muted disabled:hover:bg-transparent"
         onClick={() => read && onWrite(writeAdjustments({ brightness: 0, contrast: 0, saturation: 0, warmth: 0 }, read) ?? null)}
       >
         {RESET_ADJUSTMENTS}
@@ -133,7 +133,7 @@ export function useNotePictureTools(id: string, blocked: boolean) {
 /** The Photo section's tools: Remove background, Erase, Restore and Reset to original. */
 export function PictureTools({ target, blocked }: { target: { board: string; tid: number; path: number[] }; blocked: boolean }) {
   const tools = usePictureTools(target, blocked);
-  const button = 'flex h-7 items-center gap-1.5 rounded-[6px] border border-chrome-line px-2 text-[12px] text-chrome-fg hover:bg-chrome-hover disabled:opacity-40 disabled:hover:bg-transparent';
+  const button = 'flex h-7 items-center gap-1.5 rounded-lg border border-chrome-line px-2 text-[12px] text-chrome-fg hover:bg-chrome-hover disabled:opacity-50 disabled:hover:bg-transparent';
   return (
     <div className="flex flex-wrap gap-1.5 px-3 pb-1.5">
       <button type="button" className={button} disabled={!tools.canAsk} title={tools.askHint} onClick={tools.removeBackground}>

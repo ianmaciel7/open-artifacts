@@ -27,7 +27,7 @@ function Entrance({ index, name, kind, dur, left, width }: { index: number; name
       title={label}
       disabled={!writable || playing || entrance === null}
       data-transition={kind}
-      className="absolute top-0.5 h-2 min-w-2 rounded-full bg-chrome-accent/70 outline-none hover:bg-chrome-accent focus-visible:ring-2 focus-visible:ring-chrome-accent disabled:cursor-default disabled:opacity-60"
+      className="absolute top-0.5 h-2 min-w-2 rounded-full bg-chrome-accent/70 outline-none hover:bg-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:cursor-default disabled:opacity-60"
       style={{ left, width: Math.max(8, width) }}
     />
   );

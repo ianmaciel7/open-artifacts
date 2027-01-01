@@ -89,7 +89,7 @@ export function OptionsEditor({ initial, submitLabel, busyLabel, failedLabel, on
         </ChromeButton>
         <input
           ref={nameInput}
-          className="h-7 min-w-0 flex-1 rounded-[6px] bg-transparent px-1.5 font-medium outline-none placeholder:text-chrome-muted focus-visible:bg-chrome-hover"
+          className="h-7 min-w-0 flex-1 rounded-lg bg-transparent px-1.5 font-medium outline-none placeholder:text-chrome-muted focus-visible:bg-chrome-hover"
           placeholder={uiText('Dropdown name')}
           maxLength={120}
           value={draft.name}
@@ -137,13 +137,13 @@ export function OptionsEditor({ initial, submitLabel, busyLabel, failedLabel, on
                 title={uiText('Pick color')}
                 aria-label={uiText('Pick color')}
                 aria-expanded={coloring === index}
-                className="grid size-7 shrink-0 place-items-center rounded-[6px] hover:bg-chrome-hover"
+                className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-chrome-hover"
                 onClick={() => setColoring(coloring === index ? null : index)}
               >
                 <span className="block size-3 rounded-full" style={{ background: COLOR_VALUES[colors[index]!] }} />
               </button>
               <input
-                className={cn('h-7 min-w-0 flex-1 rounded-[6px] bg-transparent px-1.5 outline-none placeholder:text-chrome-muted focus-visible:bg-chrome-hover', option.disabled && 'text-chrome-muted line-through')}
+                className={cn('h-7 min-w-0 flex-1 rounded-lg bg-transparent px-1.5 outline-none placeholder:text-chrome-muted focus-visible:bg-chrome-hover', option.disabled && 'text-chrome-muted line-through')}
                 placeholder={uiText('Option')}
                 maxLength={120}
                 value={option.name}

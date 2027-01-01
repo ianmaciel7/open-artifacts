@@ -54,7 +54,7 @@ function HistoryAside({ tab }: { tab: string }): ReactNode {
               data-testid={`rail-tab-${item.id}`}
               onClick={() => pick(item.id)}
               className={cn(
-                'inline-flex items-center rounded py-1.5 text-[13px] font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-chrome-focus',
+                'inline-flex items-center rounded-lg py-1.5 text-[13px] font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
                 shown === item.id ? 'text-chrome-fg' : 'text-chrome-muted hover:text-chrome-fg',
               )}
             >

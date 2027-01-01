@@ -44,7 +44,7 @@ const NARROW = [
   '@max-[10.5rem]/hdr:not-[:focus-visible,[aria-expanded=true],:has(:focus-visible,[aria-expanded=true])]:sr-only',
 ];
 
-const ICON_BUTTON = 'flex size-4 shrink-0 items-center justify-center rounded text-inherit hover:bg-hover hover:text-fg aria-pressed:bg-hover';
+const ICON_BUTTON = 'flex size-4 shrink-0 items-center justify-center rounded-md text-inherit hover:bg-hover hover:text-fg aria-pressed:bg-hover';
 const PLAY_BUTTON = 'flex h-4 shrink items-center rounded-[3px] border border-current px-1 py-0 text-[9px] leading-none font-medium uppercase tracking-[0.05em] text-inherit';
 
 const stop = (event: { stopPropagation(): void }): void => event.stopPropagation();
@@ -108,7 +108,7 @@ export function BoardActions({ path, entry, title, problem, tweakable }: { path:
       {tweakable ? (
         <Tip label={readOnly ? VIEW_ONLY_REASON : tweaksOpen ? uiText('Hide this artboard\u2019s tweaks') : uiText('Show this artboard\u2019s tweaks')}>
           <span className={cn('flex', play !== null ? HIDE_TWEAKS : NARROW[beforeTweaks])}>
-            <button type="button" data-board-action="tweaks" aria-label={uiFormat`Tweaks for artboard ${title}`} aria-pressed={tweaksOpen} disabled={readOnly} onClick={toggleTweaks} className={cn(ICON_BUTTON, 'disabled:opacity-40')}>
+            <button type="button" data-board-action="tweaks" aria-label={uiFormat`Tweaks for artboard ${title}`} aria-pressed={tweaksOpen} disabled={readOnly} onClick={toggleTweaks} className={cn(ICON_BUTTON, 'disabled:opacity-50')}>
               <SlidersHorizontal className="size-3" />
             </button>
           </span>

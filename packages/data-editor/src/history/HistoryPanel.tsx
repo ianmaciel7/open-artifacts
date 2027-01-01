@@ -194,7 +194,7 @@ function NoteField({ value, label, readOnly, focus, onChange }: { value: string;
       onChange={(event) => onChange(event.target.value)}
       onFocus={(event) => event.target.setSelectionRange(event.target.value.length, event.target.value.length)}
       style={{ maxHeight: NOTE_FIELD_MAX_PX }}
-      className="w-full resize-none overflow-y-auto rounded-control border border-chrome-line bg-transparent px-2 py-1.5 text-[12px] leading-[18px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-focus"
+      className="w-full resize-none overflow-y-auto rounded-control border border-chrome-line bg-transparent px-2 py-1.5 text-[12px] leading-[18px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
     />
   );
 }
@@ -320,7 +320,7 @@ function RowMenu({ menu, onMenu, actions, stays }: { menu: RowMenuState; onMenu(
 }
 
 const ROW_BUTTON_CLASS =
-  'flex w-full min-w-0 flex-col gap-0.5 rounded-md py-1.5 ps-2 pe-9 text-start outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-focus';
+  'flex w-full min-w-0 flex-col gap-0.5 rounded-md py-1.5 ps-2 pe-9 text-start outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-focus/50';
 
 function Title({ text, named, tag }: { text: string; named?: boolean; tag: string | null }): ReactNode {
   return (
@@ -358,7 +358,7 @@ function ChangeDiff({ change, name, diff }: { change: VersionChange; name: strin
         aria-label={describeVersionDiffChange(name, change.kind, tally)}
         onClick={() => setOpen(!open)}
         onKeyDown={preventRepeatedActivation}
-        className="flex items-center justify-between gap-2 rounded-md text-[12px] text-chrome-muted outline-none focus-visible:ring-2 focus-visible:ring-chrome-focus"
+        className="flex items-center justify-between gap-2 rounded-md text-[12px] text-chrome-muted outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
       >
         <span className="flex min-w-0 items-center gap-1">
           <ChevronRight className={cn('size-3 flex-none transition-transform', open && 'rotate-90')} aria-hidden="true" />
@@ -510,7 +510,7 @@ function NameField({ version, onEnd }: { version: HistoryVersion; onEnd(refocus:
       aria-label={VERSION_NAME_LABEL}
       onKeyDown={key}
       {...renaming}
-      className="mx-2 my-1.5 rounded-control border border-chrome-line bg-transparent px-2 py-1 text-[13px] text-chrome-fg outline-none focus-visible:ring-2 focus-visible:ring-chrome-focus"
+      className="mx-2 my-1.5 rounded-control border border-chrome-line bg-transparent px-2 py-1 text-[13px] text-chrome-fg outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
     />
   );
 }

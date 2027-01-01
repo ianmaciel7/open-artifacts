@@ -31,8 +31,8 @@ export const FoldedSuggestionsCard = forwardRef<HTMLButtonElement, { group: Fold
       data-folded-suggestions={group.ids.join(' ')}
       style={style}
       className={cn(
-        'pointer-events-auto flex w-full items-center gap-2 rounded-[12px] bg-chrome p-2.5 pl-3 text-left text-chrome-fg shadow-chrome outline-none transition-[box-shadow] hover:bg-chrome-hover',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus',
+        'pointer-events-auto flex w-full items-center gap-2 rounded-lg bg-chrome p-2.5 pl-3 text-left text-chrome-fg shadow-chrome outline-none transition-[box-shadow] hover:bg-chrome-hover',
+        'focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
         className,
       )}
       onMouseDown={event => event.preventDefault()}

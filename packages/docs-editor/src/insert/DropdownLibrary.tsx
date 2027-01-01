@@ -29,8 +29,8 @@ export function LibraryRow({ name, count, onClick, disabled, icon }: { name: str
       onClick={onClick}
       onMouseDown={event => event.preventDefault()}
       className={cn(
-        'flex h-8 w-full items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover',
-        'disabled:pointer-events-none disabled:opacity-40',
+        'flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover',
+        'disabled:pointer-events-none disabled:opacity-50',
       )}
     >
       {icon ? <span className="flex size-4 shrink-0 items-center justify-center text-chrome-muted">{icon}</span> : null}

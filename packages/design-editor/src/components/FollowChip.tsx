@@ -105,7 +105,7 @@ export function PageFaces({ peers, onFollow }: { peers: readonly DesignPeer[]; o
             type="button"
             aria-label={following === peer.id ? FOLLOW_WORDS.stop(peer.name) : FOLLOW_WORDS.follow(peer.name)}
             aria-pressed={following === peer.id}
-            className="flex size-5 items-center justify-center rounded-full border-2 border-chrome text-[10px] font-semibold text-white outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent"
+            className="flex size-5 items-center justify-center rounded-full border-2 border-chrome text-[10px] font-semibold text-white outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
             style={{ background: peer.color }}
             onClick={() => {
               followPeer(peer);

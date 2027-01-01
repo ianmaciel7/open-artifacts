@@ -167,7 +167,7 @@ function Rows({ total }: { total: number }) {
         data-row-comment={row.name}
         aria-label={label}
         title={label}
-        className="pointer-events-auto absolute top-0 z-[2] h-full rounded-sm border-l-2 border-chrome-accent bg-chrome-accent/20 focus-visible:ring-2"
+        className="pointer-events-auto absolute top-0 z-[2] h-full rounded-sm border-l-2 border-chrome-accent bg-chrome-accent/20 focus-visible:ring-3"
         style={{ left: Math.min(a, Math.max(0, row.width - 10)), width: Math.max(10, b - a) }}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={action}
@@ -187,7 +187,7 @@ function Rows({ total }: { total: number }) {
                 type="button"
                 data-comment-track={row.name}
                 aria-label={uiText('Comment on {0}', title)}
-                className="pointer-events-auto absolute inset-0 cursor-crosshair touch-none rounded hover:bg-chrome-accent/10 focus-visible:ring-2"
+                className="pointer-events-auto absolute inset-0 cursor-crosshair touch-none rounded-lg hover:bg-chrome-accent/10 focus-visible:ring-3"
                 onPointerDown={(e) => begin(e, row)}
                 onPointerMove={(e) => {
                   const held = e.currentTarget.hasPointerCapture(e.pointerId);

@@ -21,7 +21,7 @@ export function EmojiGrid({ onPick }: { onPick(emoji: string): void }): ReactNod
           data-emoji={emoji}
           aria-label={emoji}
           onClick={() => onPick(emoji)}
-          className="flex size-8 items-center justify-center rounded-[8px] text-[18px] outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
+          className="flex size-8 items-center justify-center rounded-lg text-[18px] outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
         >
           {emoji}
         </button>

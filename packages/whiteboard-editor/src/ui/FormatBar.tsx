@@ -394,7 +394,7 @@ export function FormatBar({ side, cell, whole, children }: FormatBarProps): Reac
           aria-label={uiText("Link address")}
           aria-invalid={linking.bad !== '' ? true : undefined}
           aria-describedby={linking.bad !== '' ? hintId : undefined}
-          className="h-8 w-60 max-w-[calc(100vw-200px)] rounded-[8px] bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="h-8 w-60 max-w-[calc(100vw-200px)] rounded-lg bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
         />
         {sections.length > 0 ? (
           <ChromeMenu

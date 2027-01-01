@@ -361,7 +361,7 @@ export function FillFit({ fit, onChange }: { fit: boolean; onChange: (fit: boole
         aria-checked={fit === value}
         onClick={() => onChange(value)}
         className={cn(
-          'h-6 rounded-[6px] px-2.5 text-[13px] font-control leading-5 outline-none transition-colors duration-100',
+          'h-6 rounded-md px-2.5 text-[13px] font-control leading-5 outline-none transition-colors duration-100',
           'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
           fit === value ? 'bg-chrome text-chrome-fg shadow-[0_0_0_0.5px_rgb(0_0_0/0.12),0_1px_2px_rgb(0_0_0/0.08)]' : 'text-chrome-muted hover:text-chrome-fg',
         )}

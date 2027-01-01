@@ -21,7 +21,7 @@ import { getFindBar, setFindBar, useFindBar } from './store.ts';
 import { uiText, uiFormat } from '@openhandoff/ui/language';
 
 const FIELD =
-  'h-7 w-full min-w-0 rounded-[8px] bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none ring-1 ring-chrome-line placeholder:text-chrome-muted focus:ring-2 focus:ring-chrome-ring';
+  'h-7 w-full min-w-0 rounded-lg bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none ring-1 ring-chrome-line placeholder:text-chrome-muted focus:ring-3 focus:ring-chrome-ring/50';
 
 /** A button whose tooltip says why it is off. */
 function Why({ why, children }: { why: string | null; children: ReactElement<Record<string, unknown>> }): ReactNode {
@@ -248,7 +248,7 @@ function FindCard(): ReactNode {
               <button
                 type="button"
                 data-testid="find-in-comments"
-                className="inline-flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12px] text-chrome-fg ring-1 ring-chrome-line hover:bg-chrome-hover"
+                className="inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12px] text-chrome-fg ring-1 ring-chrome-line hover:bg-chrome-hover"
                 onClick={() => setDocs({ comments: 'all' })}
               >
                 <MessageSquare className="size-3.5 text-chrome-muted" strokeWidth={1.5} />

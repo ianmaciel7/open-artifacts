@@ -143,7 +143,7 @@ function BandRow({
         <button
           type="button"
           {...shared}
-          className={cn(shared.className, 'focus-visible:outline-2 focus-visible:outline-accent', press.selected && 'border-accent text-chrome-fg ring-1 ring-accent')}
+          className={cn(shared.className, 'outline-none focus-visible:ring-3 focus-visible:ring-accent/50', press.selected && 'border-accent text-chrome-fg ring-1 ring-accent')}
           data-selected={press.selected ? '' : undefined}
           aria-pressed={press.selected}
           aria-haspopup="dialog"

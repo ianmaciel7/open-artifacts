@@ -186,7 +186,7 @@ export function MediaPanel(): ReactElement {
               <li key={item.asset.name} className="group grid min-w-0">
                 <button
                   type="button"
-                  className="relative col-start-1 row-start-1 -m-1 flex min-w-0 flex-col rounded-xl p-1 text-start outline-none focus-visible:ring-2 focus-visible:ring-chrome-focus aria-disabled:cursor-default"
+                  className="relative col-start-1 row-start-1 -m-1 flex min-w-0 flex-col rounded-xl p-1 text-start outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50 aria-disabled:cursor-default"
                   aria-disabled={use === undefined}
                   data-media={item.asset.name}
                   onClick={() => go(item)}

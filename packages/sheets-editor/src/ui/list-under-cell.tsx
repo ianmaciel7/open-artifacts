@@ -758,7 +758,7 @@ export const ListRowSizer = ({ children }: ListRowSizerProps) =>
       overflow: 'clip',
     }}>{children}</div>;
 export const ListboxOfRows = ({ id, label, children }: PlainListBoxProps) =>
-  <div id={id} role="listbox" aria-label={label} className="max-h-[var(--available-height)] overflow-y-auto p-1.5">{children}</div>;
+  <div id={id} role="listbox" aria-label={label} className="max-h-[var(--available-height)] overflow-y-auto p-1">{children}</div>;
 export const isInListUnderCell = (element: Element | null): boolean => element !== null && element.closest('[data-list-under-cell]') !== null;
 export const isListUnderCellRow = (element: EventTarget | null): boolean =>
   element instanceof HTMLElement && element.matches('[role="option"]') && isInListUnderCell(element);

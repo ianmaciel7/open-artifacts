@@ -151,7 +151,7 @@ export function CaptionRow({ context }: { context: LaneContext }): ReactElement 
         aria-busy={captioning || undefined}
         aria-describedby={captioning ? workingId : undefined}
         className={cn(
-          'absolute inset-0 rounded-[4px] border border-dashed border-transparent outline-none hover:border-chrome-line focus-visible:ring-2 focus-visible:ring-chrome-ring',
+          'absolute inset-0 rounded-[4px] border border-dashed border-transparent outline-none hover:border-chrome-line focus-visible:ring-3 focus-visible:ring-chrome-ring/50',
           card !== null && 'border-chrome-line bg-chrome-hover',
         )}
         onClick={press}

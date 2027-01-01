@@ -28,7 +28,7 @@ function OfferPopup({ view, pos }: { view: EditorView; pos: number }): ReactNode
       role="dialog"
       aria-label={question}
       {...{ [OFFER_POPUP]: '' }}
-      className={cn(PLACED, 'max-w-80 rounded-[12px] bg-chrome p-1.5 text-[14px] leading-5 text-chrome-fg shadow-chrome-popup forced-colors:border')}
+      className={cn(PLACED, 'max-w-80 rounded-xl bg-chrome p-1.5 text-[14px] leading-5 text-chrome-fg shadow-chrome-popup forced-colors:border')}
       onMouseDown={event => event.preventDefault()}
     >
       <div className="px-2.5 py-1.5 text-chrome-muted">{question}</div>

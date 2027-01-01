@@ -67,7 +67,7 @@ function Pill({ facts, least }: { facts: PillFacts; least: PillForm }): ReactNod
         data-testid="offline-pill"
         data-face={facts.face}
         aria-label={shown === words ? undefined : shown && !words.toLowerCase().includes(shown.toLowerCase()) ? `${shown} · ${words}` : words}
-        className="ms-1 flex h-7 min-w-0 shrink items-center gap-1.5 rounded-full border border-chrome-line bg-chrome px-2 text-xs text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-accent"
+        className="ms-1 flex h-7 min-w-0 shrink items-center gap-1.5 rounded-full border border-chrome-line bg-chrome px-2 text-xs text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-accent/50"
       >
         <Icon aria-hidden className="size-3.5 flex-none" />
         {shown === null ? null : (
@@ -78,7 +78,7 @@ function Pill({ facts, least }: { facts: PillFacts; least: PillForm }): ReactNod
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align={least ? 'end' : 'start'} sideOffset={6} collisionPadding={8} className="z-[1000]">
-          <Popover.Popup ref={watchPopupBack} aria-label={words} className="max-w-[min(20rem,calc(100vw-16px))] rounded-md bg-fg px-2.5 py-2 text-xs text-surface shadow-popup outline-none">
+          <Popover.Popup ref={watchPopupBack} aria-label={words} className="max-w-[min(20rem,calc(100vw-16px))] rounded-lg bg-fg px-2.5 py-2 text-xs text-surface shadow-popup outline-none">
             {(shown === null || !details.length ? [words, ...details] : details).map(line => (
               <p key={line} className="[&+p]:mt-1">
                 {line}

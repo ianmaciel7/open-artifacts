@@ -85,7 +85,7 @@ export function StatusDot({ kind }: { kind: 'problem' | 'warn' }): ReactElement 
 export function StatusReasonButton({ kind, reason, heard }: { kind: 'problem' | 'warn'; reason: string; heard: string }): ReactElement {
   return (
     <Tooltip label={reason}>
-      <button type="button" aria-label={heard} className="inline-flex size-5 items-center justify-center rounded hover:bg-hover">
+      <button type="button" aria-label={heard} className="inline-flex size-5 items-center justify-center rounded-md hover:bg-hover">
         <StatusDot kind={kind} />
       </button>
     </Tooltip>
@@ -181,7 +181,7 @@ export function SourceRow({ ds, run, now, unasked, down, canAskAgent, rowRef, on
       data-row-main=""
       aria-label={certified === null ? label : `${title}, ${certified.words}`}
       aria-description={description === '' ? undefined : description}
-      className="flex h-8 w-full min-w-0 items-center gap-1 rounded-[6px] py-1.5 pr-2 pl-2 text-left text-[13px] text-fg focus-visible:outline-2 focus-visible:outline-accent"
+      className="flex h-8 w-full min-w-0 items-center gap-1 rounded-lg py-1.5 pr-2 pl-2 text-left text-[13px] text-fg outline-none focus-visible:ring-3 focus-visible:ring-accent/50"
       onClick={() => onOpen(ds.id)}
     >
       <span className={cn('flex min-w-0 items-center gap-1', long ? 'flex-initial' : 'flex-1')}>
