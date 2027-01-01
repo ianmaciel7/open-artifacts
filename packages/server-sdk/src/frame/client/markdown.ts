@@ -150,9 +150,30 @@
       return inline(cell);
     }
 
+    function escapeTablePipes(text: string): string {
+      if (!text.includes('|')) return text;
+      let out = '';
+      let slashes = 0;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i]!;
+        if (ch === '\\') {
+          slashes++;
+          out += ch;
+        } else if (ch === '|') {
+          if (slashes % 2 === 0) out += '\\';
+          slashes = 0;
+          out += ch;
+        } else {
+          slashes = 0;
+          out += ch;
+        }
+      }
+      return out;
+    }
+
     function table(el: Element): string {
       const rows = Array.from(el.querySelectorAll('tr')).filter((row) => row.closest('table') === el);
-      const cells = rows.map((row) => Array.from(row.children, (cell) => cellText(cell).replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|')));
+      const cells = rows.map((row) => Array.from(row.children, (cell) => escapeTablePipes(cellText(cell).replace(/\s+/g, ' ').trim())));
       const width = Math.max(0, ...cells.map((row) => row.length));
       if (!width) return '';
       const line = (row: string[]): string => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
