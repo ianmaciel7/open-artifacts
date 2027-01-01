@@ -129,7 +129,8 @@ test('a deleted element that the other side changed is a question', () => {
 
 test('an element one side moved and the other changed: changed, at its new place', () => {
   const [a, b, c] = ['<h1>A title here</h1>', '<p class="lead">The lead of it</p>', '<img src="/_blob/x" alt="A boat">'];
-  joins(slide([a, b, c].join('\n')), slide([c, a, b].join('\n')), slide([a, b, c.replace('>', ' width="90">')].join('\n')), slide([c.replace('>', ' width="90">'), a, b].join('\n')));
+  const cWide = '<img src="/_blob/x" alt="A boat" width="90">';
+  joins(slide([a, b, c].join('\n')), slide([c, a, b].join('\n')), slide([a, b, cWide].join('\n')), slide([cWide, a, b].join('\n')));
   // Into a box, and out of one.
   const box = (inside: string): string => `<div class="row">${inside}</div>`;
   const changed = b.replace('of it', 'of this');
@@ -201,7 +202,7 @@ const board = (markup: string, script = 'class Component extends DCLogic {\n  re
 
 test('the script of a board is joined by line, with three lines between', () => {
   const lines = board('<p>{{total}}</p>');
-  joins(lines, lines.replace('total: 1', 'total: 2'), lines.replace('"here"', '"there"').replace('place', 'place'), lines.replace('total: 1', 'total: 2').replace('"here"', '"there"'));
+  joins(lines, lines.replace('total: 1', 'total: 2'), lines.replace('"here"', '"there"'), lines.replace('total: 1', 'total: 2').replace('"here"', '"there"'));
   asks(lines, lines.replace('total: 1', 'total: 2'), lines.replace('"now"', '"then"').replace('"a"', '"b"'));
   asks(lines, lines.replace('class Component', 'const x = 1;\nclass Component'), lines.replace('}\n</script>', '}\nconst x = 2;\n</script>'));
   joins(lines, lines.replace('total: 1', 'total: 2'), lines.replace('<p>', '<p lang="fr">'), lines.replace('total: 1', 'total: 2').replace('<p>', '<p lang="fr">'));

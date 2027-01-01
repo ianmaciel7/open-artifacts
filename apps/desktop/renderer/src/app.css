@@ -1407,7 +1407,7 @@ button.section-head {
   height: 9px;
   border-width: 1.3px;
 }
-/* Update (and Migrate) is orange, like the "Update available" badge beside it, so it is told from Install's blue at a
+/* Update is orange, like the "Update available" badge beside it, so it is told from Install's blue at a
    glance. A deeper orange than the badge's amber, so white text on it reads as well as on the blue (4.5:1 light). */
 .agents-page {
   --agents-update-bg: #c2570c;

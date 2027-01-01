@@ -514,8 +514,7 @@ its newest commit. A repository that lists several types is a [marketplace](#mar
 The `uid` in `artifact-type.json` is what makes it the same type everywhere: keep it when you change the type, so
 artifacts made with it keep opening. A type whose page reaches other sites lists them in `openHandoff.network`
 (`["https://api.example.com"]`, `https://` origins only); an installed type's page, or one in a project you have not
-trusted, reaches nothing else. A manifest written before the rename, with `openHandoff` and `engines.openHandoff`, still
-loads: those fields are read as `openHandoff` and `engines.openHandoff`.
+trusted, reaches nothing else.
 
 ## Install someone else's type
 
@@ -907,6 +906,10 @@ its name, version, who published it, when it changed, what its page may use and 
 the install shows), its `SKILL.md` as plain text, the command that installs it, and a download of its package.
 
 On such a site, admins also see the built-in editors in **Settings → Types**, above the published types.
+
+A site admin can also add a type there, without a computer connected: **Add type** takes the `.zip` that
+`open-handoff types pack` makes, asks for confirmation (a type runs code), and keeps it `private` until you change
+that on its page. `OA_TYPES_PUBLISH=off` hides the button.
 
 - **Who sees the page.** Whoever may download the type: anyone signed in, for a `site` or `link` type (a `link` one
   only by its address), and its publisher and the site admins for a `private` one. Someone not signed in sees a

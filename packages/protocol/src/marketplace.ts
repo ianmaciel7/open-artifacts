@@ -17,6 +17,7 @@
 import type { ManifestAuthor, ManifestI18n, ManifestInput, ManifestTemplate } from './manifest.ts';
 import type { SiteTypeStanding } from './library.ts';
 import type { TypeScope } from './manifest.ts';
+import { trimSlashes } from './trim.ts';
 
 /** The index file's name, and the lock beside it. */
 export const MARKETPLACE_FILE = 'marketplace.json';
@@ -237,7 +238,7 @@ export function parseMarketplaceSource(input: string): MarketplaceSource | null 
 
 function github(owner: string, repo: string, path: string | undefined, ref: string | undefined): MarketplaceSource | null {
   if (owner.startsWith('.') || repo.startsWith('.')) return null;
-  const clean = path?.replace(/^\/+|\/+$/g, '');
+  const clean = path === undefined ? undefined : trimSlashes(path);
   if (clean && clean.split('/').some((s) => !s || s === '.' || s === '..')) return null;
   return { source: 'github', repo: `${owner}/${repo}`, ...(clean ? { path: clean } : {}), ...(ref ? { ref } : {}) };
 }

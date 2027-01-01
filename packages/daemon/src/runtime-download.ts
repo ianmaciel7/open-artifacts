@@ -87,11 +87,7 @@ function npmrc(file: string | undefined): Record<string, string> {
   return out;
 }
 
-/**
- * The npm settings that name a registry for the package's scope: `@openhandoff:registry`, then the one of the
- * scope runtimes were published under before the rename (`@open-handoff:registry`, {@link LEGACY_RUNTIME}), so a
- * mirror someone set up for the old scope still serves the updates.
- */
+/** The npm setting that names a registry for the package's scope (`@openhandoff:registry`). */
 const REGISTRY_SCOPES = [RUNTIME_PACKAGE].map((name) => `${name.split('/')[0]}:registry`);
 
 /** A registry address ending with `/`. */
@@ -205,7 +201,7 @@ export interface Packument {
 
 /** Fetches the package's metadata from `registry` (an address ending with `/`); the runtime's unless `name` says another. */
 export async function fetchPackument(registry: string, name: string = RUNTIME_PACKAGE): Promise<Packument> {
-  const address = `${withSlash(registry)}${name.replace('/', '%2f')}`;
+  const address = `${withSlash(registry)}${name.replaceAll('/', '%2f')}`;
   const response = await get(address, 'application/json', 20_000);
   const body = await readBody(response, MAX_METADATA, 'The package metadata');
   try {

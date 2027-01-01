@@ -584,14 +584,14 @@ can be **shared**, and what is in a shared folder follows it.
 - **Your own folders.** Each signed-in person has their own tree of folders, kept by the site. The folders on your
   computer and those on the site are separate. The site starts new artifacts at the top level unless you choose a folder.
 - **Default folder.** In **Settings → Default folder**, choose a folder you can add to and click **Save**. This applies
-  to uploads from the top level, the first publication of an individual artifact from a linked computer with sharing
+  to uploads and **New** from the top level, the first publication of an individual artifact from a linked computer with sharing
   permission, and creations through the site's MCP without a location. New artifacts inherit the folder's sharing,
   including later changes and access through parent folders. An explicit destination wins. Sending a whole folder,
   syncing and republishing leave this choice out. If the folder is unavailable or the site refuses the move, the
   new artifact stays at the top level. Save **Top level** to turn this off.
-- **Where uploads go.** **New** on the site offers **New folder**. Choose **Upload** or drop a ZIP inside a
-  folder to file it there. If the move would change who has access, review the change first. If you can't add to
-  the selected folder or cancel the move, the upload stays at the top level. Use **Move to**
+- **Where new artifacts and uploads go.** **New** on the site makes an empty artifact of a built-in type, or a
+  **New folder**. Use it, choose **Upload** or drop a ZIP inside a folder to file the artifact there. If the move would change who has access, review the change first. If you can't add to
+  the selected folder or cancel the move, the artifact stays at the top level. Use **Move to**
   or drag the card to file them later. Opening a folder from the library uses the list address (`?list`) so that
   a refresh keeps the list. Open an artifact from this list to keep the folder's tree beside it.
 - **A folder's address** is `/f/<id>` on the site (`https://artifacts.example.com/f/fld_…`). **Copy address** in the

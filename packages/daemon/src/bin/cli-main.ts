@@ -164,9 +164,8 @@ open-handoff types publish <id> [--remote <site>] [--visibility private|site|lin
                                                      list a type of yours in a site's catalog, or take it off
 open-handoff marketplace add <owner/repo[/path][#ref] | https://…/marketplace.json | folder> [--as <name>]
                                                      add a marketplace: its index is read now, nothing is installed
-open-handoff marketplace list [--json] | update [<name>] | remove <name>   the marketplaces here (the official one
-                                                     is there by default); read one or all again; remove one (the
-                                                     types installed from it stay)
+open-handoff marketplace list [--json] | update [<name>] | remove <name>   the marketplaces here; read one or all
+                                                     again; remove one (the types installed from it stay)
 open-handoff marketplace build [<folder>] [--check]   write marketplace.lock.json beside its marketplace.json (each
                                                      folder entry checked for sharing first); --check: exit 1 when the
                                                      lock there is out of date
@@ -233,9 +232,9 @@ open-handoff runtime pack <folder> --types <type,…> [--from <runtime folder>] 
                                                      the runtime with only these built-in types; --add <type,…> in place
                                                      of --types puts more in a copy made earlier
 open-handoff agents list [--json]                  the agent apps here and their Open Handoff plugin: found or not,
-                                                     its state (absent, current, outdated, newer, legacy, broken, dev),
+                                                     its state (absent, current, outdated, newer, broken, dev),
                                                      what can be done; the copies of the skill; node
-open-handoff agents install | update | uninstall | migrate | repair | remove-legacy <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
+open-handoff agents install | update | uninstall | repair <app> [--replace] [--restart-daemon] [--approve <fingerprint>] [--json]
                                                      change an app's plugin with its own command line (or by copying its
                                                      folder; doubao: uploaded with Doubao's dbx, install also updates);
                                                      --replace: one from elsewhere is replaced; --restart-daemon: the
@@ -1075,8 +1074,6 @@ const AGENT: AgentSession | null =
  * runs in when there is one (only where the person allowed the act, or it would have been refused here).
  */
 function whoHeaders(): Record<string, string> {
-  // Under the older names too: a daemon from before the rename still running reads `X-Open-Handoff-Agent`, and refuses
-  // the person's acts to an agent session only when it sees it.
   return {
     'X-Open-Handoff-Client': 'cli',
     ...(AGENT ? { 'X-Open-Handoff-Agent': encodeURIComponent(`${AGENT.harness}${AGENT.session ? ` session ${AGENT.session}` : ''}`) } : {}),

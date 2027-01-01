@@ -442,8 +442,7 @@ open-handoff types pack ./path/to/folder --out ~/Desktop
 
 `artifact-type.json` 里的 `uid` 决定它在哪里都是同一个类型：改类型时保留它，用它做的作品才能一直打开。页面要访问
 别的网站时，把它们列在 `openHandoff.network` 里（`["https://api.example.com"]`，只能是 `https://` 源）；安装后的
-类型、或者还没信任的项目里的类型，页面访问不了别的地方。改名前写的清单用 `openHandoff` 和 `engines.openHandoff`，
-照样能加载：这两个字段按 `openHandoff` 和 `engines.openHandoff` 读。
+类型、或者还没信任的项目里的类型，页面访问不了别的地方。
 
 ## 安装别人的类型
 
@@ -758,6 +757,9 @@ open-handoff types unpublish trip-planner --remote work
 要用的能力和能访问的网站（和安装时显示的说法一样）、纯文本显示的 `SKILL.md`、安装它的命令，以及安装包的下载。
 
 在这类站点上，管理员还会在**设置 → 类型**的已发布类型上方看到内置编辑器。
+
+管理员也可以直接在那里添加类型，不需要连接电脑：**添加类型**接受 `open-handoff types pack` 生成的 `.zip`，
+会先要求确认（类型会运行代码），添加后为 `private`，直到你在它的页面上修改。`OA_TYPES_PUBLISH=off` 会隐藏这个按钮。
 
 - **谁能看到这个页面。** 能下载这个类型的人：`site` 或 `link` 类型对所有登录的人可见（`link` 类型只能凭地址打开），
   `private` 类型只有发布者和网站管理员能看到。没登录的人只有在网站允许公开访问时（`OA_PUBLIC_ACCESS`，默认开启）

@@ -29,11 +29,8 @@ import type { MenuType } from './menu.ts';
  *
  * One app runs per profile (Electron's single-instance lock, on its userData folder): a second start hands its
  * arguments to it and exits 0; the one running comes to the front and opens what they ask (`--open`, links).
- * `open-handoff://artifact/<id>` links (`links.ts`; `open-handoff://`, of before the rename, too) come from the
+ * `open-handoff://artifact/<id>` links (`links.ts`) come from the
  * start's arguments, macOS's `open-url` and a second start; the app never registers itself for the scheme.
- *
- * What an app updated from before the rename (0.19.x) left under the old names (Electron's folder, the keychain item of
- * its sign-ins, the partitions, the install folder of "install as app") is taken over at start (`legacy.ts`).
  *
  *   electron . --home <dir> --port <n> [--open <artifact id>]… [open-handoff://artifact/<id>]…
  *              [--test-mode --devtools-port <n> [--locale en|zh] [--theme light|dark] [--thumbnails] [--offline]
@@ -1525,14 +1522,11 @@ async function start() {
   // (`InstallAppDialog.tsx`, from a card's menu, a sidebar row's, a tab's, or File → Install as App…) asks the state
   // when it opens and makes these calls. ----
   const installDir = installDirOf(homedir());
-  // The install folder of before the rename: the apps installed there stay there, and are managed there (`legacy.ts`).
-  const legacyInstallDirs: string[] = [];
   /** Test mode: a step an install, uninstall or rebuild waits at until the test lets it go (`test.appsHold`). */
   let appsHold: { step: string; released: Promise<void>; release(): void } | null = null;
   const installedApps = new InstalledApps({
     home: profile.home,
     installDir,
-    legacyDirs: legacyInstallDirs,
     template: {
       bundlePath: app.isPackaged ? (bundleOfExecutable(process.execPath) ?? '') : '',
       executable: process.execPath,
@@ -1544,7 +1538,6 @@ async function start() {
     // The Trash is the Finder's (`shell.trashItem`); test mode never calls it (`macosOps` removes the test's own package).
     ops: macosOps({
       installDir,
-      legacyInstallDirs,
       iconsDir: join(process.resourcesPath ?? appRoot, 'app-icons'),
       testMode: profile.testMode,
       log,
@@ -1706,7 +1699,7 @@ async function start() {
   // else is left to itself.
   if (harness.connected) {
     const host = await daemonHostLive(profile.home, harness).catch(() => null);
-    if (host && daemonHostGone(host, [installDir, ...legacyInstallDirs])) {
+    if (host && daemonHostGone(host, [installDir])) {
       log(`daemon ${host.pid} runs from files that are gone (${host.paths.join(', ')}): restarted`);
       await service.restart().catch((error: unknown) => log(`daemon restart: ${errorInfo(error).message ?? error}`));
     }

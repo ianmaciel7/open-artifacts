@@ -5,8 +5,7 @@ import type { ArtifactAppManifest } from './types.ts';
  *
  * - The Open Handoff home (the profile: the daemon, the library, the settings): `--home <dir>`, else
  *   `$OPEN_HANDOFF_HOME`, else `~/.agents/open-handoff`. A run that may use the person's own home (a packaged app, a
- *   shared one) finds it with harness-kit's `resolveHome`: the home before 0.23, `~/.agents/open-handoff`, is moved
- *   there once, or used while both exist.
+ *   shared one) finds it with harness-kit's `resolveHome`.
  * - The daemon's port: `--port <n>`, else `$OPEN_HANDOFF_PORT`, else the daemon's own setting (4800, or the next free one).
  * - Electron's own folders (`userData`, `sessionData`, `logs`, `crashDumps`): a packaged app run by the person,
  *   Electron's defaults; a development run, or any run in test mode (the packaged app's too), `<home>/desktop/…`, so it
@@ -88,7 +87,7 @@ export interface ProfileOptions {
   accountHome?: string | null;
   /**
    * The person's own home under the user folder `userHome`, for a run that uses it (a packaged app, a shared one):
-   * harness-kit's `resolveHome`, which moves the home before 0.23 to the new place. Tests pass their own.
+   * harness-kit's `resolveHome`. Tests pass their own.
    */
   findHome?: (userHome: string) => string;
 }
@@ -121,12 +120,10 @@ export function resolveProfile({
   findHome = findOwnHome,
 }: ProfileOptions = {}): Profile {
   const problems: string[] = [];
-  // The variables by either name: this runs before anything adopts the names from before 0.23.
   const homeArg = argValue(argv, 'home') ?? envValue(env, 'OPEN_HANDOFF_HOME');
   let home = expandHome(homeArg || DEFAULT_HOME, userHome);
   const defaultHome = expandHome(DEFAULT_HOME, userHome);
-  // The default home under HOME, and under the account's real home folder (HOME may point elsewhere), each also by its
-  // name before 0.23 (an older launcher or adapter names it).
+  // The default home under HOME, and under the account's real home folder (HOME may point elsewhere).
   const userHomes = [userHome, ...(accountHome && accountHome !== userHome ? [accountHome] : [])];
   const ownHomeUnder = (path: string) => userHomes.find((dir) => path === expandHome(DEFAULT_HOME, dir));
   const isOwnHome = (path: string) => ownHomeUnder(path) !== undefined;
@@ -170,7 +167,7 @@ export function resolveProfile({
     else if (port === null && !problems.some((line) => line.startsWith('--port')))
       problems.push(`This development or test run needs a port of its own for its daemon: pass --port <n> (not ${DEFAULT_PORT}) or set OPEN_HANDOFF_PORT.`);
   } else {
-    // The person's own home: where it is now (the home before 0.23 is moved to the new place, or used while both exist).
+    // The person's own home.
     const ownUnder = ownHomeUnder(home);
     if (ownUnder !== undefined) home = findHome(ownUnder);
   }
@@ -367,9 +364,8 @@ function withoutArg(argv: readonly string[], name: string) {
 
 /**
  * The profile of a single-artifact app's run (see {@link resolveProfile}): the same switches and the same guards, but
- * the home is the one its own `artifact-app.json` names, never `--home`, never `$OPEN_HANDOFF_HOME` (or its name
- * before 0.23, `$OPEN_HANDOFF_HOME`), never the default (`ignoredHome` says what was given and not used). A file that
- * names the person's own home, by its name before 0.23 too (an app installed then), gets it where it is now. Electron's folders are this app's own,
+ * the home is the one its own `artifact-app.json` names, never `--home`, never `$OPEN_HANDOFF_HOME`, never the default
+ * (`ignoredHome` says what was given and not used). Electron's folders are this app's own,
  * `<home>/desktop/apps/<installId>/`, in every run (the person's too): Electron's single-instance lock is on that
  * folder, so the app never meets the desktop app's lock (which would make it a second desktop app) or another
  * artifact's. `--open` and links are not taken: this app shows its one artifact.

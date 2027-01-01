@@ -998,6 +998,12 @@ export interface RemoteDevice {
   lastUsedAt: string;
 }
 
+/**
+ * A site's `GET /api/open-handoff.artifacts.types` (a {@link TypesResponse}'s `types`): what its home page's New makes,
+ * the built-in types. `types` itself is the catalog of types published to the site.
+ */
+export const SITE_NEW_TYPES_ROUTE = 'artifacts.types';
+
 /** Library API route names (after `/api/open-handoff.`). */
 export const LIBRARY_ROUTES = {
   artifacts: 'artifacts',

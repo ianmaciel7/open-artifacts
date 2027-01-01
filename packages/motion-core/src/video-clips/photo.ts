@@ -107,7 +107,7 @@ export function sniffImageMime(bytes: Uint8Array): string | null {
     return null;
   }
   const head = new TextDecoder().decode(bytes.subarray(0, 4096));
-  return /^\s*(?:<\?xml[^>]*>\s*|<!--[\s\S]*?-->\s*|<!doctype\s+svg[^>]*>\s*)*<svg[\s>]/i.test(head) ? 'image/svg+xml' : null;
+  return /^\s*(?:<\?xml[^>]*>\s*|<!--(?:(?!-->)[\s\S])*-->\s*|<!doctype\s+svg[^>]*>\s*)*<svg[\s>]/i.test(head) ? 'image/svg+xml' : null;
 }
 
 /** Relative luminance of an sRGB color (0–255 each). */

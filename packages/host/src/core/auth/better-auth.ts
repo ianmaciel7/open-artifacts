@@ -15,6 +15,7 @@ import { SignInError } from './errors.ts';
 import { callbackUrl } from './fetch.ts';
 import { openFlow, redirect, sealFlow } from './flow.ts';
 import type { ExternalIdentity, IdentityProvider } from './provider.ts';
+import { relayRedeem, relayStart } from './relay.ts';
 
 type BetterAuthConfig = Extract<AuthConfig, { kind: 'better-auth' }>;
 
@@ -23,7 +24,8 @@ const BASE_PATH = '/auth/better-auth';
 
 /**
  * The client id and secret a fork's preview sites are deployed with, so that the sign-in page shows the button without
- * any real credential. It only ever refuses: on a preview it says where Google does work.
+ * any real credential. Such a preview signs in through the main site (`relay.ts`); without `OA_RELAY_FROM` the button
+ * only refuses, and says where Google does work.
  */
 export const PREVIEW_PLACEHOLDER = 'preview-placeholder';
 
@@ -71,6 +73,11 @@ export function betterAuthProvider(config: BetterAuthConfig): IdentityProvider {
 
     async start(_request, ctx, returnTo) {
       if (config.clientId === PREVIEW_PLACEHOLDER) {
+        const from = ctx.config.relayFrom;
+        if (from) {
+          const { url, state, verifier } = await relayStart(ctx, from);
+          return redirect(url, [await sealFlow({ p: GOOGLE_PROVIDER, s: state, v: verifier, r: returnTo }, ctx.config, ctx.now())]);
+        }
         const preview = new URL(ctx.config.appOrigin).hostname.startsWith('oh-preview-');
         throw new SignInError(preview ? 'preview_only' : 'unknown_provider');
       }
@@ -90,6 +97,11 @@ export function betterAuthProvider(config: BetterAuthConfig): IdentityProvider {
       if (!flow) throw new SignInError('bad_state');
       const error = incoming.searchParams.get('error');
       if (error) throw new SignInError('cancelled', error);
+      if (config.clientId === PREVIEW_PLACEHOLDER) {
+        const code = incoming.searchParams.get('code');
+        if (!ctx.config.relayFrom || !flow.v || !code) throw new SignInError('bad_state');
+        return { identity: await relayRedeem(ctx.config.relayFrom, code, flow.v), returnTo: flow.r };
+      }
 
       let profile: GoogleProfile | undefined;
       const auth = await instance(ctx.config, (p) => (profile = p));

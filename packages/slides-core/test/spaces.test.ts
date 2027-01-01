@@ -7,7 +7,7 @@ const read = (body: string) => compileSlide(`<section>${body}</section>`, { id: 
 const written = (body: string): string => {
   const out = serializeSlide(read(body));
   assert.equal(serializeSlide(compileSlide(out, { id: 's', lints: false }).slide), out);
-  return /<(p|ul|div data-text)\b[^]*<\/\1>/.exec(out.replace(/data-text(?=[ >])/g, 'data-text'))?.[0] ?? out;
+  return /<(p|ul|div data-text)\b[^]*<\/\1>/.exec(out)?.[0] ?? out;
 };
 const text = (body: string): string => (read(body).children[0] as TextNode).runs.map((run) => run.text).join('');
 

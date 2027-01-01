@@ -4251,7 +4251,7 @@ describe('slides', { skip: skipFor('slides') }, () => {
       assert.ok(await until(() => boxes() === `${TWO} ${THREE}`), boxes());
       await select(1);
       await tab.press('ArrowRight');
-      const nudged = new RegExp(`^${TWO.replace(/[.|]/g, '\\$&')} Three:div\\.box\\|left:12(?!00)\\d\\dpx;top:300px;background:#26a070$`);
+      const nudged = new RegExp(`^${TWO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} Three:div\\.box\\|left:12(?!00)\\d\\dpx;top:300px;background:#26a070$`);
       assert.ok(await until(() => nudged.test(boxes())), boxes());
       // The nudge and the delete undone, both after their saves: One comes back on its own tag. Before the fix, it
       // came back as a <p> with every style inline and no class.

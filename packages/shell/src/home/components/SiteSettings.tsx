@@ -1,6 +1,6 @@
 /**
  * A site's own sections of the library page's Settings tab, drawn with the page's settings blocks: Types (the published
- * catalog or a one-domain site's built-in editors for admins), Default folder, Member sessions and Trash
+ * catalog or a one-domain site's built-in editors for admins), Default folder, Members, Account and Trash
  * (Restore, and the owner's Delete forever after a confirmation; how long the site keeps it). The models of this browser
  * are the page's shared sections (site-library.ts's `siteSettings`). Every result is a line in its section.
  */
@@ -16,8 +16,8 @@ import {
   type SettingsSectionEntry,
 } from '@openhandoff/library-page';
 import type { LinkSiteType, SiteTypesResult, SiteTypeVisibility } from '@openhandoff/protocol';
-import { FolderInput, Shapes, ShieldUser, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { CircleUserRound, FolderInput, Shapes, Trash2, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { HomeCloud } from '../../lib/cloud.ts';
 import { ago } from '../../lib/format.ts';
 import { locale, t, type MessageKey } from '../../lib/i18n.ts';
@@ -27,8 +27,9 @@ import { homeBoot } from '../host.ts';
 import type { SiteSection } from '../site-library.ts';
 import { useHome } from '../store.ts';
 import { keepNote, offersPurge, trashRows, type TrashRow } from '../trash.ts';
+import { AccountSettings } from './AccountSettings.tsx';
 import { DefaultFolder } from './DefaultFolder.tsx';
-import { MemberSessions } from './MemberSessions.tsx';
+import { Members } from './Members.tsx';
 import { siteStore } from './SiteHome.tsx';
 
 const siteTypes = createSiteTypesApi();
@@ -93,13 +94,73 @@ function BuiltinTypesSection({ types }: { types: NonNullable<HomeCloud['builtinT
   );
 }
 
+/** An admin adds a type package (.zip) from the browser, after a warning: its pages run code. */
+function AddTypeRow({ onAdded }: { onAdded: () => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const add = async (chosen: File): Promise<void> => {
+    setBusy(true);
+    try {
+      const type = await siteTypes.upload(chosen);
+      setNote({ tone: 'success', text: t(type.visibility === 'private' ? 'siteTypeAdded' : 'siteTypeNewVersion', { name: type.name }) });
+      onAdded();
+    } catch (error) {
+      setNote({ tone: 'danger', text: errorText(error) });
+    }
+    setBusy(false);
+    setFile(null);
+  };
+  return (
+    <>
+      <SettingsGroup>
+        <SettingsRow data-add-type="" label={t('siteTypeAdd')} hint={t('siteTypeAddHint')}>
+          <SettingsButton disabled={busy} onClick={() => input.current?.click()}>
+            {t('siteTypeChoose')}
+          </SettingsButton>
+          <input
+            ref={input}
+            type="file"
+            accept=".zip,.oatype"
+            hidden
+            onChange={(event) => {
+              setNote(null);
+              setFile(event.target.files?.[0] ?? null);
+              event.target.value = '';
+            }}
+          />
+        </SettingsRow>
+      </SettingsGroup>
+      {note && (
+        <SettingsNote tone={note.tone} {...(note.tone === 'success' ? { role: 'status' } : {})}>
+          {note.text}
+        </SettingsNote>
+      )}
+      {file && (
+        <Dialog label={t('siteTypeAddTitle', { name: file.name })} onClose={() => !busy && setFile(null)}>
+          <h2>{t('siteTypeAddTitle', { name: file.name })}</h2>
+          <p>{t('siteTypeAddWarning')}</p>
+          <div className="oa-dialog-actions">
+            <button type="button" className="oa-btn" disabled={busy} onClick={() => setFile(null)}>
+              {t('cancel')}
+            </button>
+            <button type="button" className="oa-btn" disabled={busy} onClick={() => void add(file)}>
+              {t('siteTypeAdd')}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
 /** Settings → Types: the site's types the person may list, and whether they may publish here. */
 function TypesSection() {
   const [result, setResult] = useState<SiteTypesResult | null>(null);
   const [error, setError] = useState('');
-  useEffect(() => {
-    siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
-  }, []);
+  const load = (): void => void siteTypes.list().then(setResult, (e: unknown) => setError(errorText(e)));
+  useEffect(load, []);
   if (error) return <SettingsNote tone="danger">{error}</SettingsNote>;
   if (!result) return <SettingsNote>{t('loading')}</SettingsNote>;
   return (
@@ -114,6 +175,7 @@ function TypesSection() {
           <SettingsRow label={t('siteTypesEmptyTitle')} hint={t('siteTypesEmpty')} />
         )}
       </SettingsGroup>
+      {homeBoot.cloud?.siteAdmin && result.publish.allowed && <AddTypeRow onAdded={load} />}
     </div>
   );
 }
@@ -233,8 +295,10 @@ export function siteSettingsSections(sections: readonly SiteSection[]): Settings
       }
       case 'default-folder':
         return { id: section, label: t('defaultFolder'), icon: <FolderInput {...ICON} />, description: t('defaultFolderSub'), render: () => <DefaultFolder /> };
-      case 'member-sessions':
-        return { id: section, label: t('memberSessions'), icon: <ShieldUser {...ICON} />, description: t('memberSessionsSub'), render: () => <MemberSessions /> };
+      case 'members':
+        return { id: section, label: t('people'), icon: <Users {...ICON} />, description: t('peopleSub'), render: () => <Members /> };
+      case 'account':
+        return { id: section, label: t('account'), icon: <CircleUserRound {...ICON} />, description: t('accountSub'), render: () => <AccountSettings /> };
       case 'trash':
         return { id: 'trash', label: t('trash'), icon: <Trash2 {...ICON} />, description: t('trashSub'), render: () => <TrashSection /> };
       default:

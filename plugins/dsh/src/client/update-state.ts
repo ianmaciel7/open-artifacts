@@ -9,8 +9,6 @@ import { routeUrl } from './api.ts';
 
 
 export const NS = 'open-handoff-updates';
-// The name from before the rename, on purpose: the half of a release from before it, still running while this one
-// draws, shares the hub under this name.
 const HUB = Symbol.for('open-handoff/dsh-updates');
 const DISMISSED_KEY = 'open-handoff.update.dismissed';
 /** The first look, once the app has settled; then how often an app left open looks again. */

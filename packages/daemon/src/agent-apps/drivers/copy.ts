@@ -50,7 +50,6 @@ export function copyDriver(options: {
   const detect = (ctx: AgentsContext): Detection => {
     const detection = nothingFound();
     detection.current = copiedPlugin(target(ctx), options.manifest, PLUGIN_NAME);
-    // Another plugin in the old name's folder is not ours to report.
     return detection;
   };
   return {

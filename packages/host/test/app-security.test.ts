@@ -29,7 +29,7 @@ test('a portal can frame just the artifact the visitor may open, with their exis
     assert.equal(res.headers.get('x-frame-options'), 'DENY');
     const csp = res.headers.get('content-security-policy') ?? '';
     assert.deepEqual(csp.split('; ').filter(s => s.startsWith('frame-ancestors ')), [`frame-ancestors ${allowed}`]);
-    assert.ok(!csp.replace('frame-ancestors ' + allowed, '').includes(portal));
+    assert.ok(csp.split('; ').filter(s => !s.startsWith('frame-ancestors ')).every(d => d.split(/\s+/).every(token => token !== portal)));
   };
   for (const role of ['owner', 'editor', 'commenter', 'viewer'] as const) {
     const person = role === 'owner' ? owner : await app.person(role);

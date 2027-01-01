@@ -183,7 +183,7 @@ one staged there does.
 | `session`, `workspace` | the target session |
 | `artifact`, `artifactId` | `open-handoff://artifact/<id>` and the id |
 | `text` | the whole message, written for the agent |
-| `source` | the same message as data: `kind` (`open-handoff.event`; `open-handoff.event` to an adapter that speaks only the names from before the rename, see [names from before the rename](../spec/harness-api.md#names-from-before-the-rename)), `artifactId`, `url`, `title`, `root`, `viewUrl`, `threads` (`id`, `where`, `text`, and with `wake.comment.marks` `n`, `target`, `space`, `annotation`, `picture`), `requests` (`id`, `label`, `text`, and with `wake.request.parts` `userText` and `selectionSnapshot`; with `wake.comment.marks` a comment's `n`, `target`, `space`, `annotation`, `picture`; with `wake.request.attachments` the images sent from the Ask pane, `attachments`), `task` (`id`, `action`, `ok`), `summary` (one line, at most 120 characters), `reason`, `from` |
+| `source` | the same message as data: `kind` (`open-handoff.event`), `artifactId`, `url`, `title`, `root`, `viewUrl`, `threads` (`id`, `where`, `text`, and with `wake.comment.marks` `n`, `target`, `space`, `annotation`, `picture`), `requests` (`id`, `label`, `text`, and with `wake.request.parts` `userText` and `selectionSnapshot`; with `wake.comment.marks` a comment's `n`, `target`, `space`, `annotation`, `picture`; with `wake.request.attachments` the images sent from the Ask pane, `attachments`), `task` (`id`, `action`, `ok`), `summary` (one line, at most 120 characters), `reason`, `from` |
 
 The text has this shape for one comment:
 

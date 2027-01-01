@@ -147,7 +147,7 @@ test('copilot update: a plugin on from another folder is replaced (marketplace r
   assert.equal(updated.app?.plugin.source, 'managed');
 });
 
-test('copilot: a marketplace whose folder is gone is removed too (repair, remove-legacy)', async () => {
+test('copilot: a marketplace whose folder is gone is removed too (repair)', async () => {
   const w = world({ programs: ['copilot'] });
   copilotWith(w, { 'open-handoff': w.other }, ['open-handoff@open-handoff']);
   const repaired = await runAgentAction(w.ctx, 'copilot', 'repair', { replace: true });

@@ -11,8 +11,6 @@ interface WorldOptions {
   platform?: NodeJS.Platform;
   checkpoint?: InstalledAppsOptions['checkpoint'];
   randomId?: () => string;
-  /** The install folder of before the rename is given to the ops and the installs (as the desktop app gives it). */
-  legacy?: boolean;
 }
 /**
  * "Install as app" without Electron and without signing: the names (installed-apps.mjs), the records and the states,
@@ -86,7 +84,6 @@ function world({
   platform = 'darwin',
   checkpoint,
   randomId,
-  legacy = false,
 }: WorldOptions = {}) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'oa-apps-')));
   roots.push(root);
@@ -100,11 +97,9 @@ function world({
   writeFileSync(join(template, 'Contents', 'Resources', 'electron.icns'), 'icon');
   for (const name of ['docs', 'default']) writeFileSync(join(icons, `${name}.icns`), `icon:${name}`);
   const installDir = installDirOf(userHome);
-  const legacyDir = join(root, "other");
-  const legacyDirs = legacy ? [legacyDir] : [];
   const logs: string[] = [];
   const log = (line: string) => logs.push(line);
-  const real = macosOps({ installDir, legacyInstallDirs: legacyDirs, iconsDir: icons, testMode: true, log, userHome, accountHome: join(root, 'not-this') });
+  const real = macosOps({ installDir, iconsDir: icons, testMode: true, log, userHome, accountHome: join(root, 'not-this') });
   const signed = new Set();
   const ops: AppOperations & { installDir: string } = {
     ...real,
@@ -145,7 +140,6 @@ function world({
     new InstalledApps({
       home,
       installDir,
-      legacyDirs,
       template: { bundlePath: template, executable: join(template, 'Contents', 'MacOS', 'Open Handoff'), version: () => version },
       packaged,
       platform,
@@ -156,7 +150,7 @@ function world({
       randomId: randomId ?? (() => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`),
       ...extra,
     });
-  return { root, userHome, home, template, icons, installDir, legacyDir, logs, ops, real, library, signed, forgotten, apps: make(), make };
+  return { root, userHome, home, template, icons, installDir, logs, ops, real, library, signed, forgotten, apps: make(), make };
 }
 const appsIn = (dir: string) =>
   existsSync(dir)
@@ -650,7 +644,6 @@ describe('the single-artifact app: its file and its profile', () => {
     assert.ok(run(['--test-mode', '--port', '4800']).problems.length);
     assert.ok(run(['--test-mode', '--port', '4891'], '/Users/someone/.agents/open-handoff').problems.length);
     assert.deepEqual(run([]).problems, [], "the person's run: any home, the default port");
-    assert.ok(run(['--test-mode', '--port', '4891'], '/Users/someone/.agents/open-handoff').problems.length, 'the home before 0.23 is a default home too');
   });
 
 
@@ -1015,7 +1008,7 @@ describe('install as app: the page address check (page-url.mjs)', () => {
     // A path as this system writes one (`D:\Users\x\…` on Windows): the address is read back as a path.
     const path = resolve('/Users/x/Applications/Open Handoff Apps/计划 #2 50%?.app/Contents/Resources/app.asar/out/renderer/artifact-app/index.html');
     assert.equal(isPageAt(pageUrlOf(path), path), true);
-    assert.equal(isPageAt(pageUrlOf(path).replace('%25', '%'), path), false, 'an unescaped % is not this address');
+    assert.equal(isPageAt(pageUrlOf(path).replaceAll('%25', '%'), path), false, 'an unescaped % is not this address');
     assert.equal(isPageAt(`${pageUrlOf(path)}?x=1`, path), false);
     assert.equal(isPageAt(`${pageUrlOf(path)}#x`, path), false);
     assert.equal(isPageAt('https://example.com/index.html', path), false);
@@ -1219,8 +1212,6 @@ describe("install as app: an uninstalled app's preferences file", () => {
     // Not an id of the apps' own form.
     assert.equal(forgetPreferencesFile('com.apple.finder', options), 'skipped');
     assert.equal(forgetPreferencesFile('dev.openhandoff.app.*', options), 'skipped');
-    // The apps' ids kept their form through the rename (`dev.openhandoff.app.<id>`): the plural is not one of theirs.
-    assert.equal(forgetPreferencesFile(id.replace('dev.openhandoff.', 'dev.openhandoff.'), options), 'skipped');
     assert.ok(existsSync(join(prefs, `${id}.plist`)));
     // Where macOS keeps them: CFFIXED_USER_HOME, else the account's home.
     assert.equal(preferencesDirOf({ env: { CFFIXED_USER_HOME: '/x' }, accountHome: '/a' }), join('/x', 'Library', 'Preferences'));

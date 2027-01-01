@@ -115,7 +115,7 @@ const SEND_APPS: ReadonlySet<string> = new Set(['grok-bot']);
 export const sendable = (app: { id?: string; app?: { found: boolean }; prepared?: { zip: boolean } | null }): boolean => !!app.id && SEND_APPS.has(app.id) && !!app.app?.found && !!app.prepared?.zip;
 
 /** The actions a menu shows in the danger colour (never an app's main button). */
-export const DANGER_ACTIONS: ReadonlySet<string> = new Set(['uninstall', 'remove-legacy']);
+export const DANGER_ACTIONS: ReadonlySet<string> = new Set(['uninstall']);
 
 /**
  * An app's main button and the actions of its ⋯ menu: the first action offered is the main one, unless it removes

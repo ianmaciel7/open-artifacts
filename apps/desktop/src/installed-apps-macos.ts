@@ -3,8 +3,6 @@ import type { AppOperations } from './installed-app-types.ts';
 import type { ArtifactAppManifest, Log } from './types.ts';
 export interface MacosOptions {
   installDir: string;
-  /** The install folders of before the rename (`legacy.ts`): the apps installed there are managed there. */
-  legacyInstallDirs?: readonly string[];
   iconsDir: string;
   testMode?: boolean;
   log?: Log;
@@ -18,8 +16,7 @@ export interface MacosOptions {
  * arguments as a list (no shell): `/bin/cp -Rc` (an APFS clone), `/usr/bin/ditto` (a plain copy, only when asked),
  * `/usr/bin/xattr`, `/usr/bin/plutil`, `/usr/bin/codesign`.
  *
- * Nothing is written or removed outside the install folder, or the install folder of before the rename where the apps
- * installed then stay (`legacyInstallDirs`), but an uninstalled app's own preferences file
+ * Nothing is written or removed outside the install folder, but an uninstalled app's own preferences file
  * (`<preferences>/<its bundle id>.plist`: `forgetPreferencesFile`); and the install folder must be inside the account's
  * home (`os.homedir()`, which reads HOME): both are checked on real paths before every write. In test mode the home must
  * not be the account's own (a test runs with a HOME of its own), and nothing is opened: `launch` answers `skipped` and
@@ -141,13 +138,12 @@ const within = (outer: string, inner: string) => {
 };
 
 /**
- * The ops for `installDir` (and `legacyInstallDirs`). `iconsDir`: the type icons the desktop app carries
+ * The ops for `installDir`. `iconsDir`: the type icons the desktop app carries
  * (`<type>.icns`, `default.icns`); `testMode`; `log`; `userHome` (default `os.homedir()`); `accountHome` (default
  * `userInfo().homedir`).
  */
 export function macosOps({
   installDir,
-  legacyInstallDirs = [],
   iconsDir,
   testMode = false,
   log = () => {},
@@ -157,7 +153,7 @@ export function macosOps({
   env = process.env,
 }: MacosOptions): AppOperations & { installDir: string } {
   /**
-   * Throws unless `path` (to be written or removed) is inside the install folder (or one of before the rename), inside
+   * Throws unless `path` (to be written or removed) is inside the install folder, inside
    * the home.
    */
   const guard = (path: string, what: string) => {
@@ -166,15 +162,11 @@ export function macosOps({
     if (!home || !at) throw new Error(`${what}: no home or install folder`);
     if (testMode && accountHome && home === nearestReal(accountHome))
       throw new Error(`${what}: refused: a test must run with a HOME of its own, not ${accountHome}`);
-    const dirs: string[] = [];
-    for (const folder of [installDir, ...legacyInstallDirs]) {
-      const dir = realish(folder);
-      if (!dir) throw new Error(`${what}: no home or install folder`);
-      if (!within(home, dir)) throw new Error(`${what}: refused: the install folder ${folder} is not inside the home ${userHome}`);
-      dirs.push(dir);
-    }
+    const dir = realish(installDir);
+    if (!dir) throw new Error(`${what}: no home or install folder`);
+    if (!within(home, dir)) throw new Error(`${what}: refused: the install folder ${installDir} is not inside the home ${userHome}`);
     // The path itself may not exist yet; as a real path it must be inside the install folder.
-    if (!dirs.some((dir) => within(dir, at))) throw new Error(`${what}: refused: ${path} is not inside ${installDir}`);
+    if (!within(dir, at)) throw new Error(`${what}: refused: ${path} is not inside ${installDir}`);
   };
   const run = (file: string, args: string[]) => execFileSync(file, args, { stdio: ['ignore', 'pipe', 'pipe'] });
 
@@ -323,40 +315,6 @@ export function macosOps({
         rmdirSync(path);
       } catch {
         // Not there, or not empty: not ours to remove.
-      }
-    },
-
-    /**
-     * Removes an install folder of before the rename (exactly one of `legacyInstallDirs`, inside the home) that holds
-     * nothing: its staging folder when empty and the Finder's `.DS_Store` go, then the folder, only when that leaves it
-     * empty. Answers whether it was removed.
-     */
-    removeEmptyFolder(folder) {
-      const home = nearestReal(userHome);
-      if (!home || (testMode && accountHome && home === nearestReal(accountHome))) throw new Error(`remove ${folder}: refused: not in a home of its own`);
-      const dir = realish(folder);
-      const legacy = legacyInstallDirs.some((entry) => realish(entry) === dir);
-      if (!dir || !legacy || !within(home, dir)) throw new Error(`remove ${folder}: refused: not an install folder of before`);
-      try {
-        if (!readdirSync(dir).every((name) => name === '.DS_Store' || name === '.staging')) return false;
-      } catch {
-        return false;
-      }
-      try {
-        rmdirSync(join(dir, '.staging'));
-      } catch {
-        // Not there, or not empty (then the folder stays too).
-      }
-      try {
-        if (lstatSync(join(dir, '.DS_Store')).isFile()) unlinkSync(join(dir, '.DS_Store'));
-      } catch {
-        // Not there.
-      }
-      try {
-        rmdirSync(dir);
-        return true;
-      } catch {
-        return false;
       }
     },
 

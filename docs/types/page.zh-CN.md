@@ -98,13 +98,15 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./quiz      # 放�
 | 写页面 | 用文件工具写入 `root`，或 `Artifact {action: "publish", url, files: {"index.html": "…"}}` |
 | 修改能力声明 | `Artifact {action: "publish", url, capabilities: {…}}`（可以不带 files） |
 | 读写数据库 | `ArtifactData {action: "list" \| "get" \| "set" \| "batch", url, …}` |
-| 看一眼页面 | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?}}` |
+| 看一眼页面 | `Artifact {action: "call", url, name: "snapshot", args: {width?, height?, scheme?, scroll?, screens?, compare_capture?, hovers?, clicks?, wait_ms?, after_ms?, inspect?}}` |
 | 把一张网页镜像到文件夹 | `Artifact {action: "call", url, name: "capture", args: {source, width?, index?, html_file?, collected_file?, screens_dir?}}` |
 | 生成图片或一段语音 | `Artifact {action: "call", url, name: "media", args: {kind: "image", prompt, aspect?}}` 或 `{kind: "speech", lines: [{text}]}`。页面没有上传，文件落在它的文件夹的 `media/` 下，每个 `ref`（`media/image-1.png`、`media/line-001.mp3`）就是 `<img src>` 或 `<audio src>` 用的相对 URL |
 | 生成配乐、音效或视频片段 | 同一个调用，`{kind: "music", prompt, seconds?}`、`{kind: "sfx", prompt, seconds?, loop?}` 或 `{kind: "video", prompt, seconds?, aspect?}`（视频按任务回答）；每个 `ref` 用在 `<audio src>` 或 `<video src>` 里 |
 | 回复评论 | `ArtifactComments` |
 
 Page 没有独立的类型 CLI：页面需要守护进程来提供。
+
+`inspect` 接受一个 CSS 选择器：返回值会多出 `element`，即第一个可见匹配元素及其内部元素的尺寸数据（位置、大小、字体、颜色、内外边距、间距、圆角、边框、阴影，以及其样式规则引用的 CSS 自定义属性），并返回只包含该元素的 PNG `element_image`。和截图一样，只在本机可用。
 
 ### `capabilities` 参数
 
@@ -357,9 +359,6 @@ if (room.available) room.on('vote', renderVote);
 `doc.set(data)` 整个替换文档。`doc.set(data, { merge: true })` 按 `doc.update()` 的规则合并，保留 `data` 没有提到的字段，文档不存在时会新建。不是纯 JSON 的数据会以 `invalid_argument` 拒绝。
 
 `at(name)` 同步返回一个可复用的引用，默认导出的 `use(name)` 等待 frame 握手后返回同一引用。`available` 表示当前查看者能否使用声明的能力，调用不可用的能力会以 `not_granted` 拒绝。可以用 `/_/openhandoff:db@0.2.92` 或 `at('db', {contract: '0.2.92'})` 指定契约，版本须与当前宿主提供的一致。页面原有的 `window.openHandoff.use(name)` 仍返回能力命名空间或 `null`。
-
-改名前写的页面照常工作：`/_/openhandoff:<name>` 导入的模块和 `/_/openhandoff:<name>` 是同一个，`window.openHandoff`
-和 `window.openHandoff` 是同一个对象。
 
 TypeScript 页面可以从 `@openhandoff/server-sdk/frame/imports` 导入 `at` 和默认导出的 `use`。要在浏览器中直接使用这个包名，在页面的模块脚本前加上 import map，让它和页面模块地址指向宿主的同一份实现。
 

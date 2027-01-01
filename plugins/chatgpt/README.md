@@ -30,9 +30,6 @@ by that path, so it keeps them there ([Settings](../../docs/settings.md)).
 To upgrade, stop the connector and run the same command again: `@latest` runs the newest release. For the ZIP, replace
 the extracted folder with the one from the new ZIP first.
 
-From the folder of 0.22 or earlier (`open-handoff-plugins/`), the command changes with the new names: run the one
-above, `chatgpt/skills/open-handoff/scripts/open-handoff.mjs`, from the new folder.
-
 ## What it adds to the daemon's tools
 
 - **`ShowArtifact {url}`** shows the artifact as a card in the conversation: pictures of its pages, taken by the Chrome,

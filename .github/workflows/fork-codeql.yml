@@ -46,7 +46,8 @@ jobs:
     if: github.repository != 'openartifactsai/open-artifacts' && needs.ready.outputs.run == 'true'
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The JavaScript analysis of main takes about an hour; at 60 it was cut off and the alert list went stale.
+    timeout-minutes: 180
     permissions:
       contents: read
       security-events: write

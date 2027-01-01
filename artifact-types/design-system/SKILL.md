@@ -158,6 +158,9 @@ never from an older copy, and change only what was asked. Never delete uploads u
 
 Before you use a system in other work, read `reference/format.md`, Reading a design system.
 
+To find one thing in a large system, `Artifact {action: "call", url, name: "search", args: {query}}` names the file to
+read; after a change, `generate` before reading a generated card.
+
 ## Checklist (the why: `reference/craft.md`)
 
 - README = a brand book: content fundamentals, visual foundations, iconography, with real examples; usage rules that

@@ -39,6 +39,8 @@ export interface InnerPage {
   hovers?: readonly string[];
   /** Selectors clicked in turn in the page's frame, a picture after each ({@link MAX_CLICKS} at most). */
   clicks?: readonly string[];
+  /** A CSS selector: after everything else, its first visible match is brought on screen and pictured alone. */
+  shot?: string;
   /** Extra wait in ms before the first picture (after scroll) and after each hover/click. */
   waitMs?: number;
   /** Wait this many ms after the last picture and take one extra picture to check whether animations move. */
@@ -61,6 +63,8 @@ export interface InnerLook {
   clickable: string;
   /** Extra pictures taken after the first (screens, hovers, clicks, or `afterMs`), in order, as Chrome gave them (base64). */
   pictures: string[];
+  /** The picture of `shot` alone (base64 PNG), cut to the window; absent when nothing on screen matched. */
+  shot?: string;
   /** Scroll offsets captured in multi-screen / compare mode (including the first picture's offset). */
   screenOffsets?: number[];
   /** Why `scroll` failed when a selector did not match. */
@@ -448,6 +452,24 @@ export function scrollSelectorScript(selector: string): string {
 })()`;
 }
 
+/** Brings the first visible match of a CSS selector on screen and says where it is in the frame's viewport. */
+function boxScript(selector: string): string {
+  return String.raw`(() => {
+  let el;
+  try {
+    el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((found) => found.getClientRects().length > 0);
+  } catch {
+    return null;
+  }
+  if (!el) return null;
+  el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  const box = el.getBoundingClientRect();
+  const left = Math.max(0, box.left);
+  const top = Math.max(0, box.top);
+  return { x: left, y: top, width: Math.min(innerWidth, box.right) - left, height: Math.min(innerHeight, box.bottom) - top, view: innerWidth };
+})()`;
+}
+
 const TWO_FRAMES = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))';
 
 // ---- the watch ----------------------------------------------------------------------------------------------------
@@ -611,6 +633,24 @@ export async function watchInnerPage(cdp: DevTools, top: string, page: InnerPage
     return null;
   };
 
+  /** A picture of `selector` alone, or undefined when it cannot be pointed at. */
+  const shoot = async (selector: string): Promise<string | undefined> => {
+    const frame = await pageFrame();
+    if (!frame) return undefined;
+    await evaluate(frame.session, boxScript(selector));
+    await evaluate(frame.session, TWO_FRAMES, true);
+    const box = (await evaluate(frame.session, boxScript(selector))) as { x: number; y: number; width: number; height: number; view: number } | null | undefined;
+    if (!box || box.width < 1 || box.height < 1) return undefined;
+    const owner = (await cdp.send('DOM.getFrameOwner', { frameId: frame.frameId }, top).catch(() => null)) as { backendNodeId?: number } | null;
+    const model = owner?.backendNodeId === undefined ? null : ((await cdp.send('DOM.getBoxModel', { backendNodeId: owner.backendNodeId }, top).catch(() => null)) as { model?: { content?: number[] } } | null);
+    const quad = model?.model?.content;
+    if (!quad || quad.length < 8) return undefined;
+    const scale = box.view ? (quad[2]! - quad[0]!) / box.view : 1;
+    const clip = { x: quad[0]! + box.x * scale, y: quad[1]! + box.y * scale, width: box.width * scale, height: box.height * scale, scale: 1 };
+    const out = (await cdp.send('Page.captureScreenshot', { format: 'png', clip }, top).catch(() => null)) as { data?: string } | null;
+    return out?.data;
+  };
+
   /** Scrolls the page's frame to pixel offset `y` and waits two animation frames. */
   const scrollFrameTo = async (session: string, y: number): Promise<void> => {
     await evaluate(session, `window.scrollTo({ top: ${Math.max(0, Math.round(y))}, behavior: 'instant' }), 1`);
@@ -710,12 +750,15 @@ export async function watchInnerPage(cdp: DevTools, top: string, page: InnerPage
           }
         }
         const readAfter = !screenOffsets && pictures.length && read ? await read() : undefined;
+        // Last, as it scrolls the page.
+        const shot = page.shot === undefined ? undefined : await shoot(page.shot);
         return {
           trouble: [...loads.values(), ...consoles.values()],
           leftOut,
           requested: [...requested],
           clickable,
           pictures,
+          ...(shot ? { shot } : {}),
           ...(screenOffsets ? { screenOffsets } : {}),
           ...(scrollFailed ? { scrollFailed } : {}),
           ...(failed ? { failed } : {}),

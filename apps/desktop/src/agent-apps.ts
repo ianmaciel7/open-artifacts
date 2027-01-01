@@ -6,7 +6,7 @@ import type { Log } from './types.ts';
 /**
  * Agent plugins (the window's page of that name, from the sidebar's row), in the main process: the agent apps on this
  * computer and the Open Handoff plugin in each, the copies of the skill for other agents, and the person's Install,
- * Update, Migrate, Repair, Uninstall… All of it is the carried command line's `open-handoff agents … --json`
+ * Update, Repair, Uninstall… All of it is the carried command line's `open-handoff agents … --json`
  * (`service.ts`'s `runCli`, with this app's executable as Node); nothing here knows an app's own files.
  *
  * - The page never names a path or a command: it names an app by id, an action from that app's `actions`, a skill
@@ -18,9 +18,9 @@ import type { Log } from './types.ts';
  *   stop the rest, each result is kept, and the list is read again at the end (`batch` names the results). A copy the
  *   daemon runs from (or an app's install from elsewhere) comes back asking: the person is asked once for all of them,
  *   then those run again. The apps' queue is what `open-handoff agents update --all` does (the apps whose plugin is
- *   older and that take `update`: never a move to the new name, which is asked about on its own row); an app that asks
+ *   older and that take `update`); an app that asks
  *   for the person's approval (Orca) is left to its own row, as its fingerprint is its own. One queue runs at a time.
- * - What needs the person's yes is decided here, from the report: uninstall, migrate, remove-legacy and removing a
+ * - What needs the person's yes is decided here, from the report: uninstall and removing a
  *   copy of the skill; replacing an install that came from elsewhere (the `replaces-other-source` note: `--replace`);
  *   an action on a plugin the daemon runs from (`daemon-in-use`: `--restart-daemon`). The page is answered with a
  *   question and a ticket; only the ticket's confirmation runs it, with the flags the question named. An action that
@@ -62,16 +62,16 @@ const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 const ACTION = /^[a-z][a-z-]{0,31}$/;
 const CODE = /^[a-z][a-z0-9_-]{0,63}$/i;
 const ARG = /^[a-z][a-z0-9_]{0,31}$/i;
-const STATES: readonly AgentPluginState[] = ['absent', 'current', 'outdated', 'newer', 'legacy', 'broken', 'dev'];
+const STATES: readonly AgentPluginState[] = ['absent', 'current', 'outdated', 'newer', 'broken', 'dev'];
 const SOURCES: readonly AgentPluginSource[] = ['managed', 'directory', 'git', 'npm', 'copy', 'unknown'];
 const METHODS: readonly AgentMethod[] = ['cli', 'copy', 'guide'];
-const SKILL_STATES = ['current', 'outdated', 'newer', 'legacy', 'dev'] as const;
+const SKILL_STATES = ['current', 'outdated', 'newer', 'dev'] as const;
 /** The actions that put the carried plugin in place (an install from elsewhere is replaced by them). */
-const INSTALLING = ['install', 'update', 'repair', 'migrate'];
+const INSTALLING = ['install', 'update', 'repair'];
 /** The most projects one "Add Projects…" installs into. */
 const MAX_PROJECTS = 50;
 /** The actions asked about before they run. */
-const ASKED = ['uninstall', 'migrate', 'remove-legacy'] as const;
+const ASKED = ['uninstall'] as const;
 
 /** A sentence for the person: a code of the engine's and its arguments (the page words it). */
 export interface AgentNote {
@@ -88,7 +88,6 @@ export interface AgentAppView {
     version: string | null;
     path: string | null;
     source: AgentPluginSource | null;
-    legacy: { version: string | null; path: string | null } | null;
   };
   /** The actions offered, the first the main one (`guide`: the Steps dialog). */
   actions: string[];
@@ -170,7 +169,7 @@ export type AgentsSubject =
   | { kind: 'skill'; path: string; action: 'install' | 'update' | 'remove' }
   | { kind: 'skills'; count: number; action: 'install' | 'update' }
   | { kind: 'apps'; count: number; action: 'update' };
-export type ConfirmCode = 'uninstall' | 'migrate' | 'remove-legacy' | 'remove-skill' | 'replace' | 'restart' | 'approve';
+export type ConfirmCode = 'uninstall' | 'remove-skill' | 'replace' | 'restart' | 'approve';
 /** A question for the person; `retry`: the action ran and came back asking for it. */
 export interface AgentsConfirm {
   ticket: string;
@@ -205,11 +204,11 @@ export interface AgentsView {
   results: AgentResultView[];
   /** The newest result's id. */
   last: number | null;
-  /** The apps with a plugin to update or migrate (the notice, the sidebar's dot). */
+  /** The apps with a plugin to update (the notice, the sidebar's dot). */
   updatable: number;
   /** The copies of the skill older than the one carried here (the sidebar's dot, Update All). */
   skillUpdates: number;
-  /** The apps whose plugin Update All brings up to date: older, and offered `update` (a move to the new name is not). */
+  /** The apps whose plugin Update All brings up to date: older, and offered `update`. */
   appUpdates: number;
   queue: AgentsQueue | null;
   /** The last queue's results, by id (in `results` while each is its folder's last). */
@@ -337,7 +336,6 @@ export function appOf(value: unknown): AgentAppView | null {
   if (!id || !ID.test(id)) return null;
   const found = objectOf(app.app);
   const plugin = objectOf(app.plugin);
-  const legacy = plugin.legacy && typeof plugin.legacy === 'object' ? objectOf(plugin.legacy) : null;
   return {
     id,
     title: str(app.title, 100) || id,
@@ -353,7 +351,6 @@ export function appOf(value: unknown): AgentAppView | null {
       version: str(plugin.version, 64),
       path: str(plugin.path),
       source: pick(plugin.source, SOURCES),
-      legacy: legacy ? { version: str(legacy.version, 64), path: str(legacy.path) } : null,
     },
     actions: (Array.isArray(app.actions) ? app.actions : []).filter((a): a is string => typeof a === 'string' && ACTION.test(a)).slice(0, 12),
     notes: notesOf(app.notes),
@@ -390,9 +387,9 @@ export function skillOf(value: unknown): SkillView | null {
 }
 
 /** A copy older than the one carried here, which Update brings to it (never a link). */
-export const skillUpdatable = (skill: SkillView) => skill.state === 'outdated' || skill.state === 'legacy';
+export const skillUpdatable = (skill: SkillView) => skill.state === 'outdated';
 
-/** How an action left an app, or the copy of the skill that was at `path` (an update of the old name's copy moves it). */
+/** How an action left an app, or the copy of the skill that was at `path`. */
 type Left = { app: AgentAppView } | { path: string; skill: SkillView };
 
 /** `report` with what an action left in place of what it was; each keeps its place, so the page's indexes still hold. */
@@ -447,9 +444,9 @@ export function guideOf(value: unknown, app: AgentAppView): AgentGuideView | nul
   };
 }
 
-/** The apps with an update or a move to the new name to make here (not a guide app's: those are the person's). */
+/** The apps with an update to make here (not a guide app's: those are the person's). */
 export function updatable(report: AgentsReportView | null) {
-  return (report?.apps ?? []).filter((app) => (app.plugin.state === 'outdated' || app.plugin.state === 'legacy') && !!app.actions[0] && app.actions[0] !== 'guide').length;
+  return (report?.apps ?? []).filter((app) => app.plugin.state === 'outdated' && !!app.actions[0] && app.actions[0] !== 'guide').length;
 }
 
 /**
@@ -473,8 +470,7 @@ export function agentsEnv(env: NodeJS.ProcessEnv, testMode: boolean): NodeJS.Pro
 
 /**
  * The apps Update All brings up to date: the plugin is older than the one carried here and the app is offered `update`,
- * as `agents update --all` does. A move to the new name (`migrate`) is asked about on its own row, and an app set up by
- * hand (`guide`) is the person's.
+ * as `agents update --all` does. An app set up by hand (`guide`) is the person's.
  */
 export const appUpdatable = (app: AgentAppView) => app.method !== 'guide' && app.plugin.state === 'outdated' && app.actions.includes('update');
 export function appUpdates(report: AgentsReportView | null) {
@@ -1153,7 +1149,7 @@ export class AgentApps {
       case 'reveal': {
         const path =
           request.what === 'app'
-            ? (this.app(request.id).plugin.path ?? this.app(request.id).plugin.legacy?.path ?? null)
+            ? (this.app(request.id).plugin.path ?? null)
             : request.what === 'skill'
               ? this.skill(request.index, request.generation).path
               : request.what === 'guide'

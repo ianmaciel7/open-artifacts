@@ -88,7 +88,7 @@ test('hermes install: a step that fails puts back the link, the skill and the fo
   assert.deepEqual(bare.calls, []);
 });
 
-test('hermes: a folder copied there by hand needs --replace; the old name goes on a migration (turned off, link and skill)', async () => {
+test('hermes: a folder copied there by hand needs --replace', async () => {
   const w = world({ programs: ['hermes', 'node'] });
   mkdirSync(hermesLink(w), { recursive: true });
   writeFileSync(join(hermesLink(w), 'plugin.yaml'), 'name: open-handoff\nversion: 0.24.0\n');
@@ -194,7 +194,7 @@ test('devin: installed again and removed when Devin no longer has it are fine; a
 
 // ---- Pi and OMP
 
-test('pi: install, update and uninstall run Pi pinned to this version; the old name goes after the new one is in', async () => {
+test('pi: install, update and uninstall run Pi pinned to this version', async () => {
   const w = world({ programs: ['pi'] });
   const result = await runAgentAction(w.ctx, 'pi', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
@@ -343,7 +343,7 @@ test('opencode: on macOS the newest OpenCode Desktop command line is the one, be
   assert.equal((await inspect({ ...own, env: { ...own.env, OPEN_HANDOFF_OPENCODE_BIN: named } }, driverOf('opencode')!)).cli, named);
 });
 
-test('omp: install and update pinned, uninstall, the old name after the new one; a file: link is dev', async () => {
+test('omp: install and update pinned, uninstall; a file: link is dev', async () => {
   const w = world({ programs: ['omp'] });
   const result = await runAgentAction(w.ctx, 'omp', 'install');
   assert.equal(result.ok, true, JSON.stringify(result.error));
@@ -408,7 +408,7 @@ test('dsh: the app’s own command line adds and removes the package in the desk
   assert.equal(removed.app?.plugin.state, 'absent');
 });
 
-test('dsh: the old name goes after the new one, in its own profile; a link: dependency is never changed; no dsh on PATH', async () => {
+test('dsh: a link: dependency is never changed; no dsh on PATH', async () => {
   const dev = world();
   dev.plant('dsh/link');
   writeJsonAt(join(dev.other, 'dsh', 'package.json'), { name: 'dsh-open-handoff', version: '0.24.0' });
@@ -566,7 +566,7 @@ test('orca: what its status command says, read as Orca prints it', () => {
   assert.equal(said(''), null);
 });
 
-test('orca: another repository’s plugin needs --replace and goes only once ours is in; the old name after the new one', async () => {
+test('orca: another repository’s plugin needs --replace and goes only once ours is in', async () => {
   const w = world();
   writeJsonAt(join(orcaDir(w), 'plugins', 'plugins.lock.json'), {
     version: 1,
