@@ -372,7 +372,7 @@ export function StickerPicker({ onPick, me }: StickerPickerProps) {
                 title={maker.availability === 'away' ? AGENT_AWAY_TEXT : uiText('Make your own sticker')}
                 data-sticker-cell={maker.availability === 'away' ? undefined : ''}
                 disabled={maker.availability === 'away'}
-                className="grid aspect-square place-items-center rounded-lg text-chrome-fg hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:opacity-50"
+                className="grid aspect-square place-items-center rounded-lg text-chrome-fg hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50 disabled:opacity-50"
                 onClick={() => {
                   changeQuery('');
                   setMaking(true);
@@ -456,7 +456,7 @@ function PictureCell({ picture, shown, onPick }: { picture: ImageElement; shown:
         {...{ [STICKER_DRAG_ATTRIBUTE]: '', [STICKER_PICTURE_ATTRIBUTE]: picture.id }}
         aria-label={uiFormat`Pick sticker: ${title}`}
         onClick={(event: MouseEvent<HTMLButtonElement>) => onPick({ picture }, event.detail === 0)}
-        className="grid aspect-square place-items-center rounded-lg text-chrome-muted outline-none transition-transform hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-accent/50 active:scale-95"
+        className="grid aspect-square place-items-center rounded-lg text-chrome-muted outline-none transition-transform hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50 active:scale-95"
       >
         <img src={resolveAssetUrl(shown)} alt="" draggable={false} width={PICTURE_CELL_SIZE} height={PICTURE_CELL_SIZE} className="object-contain" style={{ height: PICTURE_CELL_SIZE }} />
       </button>
@@ -493,7 +493,7 @@ function StickerCell({ cell, me, onPick, fixed = false }: StickerCellProps) {
         {...dragData}
         aria-label={uiFormat`Pick sticker: ${cell.title}`}
         onClick={(event: MouseEvent<HTMLButtonElement>) => onPick(cell.choice, event.detail === 0)}
-        className="grid aspect-square place-items-center rounded-lg outline-none transition-transform hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-accent/50 active:scale-95"
+        className="grid aspect-square place-items-center rounded-lg outline-none transition-transform hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50 active:scale-95"
       >
         <StickerGlyph art={cell.choice.art} glyph={cell.choice.glyph} drawing={cell.choice.drawing} who={me} size={26} animate="hover" />
       </button>

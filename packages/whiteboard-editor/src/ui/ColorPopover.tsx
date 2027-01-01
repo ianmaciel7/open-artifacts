@@ -97,7 +97,7 @@ function ColorRowButton({
       title={tip ?? label}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onPick}
-      className="flex h-8 w-full shrink-0 cursor-default items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:-outline-offset-2 focus-visible:ring-chrome-focus/50"
+      className="flex h-8 w-full shrink-0 cursor-default items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-focus/50"
     >
       <ColorChip paint={paint} none={none} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -165,7 +165,7 @@ export function ColorPopover({ label, side, rows, current, paint, code, mixed, n
       type="button"
       data-testid={testid}
       aria-label={now === undefined ? label : `${label}: ${now}`}
-      className="flex h-8 w-full min-w-40 cursor-default items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:-outline-offset-2 focus-visible:ring-chrome-focus/50 data-[popup-open]:bg-chrome-hover"
+      className="flex h-8 w-full min-w-40 cursor-default items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-focus/50 data-[popup-open]:bg-chrome-hover"
     >
       {triggerChip}
       <span className="min-w-0 flex-1 truncate">{label}</span>

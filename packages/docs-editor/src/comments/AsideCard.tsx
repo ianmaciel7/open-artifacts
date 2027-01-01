@@ -21,7 +21,7 @@ export function AsideCard({ aside, flat = false }: { aside: AsideDraft; flat?: b
       <button
         type="button"
         aria-label={uiFormat`Your unsent comment: ${text.trim().slice(0, NAMED_WORDS)}`}
-        className={cn('flex w-full cursor-text flex-col gap-1 p-3 pe-10 text-start transition-colors hover:bg-chrome-hover outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50', !flat && 'rounded-lg')}
+        className={cn('flex w-full cursor-text flex-col gap-1 p-3 pe-10 text-start transition-colors hover:bg-chrome-hover outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50', !flat && 'rounded-lg')}
         onMouseDown={keepSelection}
         onClick={() => reopenAside(aside.key)}
       >

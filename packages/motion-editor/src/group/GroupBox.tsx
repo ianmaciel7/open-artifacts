@@ -253,7 +253,7 @@ export function GroupBox({ context }: { context: StageOverlayContext }): ReactEl
               aria-label={HANDLES[corner]}
               title={HANDLES[corner]}
               data-group-pull={corner}
-              className="absolute rounded-sm border border-chrome-accent bg-white outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
+              className="absolute rounded-sm border border-chrome-accent bg-white focus-visible:outline-2 focus-visible:outline-chrome-accent"
               style={{
                 left: (corner.includes('w') ? 0 : around.w * scale) - HANDLE_PX / 2,
                 top: (corner.includes('n') ? 0 : around.h * scale) - HANDLE_PX / 2,

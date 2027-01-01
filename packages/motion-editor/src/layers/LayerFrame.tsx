@@ -348,7 +348,7 @@ export function LayerFrame({ row, placed, scale, film, area }: { row: LayerRow; 
       title={label}
       aria-disabled={refused || undefined}
       className={cn(
-        'group pointer-events-auto absolute -m-3 size-6 rounded-md outline-none focus-visible:bg-white/35 focus-visible:ring-3 focus-visible:ring-chrome-accent/50',
+        'group pointer-events-auto absolute -m-3 size-6 rounded outline-none focus-visible:bg-white/35 focus-visible:ring-2 focus-visible:ring-chrome-accent',
         refused && 'cursor-default',
       )}
       style={{ ...handleSpot(grip, knob), ...(grip !== 'turn' && !refused ? { cursor: resizeCursor(grip, turn) } : null), touchAction: 'none' }}

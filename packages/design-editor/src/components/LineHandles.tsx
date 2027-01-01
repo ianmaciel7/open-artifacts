@@ -131,7 +131,7 @@ export function LineHandles() {
       const point = gripPoint(active, grip);
       const { x, y } = applyMatrix(matrix, ...point);
       return <button key={grip} type="button" aria-label={names[grip]} data-line-handle={grip}
-        className="pointer-events-auto absolute flex size-5 -translate-1/2 touch-none items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-accent/50"
+        className="pointer-events-auto absolute flex size-5 -translate-1/2 touch-none items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-accent"
         style={{ left: camera.x + x * camera.zoom, top: camera.y + y * camera.zoom, cursor: 'move' }}
         onPointerDown={e => start(e, grip)} onPointerMove={e => move(e, false)} onPointerUp={e => move(e, true)}
         onLostPointerCapture={e => { if (drag.current?.pointerId === e.pointerId) cancel(); }}

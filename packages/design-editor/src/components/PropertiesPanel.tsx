@@ -2832,7 +2832,7 @@ function SheetGrip({ height, onHeight }: { height: number; onHeight(height: numb
   );
 }
 
-const TAB = 'h-7 min-w-12 truncate rounded-lg px-1.5 text-[13px] font-control data-[active]:shrink-0 text-chrome-secondary outline-none transition-colors hover:text-chrome-fg data-[active]:bg-chrome-selected data-[active]:text-chrome-fg focus-visible:ring-3 focus-visible:-outline-offset-2 focus-visible:ring-chrome-accent/50';
+const TAB = 'h-7 min-w-12 truncate rounded-lg px-1.5 text-[13px] font-control data-[active]:shrink-0 text-chrome-secondary outline-none transition-colors hover:text-chrome-fg data-[active]:bg-chrome-selected data-[active]:text-chrome-fg focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50';
 
 export function PropertiesPanel() {
   const panel = useView((s) => s.panel);
