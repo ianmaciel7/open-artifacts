@@ -15,7 +15,7 @@
     "@openhandoff/runtime": "0.43.2",
     "@openhandoff/ui": "0.43.2",
     "gemoji": "8.1.0",
-    "highlight.js": "11.11.1",
+    "highlight.js": "11.13.0",
     "katex": "0.18.2",
     "mermaid": "12.2.0",
     "prosemirror-commands": "1.7.2",
@@ -34,6 +34,6 @@
   "license": "Apache-2.0",
   "devDependencies": {
     "@openhandoff/type-server": "0.43.2",
-    "@types/katex": "0.16.7"
+    "@types/katex": "0.16.8"
   }
 }

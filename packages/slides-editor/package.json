@@ -20,8 +20,8 @@
     "@openhandoff/ui": "0.43.2",
     "@openhandoff/wasm-export": "0.43.2",
     "dom-to-svg": "^0.12.2",
-    "mediabunny": "1.63.0",
-    "pdfjs-dist": "6.4.299",
+    "mediabunny": "1.66.8",
+    "pdfjs-dist": "6.5.438",
     "woff2-encoder": "^2.0.0"
   },
   "license": "Apache-2.0"

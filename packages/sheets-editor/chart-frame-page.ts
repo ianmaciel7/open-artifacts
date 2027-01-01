@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
-import { build as viteBuild, type Plugin, type Rollup } from 'vite';
+import { build as viteBuild, type Plugin, type Rolldown } from 'vite';
 
 const FRAME_FOLDER = fileURLToPath(new URL('./src/chart-frame/', import.meta.url));
 const INTERACTIVE_FRAME_FOLDER = fileURLToPath(new URL('./src/interactive-frame/', import.meta.url));
@@ -48,9 +48,9 @@ async function buildFrame(folder: string = FRAME_FOLDER): Promise<{ script: stri
       cssCodeSplit: false,
       assetsInlineLimit: () => true,
       modulePreload: false,
-      rollupOptions: {
+      rolldownOptions: {
         input: `${folder}main.tsx`,
-        output: { format: 'iife', inlineDynamicImports: true },
+        output: { format: 'iife', codeSplitting: false },
         onwarn(warning, warn) {
           if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
           warn(warning);
@@ -59,8 +59,8 @@ async function buildFrame(folder: string = FRAME_FOLDER): Promise<{ script: stri
     },
   });
   const outputs = (Array.isArray(result) ? result : [result]).flatMap((one) => ('output' in one ? one.output : []));
-  const chunks = outputs.filter((output): output is Rollup.OutputChunk => output.type === 'chunk');
-  const styles = outputs.filter((output): output is Rollup.OutputAsset => output.type === 'asset' && output.fileName.endsWith('.css'));
+  const chunks = outputs.filter((output): output is Rolldown.OutputChunk => output.type === 'chunk');
+  const styles = outputs.filter((output): output is Rolldown.OutputAsset => output.type === 'asset' && output.fileName.endsWith('.css'));
   const others = outputs.filter((output) => output.type === 'asset' && !output.fileName.endsWith('.css'));
   if (chunks.length !== 1 || styles.length !== 1 || others.length > 0)
     throw Error(`the frame in ${folder} built to ${outputs.map((output) => output.fileName).join(', ')}, not one script and one style`);

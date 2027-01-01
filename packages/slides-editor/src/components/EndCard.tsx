@@ -216,7 +216,7 @@ function ZoomMenu(): ReactNode {
       <ChromeMenuItem keys={singleKeys ? { shift: true, key: '2' } : undefined} disabled={!hasSelection} reason={hasSelection ? undefined : SELECT_TO_ZOOM} onSelect={zoomToSelection}>
         {uiText('Zoom to selection')}
       </ChromeMenuItem>
-      <Menu.RadioGroup aria-label={uiText('Zoom level')} value={percent === 100 ? 1 : null} onValueChange={setZoom}>
+      <Menu.RadioGroup aria-label={uiText('Zoom level')} value={percent === 100 ? 1 : null} onValueChange={(zoom) => zoom !== null && setZoom(zoom)}>
         <Menu.RadioItem
           value={1}
           disabled={fullSize !== undefined}

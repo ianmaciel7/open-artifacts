@@ -20,7 +20,7 @@
     "@openhandoff/motion-stage": "0.43.2",
     "@openhandoff/wasm-export": "0.43.2",
     "@openhandoff/wasm-motion": "0.43.2",
-    "mediabunny": "1.63.0"
+    "mediabunny": "1.66.8"
   },
   "license": "Apache-2.0"
 }

@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@openhandoff/protocol": "0.43.2",
-    "@anthropic-ai/sdk": "1.14.0"
+    "@anthropic-ai/sdk": "1.25.0"
   },
   "sideEffects": false,
   "license": "Apache-2.0"

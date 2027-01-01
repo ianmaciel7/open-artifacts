@@ -40,7 +40,7 @@ export function installRegionKeys(): () => void {
   }
 
   function stop(root: HTMLElement): HTMLElement | undefined {
-    if (root.matches('main')) {
+    if (root.tagName === 'MAIN') {
       const section = document.getElementById(`ds-page-${useView.getState().section}`);
       return section && shown(section) ? section : root;
     }
@@ -63,7 +63,7 @@ export function installRegionKeys(): () => void {
       }
       const control = stop(root);
       if (!control) continue;
-      control.focus({ preventScroll: root.matches('main') });
+      control.focus({ preventScroll: root.tagName === 'MAIN' });
       if (document.activeElement === control) break;
     }
   }

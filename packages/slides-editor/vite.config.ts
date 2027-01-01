@@ -16,7 +16,7 @@ export default defineConfig({
     sourcemap: false,
     // The editor, its loading screen and the font decoder are served locally.
     chunkSizeWarningLimit: 3000,
-    rollupOptions: {
+    rolldownOptions: {
       onwarn(warning, warn) {
         // Base UI marks its modules "use client"; meaningless in a client bundle.
         if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return;
