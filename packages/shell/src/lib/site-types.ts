@@ -55,7 +55,7 @@ export function createSiteTypesApi(doFetch: FetchLike = (input, init) => fetch(i
       const out = await call<Partial<SiteTypesResult>>(doFetch, route(SITE_TYPE_ROUTES.list), { cache: 'no-store' });
       const types = Array.isArray(out.types) ? out.types.map(siteTypeOf).filter((t): t is LinkSiteType => !!t) : [];
       const publish = out.publish && typeof out.publish === 'object' ? out.publish : { allowed: false, refusal: null };
-      return { types, notice: str(out.notice) ? out.notice : '', publish: { allowed: publish.allowed === true, refusal: str(publish.refusal) ? publish.refusal : null } };
+      return { types, notice: str(out.notice) ? out.notice : '', publish: { allowed: publish.allowed === true, refusal: str(publish.refusal) ? publish.refusal : null }, builtinOff: Array.isArray(out.builtinOff) ? out.builtinOff.filter(str) : [] };
     },
     async setVisibility(id: string, visibility: SiteTypeVisibility): Promise<SiteTypeDetail> {
       const out = siteTypeDetailOf(await call<unknown>(doFetch, route(SITE_TYPE_ROUTES.update), post({ id, visibility })));
@@ -67,6 +67,10 @@ export function createSiteTypesApi(doFetch: FetchLike = (input, init) => fetch(i
       const out = siteTypeDetailOf(await call<unknown>(doFetch, route(SITE_TYPE_ROUTES.update), post({ id, enabled })));
       if (!out) throw new ApiError('server_failed', 'The site answered without the type.', 0);
       return out;
+    },
+    /** A built-in type: off takes it out of New and the site's agents stop making it. */
+    async setBuiltinEnabled(id: string, enabled: boolean): Promise<void> {
+      await call<unknown>(doFetch, route(SITE_TYPE_ROUTES.update), post({ id, enabled }));
     },
     /** A type package (.zip) the admin chose, sent as it is. */
     async upload(file: Blob): Promise<SiteTypeDetail> {

@@ -2999,6 +2999,18 @@ export class Catalog {
   // -------------------------------------------------------------------------
   // Site
 
+  /** The built-in types a site admin turned off: no new artifact of one is made from the site. */
+  async offBuiltinTypes(): Promise<Set<string>> {
+    return new Set((await this.getSite('builtin_types_off'))?.split(' ').filter(Boolean));
+  }
+
+  async setBuiltinTypeOff(id: string, off: boolean): Promise<void> {
+    const ids = await this.offBuiltinTypes();
+    if (off) ids.add(id);
+    else ids.delete(id);
+    await this.setSite('builtin_types_off', [...ids].sort().join(' '));
+  }
+
   async getSite(key: string): Promise<string | undefined> {
     return (await this.driver.get<{ value: string }>('SELECT value FROM site WHERE key = ?', [key]))?.value;
   }

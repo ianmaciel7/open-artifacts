@@ -107,7 +107,7 @@ export function siteTypeRoutes(router: Router<AppCtx>): void {
     const { person } = await signedIn(request, ctx);
     const rows = ctx.siteTypes ? (await new SiteTypes(ctx.catalog.driver, () => ctx.now()).all()).filter((row) => mayListSiteType(row, actorOf(person))) : [];
     const refusal = ctx.siteTypes ? typesPublishRefusal(ctx.config.typesPublish ?? 'admins', person.siteRole, ctx.config.contentSameSite === true) : 'This site keeps no published types.';
-    const result: SiteTypesResult = { types: await linkSiteTypes(ctx, rows, person.id), notice: THIRD_PARTY_NOTICE, publish: { allowed: refusal === null, refusal } };
+    const result: SiteTypesResult = { types: await linkSiteTypes(ctx, rows, person.id), notice: THIRD_PARTY_NOTICE, publish: { allowed: refusal === null, refusal }, builtinOff: [...(await ctx.catalog.offBuiltinTypes())] };
     return json(result);
   });
 
@@ -131,6 +131,14 @@ export function siteTypeRoutes(router: Router<AppCtx>): void {
     // On and off: off delists (nothing is removed, its artifacts keep running), on lists it again.
     if (enabled !== undefined) {
       if (typeof enabled !== 'boolean' || visibility !== undefined) throw httpError('invalid_argument', 'Send {"id", "enabled": true or false} alone.', { status: 400 });
+      // A built-in type is the site's own: only an admin, and it stays listed here to be turned on again.
+      if (ctx.builtinTypes().some((type) => type.id === id)) {
+        const { person } = await signedIn(request, ctx);
+        if (person.siteRole !== 'admin') throw httpError('not_granted', 'Only a site admin may turn a built-in type on or off.', { status: 403 });
+        await ctx.catalog.setBuiltinTypeOff(id, !enabled);
+        await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, action: enabled ? 'type.enable' : 'type.disable', detail: { id, builtin: true, user: person.id } });
+        return json({ id, enabled });
+      }
       const { row, person } = await managed(request, ctx, id, 'turn it on or off');
       if (enabled === !row.unpublished) return json(await siteTypeDetail(ctx, row, person));
       // Turning it on shows it to people again: publishing, so only someone the site lets publish now.

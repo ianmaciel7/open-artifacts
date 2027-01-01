@@ -263,17 +263,39 @@ function NewType({ canUpload, onAdded }: { canUpload: boolean; onAdded: () => vo
   );
 }
 
-/** One built-in editor in the list: always there, nothing to change. */
-function NativeTypeRow({ id, title }: { id: string; title: string }) {
+/** One built-in type in the list: on or off for the whole site. */
+function NativeTypeRow({ id, title, off, onChanged }: { id: string; title: string; off: boolean; onChanged: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const toggle = async (on: boolean): Promise<void> => {
+    setBusy(true);
+    try {
+      await siteTypes.setBuiltinEnabled(id, on);
+      toast.add({ title: t(on ? 'siteTypeTurnedOn' : 'siteTypeTurnedOff', { name: title }) });
+      onChanged();
+    } catch (error) {
+      errorToast(t('siteTypeCouldNot', { error: errorText(error) }));
+    }
+    setBusy(false);
+  };
   return (
     <Item data-builtin-type={id}>
       <ItemMedia>
         <SettingsTypeIcon id={id} builtin />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>{title}</ItemTitle>
+        <ItemTitle>
+          {title}
+          {off && <Badge>{t('siteTypeOff')}</Badge>}
+        </ItemTitle>
+        <ItemDescription>{t('siteTypeNative')}</ItemDescription>
       </ItemContent>
-      <ItemActions className="text-xs text-fg-muted">{t('siteTypeNative')}</ItemActions>
+      <ItemActions>
+        <span data-builtin-type-switch={id}>
+          <SwitchInput checked={!off} disabled={busy} aria-label={t('siteTypeEnabled', { name: title })} onChange={(on) => void toggle(on)} />
+        </span>
+        {/* Keeps the switches in one column with the rows that have a menu. */}
+        <span aria-hidden="true" className="size-7" />
+      </ItemActions>
     </Item>
   );
 }
@@ -331,7 +353,7 @@ function TypesSection({ builtin }: { builtin: HomeCloud['builtinTypes'] }) {
           <SiteTypeRow key={type.uid} type={type} onChanged={load} />
         ))}
         {native.map(({ id, title }) => (
-          <NativeTypeRow key={id} id={id} title={title} />
+          <NativeTypeRow key={id} id={id} title={title} off={!!result.builtinOff?.includes(id)} onChanged={load} />
         ))}
         {!added.length && !native.length && (
           <Item className="flex-col gap-1 py-8 text-center">

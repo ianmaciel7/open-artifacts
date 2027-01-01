@@ -764,9 +764,11 @@ export class HostTools {
       if (!typeId) throw invalid('type: a type id (slides) or open-handoff://type/<id>.');
       const type = this.#s.types.get(typeId) ?? (await this.#publishedType(typeId))?.info;
       if (!type) throw httpError('type_missing', `No type ${typeId} is installed on this server.`, { fix: 'Artifact {action: "quickstart"} lists what is; or leave type out and pass an intent.' });
+      await this.#typeOn(typeId);
       return answer(type);
     }
-    const installed = this.#s.types.list();
+    const off = await this.#ctx.catalog.offBuiltinTypes();
+    const installed = this.#s.types.list().filter((t) => !off.has(t.id));
     const published = await this.#publishedTypes();
     const candidate = (t: McpTypeInfo, source: 'builtin' | 'installed'): QuickstartCandidate => ({ id: t.id, title: t.title, when: t.when ?? null, description: t.description, intents: t.intents, source });
     // The site's own types stand as the built-in ones do; a type someone published here is listed with the templates.
@@ -896,7 +898,8 @@ export class HostTools {
   async #list(args: ArtifactArgs): Promise<ToolCallResult> {
     const scope = args.scope ?? 'all';
     if (scope === 'types') {
-      const types = [...this.#s.types.list(), ...(await this.#publishedTypes())];
+      const off = await this.#ctx.catalog.offBuiltinTypes();
+    const types = [...this.#s.types.list().filter((t) => !off.has(t.id)), ...(await this.#publishedTypes())];
       return { types: types.map((t) => ({ ...this.#typeSummary(t), enabled: true })), note: TYPE_TEXT_NOTE };
     }
     if (scope === 'folders') {
@@ -989,6 +992,13 @@ export class HostTools {
     return `${this.#hostNote(type, id)}\n\n---\n\n${this.#s.types.skill(type.id) ?? `(The type ${type.id} has no instructions: ${type.description})`}`;
   }
 
+  /** A built-in type a site admin turned off makes no new artifact. */
+  async #typeOn(typeId: string): Promise<void> {
+    if ((await this.#ctx.catalog.offBuiltinTypes()).has(typeId)) {
+      throw httpError('unsupported', `The type ${typeId} is turned off on this site.`, { status: 400, fix: 'Artifact {action: "list", scope: "types"} lists what is on; a site admin turns types on in Settings → Types.' });
+    }
+  }
+
   async #create(args: ArtifactArgs): Promise<ToolCallResult> {
     this.#scope('artifacts.write', 'make artifacts');
     // The library folder is checked before anything is made: one that is not there, or that would share the new
@@ -1002,6 +1012,7 @@ export class HostTools {
     const published = installed ? null : await this.#publishedType(typeId);
     const type = installed ?? published?.info;
     if (!type) throw httpError('type_missing', `No type ${typeId} is installed on this server.`, { fix: 'Artifact {action: "list", scope: "types"} lists what is.' });
+    await this.#typeOn(typeId);
     if (args.open !== undefined && args.open !== 'after_first_write' && args.open !== 'now' && args.open !== 'never') {
       throw invalid('open: "after_first_write", "now" or "never".');
     }

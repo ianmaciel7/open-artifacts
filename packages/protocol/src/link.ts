@@ -422,6 +422,8 @@ export interface SiteTypesResult {
   notice: string;
   /** Whether this person may publish types here (`OA_TYPES_PUBLISH`), and why not when they may not. */
   publish: { allowed: boolean; refusal: string | null };
+  /** The built-in types a site admin turned off. */
+  builtinOff?: string[];
 }
 
 /** `GET type?id=` on a site's app origin: what the type page shows. */
