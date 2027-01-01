@@ -87,6 +87,12 @@ then quit and reopen Gemini. Check **Customize → Connectors → Custom apps** 
 Desktop, reopen Gemini and check that the connector is gone and other connectors remain.
 Each release also includes `open-handoff-gemini.zip`. The Gemini connector has no separate repository.
 
+### Agentation (local only)
+
+`VITE_AGENTATION=1 npm run build` adds the [Agentation](https://www.agentation.com) toolbar to the Shell and the Design
+editor, to mark an element and copy it to an agent. It is licensed PolyForm Shield, so a normal build leaves it out;
+never publish a build made with the flag.
+
 ### Partial builds
 
 - `node scripts/build.mjs --only <part>` where `<part>` is one of:
