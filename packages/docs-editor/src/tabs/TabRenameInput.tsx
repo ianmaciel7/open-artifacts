@@ -35,7 +35,7 @@ export function TabRenameInput({ id, name }: { id: string; name: string }): Reac
       aria-label={uiText('Tab name')}
       value={draft}
       maxLength={255}
-      className="-my-0.5 h-6 min-w-0 flex-1 rounded-[6px] bg-chrome-field px-1.5 text-[14px] text-chrome-fg outline-none ring-1 ring-chrome-accent"
+      className="-my-0.5 h-6 min-w-0 flex-1 rounded-md bg-chrome-field px-1.5 text-[14px] text-chrome-fg outline-none ring-1 ring-chrome-accent"
       onChange={event => setTabsUi({ renaming: { id, draft: event.target.value } })}
       onFocus={ends.onFocus}
       onBlur={ends.onBlur}

@@ -41,7 +41,7 @@ export function HistoryRow({ row, tab, versions, first }: RowProps): ReactNode {
             aria-label={expanded ? uiFormat`Hide ${count} versions` : uiFormat`Show ${count} versions`}
             data-testid="history-group-toggle"
             onClick={() => toggleExpanded(row.key)}
-            className="relative mt-0.5 grid size-5 flex-none place-items-center rounded text-chrome-muted hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus"
+            className="relative mt-0.5 grid size-5 flex-none place-items-center rounded-md text-chrome-muted hover:text-chrome-fg outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
           >
             <ChevronRight className={cn('size-3.5 transition-transform', expanded && 'rotate-90')} />
           </button>
@@ -165,7 +165,7 @@ function RowMenu({ preview, selected }: { preview: Preview; selected: boolean })
       aria-label={uiText('More actions')}
       data-testid="history-row-menu"
       className={cn(
-        'relative grid size-5 flex-none place-items-center rounded text-chrome-muted outline-none hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus',
+        'relative grid size-5 flex-none place-items-center rounded-md text-chrome-muted outline-none hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
         selected ? 'visible' : 'invisible group-hover/vhrow:visible group-focus-within/vhrow:visible data-[popup-open]:visible pointer-coarse:visible',
       )}
     >

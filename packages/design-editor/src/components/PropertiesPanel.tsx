@@ -747,7 +747,7 @@ const WEIGHTS: POption[] = [
 const normalWeight = (value: string | undefined) => (value === 'normal' ? '400' : value === 'bold' ? '700' : value ?? null);
 
 
-const FONT_FOOT_ITEM = 'flex w-full cursor-default flex-col items-start gap-0.5 rounded-[8px] px-2.5 py-1.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover';
+const FONT_FOOT_ITEM = 'flex w-full cursor-default flex-col items-start gap-0.5 rounded-md px-2.5 py-1.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover';
 
 /** Text matched as itself inside a regular expression. */
 const literalPattern = (text: string): string => [...text].map((letter) => ('\\^$.*+?()[]{}|/'.includes(letter) ? `\\${letter}` : letter)).join('');
@@ -2559,7 +2559,7 @@ function BoardTweakList({ board, source }: { board: string; source: string }) {
               <button
                 key={`${address.tid}:${at}`}
                 type="button"
-                className="flex max-w-full items-center gap-2 rounded-[6px] px-1.5 py-1 text-left text-[12px] text-chrome-fg hover:bg-chrome-hover"
+                className="flex max-w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-[12px] text-chrome-fg hover:bg-chrome-hover"
                 onClick={() => useView.getState().select({ kind: 'elements', board, items: [{ ...address, instance: 0 }] })}
               >
                 <span className="shrink-0">{name}</span>
@@ -2832,7 +2832,7 @@ function SheetGrip({ height, onHeight }: { height: number; onHeight(height: numb
   );
 }
 
-const TAB = 'h-7 min-w-12 truncate rounded-lg px-1.5 text-[13px] font-control data-[active]:shrink-0 text-chrome-secondary outline-none transition-colors hover:text-chrome-fg data-[active]:bg-chrome-selected data-[active]:text-chrome-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-accent';
+const TAB = 'h-7 min-w-12 truncate rounded-lg px-1.5 text-[13px] font-control data-[active]:shrink-0 text-chrome-secondary outline-none transition-colors hover:text-chrome-fg data-[active]:bg-chrome-selected data-[active]:text-chrome-fg focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-accent/50';
 
 export function PropertiesPanel() {
   const panel = useView((s) => s.panel);

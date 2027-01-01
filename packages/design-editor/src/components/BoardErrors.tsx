@@ -234,7 +234,7 @@ export function ErrorMark({ problem }: { problem: BoardProblem }) {
         aria-label={uiFormat`Show error notice on artboard ${problem.title}`}
         onPointerDown={stop}
         onClick={reopen}
-        className="flex size-4 shrink-0 items-center justify-center rounded text-danger hover:bg-hover"
+        className="flex size-4 shrink-0 items-center justify-center rounded-md text-danger hover:bg-hover"
       >
         <TriangleAlert className="size-3" />
       </button>

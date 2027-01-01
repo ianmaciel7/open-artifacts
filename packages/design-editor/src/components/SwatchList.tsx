@@ -185,7 +185,7 @@ export function SwatchList({
               event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('button[data-swatch-row]')?.focus();
             }
           }}
-          className="h-7 w-full rounded-[6px] bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:shadow-[0_0_0_1px_var(--dc-field-ring)]"
+          className="h-7 w-full rounded-lg bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:shadow-[0_0_0_1px_var(--dc-field-ring)]"
         />
       ) : null}
       <div role="group" aria-label={label} className="flex max-h-[280px] flex-col overflow-y-auto" onKeyDown={moveAmongRows}>

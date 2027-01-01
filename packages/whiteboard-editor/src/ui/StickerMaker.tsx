@@ -244,7 +244,7 @@ export function useStickerDrawingRow(options: StickerDrawingRowOptions): Sticker
           disabled={availability !== 'yes'}
           title={availability === 'away' ? AGENT_AWAY_TEXT : USAGE_DRAWDOWN_TEXT}
           onClick={() => void drawSticker()}
-          className="flex w-full min-w-0 items-center gap-2 rounded-[8px] px-2 py-1.5 text-left text-[13px] text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-accent disabled:opacity-50 disabled:hover:bg-transparent"
+          className="flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:opacity-50 disabled:hover:bg-transparent"
         >
           <Placeholder kind={options.kind} size={20} />
           <span className="min-w-0 truncate">{uiFormat`Make your own \u201c${options.word}\u201d sticker`}</span>
@@ -266,7 +266,7 @@ export function useStickerDrawingRow(options: StickerDrawingRowOptions): Sticker
         {...stickerDrawingAttributes(made.drawing)}
         aria-label={uiFormat`Pick sticker: ${made.word}`}
         onClick={() => options.use(made.drawing)}
-        className="cursor-grab touch-pan-y rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent"
+        className="cursor-grab touch-pan-y rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
       >
         <DrawnSticker drawing={made.drawing} size={STICKER_STAGE_PX} play={madeRound > 0 ? 'move' : undefined} playKey={madeRound} />
       </button>
@@ -310,7 +310,7 @@ export function useStickerDrawingRow(options: StickerDrawingRowOptions): Sticker
           type="button"
           aria-label={uiText("Back to the stickers")}
           onClick={goBack}
-          className="absolute right-0 top-0 grid size-7 place-items-center rounded-[6px] text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="absolute right-0 top-0 grid size-7 place-items-center rounded-lg text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
         >
           <X className="size-4" aria-hidden="true" />
         </button>

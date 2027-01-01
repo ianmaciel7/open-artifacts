@@ -33,7 +33,7 @@ export function TabRowMenu({ tree, id, name, writable, onlyTab, onOpenChange }: 
       aria-label={uiFormat`More actions for ${name}`}
       data-tab-menu=""
       tabIndex={-1}
-      className="flex size-6 shrink-0 items-center justify-center rounded-[6px] text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus"
+      className="flex size-6 shrink-0 items-center justify-center rounded-md text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
       onClick={event => event.stopPropagation()}
     >
       <Ellipsis className="size-4" strokeWidth={1.75} />

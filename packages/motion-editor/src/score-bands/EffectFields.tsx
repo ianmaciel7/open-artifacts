@@ -58,7 +58,7 @@ export function EffectMarkers({ context, locked }: { context: LaneContext; locke
             aria-keyshortcuts="ArrowLeft ArrowRight Delete"
             aria-haspopup="dialog"
             style={{ left: at * context.pxPerSecond, width: Math.max(8, Math.min(44, (item.to - item.from) * context.pxPerSecond)) }}
-            className="absolute inset-y-1 touch-none cursor-grab rounded-[3px] border border-accent bg-accent/25 hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
+            className="absolute inset-y-1 touch-none cursor-grab rounded-[3px] border border-accent bg-accent/25 hover:bg-accent/50 outline-none focus-visible:ring-3 focus-visible:ring-accent/50 active:cursor-grabbing"
             onKeyDown={(e) => keys(e, item)}
             onClick={(e) => {
               e.stopPropagation();

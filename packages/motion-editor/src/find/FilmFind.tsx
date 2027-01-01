@@ -409,7 +409,7 @@ function FindBar(): ReactElement {
               aria-label={uiText('Replace with')}
               autoComplete="off"
               spellCheck={false}
-              className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1.5 text-[13px] outline-none focus:ring-1 focus:ring-accent"
+              className="min-w-0 flex-1 rounded-md bg-surface-2 px-2 py-1.5 text-[13px] outline-none focus:ring-3 focus:ring-accent/50"
               value={replaceWith}
               maxLength={300}
               onChange={(e) => {

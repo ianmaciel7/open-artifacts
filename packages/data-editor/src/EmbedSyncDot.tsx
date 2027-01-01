@@ -15,7 +15,7 @@ export function EmbedSyncDot(): ReactElement | null {
     <button
       type="button"
       data-uncommentable=""
-      className="fixed end-2 top-2 z-50 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-chrome px-2 py-1 text-[12px] text-chrome-muted shadow-chrome focus-visible:outline-2 focus-visible:outline-chrome-focus print:hidden"
+      className="fixed end-2 top-2 z-50 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-chrome px-2 py-1 text-[12px] text-chrome-muted shadow-chrome outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50 print:hidden"
       aria-busy={busy || undefined}
       onClick={press}
     >

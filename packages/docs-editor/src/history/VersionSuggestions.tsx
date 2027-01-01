@@ -220,7 +220,7 @@ function CardSheet({ cards, picked, onPick }: CardListProps): ReactNode {
       <button
         ref={button}
         type="button"
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 rounded-full bg-chrome px-3 py-1.5 text-[13px] text-chrome-fg shadow-chrome-popup outline-none hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-chrome-focus"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 rounded-full bg-chrome px-3 py-1.5 text-[13px] text-chrome-fg shadow-chrome-popup outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}

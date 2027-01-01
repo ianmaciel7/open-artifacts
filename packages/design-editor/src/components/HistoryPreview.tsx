@@ -142,7 +142,7 @@ export function HistoryPreview(): ReactNode {
               {restorable && p.boards[path] != null ? (
                 <button
                   type="button"
-                  className="rounded px-1.5 py-0.5 text-[11px] text-accent hover:bg-accent/10"
+                  className="rounded-md px-1.5 py-0.5 text-[11px] text-accent hover:bg-accent/10"
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => void restoreBoard(n, path)}
                 >

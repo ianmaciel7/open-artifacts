@@ -57,7 +57,7 @@ export function PicturePlay({ width, height }: { width: number; height: number }
       <button
         type="button"
         aria-label={words.PLAY_VIDEO}
-        className="pointer-events-auto flex items-center justify-center rounded-full bg-black/45 text-white outline-none ring-white/35 backdrop-blur-sm transition-opacity hover:bg-black/55 focus-visible:ring-2"
+        className="pointer-events-auto flex items-center justify-center rounded-full bg-black/45 text-white outline-none ring-white/35 backdrop-blur-sm transition-opacity hover:bg-black/55 focus-visible:ring-3"
         style={{ width: size.button, height: size.button }}
         onPointerDown={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}

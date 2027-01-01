@@ -50,7 +50,7 @@ export function ChangesButton({ caught, synced, least }: { caught: CaughtUpTab; 
           data-testid="offline-pill"
           data-face={synced ? 'synced' : 'changes'}
           aria-label={words?.includes(title) ? undefined : [words, title].filter(Boolean).join(' · ')}
-          className="ms-1 flex h-7 min-w-0 shrink items-center gap-1.5 rounded-md px-2 text-xs text-accent outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-accent"
+          className="ms-1 flex h-7 min-w-0 shrink items-center gap-1.5 rounded-md px-2 text-xs text-accent outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-accent/50"
         >
           {synced && !form ? null : synced && form < 3 ? <Check aria-hidden className="size-3.5 flex-none" /> : <History aria-hidden className="size-3.5 flex-none" />}
           {words === null ? null : (
@@ -71,7 +71,7 @@ export function ChangesButton({ caught, synced, least }: { caught: CaughtUpTab; 
                 {block && tab ? (
                   <button
                     type="button"
-                    className="w-full rounded-md px-2 py-1 text-start leading-5 wrap-anywhere outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-accent"
+                    className="w-full rounded-md px-2 py-1 text-start leading-5 wrap-anywhere outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-3 focus-visible:ring-accent/50"
                     onClick={() => {
                       setOpen(false);
                       followDocLink(`#${tab}.${block}`);

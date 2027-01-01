@@ -281,7 +281,7 @@ function StripPopup({
             {...{ [KEEP_TEXT_EDIT]: '' }}
             onKeyDown={cardKeys}
             className={cn(
-              'flex flex-col gap-1.5 rounded-[12px] bg-chrome p-2 text-[13px] font-control text-chrome-fg shadow-chrome-popup outline-none transition-[opacity,transform] duration-100 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+              'flex flex-col gap-1.5 rounded-lg bg-chrome p-2 text-[13px] font-control text-chrome-fg shadow-chrome-popup outline-none transition-[opacity,transform] duration-100 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
               width,
             )}
           >
@@ -367,7 +367,7 @@ function SourceTabs<T extends string>({ tabs, value, onChange }: { tabs: readonl
           type="button"
           role="tab"
           aria-selected={value === name}
-          className={cn('h-6 rounded-[5px] text-[12px] text-chrome-muted', value === name && 'bg-chrome text-chrome-fg shadow-[0_0_0_1px_var(--dc-field-ring)]')}
+          className={cn('h-6 rounded-md text-[12px] text-chrome-muted', value === name && 'bg-chrome text-chrome-fg shadow-[0_0_0_1px_var(--dc-field-ring)]')}
           onClick={() => onChange(name)}
         >
           {label}
@@ -408,7 +408,7 @@ function ColorPanel({ value, rendered, label, onCommit, disabled }: { value: str
           disabled={disabled}
           onClick={() => onCommit('transparent')}
           className={cn(
-            'relative flex size-6 items-center justify-center rounded-[6px] border border-dashed border-chrome-ring-strong text-chrome-muted hover:text-chrome-fg',
+            'relative flex size-6 items-center justify-center rounded-md border border-dashed border-chrome-ring-strong text-chrome-muted hover:text-chrome-fg',
             none && 'outline-2 outline-offset-1 outline-chrome-accent',
           )}
         >
@@ -832,7 +832,7 @@ function TypographyPopup({ ctx }: { ctx: StripContext }) {
                           type="button"
                           aria-pressed={matched?.id === style.id}
                           disabled={ctx.locked}
-                          className="flex h-7 items-center gap-2 rounded-[6px] px-1.5 text-left text-[13px] text-chrome-fg hover:bg-chrome-hover disabled:opacity-50"
+                          className="flex h-7 items-center gap-2 rounded-lg px-1.5 text-left text-[13px] text-chrome-fg hover:bg-chrome-hover disabled:opacity-50"
                           onClick={() => {
                             ctx.set(systemStylePatch(style));
                             close();
@@ -884,7 +884,7 @@ function SizePanel({ ctx, shown, close }: { ctx: StripContext; shown: string; cl
             type="button"
             aria-pressed={size === current}
             disabled={ctx.locked}
-            className="flex h-7 shrink-0 items-center gap-2 rounded-[6px] px-1.5 text-left hover:bg-chrome-hover disabled:opacity-50 pointer-coarse:h-9"
+            className="flex h-7 shrink-0 items-center gap-2 rounded-lg px-1.5 text-left hover:bg-chrome-hover disabled:opacity-50 pointer-coarse:h-9"
             onClick={() => {
               if (size !== current) set(`${size}px`);
               close();
@@ -1010,7 +1010,7 @@ function LinkField({ saved, label, onSave, onRemove }: { saved: string; label: s
             if (!save()) event.stopPropagation();
           }}
           className={cn(
-            'h-6 min-w-0 flex-1 rounded-[6px] bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted shadow-[inset_0_0_0_1px_var(--dc-field-ring)] focus:shadow-[inset_0_0_0_1px_#257de0]',
+            'h-6 min-w-0 flex-1 rounded-md bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted shadow-[inset_0_0_0_1px_var(--dc-field-ring)] focus:shadow-[inset_0_0_0_1px_#257de0]',
             invalid && 'shadow-[inset_0_0_0_1px_#dc2626] focus:shadow-[inset_0_0_0_1px_#dc2626]',
           )}
         />
@@ -1065,7 +1065,7 @@ function EditingLinkPopup({ disabled, reason }: { disabled: boolean; reason: str
             aria-label={uiText("Link")}
             {...{ [KEEP_TEXT_EDIT]: '' }}
             onKeyDown={addressCardKeys({ saved: link?.href ?? '', close: cancelEditedTextLink, guardDelete: false })}
-            className="flex w-[260px] flex-col gap-1.5 rounded-[12px] bg-chrome p-2 text-[13px] font-control text-chrome-fg shadow-chrome-popup outline-none"
+            className="flex w-[260px] flex-col gap-1.5 rounded-lg bg-chrome p-2 text-[13px] font-control text-chrome-fg shadow-chrome-popup outline-none"
           >
             <Hint>{uiText("Link")}</Hint>
             {empty ? (
@@ -1864,7 +1864,7 @@ function NoteTextStylePopup({ id, note, typing = false, onClosed }: { id: string
                 type="button"
                 role="tab"
                 aria-selected={tab === name}
-                className={cn('h-6 rounded-[5px] text-[12px] text-chrome-muted', tab === name && 'bg-chrome text-chrome-fg shadow-[0_0_0_1px_var(--dc-field-ring)]')}
+                className={cn('h-6 rounded-md text-[12px] text-chrome-muted', tab === name && 'bg-chrome text-chrome-fg shadow-[0_0_0_1px_var(--dc-field-ring)]')}
                 onClick={() => setTab(name)}
               >
                 {name === 'theme' ? uiText('Styles') : uiText('Custom')}
@@ -1897,7 +1897,7 @@ function NoteTextStylePopup({ id, note, typing = false, onClosed }: { id: string
                     key={preset.key}
                     type="button"
                     aria-pressed={style.preset?.key === preset.key}
-                    className="flex h-7 items-center gap-2 rounded-[6px] px-1.5 text-left hover:bg-chrome-hover"
+                    className="flex h-7 items-center gap-2 rounded-lg px-1.5 text-left hover:bg-chrome-hover"
                     onClick={() => {
                       restyle({ size: preset.key });
                       close();

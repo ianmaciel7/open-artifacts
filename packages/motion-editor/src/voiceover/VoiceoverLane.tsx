@@ -200,7 +200,7 @@ export function VoiceoverLane({ context }: { context: LaneContext }): ReactEleme
             aria-keyshortcuts={movesHere ? 'ArrowLeft ArrowRight' : undefined}
             className={cn(
               'absolute inset-y-0 touch-none select-none overflow-visible rounded-md border bg-chrome text-left outline-none',
-              'focus-visible:ring-2 focus-visible:ring-chrome-ring',
+              'focus-visible:ring-3 focus-visible:ring-chrome-ring/50',
               selected === index + 1 || dragging ? 'border-[var(--vid-played)]' : 'border-chrome-line',
               going && 'opacity-50',
               movesHere ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',

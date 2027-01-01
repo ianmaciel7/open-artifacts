@@ -77,7 +77,7 @@ export function HoverLink({ link }: HoverLinkProps) {
           type="button"
           aria-label={uiFormat`Open ${shown.href}`}
           title={uiText("Open in a new tab")}
-          className="flex size-6 shrink-0 items-center justify-center rounded-[6px] text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:bg-chrome-hover"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:bg-chrome-hover"
           onClick={() => window.open(opens, '_blank', 'noopener,noreferrer')}
         >
           <ExternalLink className="size-3.5" strokeWidth={1.75} />

@@ -154,7 +154,7 @@ export function LinkInput({
           onKeyDown(event);
         }}
         className={cn(
-          'h-7 min-w-0 w-72 rounded-[8px] bg-chrome-hover px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-focus',
+          'h-7 min-w-0 w-72 rounded-lg bg-chrome-hover px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-focus',
           invalid && 'outline-2 outline-offset-[-2px] outline-danger',
         )}
       />

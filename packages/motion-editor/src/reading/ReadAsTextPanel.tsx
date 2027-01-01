@@ -42,7 +42,7 @@ function Scene({ scene, index }: { scene: SceneText; index: number }): ReactElem
         <button
           type="button"
           aria-label={words.goToScene(name, at)}
-          className="flex w-full min-w-0 items-baseline gap-2 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-chrome-focus"
+          className="flex w-full min-w-0 items-baseline gap-2 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
           onClick={() => {
             pause();
             goTo(scene.from);

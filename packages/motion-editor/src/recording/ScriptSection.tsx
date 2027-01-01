@@ -131,7 +131,7 @@ function ScriptRow({ parts, index, locked, save }: ScriptRowProps): ReactElement
         dir="auto"
         aria-label={uiText('Script for {0}', name)}
         aria-describedby={warning ? hint : undefined}
-        className="max-h-40 w-full resize-y rounded-[5px] border border-chrome-line bg-chrome-field px-2 py-1 text-[13px] leading-5 outline-none [field-sizing:content] focus:border-[var(--vid-played)] read-only:text-chrome-muted"
+        className="max-h-40 w-full resize-y rounded-lg border border-chrome-line bg-chrome-field px-2 py-1 text-[13px] leading-5 outline-none [field-sizing:content] focus:border-[var(--vid-played)] read-only:text-chrome-muted"
         placeholder={uiText('What\u2019s said in this scene?')}
         readOnly={locked}
         rows={2}

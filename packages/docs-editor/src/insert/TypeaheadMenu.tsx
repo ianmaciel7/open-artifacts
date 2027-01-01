@@ -44,7 +44,7 @@ function TypeaheadPanel({ view, state, trigger }: { view: EditorView; state: Edi
       ref={ref}
       role="listbox"
       aria-label={LABELS[trigger.kind]}
-      className={cn(PLACED, 'overflow-y-auto rounded-[12px] bg-chrome p-1.5 text-[14px] leading-5 text-chrome-fg shadow-chrome-popup forced-colors:border', trigger.kind === 'emoji' ? 'max-h-96 w-72' : 'max-h-80 w-64')}
+      className={cn(PLACED, 'overflow-y-auto rounded-lg bg-chrome p-1 text-[14px] leading-5 text-chrome-fg shadow-chrome-popup forced-colors:border', trigger.kind === 'emoji' ? 'max-h-96 w-72' : 'max-h-80 w-64')}
       onMouseDown={event => event.preventDefault()}
     >
       {options.length ? (
@@ -71,7 +71,7 @@ function OptionRow({ option, active, onHover, onPick }: { option: MenuOption; ac
     <div
       role="option"
       aria-selected={active}
-      className={cn('flex h-8 cursor-default select-none items-center gap-2 rounded-[8px] px-2.5', active && 'bg-chrome-hover')}
+      className={cn('flex h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5', active && 'bg-chrome-hover')}
       onMouseMove={onHover}
       onClick={onPick}
     >

@@ -270,7 +270,7 @@ export const dropdownListRowWords = (row: DropdownMenuItem): string => {
 export const DropdownCardSpacer = () => <span aria-hidden={!0} className="w-6 flex-none pointer-coarse:w-9" />;
 export const DROPDOWN_LIST_FILL_WIDTH = 'w-0 min-w-full';
 export const OptionCardOpener = ({ isOpen, onPressed }: OptionCardOpenerProps) =>
-  <button type="button" aria-hidden tabIndex={-1} data-popup-open={isOpen || undefined} className="ui-reset absolute inset-y-0.5 end-0.5 grid w-7 place-items-center rounded text-muted hover:bg-fill-ghost-hover hover:text-primary active:bg-fill-ghost-selected data-[popup-open]:bg-fill-ghost-selected data-[popup-open]:text-primary pointer-coarse:w-10 forced-colors:data-[popup-open]:outline-2 forced-colors:data-[popup-open]:-outline-offset-2 forced-colors:data-[popup-open]:outline-[color:Highlight] forced-colors:data-[popup-open]:outline-solid" onPointerDown={(event) => event.stopPropagation()} onClick={onPressed}><Icon name="DotsHorizontal" size="sm" /></button>;
+  <button type="button" aria-hidden tabIndex={-1} data-popup-open={isOpen || undefined} className="ui-reset absolute inset-y-0.5 end-0.5 grid w-7 place-items-center rounded-lg text-muted hover:bg-fill-ghost-hover hover:text-primary active:bg-fill-ghost-selected data-[popup-open]:bg-fill-ghost-selected data-[popup-open]:text-primary pointer-coarse:w-10 forced-colors:data-[popup-open]:outline-2 forced-colors:data-[popup-open]:-outline-offset-2 forced-colors:data-[popup-open]:outline-[color:Highlight] forced-colors:data-[popup-open]:outline-solid" onPointerDown={(event) => event.stopPropagation()} onClick={onPressed}><Icon name="DotsHorizontal" size="sm" /></button>;
 export const HELD_ROW_CLASSES = {
   className: 'data-[reorder=held]:opacity-70',
 };

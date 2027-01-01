@@ -172,7 +172,7 @@ function FontSizePanel({ state: { body, overText }, px, min, max, onSize, onClos
             type="button"
             data-common-size=""
             aria-pressed={size === px}
-            className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover pointer-coarse:h-8"
+            className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover pointer-coarse:h-8"
             onClick={(event) => {
               onClose(event.nativeEvent);
               onSize(size);

@@ -299,7 +299,7 @@ export function LinkAddressButton({
     isWrapped || isGivenTwoLines || isOnTouch || isSiteLong
       ? <span className="block wrap-anywhere"><span className="text-primary">{origin.replaceAll('.', '.​')}</span><span className="text-secondary">{restShown}</span></span>
       : <span className="flex min-w-0"><span className="max-w-full flex-none wrap-anywhere text-primary">{origin}</span><span className="truncate text-secondary">{restShown}</span></span>;
-  let addressButton = <button type="button" tabIndex={-1} className="block min-w-0 cursor-pointer rounded px-xs py-1 text-start text-footnote leading-5 select-none hover:bg-fill-ghost-hover hover:underline" onClick={onOpened}>{addressText}</button>;
+  let addressButton = <button type="button" tabIndex={-1} className="block min-w-0 cursor-pointer rounded-lg px-xs py-1 text-start text-footnote leading-5 select-none hover:bg-fill-ghost-hover hover:underline" onClick={onOpened}>{addressText}</button>;
   return <span ref={ref} className={`flex min-w-0 flex-col ${className}`}>{isOnTouch
         ? addressButton
         : <Tooltip content={<LinkUrlText url={url} />} side="top" hoverable={false}>{addressButton}</Tooltip>}{isBuilt &&

@@ -80,7 +80,7 @@ export function SpellingFixCard(): ReactNode {
             <button
               type="button"
               aria-label={uiText('Close')}
-              className="rounded p-0.5 text-chrome-muted hover:text-chrome-fg"
+              className="rounded-lg p-0.5 text-chrome-muted hover:text-chrome-fg"
               onClick={closeFixCard}
             >
               <X className="size-3.5" />
@@ -175,7 +175,7 @@ export function SpellingFixCard(): ReactNode {
           <button
             type="button"
             aria-label={uiText('Dismiss')}
-            className="rounded p-0.5 text-chrome-muted hover:text-chrome-fg"
+            className="rounded-lg p-0.5 text-chrome-muted hover:text-chrome-fg"
             onClick={() => setBatchCount(null)}
           >
             <X className="size-3.5" />

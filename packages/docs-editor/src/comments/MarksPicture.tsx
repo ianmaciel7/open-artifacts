@@ -134,7 +134,7 @@ export function MarksAttachment({ thread, message }: { thread: CommentThread; me
         type="button"
         data-annotation-open=""
         aria-haspopup="dialog"
-        className="block cursor-zoom-in overflow-hidden rounded-[6px] bg-chrome-hover p-0 shadow-[inset_0_0_0_1px_var(--color-chrome-ring)] outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent"
+        className="block cursor-zoom-in overflow-hidden rounded-lg bg-chrome-hover p-0 shadow-[inset_0_0_0_1px_var(--color-chrome-ring)] outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
         style={{ aspectRatio: `${picture.width} / ${picture.height}`, maxHeight: 160, maxWidth: '100%', width: 'fit-content' }}
         onClick={event => {
           event.stopPropagation();

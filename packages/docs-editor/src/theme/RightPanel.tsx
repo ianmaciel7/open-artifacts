@@ -59,7 +59,7 @@ export function RightPanel(): ReactNode {
             aria-selected={panel === 'format'}
             onClick={() => openRightPanel('format')}
             className={cn(
-              'rounded-[8px] px-2.5 py-1 text-[13px] font-medium transition-colors',
+              'rounded-lg px-2.5 py-1 text-[13px] font-medium transition-colors',
               panel === 'format' ? 'bg-chrome-hover text-chrome-fg' : 'text-chrome-muted hover:text-chrome-fg',
             )}
           >
@@ -71,7 +71,7 @@ export function RightPanel(): ReactNode {
             aria-selected={panel === 'theme'}
             onClick={() => openRightPanel('theme')}
             className={cn(
-              'rounded-[8px] px-2.5 py-1 text-[13px] font-medium transition-colors',
+              'rounded-lg px-2.5 py-1 text-[13px] font-medium transition-colors',
               panel === 'theme' ? 'bg-chrome-hover text-chrome-fg' : 'text-chrome-muted hover:text-chrome-fg',
             )}
           >

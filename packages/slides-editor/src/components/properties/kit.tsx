@@ -650,7 +650,7 @@ export function SelectInput<T extends string>({ value, options, onChange, placeh
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-[1000]">
-          <BaseSelect.Popup ref={watchPopup} className="max-h-[min(420px,var(--available-height))] min-w-[min(max(12rem,var(--anchor-width)),var(--available-width))] max-w-[min(360px,var(--available-width))] overflow-auto rounded-[14px] bg-chrome p-1.5 text-[13px] text-chrome-fg shadow-chrome-popup outline-none">
+          <BaseSelect.Popup ref={watchPopup} className="max-h-[min(420px,var(--available-height))] min-w-[min(max(12rem,var(--anchor-width)),var(--available-width))] max-w-[min(360px,var(--available-width))] overflow-auto rounded-lg bg-chrome p-1 text-sm text-chrome-fg shadow-chrome-popup outline-none">
             <BaseSelect.List>
               {options.map((option, i) => {
                 const header = option.group && option.group !== options[i - 1]?.group ? option.group : null;
@@ -662,7 +662,7 @@ export function SelectInput<T extends string>({ value, options, onChange, placeh
                       value={option.value}
                       disabled={option.disabled}
                       title={option.disabled ? option.reason : option.title}
-                      className="flex min-h-7 cursor-default select-none items-start gap-2 rounded-[8px] py-1 pl-2 pr-2.5 outline-none data-[disabled]:opacity-40 data-[highlighted]:bg-chrome-hover"
+                      className="flex min-h-7 cursor-default select-none items-start gap-1.5 rounded-md py-1 pl-1.5 pr-2 outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-chrome-hover"
                     >
                       {/* A long name wraps; the check and icon stay level with its first line. */}
                       <span className="flex h-5 w-4 shrink-0 items-center justify-center">
@@ -849,9 +849,9 @@ export function SwitchInput({ checked, onChange, disabled, ...aria }: SwitchInpu
       disabled={disabled}
       onCheckedChange={(next) => onChange(next)}
       aria-label={aria['aria-label']}
-      className="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-chrome-selected p-0.5 transition-colors data-[checked]:bg-chrome-accent disabled:opacity-40"
+      className="relative inline-flex h-[18.4px] w-[32px] shrink-0 items-center rounded-full border border-transparent bg-chrome-selected outline-none transition-all focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-accent/50 data-checked:bg-chrome-accent disabled:opacity-50"
     >
-      <BaseSwitch.Thumb className="size-3 rounded-full bg-white shadow transition-transform data-[checked]:translate-x-3" />
+      <BaseSwitch.Thumb className="pointer-events-none block size-4 rounded-full bg-white transition-transform data-checked:translate-x-[calc(100%-2px)]" />
     </BaseSwitch.Root>
   );
 }
@@ -866,7 +866,7 @@ export interface CheckboxInputProps {
   disabled?: boolean;
 }
 
-/** A 14px checkbox. */
+/** A 16px checkbox. */
 export function CheckboxInput({ checked, onChange, disabled, id, ...aria }: CheckboxInputProps): ReactNode {
   return (
     <button
@@ -879,11 +879,11 @@ export function CheckboxInput({ checked, onChange, disabled, id, ...aria }: Chec
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'flex size-3.5 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-chrome-accent disabled:opacity-40',
+        'flex size-4 shrink-0 items-center justify-center rounded-[4px] outline-none transition-shadow focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:opacity-50',
         checked ? 'bg-chrome-accent text-white' : 'shadow-[inset_0_0_0_1px_var(--chrome-field-ring-strong)]',
       )}
     >
-      {checked ? <Check className="size-3" strokeWidth={3} /> : null}
+      {checked ? <Check className="size-3.5" strokeWidth={3} /> : null}
     </button>
   );
 }
@@ -1210,7 +1210,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-control outline-none transition-colors focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-chrome-accent disabled:pointer-events-none disabled:opacity-40 [&>svg]:size-3.5',
+        'inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent px-2.5 text-sm font-control outline-none transition-all focus-visible:border-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-accent/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&>svg]:size-4',
         variant === 'primary' && 'bg-chrome-accent text-white hover:brightness-110',
         variant === 'secondary' && 'text-chrome-fg shadow-[inset_0_0_0_1px_var(--chrome-field-ring-strong)] hover:bg-chrome-hover',
         variant === 'ghost' && 'text-chrome-fg hover:bg-chrome-hover',

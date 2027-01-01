@@ -92,7 +92,7 @@ export function CommentLane({ total, width, height, lane }: { total: number; wid
           aria-label={label(mark)}
           title={label(mark)}
           aria-expanded={mark.id === active}
-          className="pointer-events-auto absolute flex size-4 -translate-x-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="pointer-events-auto absolute flex size-4 -translate-x-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
           style={{ left: middle(mark) * width, top: pinRow - 3 }}
           onClick={() => showMarked(mark.id)}
         >
@@ -166,7 +166,7 @@ function MoreButton({ group, near, onPress, onClose }: { group: PinGroup; near: 
       aria-label={label}
       aria-expanded={group.open}
       title={label}
-      className="pointer-events-auto absolute flex h-7 items-center justify-center rounded-full bg-chrome text-xs font-medium tabular-nums text-chrome-fg shadow-chrome outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-accent"
+      className="pointer-events-auto absolute flex h-7 items-center justify-center rounded-full bg-chrome text-xs font-medium tabular-nums text-chrome-fg shadow-chrome outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-accent/50"
       style={{ left: end - MORE_GAP_PX - MORE_PX, width: MORE_PX, top: (PIN_PX - MORE_PX) / 2 }}
       onClick={onPress}
       onKeyDown={(event) => {

@@ -56,7 +56,7 @@ function OpenRow({ view, issue }: { view: EditorView; issue: SpellingIssue }): R
   const now = issue.suggestions[0] ?? '';
   return (
     <li className="flex items-start gap-1 py-2 pr-2 pl-4 hover:bg-chrome-hover" data-typo={issue.word}>
-      <button type="button" className="min-w-0 flex-1 rounded-sm text-start outline-none focus-visible:outline-2 focus-visible:outline-chrome-focus" onClick={() => show(view, issue)}>
+      <button type="button" className="min-w-0 flex-1 rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50" onClick={() => show(view, issue)}>
         <span className="block text-[11px] text-chrome-muted">{issue.label}</span>
         <span id={words} className="line-clamp-3 break-words text-[13px]">
           <span className="text-chrome-muted">{before}</span>
@@ -80,7 +80,7 @@ function DecidedRow({ view, fix }: { view: EditorView; fix: KeptFix }): ReactNod
   return (
     <li className="flex items-center gap-2 py-1 pr-2 pl-4 text-[13px] text-chrome-muted" data-typo-decided={fix.verdict}>
       {made ? <Check aria-hidden className="size-3.5 flex-none" strokeWidth={1.75} /> : <EyeOff aria-hidden className="size-3.5 flex-none" strokeWidth={1.75} />}
-      <button type="button" id={words} className="min-w-0 flex-1 truncate rounded-sm text-start outline-none focus-visible:outline-2 focus-visible:outline-chrome-focus" onClick={() => show(view, fix)}>
+      <button type="button" id={words} className="min-w-0 flex-1 truncate rounded-sm text-start outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50" onClick={() => show(view, fix)}>
         {made ? (
           <>
             <del>{visible(fix.was)}</del> <ins className="text-chrome-fg no-underline">{visible(fix.now)}</ins>
@@ -108,7 +108,7 @@ function Decided({ view, fixes }: { view: EditorView; fixes: KeptFix[] }): React
           type="button"
           aria-expanded={!folded}
           data-typos-decided=""
-          className="flex min-w-0 flex-1 items-center gap-1 rounded-sm py-1 text-start text-[12px] text-chrome-muted outline-none hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus"
+          className="flex min-w-0 flex-1 items-center gap-1 rounded-sm py-1 text-start text-[12px] text-chrome-muted outline-none hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
           onClick={() => useReview.setState({ folded: !folded })}
         >
           <ChevronRight aria-hidden className={`size-3.5 flex-none transition-transform ${folded ? '' : 'rotate-90'}`} strokeWidth={1.75} />

@@ -176,7 +176,7 @@ export function TableTip(): ReactNode {
           <p className="text-[13px] font-medium">{uiText('See the whole table')}</p>
           <p className="mt-1 text-[13px] text-chrome-muted">{uiText('Stretch it across the page. The text stays in the center.')}</p>
         </div>
-        <button type="button" aria-label={uiText('Close')} className="rounded p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => setCut(null)}>
+        <button type="button" aria-label={uiText('Close')} className="rounded-lg p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => setCut(null)}>
           <X className="size-4" strokeWidth={1.75} />
         </button>
       </div>

@@ -56,7 +56,7 @@ export function BlanksCard(): ReactNode {
           <Sparkles className="size-3.5 text-chrome-accent" />
           {uiText('Values for this blank')}
         </span>
-        <button type="button" aria-label={uiText('Close')} className="rounded p-0.5 text-chrome-muted hover:text-chrome-fg" onClick={closeBlankCard}>
+        <button type="button" aria-label={uiText('Close')} className="rounded-lg p-0.5 text-chrome-muted hover:text-chrome-fg" onClick={closeBlankCard}>
           <X className="size-3.5" />
         </button>
       </div>
@@ -88,7 +88,7 @@ export function BlanksCard(): ReactNode {
       <div className="flex items-center justify-between gap-2 text-xs">
         <button
           type="button"
-          className="rounded px-1.5 py-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+          className="rounded-lg px-1.5 py-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
           onClick={() => keepBlankAsText(view, active.blank)}
         >
           {uiText('Keep as text')}
@@ -98,7 +98,7 @@ export function BlanksCard(): ReactNode {
             type="button"
             disabled={fillingAll || !!held}
             title={held}
-            className="rounded px-1.5 py-1 text-chrome-accent hover:bg-chrome-hover disabled:opacity-50"
+            className="rounded-lg px-1.5 py-1 text-chrome-accent hover:bg-chrome-hover disabled:opacity-50"
             onClick={() => void fillAllBlanks(view)}
           >
             {uiFormat`Fill all blanks (${totalBlanks})`}
