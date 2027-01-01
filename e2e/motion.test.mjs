@@ -6316,6 +6316,12 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     assert.ok(await page.evaluate(at(0, 4.6)), await where());
   });
 
+  // The file can be saved while the previous film's caption is still on screen.
+  const rememberCaption = () => page.evaluate('window.previousCaption = ' + handle + '; true');
+  const waitForCaption = async () => {
+    assert.ok(await page.waitFor(handle + ' && !window.previousCaption.isConnected', 15000), 'the updated film shows its caption');
+  };
+
   it('moves all captions by key, commits before history and opens an accessible position menu', T, async () => {
     // The film the last redo brought back is up once its lines are on show; the caption of the film before would go with it.
     assert.ok(await page.waitFor(field(1) + "?.value === 'Back in the yard.'", 15000));
@@ -6323,10 +6329,12 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     assert.ok(await page.waitFor(handle, 15000));
     assert.match(await page.evaluate(handle + ".getAttribute('aria-label')"), /move captions/);
     await page.evaluate(handle + '.focus()');
+    await rememberCaption();
     await page.press('ArrowLeft');
     await page.press('z', undo);
     await page.press('z', { ...undo, shift: true });
     assert.ok(await until(() => fs.existsSync(docPath(root, 'modules/laid.json')) && readPosition()?.x === 0.49, 15000));
+    await waitForCaption();
     assert.ok(await page.waitFor(handle, 15000));
     await page.evaluate(handle + '.focus()');
     await page.press('Enter');
@@ -6334,8 +6342,10 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     assert.ok(await page.waitFor(menu));
     assert.match(await page.evaluate(menu + '.textContent'), /TopMiddleBottom.*LeftCenterRight.*SizeWidth/);
     if (shots.dir) await shots(page, 'motion-caption-position.png');
+    await rememberCaption();
     await page.evaluate("[...document.querySelectorAll('[data-caption-menu] [role=menuitemradio]')].find((item) => item.textContent === 'Top').click()");
     assert.ok(await until(() => readPosition()?.y === 0.06, 10000));
+    await waitForCaption();
     assert.ok(await page.waitFor(handle + " && parseFloat(" + handle + ".style.top) < 10", 10000));
   });
 
@@ -6343,15 +6353,19 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     assert.ok(await page.waitFor(handle));
     await page.evaluate("window.didEdits = []; window.addEventListener('animation:did', (event) => window.didEdits.push(event.detail))");
     const at = await middleOf(page, handle);
+    await rememberCaption();
     await page.dragMouse([at.x, at.y], [at.x + 30, at.y + 75], { alt: true });
     assert.ok(await until(() => readPosition()?.y > 0.1, 10000), JSON.stringify(readPosition()));
+    await waitForCaption();
     assert.ok(await page.waitFor(handle));
     await page.evaluate(handle + '.focus()');
     const resize = handle + ".querySelector('[data-size-handle=e]')";
     assert.ok(await page.waitFor(resize));
     const side = await middleOf(page, resize);
+    await rememberCaption();
     await page.dragMouse([side.x, side.y], [side.x + 50, side.y], { alt: true });
     assert.ok(await until(() => readPosition()?.wide >= 0.15, 10000));
+    await waitForCaption();
     assert.ok(await page.waitFor("window.didEdits.some(edit => edit.kind === 'resize' && edit.details?.place === 'timeline')", 10000),
       JSON.stringify(await page.evaluate('window.didEdits')));
     if (shots.dir) await shots(page, 'motion-caption-resize.png');
@@ -6363,10 +6377,12 @@ describe('motion narration and caption placement', { skip: skip() || browserSkip
     assert.ok(await page.waitFor("localStorage.getItem(window.pendingRecord.key) === null"));
     const entry = JSON.parse(saved.text).records.find((record) => record.path === 'modules/laid.json');
     const expected = readPosition();
+    assert.ok(expected.wide >= 0.15, 'the resize saved a width to recover');
     assert.equal(JSON.parse(entry.text).captionsAt.wide, expected.wide);
     await page.evaluate('document.activeElement?.blur()');
     await page.press('z', undo);
     assert.ok(await until(() => !readPosition()?.wide, 10000), 'undo leaves a compatible earlier position');
+    assert.ok(await page.waitFor("localStorage.getItem(window.pendingRecord.key) === null"), "undo is confirmed before reopening");
     await page.close();
     const seed = "if (window === window.top) localStorage.setItem(" + JSON.stringify(saved.key) + ", JSON.stringify({time:Date.now(), records:[" + JSON.stringify(entry) + "]}));";
     page = await browser.load(address, { beforeLoad: seed, ready: "document.querySelectorAll('[data-scene-name]').length === 2" });
