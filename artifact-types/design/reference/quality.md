@@ -42,6 +42,14 @@ Settle these in a few lines, in your head or your reply, never on the artboard:
   testimonial) stays a marked placeholder.
 - Buttons say what happens ("Book appointment"), not "Submit" or "Learn more".
 
+## Pictures and decoration
+
+- Show the thing itself: the product, its package, the real screen, the person's data. A mascot, a cartoon or a
+  landscape that could sit on any other product is filler; leave it out unless the brand has one.
+- A slogan band, numbered circles and icons in tinted squares add nothing the text does not say. Use a shape only
+  when it carries information.
+- When you cannot make a good picture, set the type large and give it room.
+
 ## By surface
 
 - **App screen, dashboard:** a working tool, not a poster. Navigation, a title with its main action, then the
