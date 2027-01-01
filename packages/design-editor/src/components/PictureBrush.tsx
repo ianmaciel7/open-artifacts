@@ -207,7 +207,7 @@ export function PictureBrush() {
             aria-pressed={mode === each}
             aria-keyshortcuts="X"
             disabled={saving}
-            className={cn('flex h-7 items-center gap-1.5 rounded-[6px] px-2 hover:bg-chrome-hover', mode === each && 'bg-chrome-selected')}
+            className={cn('flex h-7 items-center gap-1.5 rounded-lg px-2 hover:bg-chrome-hover', mode === each && 'bg-chrome-selected')}
             onClick={() => setBrushMode(each)}
           >
             <Icon className="size-3.5" /> {label}
@@ -218,13 +218,13 @@ export function PictureBrush() {
         <SliderInput aria-label={PICTURE_WORDS.brushSize} look={SLIDER} min={BRUSH_MIN} max={BRUSH_MAX} value={size} disabled={saving} onChange={setBrushSize} onCommit={setBrushSize} />
         <span className="w-8 text-right tabular-nums text-chrome-muted">{size}</span>
         <span className="mx-1 h-4 w-px bg-chrome-line" />
-        <button type="button" aria-label={PICTURE_WORDS.undoStroke} title={PICTURE_WORDS.undoStroke} disabled={saving || strokes === 0} className="flex size-7 items-center justify-center rounded-[6px] hover:bg-chrome-hover disabled:opacity-40" onClick={undoStroke}>
+        <button type="button" aria-label={PICTURE_WORDS.undoStroke} title={PICTURE_WORDS.undoStroke} disabled={saving || strokes === 0} className="flex size-7 items-center justify-center rounded-lg hover:bg-chrome-hover disabled:opacity-50" onClick={undoStroke}>
           <Undo2 className="size-3.5" />
         </button>
         <button
           type="button"
           disabled={saving}
-          className="h-7 rounded-[6px] bg-chrome-accent px-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
+          className="h-7 rounded-lg bg-chrome-accent px-3 font-medium text-white hover:opacity-90 disabled:opacity-60"
           autoFocus
           onClick={() => void finishBrush(true)}
         >

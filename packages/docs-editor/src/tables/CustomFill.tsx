@@ -9,7 +9,7 @@ import { askCustomFill, cellInkOn, closeCustomFill, useCustomFill } from './cust
 /** Where a fill starts when the cells have none of their own. */
 export const FILL_SEED = '#338ced';
 
-const TAB = 'rounded-md px-2.5 py-1 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent';
+const TAB = 'rounded-md px-2.5 py-1 text-[13px] font-medium outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50';
 
 /** Opens the Custom tab beside the cell at `cellPos` (the selection's cell when null). */
 export function openCustomFill(view: EditorView, cellPos: number | null, current: string | null | undefined, pick: (value: string) => void): void {

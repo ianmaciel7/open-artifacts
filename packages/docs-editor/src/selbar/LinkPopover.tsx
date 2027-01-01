@@ -64,7 +64,7 @@ function LinkCard({ view, pop }: { view: EditorView; pop: LinkPop }): ReactNode 
         type="button"
         title={address}
         onClick={follow}
-        className="group flex h-7 min-w-0 max-w-[260px] items-center gap-1 rounded-[8px] px-2 text-left text-[13px] outline-none hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-chrome-focus"
+        className="group flex h-7 min-w-0 max-w-[260px] items-center gap-1 rounded-lg px-2 text-left text-[13px] outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-focus/50"
       >
         {docName !== null ? <Hash className="size-3.5 shrink-0 text-chrome-muted" strokeWidth={1.75} /> : <ArrowRight className="size-3.5 shrink-0 text-chrome-muted" strokeWidth={1.75} />}
         <span className="truncate group-hover:underline">{docName ?? shortLink(address)}</span>

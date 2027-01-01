@@ -265,7 +265,7 @@ export function Pages({ editable }: { editable: boolean }): ReactElement | null 
                   setOpen(false);
                   if (active.id !== page.id) selectVersion(page.open);
                 }}
-                className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-0.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/50"
               >
                 <Poster page={page} />
                 <span className="min-w-0 flex-1 truncate text-sm">{page.name}</span>

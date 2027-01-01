@@ -197,7 +197,7 @@ export function TitleLane({ context, place }: { context: LaneContext; place?: (i
               aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
               className={cn(
                 'absolute inset-0 touch-none select-none overflow-hidden rounded-md border bg-chrome px-1.5 text-left text-[11px] leading-none text-chrome-fg outline-none',
-                'focus-visible:ring-2 focus-visible:ring-chrome-focus',
+                'focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
                 on ? 'border-chrome-accent' : 'border-chrome-line',
                 title.hidden === true && 'border-dashed',
                 locked || title.locked === true ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',

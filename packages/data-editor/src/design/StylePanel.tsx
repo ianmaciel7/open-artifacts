@@ -115,7 +115,7 @@ export function StylePanel({ stored, draftOwn, theme }: StylePanelProps): ReactN
           {changed && !draftOwn && (
             <button
               type="button"
-              className="ms-auto inline-flex size-6 shrink-0 items-center justify-center rounded text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+              className="ms-auto inline-flex size-6 shrink-0 items-center justify-center rounded-md text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
               aria-label={uiFormat`Reset ${label}`}
               title={uiFormat`Reset ${label}`}
               onClick={(event) => {

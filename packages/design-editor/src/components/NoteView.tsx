@@ -251,7 +251,7 @@ function SectionName({ id, name }: { id: string; name: string }) {
   return (
     <input
       autoFocus aria-label={uiText("Section name")} defaultValue={name}
-      className="w-56 max-w-full rounded border border-chrome-line bg-chrome px-1"
+      className="w-56 max-w-full rounded-lg border border-chrome-line bg-chrome px-1"
       onFocus={event => event.currentTarget.select()}
       onPointerDown={event => event.stopPropagation()}
       onDoubleClick={event => event.stopPropagation()}

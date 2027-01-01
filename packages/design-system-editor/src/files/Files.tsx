@@ -81,7 +81,7 @@ function TreeDir({ dir, depth, selected, problems, actions }: { dir: Dir; depth:
           type="button"
           onClick={() => setOpen(!open)}
           {...rowMenu((at) => actions.onMenu(at, { kind: 'dir', path: dir.path }))}
-          className="flex h-6 w-full items-center gap-1 rounded px-1 text-left text-[12px] text-fg-muted hover:bg-hover"
+          className="flex h-6 w-full items-center gap-1 rounded-md px-1 text-left text-[12px] text-fg-muted hover:bg-hover"
           style={{ paddingLeft: depth * 12 - 8 }}
         >
           <ChevronRight className={cn('size-3 shrink-0 transition-transform', open && 'rotate-90')} />
@@ -104,7 +104,7 @@ function TreeDir({ dir, depth, selected, problems, actions }: { dir: Dir; depth:
                 {...rowMenu((at) => actions.onMenu(at, { kind: 'file', path }))}
                 aria-pressed={actions.marked.has(path) || undefined}
                 className={cn(
-                  'flex h-6 w-full items-center gap-1.5 rounded px-1 text-left text-[12px] hover:bg-hover',
+                  'flex h-6 w-full items-center gap-1.5 rounded-md px-1 text-left text-[12px] hover:bg-hover',
                   actions.marked.has(path) ? 'bg-accent/15 text-fg ring-1 ring-inset ring-accent/40' : selected === path ? 'bg-accent-soft text-fg' : 'text-fg-muted',
                 )}
                 style={{ paddingLeft: depth * 12 + 6 }}
@@ -413,7 +413,7 @@ export function Files() {
           <button
             type="button"
             onClick={() => useView.getState().openFile(null)}
-            className={cn('mb-1 flex h-6 w-full items-center gap-1.5 rounded px-1.5 text-left text-[12px] hover:bg-hover', selected === null ? 'bg-accent-soft text-fg' : 'text-fg-muted')}
+            className={cn('mb-1 flex h-6 w-full items-center gap-1.5 rounded-md px-1.5 text-left text-[12px] hover:bg-hover', selected === null ? 'bg-accent-soft text-fg' : 'text-fg-muted')}
           >
             <AlertTriangle className="size-3.5 shrink-0" />
             <span className="flex-1">{uiText('Checks')}</span>

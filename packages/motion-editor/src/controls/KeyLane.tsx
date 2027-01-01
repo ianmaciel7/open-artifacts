@@ -239,7 +239,7 @@ export function KeyLane({
                 data-keyframe={mark.index}
                 data-key-id={mark.id}
                 tabIndex={tab === mark.id ? 0 : -1}
-                className="absolute top-1/2 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-sm outline-none hover:z-10 hover:bg-chrome-hover focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-chrome-focus"
+                className="absolute top-1/2 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-sm outline-none hover:z-10 hover:bg-chrome-hover focus-visible:z-10 focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-chrome-focus/50"
                 style={{ left: markerX(mark, scale), ...(dragging === mark.id ? { zIndex: 20 } : {}) }}
                 onFocus={(event) => {
                   setFocus(mark.id);

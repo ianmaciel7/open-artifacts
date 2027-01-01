@@ -545,7 +545,7 @@ function Group({ name, tile, items, editable, grid }: { name: string; tile: Tile
                 event.target.value = '';
               }}
             />
-            <select aria-label={uiFormat`Tile size for ${name}`} value={tile} className="rounded border border-line bg-surface px-1 text-xs print:hidden"
+            <select aria-label={uiFormat`Tile size for ${name}`} value={tile} className="rounded-lg border border-line bg-surface px-1 text-xs print:hidden"
               onChange={(event) => {
                 const size = event.target.value as TileSize;
                 const groupKey = assetGroupKey(index.assetGroups, name);
@@ -575,7 +575,7 @@ function Group({ name, tile, items, editable, grid }: { name: string; tile: Tile
       </div>
       {editable && chosen.length > 0 && <div className="mb-3 flex flex-wrap items-center gap-2 text-xs print:hidden">
         <span>{uiFormat`${grid.pickedItems.length} selected`}</span>
-        <select aria-label={uiText('Move selected files to group')} disabled={working} value="" className="rounded border border-line bg-surface p-1"
+        <select aria-label={uiText('Move selected files to group')} disabled={working} value="" className="rounded-lg border border-line bg-surface p-1"
           onChange={(event) => { if (event.target.value) void grid.move(grid.pickedItems, event.target.value); }}>
           <option value="">{uiText('Move to group\u2026')}</option>
           {assets.filter((entry) => grid.pickedItems.some((item) => item.group !== entry.name)).map((entry) => <option key={entry.name}>{entry.name}</option>)}

@@ -91,7 +91,7 @@ export function CustomSizeRow({ shown, choice, itemAttribute }: CustomSizeRowPro
             {...{ [itemAttribute]: '' }}
             data-custom-size=""
             aria-label={says === undefined ? undefined : uiFormat`Custom: ${says}`}
-            className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-[8px] ps-2.5 pe-1 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover aria-expanded:bg-chrome-hover"
+            className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-lg ps-2.5 pe-1 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover aria-expanded:bg-chrome-hover"
           >
             <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
               <span className="truncate">{uiText("Custom")}</span>
@@ -210,7 +210,7 @@ function TypeASize({ choice, search }: { choice: CustomSizeChoice; search: RefOb
             type="button"
             tabIndex={-1}
             aria-label={uiText("Clear")}
-            className="flex size-6 shrink-0 items-center justify-center rounded-[6px] hover:bg-chrome hover:text-chrome-fg"
+            className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-chrome hover:text-chrome-fg"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               setTyped('');
@@ -240,7 +240,7 @@ function TypeASize({ choice, search }: { choice: CustomSizeChoice; search: RefOb
               data-size-choice=""
               aria-pressed={on}
               className={cn(
-                'flex h-7 w-full cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover',
+                'flex h-7 w-full cursor-default select-none items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover',
                 searching && index === 0 && !inList && 'bg-chrome-hover',
               )}
               onClick={() => choice.onPick(size)}

@@ -419,7 +419,7 @@ export function PagesBar() {
               data-wb-page-add=""
               aria-disabled={full || undefined}
               title={full ? PAGE_MESSAGES.full : undefined}
-              className="flex h-8 items-center gap-2 rounded-lg px-2 text-left text-[13px] font-medium text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-accent aria-disabled:opacity-50"
+              className="flex h-8 items-center gap-2 rounded-lg px-2 text-left text-[13px] font-medium text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-accent/50 aria-disabled:opacity-50"
               onClick={() => add()}
             >
               {PAGE_MESSAGES.add}
@@ -583,7 +583,7 @@ function PageRow(props: PageRowProps) {
             aria-keyshortcuts={hasSubpages ? 'ArrowLeft ArrowRight' : undefined}
             aria-label={changed ? changedName(page.name) : undefined}
             aria-describedby={described === '' ? undefined : described}
-            className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 text-left text-[13px] outline-none focus-visible:ring-3 focus-visible:ring-accent/50"
             onPointerDown={props.onPress}
             onClick={props.onOpen}
             onDoubleClick={readOnly ? undefined : props.onRename}
@@ -751,7 +751,7 @@ function RenameField({ name, onDone }: { name: string; onDone(name: string | und
       data-wb-page-rename=""
       defaultValue={name}
       maxLength={120}
-      className="h-8 min-w-0 flex-1 rounded-lg border border-chrome-line bg-transparent px-2 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="h-8 min-w-0 flex-1 rounded-lg border border-chrome-line bg-transparent px-2 text-[13px] outline-none focus-visible:ring-3 focus-visible:ring-accent/50"
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
           event.preventDefault();

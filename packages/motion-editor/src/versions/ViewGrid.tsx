@@ -285,7 +285,7 @@ function Grid(): ReactElement {
                         onFocus={() => setFocusAt(index)}
                         onKeyDown={(event) => move(event, index)}
                         onClick={() => board.view !== null && !isOpen && boardHeld === null && pickView(board.view)}
-                        className="absolute rounded-md outline-none ring-chrome-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus data-[open]:ring-2"
+                        className="absolute rounded-md outline-none ring-chrome-accent focus-visible:ring-3 focus-visible:ring-chrome-focus/50 data-[open]:ring-2"
                         data-open={isOpen || undefined}
                         style={picture}
                       />

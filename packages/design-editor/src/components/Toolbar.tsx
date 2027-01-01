@@ -184,7 +184,7 @@ function PagePill() {
         </Tip>
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="start" sideOffset={6} className="z-[1000]">
-            <Popover.Popup ref={watchPopupBack} className="min-w-60 max-w-[28rem] rounded-[12px] bg-chrome p-1 text-[14px] font-control leading-5 text-chrome-fg shadow-chrome-popup outline-none transition-[opacity,transform] duration-100 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <Popover.Popup ref={watchPopupBack} className="min-w-60 max-w-[28rem] rounded-lg bg-chrome p-1 text-[14px] font-control leading-5 text-chrome-fg shadow-chrome-popup outline-none transition-[opacity,transform] duration-100 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
               {!shellActions && <CommitInput aria-label={uiText("Design title")} value={title} disabled={readOnly} className="mb-1 w-full px-2 py-1 text-[13px] font-medium" onCommit={value => {
                 const clean = characterPrefix(value.trim(), 200);
                 useDocument.getState().setTitle(clean);
@@ -197,7 +197,7 @@ function PagePill() {
                     type="button"
                     // The name, and how many artboards the page holds, for screen readers.
                     aria-label={uiFormat`${p.name}, artboards: ${boardsOnPage(canvas, canvas.pages.length ? p.id : null).length}`}
-                    className={cn('flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover', drag.dragged === p.id && 'cursor-grabbing')}
+                    className={cn('flex h-7 min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover', drag.dragged === p.id && 'cursor-grabbing')}
                     onPointerDown={p.id ? (event) => drag.down(event, p.id, i) : undefined}
                     onPointerMove={drag.move}
                     onPointerUp={drag.up}
@@ -224,7 +224,7 @@ function PagePill() {
                         <button
                           type="button"
                           aria-label={uiFormat`Actions for ${p.name}`}
-                          className="flex size-7 shrink-0 items-center justify-center rounded-[8px] text-chrome-muted opacity-0 outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:opacity-100 group-hover:opacity-100 data-[popup-open]:opacity-100"
+                          className="flex size-7 shrink-0 items-center justify-center rounded-lg text-chrome-muted opacity-0 outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:opacity-100 group-hover:opacity-100 data-[popup-open]:opacity-100"
                         >
                           <Ellipsis className="size-4" />
                         </button>
@@ -279,7 +279,7 @@ function PagePill() {
                 <>
                   <button
                     type="button"
-                    className="flex h-7 w-full items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
+                    className="flex h-7 w-full items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
                     onClick={() => {
                       addPage();
                       setOpen(false);
@@ -419,7 +419,7 @@ function PageNameField({ id, name, onDone }: { id: string; name: string; onDone:
       aria-label={uiText("Page name")}
       defaultValue={name}
       maxLength={80}
-      className="absolute inset-y-0 left-8 right-8 rounded-[6px] border border-chrome-accent bg-chrome px-1.5 text-[14px] outline-none"
+      className="absolute inset-y-0 left-8 right-8 rounded-lg border border-chrome-accent bg-chrome px-1.5 text-[14px] outline-none"
       onFocus={(event) => event.currentTarget.select()}
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {

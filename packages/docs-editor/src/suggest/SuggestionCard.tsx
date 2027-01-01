@@ -299,7 +299,7 @@ function AllMenu({ total, tab, id, own }: { total: number; tab: string; id: stri
           <button
             type="button"
             aria-label={uiText('More suggestion actions')}
-            className="inline-flex size-7 items-center justify-center rounded-[8px] text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-focus"
+            className="inline-flex size-7 items-center justify-center rounded-lg text-chrome-fg outline-none hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-focus"
             onClick={event => event.stopPropagation()}
           >
             <MoreHorizontal {...ICON} />

@@ -591,7 +591,7 @@ function ShrunkView({ saving, progress }: { saving: boolean; progress: number })
           <span className="tabular-nums text-fg-muted">{share}%</span>
         </div>
       )}
-      <button ref={stop} type="button" aria-label={words.CANCEL} className="shrink-0 rounded p-0.5 text-fg-muted hover:bg-hover hover:text-fg" onClick={closeAddVideo}>
+      <button ref={stop} type="button" aria-label={words.CANCEL} className="shrink-0 rounded-lg p-0.5 text-fg-muted hover:bg-hover hover:text-fg" onClick={closeAddVideo}>
         <X className="size-3.5" aria-hidden />
       </button>
     </div>

@@ -306,7 +306,7 @@ function Scene({ id, part, before, index, count, now, current, playing, time, st
         tabIndex={current ? 0 : -1}
         className={cn(
           'group relative flex min-w-0 cursor-pointer touch-manipulation flex-col gap-1.5 rounded-lg p-1 text-start text-chrome-fg outline-none',
-          'focus-visible:ring-2 focus-visible:ring-chrome-focus focus-visible:ring-offset-2 focus-visible:ring-offset-chrome',
+          'focus-visible:ring-3 focus-visible:ring-chrome-focus/50 focus-visible:ring-offset-2 focus-visible:ring-offset-chrome',
           beside !== undefined && 'flex-row items-center',
         )}
         onClick={onPress}

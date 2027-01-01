@@ -85,7 +85,7 @@ function StyleTile({ drawing, style, pen, kept, pinned, stop, side, onStop, onTr
           aria-pressed={kept}
           aria-disabled={refused || undefined}
           tabIndex={stop ? 0 : -1}
-          className="relative block h-[48px] w-[66px] overflow-hidden rounded-[8px] outline-none ring-1 ring-inset ring-chrome-line aria-disabled:opacity-40 aria-pressed:ring-2 aria-pressed:ring-chrome-accent focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="relative block h-[48px] w-[66px] overflow-hidden rounded-lg outline-none ring-1 ring-inset ring-chrome-line aria-disabled:opacity-50 aria-pressed:ring-2 aria-pressed:ring-chrome-accent focus-visible:ring-2 focus-visible:ring-chrome-accent"
           style={{ backgroundColor: BOARD_THEME_COLORS[scheme].paper }}
           onFocus={(event) => {
             if (event.currentTarget.matches(':focus-visible')) onTry(tried);
@@ -108,7 +108,7 @@ function StyleTile({ drawing, style, pen, kept, pinned, stop, side, onStop, onTr
           aria-label={STYLE_MESSAGES.pinLabel(style)}
           aria-pressed={pinned}
           tabIndex={stop ? 0 : -1}
-          className="absolute right-0.5 top-0.5 grid size-5 place-items-center rounded-[5px] bg-chrome text-chrome-fg opacity-0 shadow-chrome-popup outline-none transition-opacity group-hover/style:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-chrome-accent aria-pressed:opacity-100 [&_svg]:size-3"
+          className="absolute right-0.5 top-0.5 grid size-5 place-items-center rounded-md bg-chrome text-chrome-fg opacity-0 shadow-chrome-popup outline-none transition-opacity group-hover/style:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-chrome-accent/50 aria-pressed:opacity-100 [&_svg]:size-3"
           onClick={() => pinDrawingStyle(pinned ? undefined : style)}
         >
           <Pin aria-hidden="true" fill={pinned ? 'currentColor' : 'none'} />

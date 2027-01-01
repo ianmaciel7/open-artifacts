@@ -191,7 +191,7 @@ export function GridZoom({ root, fit, zoom, setZoom, current, boards }: Props): 
         aria-label={words.zoomFit(pct)}
         title={uiText('Fit all (Shift+1)')}
         onClick={() => act('fit')}
-        className="h-7 min-w-12 rounded-[8px] px-1.5 text-[13px] tabular-nums hover:bg-chrome-hover"
+        className="h-7 min-w-12 rounded-lg px-1.5 text-[13px] tabular-nums hover:bg-chrome-hover"
       >
         {words.zoomPct(pct)}
       </button>

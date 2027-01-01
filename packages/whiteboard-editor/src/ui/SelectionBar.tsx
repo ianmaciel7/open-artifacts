@@ -987,7 +987,7 @@ function TextSizeMenu({ current, px, chip, side }: SideProps & { current: BoardT
                 type="button"
                 data-size-item=""
                 aria-pressed={on}
-                className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
+                className="flex h-7 w-full cursor-default select-none items-center gap-2 rounded-lg px-2.5 text-left outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
                 onClick={() => {
                   commit(size);
                   setOpen(false);
@@ -1574,7 +1574,7 @@ function PictureLinkButton({ image, side }: SideProps & { image: ImageElement })
           aria-describedby={bad ? hintId : undefined}
           placeholder={uiText("Paste a link")}
           aria-label={uiText("Link address")}
-          className="h-8 w-60 max-w-[calc(100vw-200px)] rounded-[8px] bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="h-8 w-60 max-w-[calc(100vw-200px)] rounded-lg bg-chrome-field px-2 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
         />
         {image.href !== undefined ? (
           <ToolButton
@@ -1729,7 +1729,7 @@ function AltTextButton({ image, side }: SideProps & { image: ImageElement }) {
             }
           }}
           placeholder={ALT_TEXT_MESSAGES.hint}
-          className="max-h-32 min-h-14 resize-none rounded-[8px] bg-chrome-field px-2 py-1.5 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line [field-sizing:content] placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
+          className="max-h-32 min-h-14 resize-none rounded-lg bg-chrome-field px-2 py-1.5 text-[14px] text-chrome-fg outline-none ring-1 ring-inset ring-chrome-line [field-sizing:content] placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-accent"
         />
       </label>
     </ChromePopover>

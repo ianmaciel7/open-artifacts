@@ -194,7 +194,7 @@ function LookPicker({ tab, options, disabledReason }: { tab: ThemeTab; options: 
     </>
   );
   const triggerClass =
-    'mx-3 flex w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-[10px] px-1.5 py-1.5 text-left shadow-[inset_0_0_0_1px_var(--color-chrome-sep)] outline-none focus-visible:outline-2 focus-visible:outline-chrome-accent';
+    'mx-3 flex w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-left shadow-[inset_0_0_0_1px_var(--color-chrome-sep)] outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50';
   if (blocked || readOnly) {
     const button = (
       <button type="button" aria-label={label} aria-disabled="true" aria-describedby={blocked ? reasonId : undefined} className={cn(triggerClass, 'cursor-default')}>
@@ -230,7 +230,7 @@ function LookPicker({ tab, options, disabledReason }: { tab: ThemeTab; options: 
       />
       <Popover.Portal>
         <Popover.Positioner side="left" align="start" sideOffset={8} collisionPadding={8} className="z-[1000]">
-          <Popover.Popup ref={watchPopupBack} aria-label={uiText("Design system")} className="max-h-[min(32rem,70vh)] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-[12px] bg-chrome p-3 text-chrome-fg shadow-chrome-popup outline-none">
+          <Popover.Popup ref={watchPopupBack} aria-label={uiText("Design system")} className="max-h-[min(32rem,70vh)] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-lg bg-chrome p-3 text-chrome-fg shadow-chrome-popup outline-none">
             <span id={hintId} hidden>
               {uiText("Arrow keys move between looks.")}
             </span>
@@ -253,7 +253,7 @@ function LookPicker({ tab, options, disabledReason }: { tab: ThemeTab; options: 
                           tabIndex={tabStop ? 0 : -1}
                           aria-label={option.themes.length > 1 ? `${option.title}, ${card.name}` : option.title}
                           aria-pressed={on}
-                          className="group flex min-w-0 flex-col gap-1 rounded-[10px] text-left outline-none"
+                          className="group flex min-w-0 flex-col gap-1 rounded-lg text-left outline-none"
                           onPointerDown={(event) => {
                             touched.current = event.pointerType === 'touch';
                           }}
@@ -436,7 +436,7 @@ export function ColorsSection() {
               aria-expanded={open}
               aria-label={open ? uiText('Collapse Colors') : uiText('Expand Colors')}
               onClick={toggle}
-              className="flex h-6 items-center gap-1.5 rounded-[6px] px-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+              className="flex h-6 items-center gap-1.5 rounded-md px-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
             >
               {open ? null : <Strip colors={plain.map((row) => row.value)} />}
               <ChevronDown aria-hidden="true" className={cn('size-3.5 transition-transform', !open && '-rotate-90')} />

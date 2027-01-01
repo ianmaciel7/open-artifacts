@@ -15,7 +15,7 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     chunkSizeWarningLimit: 3000,
-    rollupOptions: {
+    rolldownOptions: {
       // The editor, and the page an export's diagrams and formulas are drawn in (src/code/draw-page.ts).
       input: ['index.html', 'draw.html'].map(page => fileURLToPath(new URL(page, import.meta.url))),
       onwarn(warning, warn) {

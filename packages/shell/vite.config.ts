@@ -181,7 +181,7 @@ export function pageConfig(page: DaemonPage): UserConfig {
       target: TARGET,
       sourcemap: false,
       chunkSizeWarningLimit: 2000,
-      rollupOptions: {
+      rolldownOptions: {
         // The home build has a second page: the library (`library/index.html`, the shared library page), which an
         // agent app that shows MCP Apps frames in its sidebar or side pane.
         ...(page === 'home'

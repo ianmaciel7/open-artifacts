@@ -195,7 +195,7 @@ export function EditDataDialog({
                       type="button"
                       aria-label={uiFormat`Delete row ${rowIndex + 1}`}
                       disabled={busy || grid.length <= 1}
-                      className="rounded p-1 text-muted hover:text-danger disabled:opacity-30"
+                      className="rounded-lg p-1 text-muted hover:text-danger disabled:opacity-50"
                       onClick={() => deleteRow(rowIndex)}
                     >
                       <Trash2 className="size-3.5" />
