@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "આખી કૃતિ વિશે ટિપ્પણી ઉમેરો અથવા જ્યાં ટિપ્પણી કરવી હોય તે જગ્યા પર ક્લિક કરો.",
   "Resize comment box": "ટિપ્પણી બૉક્સનું કદ બદલો",
   "Drag to resize": "કદ બદલવા ખેંચો",
-  "Left and Right arrows resize this box": "ડાબી અને જમણી તીર કી આ બૉક્સનું કદ બદલે છે"
+  "Left and Right arrows resize this box": "ડાબી અને જમણી તીર કી આ બૉક્સનું કદ બદલે છે",
+  "Request variations…": "વિવિધ આવૃત્તિઓ માગો…",
+  "Variations of {1}": "{1}ની વિવિધ આવૃત્તિઓ",
+  "How many": "કેટલી",
+  "How much to change": "કેટલું બદલવું",
+  "Refine": "સુધારો",
+  "Explore": "અન્વેષણ કરો",
+  "Reimagine": "નવેસરથી વિચારો",
+  "What can change": "શું બદલી શકાય",
+  "Images": "છબીઓ",
+  "Anything else? (optional)": "બીજું કંઈ? (વૈકલ્પિક)",
+  "Copy request": "વિનંતી કૉપિ કરો",
+  "New layout": "નવું લેઆઉટ",
+  "New colors": "નવા રંગો",
+  "New style": "નવી શૈલી",
+  "Variations": "વેરિએશન"
 }

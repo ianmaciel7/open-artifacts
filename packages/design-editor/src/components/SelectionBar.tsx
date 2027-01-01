@@ -45,7 +45,7 @@ import {
   Pause,
   PencilLine,
   Play,
-  Trash2,
+  Sparkles, Trash2,
   Strikethrough,
   Sun,
   Scissors,
@@ -124,6 +124,7 @@ import { endNoteCrop, noteCropBlocked, startNoteCrop } from '../services/note-cr
 import { usePictureSize } from '../services/picture-sizes.ts';
 import { patchNote, pickFile, setCoverImage, setNoteCssKeys } from '../services/video-note.ts';
 import { canComment, commentOnSelection, useComments } from '../services/comments.ts';
+import { useVariations } from '../state/variations.ts';
 
 /** Screen box of the selection the bar sits on. */
 export interface SelectionBarBox {
@@ -1493,6 +1494,18 @@ function CommentButton({ tip }: { tip: string }) {
   );
 }
 
+/** On a lone selected artboard: the way into "Request variations" that a touch screen has too. */
+function VariationsButton({ board }: { board: string }) {
+  const may = useDocument((s) => !s.readOnly && s.canvas.boards[board] !== undefined && !s.canvas.boards[board]!.frameless);
+  if (!may) return null;
+  return (
+    <StripButton tip={uiText('Request variations\u2026')} data-variations-open="" square={false} onClick={() => useVariations.setState({ board })}>
+      <Sparkles {...ICON} />
+      {uiText('Variations')}
+    </StripButton>
+  );
+}
+
 /**
  * Comment on the selection, and open the properties panel; on touch screens,
  * Delete too. `comment` is the Comment button's tip (`null`: no button).
@@ -2278,6 +2291,7 @@ export function SelectionBar({ box }: { box: SelectionBarBox }) {
     return (
       <SelectionStrip box={box} foldKey={selection.boards[0]!}>
         <Group><LockButton readOnly={readOnly} /></Group>
+        <VariationsButton board={selection.boards[0]!} />
         <StripDivider />
         <Tail deletes={false} properties={false} comment={uiText('Comment')} />
       </SelectionStrip>

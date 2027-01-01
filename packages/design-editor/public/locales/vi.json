@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Bình luận về toàn bộ sản phẩm hoặc nhấp vào vị trí bạn muốn bình luận.",
   "Resize comment box": "Đổi kích thước hộp bình luận",
   "Drag to resize": "Kéo để đổi kích thước",
-  "Left and Right arrows resize this box": "Mũi tên trái và phải đổi kích thước hộp này"
+  "Left and Right arrows resize this box": "Mũi tên trái và phải đổi kích thước hộp này",
+  "Request variations…": "Yêu cầu biến thể…",
+  "Variations of {1}": "Biến thể của {1}",
+  "How many": "Số lượng",
+  "How much to change": "Thay đổi bao nhiêu",
+  "Refine": "Tinh chỉnh",
+  "Explore": "Khám phá",
+  "Reimagine": "Hình dung lại",
+  "What can change": "Những gì được thay đổi",
+  "Images": "Hình ảnh",
+  "Anything else? (optional)": "Còn gì nữa? (không bắt buộc)",
+  "Copy request": "Sao chép yêu cầu",
+  "New layout": "Bố cục mới",
+  "New colors": "Màu mới",
+  "New style": "Phong cách mới",
+  "Variations": "Biến thể"
 }

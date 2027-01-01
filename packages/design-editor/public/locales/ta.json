@@ -1993,5 +1993,20 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "படைப்பு முழுவதற்கும் கருத்திடவும் அல்லது கருத்திட விரும்பும் இடத்தைக் கிளிக் செய்யவும்.",
   "Resize comment box": "கருத்துப் பெட்டியின் அளவை மாற்று",
   "Drag to resize": "அளவை மாற்ற இழுக்கவும்",
-  "Left and Right arrows resize this box": "இடது, வலது அம்புக்குறிகள் இந்தப் பெட்டியின் அளவை மாற்றும்"
+  "Left and Right arrows resize this box": "இடது, வலது அம்புக்குறிகள் இந்தப் பெட்டியின் அளவை மாற்றும்",
+  "Request variations…": "மாறுபாடுகளைக் கேள்…",
+  "Variations of {1}": "{1} இன் மாறுபாடுகள்",
+  "How many": "எத்தனை",
+  "How much to change": "எவ்வளவு மாற்ற வேண்டும்",
+  "Refine": "செம்மைப்படுத்து",
+  "Explore": "ஆராய்",
+  "Reimagine": "புதிதாகச் சிந்தி",
+  "What can change": "எது மாறலாம்",
+  "Images": "படங்கள்",
+  "Anything else? (optional)": "வேறு ஏதாவது? (விருப்பம்)",
+  "Copy request": "கோரிக்கையை நகலெடு",
+  "New layout": "புதிய தளவமைப்பு",
+  "New colors": "புதிய நிறங்கள்",
+  "New style": "புதிய பாணி",
+  "Variations": "மாறுபாடுகள்"
 }
