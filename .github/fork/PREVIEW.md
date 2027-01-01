@@ -17,11 +17,26 @@ Account, zone and subdomain are read from `OA_WRANGLER_OVERRIDES`; nothing else 
 pull request deletes the Worker, its Durable Object data and the database (a daily run retries what failed). The preview
 Worker has no cron triggers.
 
+**Where it is.** One comment on the pull request, edited in place: building, ready (with the address), failed, no room
+or removed.
+Only the two jobs that comment have `pull-requests: write` (the permission of
+[Cloudflare's example](https://developers.cloudflare.com/workers/previews/examples/)); they install nothing and hold
+no secret.
+
+**When it is published.** On each push to the pull request, and again for every open preview when the preview setup
+changes on `main`.
+
 **Who can open it.** The address is public on the internet, but signing in needs `PREVIEW_OWNER_KEY`: sign-up is
 `owners-only`, public artifacts and guests are off.
 
 **Sign-in screen.** A build that knows the placeholder `preview-placeholder` shows e-mail and password and the Google
-button, as production does. The Google values are placeholders, so the button cannot sign anyone in.
+button, as production does. The Google values are placeholders: the preview holds no Google credential.
+
+**Google sign-in.** The button sends you to the main site, which signs you in as usual and hands the preview your
+verified address with a one-time code (`packages/host/src/core/auth/relay.ts`). Only addresses of the main site's
+`OA_OWNERS` get one, and only previews of this repository can ask. Nothing to set up: the deploy sets `OA_RELAY_TO` on
+the main site and `OA_RELAY_FROM` on each preview. The preview runs the pull request's code, so it learns your name and
+address, and nothing that works on the main site.
 
 **Who gets no preview.** Pull requests from other forks and from Dependabot: their build is never published.
 

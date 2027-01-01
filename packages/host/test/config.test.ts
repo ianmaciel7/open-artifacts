@@ -21,6 +21,7 @@ test('defaults', () => {
     contentOrigin: 'http://{id}.content.localhost:4900',
     signingKeys: [KEY],
     auth: [{ kind: 'owner-key' }],
+    ownerKeySignIn: false,
     accountLinking: 'email',
     owners: [],
     signup: 'invite',

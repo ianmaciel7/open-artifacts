@@ -35,7 +35,7 @@ describe('YouTube videos in a doc', () => {
 
   it('goes through markdown and back, as an agent reads it and as a file holds it', () => {
     const title = 'Zoo [4K] *live* | part 1';
-    const blocks = parse(`![${title.replace(/([[\]*|])/g, '\\$1')}](https://youtu.be/${ID}?t=5)`);
+    const blocks = parse(`![${title.replace(/([\\[\]*|])/g, '\\$1')}](https://youtu.be/${ID}?t=5)`);
     const attrs = { src: `${PAGE}&t=5s`, alt: title };
     assert.deepEqual(media(blocks), [attrs]);
     const read = blocksToMarkdown(blocks);

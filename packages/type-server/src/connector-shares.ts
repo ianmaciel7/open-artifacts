@@ -138,6 +138,11 @@ function failureCode(error: unknown): 'timeout' | 'connector_unavailable' {
   return code === 'rate_limited' || (code === 'upstream_error' && retryable) ? 'timeout' : 'connector_unavailable';
 }
 
+/** Both artifact IDs and connector names are data, including names inherited by ordinary objects. */
+function dictionary<T>(entries?: Record<string, T>): Record<string, T> {
+  return Object.assign(Object.create(null), entries);
+}
+
 /** Every dashboard's shared connectors on this computer. */
 export class ConnectorShares {
   readonly #file: string;
@@ -157,10 +162,14 @@ export class ConnectorShares {
 
   #load(): SharesFile {
     if (this.#data !== null) return this.#data;
-    let data: SharesFile = { version: 1, artifacts: {} };
+    const data: SharesFile = { version: 1, artifacts: dictionary() };
     try {
       const parsed: unknown = JSON.parse(readFileSync(this.#file, 'utf8'));
-      if (isPlainObject(parsed) && isPlainObject(parsed.artifacts)) data = { version: 1, artifacts: parsed.artifacts as SharesFile['artifacts'] };
+      if (isPlainObject(parsed) && isPlainObject(parsed.artifacts)) {
+        for (const [id, shares] of Object.entries(parsed.artifacts)) {
+          if (isPlainObject(shares)) data.artifacts[id] = dictionary(shares as Record<string, StoredShare>);
+        }
+      }
     } catch {
       /* none yet */
     }
@@ -202,7 +211,7 @@ export class ConnectorShares {
       approved.set(sharedCallKey(call), call);
     }
     const data = this.#load();
-    const shares = (data.artifacts[artifact] ??= {});
+    const shares = (data.artifacts[artifact] ??= dictionary<StoredShare>());
     this.#forget(artifact, connector);
     if (approved.size === 0) {
       delete shares[connector];

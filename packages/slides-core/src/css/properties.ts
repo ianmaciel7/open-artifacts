@@ -418,7 +418,7 @@ function parseTextStroke(raw: string): DeclResult {
 function parseLetterSpacing(raw: string): DeclResult {
   const value = raw.trim().toLowerCase();
   if (value === 'normal') return done('letter-spacing', 'normal');
-  const em = /^([+-]?(?:\d+\.?\d*|\.\d+))em$/.exec(value);
+  const em = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))em$/.exec(value);
   if (em) {
     const n = Math.min(1, Math.max(-0.5, Number(em[1])));
     return done('letter-spacing', `${formatNumber(n)}em`);

@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Shared editor UI kit: Base UI primitives styled with Tailwind CSS, lucide icons, light and dark themes.",
+  "imports": {
+    "#components/*": "./src/components/*.tsx",
+    "#lib/*": "./src/lib/*.ts",
+    "#hooks/*": "./src/hooks/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./color": "./src/color.ts",

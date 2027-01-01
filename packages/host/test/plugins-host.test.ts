@@ -126,7 +126,7 @@ test('authz.role that fails denies (fail closed); a role hook failing never lets
     assert.deepEqual(await response.json(), { code: 'not_granted', message: sentence });
     const page = await app.fetch(`/a/${board.id}`, { cookie: bob.cookie, headers: { accept: 'text/html', 'sec-fetch-mode': 'navigate', 'sec-fetch-dest': 'document' } });
     assert.equal(page.status, 403);
-    assert.ok((await page.text()).includes(sentence.replace("'", '&#39;')), 'the page says so');
+    assert.ok((await page.text()).includes(sentence.replaceAll("'", '&#39;')), 'the page says so');
     // The operator sees which plugin and why.
     await app.plugins!.idle();
     const failed = (await app.catalog.listAudit({ actionPrefix: 'plugin.failed' }))[0];

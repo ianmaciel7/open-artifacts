@@ -63,7 +63,7 @@ function exported(ws: Workspace, subpath: string): string | null {
     const [head, tail] = key.split('*') as [string, string];
     if (subpath.startsWith(head) && subpath.endsWith(tail)) {
       const target = pick(exports[key]);
-      if (target) return join(ws.dir, target.replace('*', subpath.slice(head.length, subpath.length - tail.length)));
+      if (target) return join(ws.dir, target.replaceAll('*', subpath.slice(head.length, subpath.length - tail.length)));
     }
   }
   return null;

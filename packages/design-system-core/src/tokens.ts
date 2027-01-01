@@ -147,7 +147,7 @@ export function cleanName(raw: unknown): string | null {
 
 /** Escapes a name for a CSS identifier (`.` → `\.`). */
 export function cssIdent(name: string): string {
-  return name.replace(/\./g, '\\.').replace(/^\d/, (digit) => '\\3' + digit + ' ');
+  return name.replace(/[.\\]/g, '\\$&').replace(/^\d/, (digit) => '\\3' + digit + ' ');
 }
 
 /** A literal color (not an alias): hex lowercased, or a plain color function. */

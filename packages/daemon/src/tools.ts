@@ -100,6 +100,13 @@ import {
   TEMPLATE_CONTENT_NOTICE,
   PUBLISH_FILES_FIX,
   publishFilesOfList,
+  applyFileEdits,
+  FILE_EDITS_FIX,
+  fileEditsOf,
+  isFileEdits,
+  lineRangeOf,
+  sliceLines,
+  type FileEdit,
   findCommentThread,
   mayAnswerThread,
   NOT_SENT_NOTE,
@@ -2361,12 +2368,20 @@ export class Tools {
       entries = listed.entries;
     } else entries = Object.entries(given as Record<string, PublishFile>);
     // Everything is checked before anything is written.
-    const plan = entries.map(([rel, value]) => {
+    const plan: Array<{ clean: string; file: string; bytes: Buffer | null; edits?: FileEdit[] }> = entries.map(([rel, value]) => {
       const clean = checkedPath(rel);
       if (/(^|\/)(\.artifact[^/]*|\.sharing\.json|_blobs)(\/|$)/.test(clean)) throw new OpenHandoffError('bad_path', `${rel} is the artifact's own bookkeeping.`);
       const requested = inside(record.root, clean);
       const file = directory?.resolve(requested, value !== null) ?? requested;
       if (value === null) return { clean, file, bytes: null };
+      if (isFileEdits(value)) {
+        const parsed = fileEditsOf(value);
+        if ('problem' in parsed) throw new OpenHandoffError('invalid_argument', `${rel}: ${parsed.problem}`, { fix: FILE_EDITS_FIX });
+        if (!Object.keys(args.if_match ?? {}).some((key) => checkedPath(key) === clean)) {
+          throw new OpenHandoffError('invalid_argument', `${rel}: edits need if_match, the sha256 you read (or "*"). Nothing was written.`, { fix: FILE_EDITS_FIX });
+        }
+        return { clean, file, bytes: null, edits: parsed.edits };
+      }
       const content = typeof value === 'string' ? value : value?.content;
       if (typeof content !== 'string') throw new OpenHandoffError('invalid_argument', `${rel}: give text, or {content, encoding: "base64"}.`);
       const bytes = typeof value === 'object' && value.encoding === 'base64' ? Buffer.from(content, 'base64') : Buffer.from(content, 'utf8');
@@ -2399,6 +2414,15 @@ export class Tools {
           current: Object.fromEntries(conflicts.map((path) => [path, this.fileState(record, path, directory)])),
         };
       }
+    }
+    // Edits apply to the file as it is now; one that does not fit stops the whole write.
+    for (const entry of plan) {
+      if (!entry.edits) continue;
+      if (plan.filter((other) => other.clean === entry.clean).length > 1) throw new OpenHandoffError('invalid_argument', `${entry.clean}: give one entry for a file you edit. Nothing was written.`);
+      if (!existsSync(entry.file) || !statSync(entry.file).isFile()) throw new OpenHandoffError('not_found', `No file ${entry.clean} to edit: nothing was written.`);
+      const made = applyFileEdits(readFileSync(entry.file), entry.edits);
+      if ('problem' in made) throw new OpenHandoffError('invalid_argument', `${entry.clean}: ${made.problem} Nothing was written.`, { fix: 'Read that part again (read with path and lines) and give old exactly as it is.' });
+      entry.bytes = Buffer.from(made.bytes);
     }
     const written: Array<{ path: string; bytes?: number; sha256?: string; deleted?: boolean }> = [];
     for (const { clean, file, bytes } of plan) {
@@ -2508,18 +2532,23 @@ export class Tools {
     budget: number,
     directory: WorkspaceDirectory | null,
     page: { offset: number; limit: number } = { offset: 0, limit: MAX_LIST },
+    range?: { from: number; count: number },
   ): Record<string, unknown> {
     const requested = inside(record.root, path);
     const file = directory?.resolve(requested) ?? requested;
     if (!existsSync(file)) throw new OpenHandoffError('not_found', `No file ${path} in ${record.root}.`);
     const stat = statSync(file);
-    if (stat.isDirectory()) return { path, ...this.listFiles(file, true, directory, page) };
+    if (stat.isDirectory()) {
+      if (range) throw new OpenHandoffError('invalid_argument', `lines reads one file; ${path} is a folder.`);
+      return { path, ...this.listFiles(file, true, directory, page) };
+    }
     const buffer = readFileSync(file);
     const hash = sha256(buffer);
     if (buffer.subarray(0, 8000).includes(0)) return { path, bytes: stat.size, sha256: hash, binary: true, note: 'A binary file: read it from disk if you need it.' };
     if (budget <= 0) return { path, bytes: stat.size, sha256: hash, note: 'Not read: this result is full. Read it on its own.' };
     const text = buffer.toString('utf8');
     const max = Math.min(MAX_READ, budget);
+    if (range) return { path, bytes: stat.size, sha256: hash, ...sliceLines(text, range, max) };
     return {
       path,
       bytes: stat.size,
@@ -2536,7 +2565,10 @@ export class Tools {
     // Resolve a pasted local page link only for reads. Subsequent calls use the canonical url in the answer.
     const pageId = typeof args.url === 'string' && /^https?:\/\//i.test(args.url) ? localPageId(args.url) : null;
     const record = this.o.store.require(pageId ?? args.url);
-    if (args.at !== undefined) return this.readAt(record, args, caller);
+    const range = lineRangeOf(args.lines);
+    if (range && 'problem' in range) throw new OpenHandoffError('invalid_argument', range.problem);
+    if (range && (!args.path || args.paths !== undefined)) throw new OpenHandoffError('invalid_argument', 'lines reads one file: give path.');
+    if (args.at !== undefined) return this.readAt(record, args, caller, range);
     const directory = this.artifactFiles(record, caller);
     const changed = changedFiles(record);
     this.o.store.update(record.id, { agentSeenAt: now(), updatedAt: record.updatedAt });
@@ -2559,7 +2591,7 @@ export class Tools {
       return { url: artifactUrl(record.id), files, ...seen, ...this.pageContentFields(record) };
     }
     const page = this.readPage(args);
-    if (args.path) return { ...this.readOne(record, args.path, MAX_READ, directory, page), ...seen, ...this.pageContentFields(record) };
+    if (args.path) return { ...this.readOne(record, args.path, MAX_READ, directory, page, range), ...seen, ...this.pageContentFields(record) };
     const { owner, userEdits: _edits, remote, workspaceDirectory: _workspace, ...shown } = record;
     const type = this.o.types.get(record.type, owner?.workspace ?? undefined);
     const actions = type ? await this.knownActions(type, false) : null;
@@ -2607,7 +2639,7 @@ export class Tools {
   }
 
   /** `read {url, path | paths, at}`: files as version `at` left them, shaped as `read` answers them; without a path, the files it held. */
-  private async readAt(record: ArtifactRecord, args: ArtifactArgs, caller: SessionRef): Promise<ToolCallResult> {
+  private async readAt(record: ArtifactRecord, args: ArtifactArgs, caller: SessionRef, range?: { from: number; count: number }): Promise<ToolCallResult> {
     const n = args.at;
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 1) {
       throw new OpenHandoffError('invalid_argument', 'at: a version number, as history lists them.', { fix: 'Artifact {action: "history", url} lists the versions.' });
@@ -2640,6 +2672,7 @@ export class Tools {
       if (budget <= 0) return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, note: 'Not read: this result is full. Read it on its own.' };
       const max = Math.min(MAX_READ, budget);
       budget -= Math.min(f.content.length, max);
+      if (range) return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, ...sliceLines(f.content, range, max) };
       return { path: f.path, bytes: f.size ?? 0, sha256: f.sha256, content: f.content.length > max ? `${f.content.slice(0, max)}\n...(cut at ${max} characters)` : f.content };
     });
     if (args.paths !== undefined) return { url, at: n, files: shaped };

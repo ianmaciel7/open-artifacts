@@ -282,5 +282,5 @@ test('from a site this computer is not signed in to: a link type at its public a
   const signIn = await api<Refusal>(state, LIBRARY_ROUTES.typesPreview, { url: `${other.app}/t/poll` });
   assert.equal(signIn.code, 'unauthorized', JSON.stringify(signIn));
   assert.match(signIn.message ?? '', /asks you to sign in/);
-  assert.match(signIn.fix ?? '', new RegExp(`open-handoff remote add <name> ${other.app.replace(/[.]/g, '\\.')}`));
+  assert.match(signIn.fix ?? '', new RegExp(`open-handoff remote add <name> ${other.app.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 });

@@ -150,5 +150,5 @@ test('sea: the daemon, types, a static and a server artifact, harness --stdio an
 
   const doctor = run(['doctor']);
   assert.match(doctor.stdout, /0 failed/);
-  assert.match(doctor.stdout, new RegExp(`Runtime ${built.version.replace(/\./g, '\\.')} starts the daemon`));
+  assert.match(doctor.stdout, new RegExp(`Runtime ${built.version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} starts the daemon`));
 });

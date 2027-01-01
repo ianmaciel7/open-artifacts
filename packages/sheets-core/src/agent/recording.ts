@@ -17,7 +17,12 @@ export const MAX_EDIT_BYTES = 8 * 1024 * 1024;
 /** Ten letters for the ids an edit makes (sheets, rows, columns): the page's own newIdCode is ten of a–z. */
 export function newIdCode(): string {
   let code = '';
-  for (const byte of crypto.getRandomValues(new Uint8Array(10))) code += String.fromCharCode(97 + (byte % 26));
+  // Nine equally likely bytes per letter, discarding the remaining bytes.
+  while (code.length < 10) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(10 - code.length))) {
+      if (byte < 9 * 26) code += String.fromCharCode(97 + Math.floor(byte / 9));
+    }
+  }
   return code;
 }
 

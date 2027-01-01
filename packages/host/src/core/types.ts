@@ -141,6 +141,10 @@ export interface HostConfig {
   accountLinking?: AccountLinking;
   /** Site admins, by (lower-case) email. */
   owners: string[];
+  /** `OA_RELAY_TO`: the preview origins that may sign in through this site. */
+  relayTo?: string;
+  /** `OA_RELAY_FROM`: the site this preview signs in through. */
+  relayFrom?: string;
   signup: SignupPolicy;
   /** The highest role a link guest may hold. */
   linkMaxRole: ShareRole;
@@ -159,6 +163,8 @@ export interface HostConfig {
   siteIcon?: string;
   /** The owner-key sign-in secret (`OA_OWNER_KEY`); without it the host generates one and keeps only its hash. */
   ownerKey?: string;
+  /** `OA_OWNER_KEY_SIGNIN`: offer the owner key even where another way in exists for an owner. */
+  ownerKeySignIn?: boolean;
   /** The name the owner-key user is created with (`OA_OWNER_NAME`, default `Owner`). */
   ownerName?: string;
   /**

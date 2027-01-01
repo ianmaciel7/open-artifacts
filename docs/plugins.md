@@ -1199,7 +1199,7 @@ Every event also carries `event` (its name) and `at` (an ISO time). `artifact` i
 | --- | --- |
 | `user.created` | `user {id, name, email}`, `provider` |
 | `user.signed_in` | `user {id, name, email}`, `provider` (`github`, `oidc:<id>`, `plugin:<id>`, …) |
-| `artifact.created` | `artifact`, `by`, `via` (`import`, `link`, `mcp`) |
+| `artifact.created` | `artifact`, `by`, `via` (`import`, `link`, `mcp`, `site`) |
 | `artifact.changed` | `artifact`, `by`, `changes {title?, files?}` |
 | `artifact.trashed`, `artifact.restored` | `artifact`, `by` |
 | `artifact.deleted` | `artifact`, `by`, `reason` (`owner`, `expired`) |
@@ -1254,7 +1254,7 @@ calls the move guard with `via` set to `site`, `link` or `mcp`. A refusal leaves
 
 | Action | `detail` | Asked at |
 | --- | --- | --- |
-| `artifact.create` | `{type, title, via}` (`via`: `import`, `link`, `mcp`) | an upload, after unpacking; a new artifact published from a computer; an agent's create over MCP. The site has no "New" of its own. |
+| `artifact.create` | `{type, title, via}` (`via`: `import`, `link`, `mcp`, `site`) | an upload, after unpacking; a new artifact published from a computer; an agent's create over MCP; the home page's New. |
 | `artifact.import` | `{type: null, bytes, via: 'library'}` | an upload on the home page, before it is unpacked (a computer's publish is `link.publish`) |
 | `artifact.delete` | `{permanent}` | to the trash, deleting from the trash, unpublishing, an agent's delete |
 | `artifact.export` | `{format}` | downloading the artifact's `.zip` (from the site, or by a computer) |
@@ -1343,7 +1343,7 @@ throw. It must answer at once: a promise is a problem too. The `description` sho
 
 A plugin using `auth.signIn` checks identity at sign-in. Renewing the site session never calls `finish` again.
 `auth.recheck` applies only to `auth.authenticate`. Site admins can [end a member's sessions](hosting.md#member-sessions)
-in **Settings → Member sessions** without disabling the account. `POST /api/open-handoff.auth.sessions.revoke`
+in **Settings → Members** without disabling the account. `POST /api/open-handoff.auth.sessions.revoke`
 handles only the caller's sessions.
 
 To automate this when the directory sends removal events, verify the event's signature in a [plugin route](#routes).

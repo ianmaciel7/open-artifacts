@@ -1008,7 +1008,7 @@ describe('install as app: the page address check (page-url.mjs)', () => {
     // A path as this system writes one (`D:\Users\x\…` on Windows): the address is read back as a path.
     const path = resolve('/Users/x/Applications/Open Handoff Apps/计划 #2 50%?.app/Contents/Resources/app.asar/out/renderer/artifact-app/index.html');
     assert.equal(isPageAt(pageUrlOf(path), path), true);
-    assert.equal(isPageAt(pageUrlOf(path).replace('%25', '%'), path), false, 'an unescaped % is not this address');
+    assert.equal(isPageAt(pageUrlOf(path).replaceAll('%25', '%'), path), false, 'an unescaped % is not this address');
     assert.equal(isPageAt(`${pageUrlOf(path)}?x=1`, path), false);
     assert.equal(isPageAt(`${pageUrlOf(path)}#x`, path), false);
     assert.equal(isPageAt('https://example.com/index.html', path), false);

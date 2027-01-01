@@ -61,6 +61,9 @@ The product and the code use different words for the same things. The guides use
   request before it reaches your computer. Staged requests and messages with a separate list of comment threads
   bypass the plugin's delivery hook. A plugin can subscribe to [`agent.comments_queued`](plugins.md#events) to
   learn when comments enter the owner's outbox without taking the message.
+- **New**, on the home page, makes an empty artifact of a built-in type (Docs, Slides, Sheets, Design, Design
+  System, Data, Whiteboard, Motion and, on a site that runs pages, Page) for a signed-in person, and opens it.
+  Inside a library folder it is filed there. No agent is started: connect one to have it write the artifact.
 - **Unpublish** moves the site's copy to the site's trash. The folder stays on your computer with the latest changes.
   The trash keeps it for `OA_TRASH_DAYS` days (30 by default; `0` keeps it until its owner deletes it forever), and
   the home page's **Settings → Trash** says how long. **Upload**, at the top of the home page (or a `.zip` dropped on
@@ -615,6 +618,9 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   `OA_PUBLIC_ACCESS`'s: with both off, nothing on the site is open to someone who is not signed in.
 - **Site admins** are the emails in `OA_OWNERS`, plus whoever signs in with the **owner key**, a secret sign-in address
   for the person who runs the site. With `OA_OWNERS` empty, the first account ever made is an admin too.
+- **Preview sites** cannot be called back by Google. `OA_RELAY_TO` on the main site and `OA_RELAY_FROM` on a preview let
+  its owners sign in there through the main site, without giving the preview any credential (see the
+  [host README](../packages/host/README.md)).
 - **Who may sign up** (`OA_SIGNUP`): `invite` (default: people something was shared with), `owners-only`,
   `domain:<name>` or `open`.
 - **Folders** can be shared too: a person's library folders (the home page's folders, at `/f/<id>`) are shared in
@@ -631,7 +637,8 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
   listed but gives nothing, on the folder or on anything in it. See [Folders on a site](library.md#folders-on-a-site).
 - **How people sign in** (`OA_AUTH`): the owner key by default, e-mail and password (`password`, for accounts that exist), Google (`better-auth`), OIDC,
   GitHub, Cloudflare Access, and
-  [plugins](plugins.md). `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
+  [plugins](plugins.md). Where `OA_OWNERS` is set and another method than a password is listed, the owner key is off
+  until `OA_OWNER_KEY_SIGNIN=true`: set it to get back in if that provider stops working. `OA_AUTH=[]` turns every built-in method off, the owner key included (`OA_OWNER_KEY` is then
   not needed and its route does not exist): people sign in only through a plugin's sign-in button (`auth.signIn`) or
   are recognised by one (`auth.authenticate`). A site with `OA_AUTH=[]` and no running plugin that does either would
   let nobody in, so it refuses to start (on Cloudflare every request answers "Open Handoff is not configured:
@@ -646,7 +653,9 @@ agent reads of a comment with marks is in [Connecting agents](connecting-agents.
 - **E-mail and password** (`password`). There is no sign-up and no e-mail is sent. Sign in another way (the owner key
   or a provider), then within 10 minutes open `/auth/password/set` and choose a password of at least 12 characters. A
   forgotten password is replaced the same way. The account needs a verified address (for the owner: `OA_OWNERS`). A new
-  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes.
+  password signs the account's other browsers out, and 10 tries rest the password for 15 minutes. On Cloudflare, one network address gets 5 wrong tries in 15 minutes.
+- **Your account** (**Settings → Account** on the site, also in the account menu and at `/auth/account`). A signed-in person sees their sign-in methods, signs
+  out one of their other browser sessions or all of them, and disconnects a connected agent.
 - **Linking accounts by email** (`OA_ACCOUNT_LINKING`). By default (`email`), a new identity joins an active account
   only when both have verified the same address. If the account has that address unverified, the site checks
   `OA_SIGNUP` first. If allowed, it moves the address to a separate new account and records `user.email_moved`.
@@ -671,10 +680,23 @@ The mapping grants no access. A single match is preselected in **Settings → De
 the person chooses. Only their saved choice affects [new artifacts](library.md#folders-on-a-site). To turn filing off,
 save **Top level**. Changing the mapping leaves saved preferences and existing artifacts alone.
 
+### Members
+
+Site admins invite and remove people on the site's home page, in **Settings → Members**.
+
+- **Invite** an email address. That person can then create an account by signing in with it (the address must be
+  verified by the sign-in provider). No email is sent: copy the sign-in link and pass it on. With
+  `OA_SIGNUP=owners-only` nobody can be invited.
+- **Remove** someone (the "⋯" on their row) to sign them out everywhere, revoke their tokens and stop them signing in. What they made stays.
+  They move to **Removed**, where **Invite again** restores the account.
+
+Admins cannot remove themselves or other admins. Removing an invite does not undo an artifact or folder already shared
+with that address: under `OA_SIGNUP=invite` the share still lets them create an account.
+
 ### Member sessions
 
-Site admins can sign a member out on all devices. On the site's home page, open **Settings → Member sessions**.
-Enter the member's full email address or user ID. Check the name, email (if any) and user ID before confirming.
+Site admins can sign a member out on all devices. On the site's home page, open **Settings → Members** and choose
+**Sign out everywhere** on the member's "⋯" menu.
 Admins cannot use this action on themselves or other admins.
 
 The site ends all browser sessions for that account and revokes its Link and MCP tokens. It shows both counts.

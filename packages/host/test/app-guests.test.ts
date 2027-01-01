@@ -213,7 +213,7 @@ describe('OA_GUESTS=false and OA_PUBLIC_ACCESS=false: nothing without a session'
     ];
     const pathsOf = (pattern: string): string[] => {
       const path = pattern.replace(':id', ids.id).replace(':token', ids.token).replace(':provider', 'owner-key');
-      if (pattern.endsWith('/*')) return [path.replace('*', 'shell/index.html')];
+      if (pattern.endsWith('/*')) return [`${path.slice(0, -1)}shell/index.html`];
       if (!pattern.startsWith('/api/')) return [path];
       // An API read: by every id it might take.
       return [linked.id, open.id, held.id].map((id) => `${path}?${new URLSearchParams({ id, artifact: id })}`);

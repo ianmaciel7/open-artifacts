@@ -167,6 +167,30 @@ describe('MCP tools', () => {
     assert.equal(await file('notes.txt'), null);
   });
 
+  it('edits part of a file and reads part of it, refusing an edit that does not fit', async () => {
+    const first = 'one\ntwo\ntwo\n';
+    const row = await host.artifact(ada, { 'index.html': first, 'notes.txt': 'keep' });
+    const url = `open-handoff://artifact/${row.id}`;
+    const stored = (): Promise<string> => readFile(join(host.dataDir, 'artifacts', row.id, 'index.html'), 'utf8');
+    const publish = (files: Record<string, unknown>, if_match?: Record<string, string>) => host.tool(adaToken, 'Artifact', { action: 'publish', url, files, ...(if_match ? { if_match } : {}) });
+    const edit = (old: string) => ({ edits: [{ old, new: 'three' }] });
+    // Missing, repeated, without if_match and stale: nothing is written, the other file of the call included.
+    for (const [old, expected] of [['four', sha(first)], ['two', sha(first)], ['one', undefined], ['one', sha('older')]] as const) {
+      const refused = await publish({ 'notes.txt': 'changed', 'index.html': edit(old) }, expected ? { 'index.html': expected } : undefined);
+      assert.ok(refused.error, `${old} ${expected}`);
+      assert.equal(await stored(), first);
+      assert.equal(await readFile(join(host.dataDir, 'artifacts', row.id, 'notes.txt'), 'utf8'), 'keep');
+    }
+    const ok = await publish({ 'index.html': edit('one') }, { 'index.html': sha(first) });
+    assert.ok(!ok.error, JSON.stringify(ok));
+    assert.equal(await stored(), 'three\ntwo\ntwo\n');
+    const part = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'index.html', lines: '2' });
+    assert.equal(part.content, 'two\n');
+    assert.equal(part.total_lines, 3);
+    assert.equal(part.next_line, 3);
+    assert.equal(part.sha256, sha('three\ntwo\ntwo\n'));
+  });
+
   it('refuses a stale if_match with the current version, and accepts a fresh one', async () => {
     const row = await host.artifact(ada, { 'index.html': 'one' });
     const url = `open-handoff://artifact/${row.id}`;
@@ -324,8 +348,8 @@ describe('MCP tools', () => {
     assert.equal((extra.error as { code: string }).code, 'invalid_argument');
     const reserved = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'open-handoff.db.write' });
     assert.equal((reserved.error as { code: string }).code, 'invalid_argument');
-    // What only a site runs itself, in this spelling and the older one: it never reaches the type server.
-    for (const name of Object.values(STORE_ACTIONS).flatMap((name) => [name, name.replace('open-handoff.', 'open-handoff.')])) {
+    // What only a site runs itself: it never reaches the type server.
+    for (const name of Object.values(STORE_ACTIONS)) {
       const ran = host.actions.length;
       const store = await host.tool(adaToken, 'Artifact', { action: 'call', url, name, args: { files: [], by: { id: 'owner', name: 'Ada' } } });
       assert.equal((store.error as { code: string }).code, 'invalid_argument', name);
