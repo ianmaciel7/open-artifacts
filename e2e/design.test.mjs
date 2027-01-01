@@ -4988,6 +4988,7 @@ class Component extends DCLogic { ${logic} }
         assert.equal(shown.filter(chip => chip.text === 'Agent is working').length, 1, 'the written artboard is not also marked as being worked on');
         assert.equal(await page.evaluate(`document.querySelectorAll('[data-presence-layer] .agent-glow').length`), 1, 'the light is on the artboard being worked on');
         assert.equal(await page.evaluate(`document.querySelectorAll('[data-presence-layer] .agent-check').length`), 1, 'the written artboard is ticked');
+        assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('[data-agent-steps] li')].map(row => [row.innerText.trim(), row.hasAttribute('data-done')])`), [['Main', true], ['Second', false]], 'the step list ticks what was written');
         assert.ok(await page.waitFor(`!${chips}.some(chip => chip.text === 'Agent is working')`, 20000), 'the outline goes when the agent stops');
         assert.deepEqual(page.problems, []);
       } finally { await page.close(); }

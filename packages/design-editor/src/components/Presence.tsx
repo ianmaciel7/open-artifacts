@@ -20,6 +20,7 @@ import { useLiveCamera } from '../services/camera-frame.ts';
 import { usePresence, type DesignPeer } from '../services/presence.ts';
 import { useAgent } from '../services/agent.ts';
 import { Tip } from '@openhandoff/editor-kit/react';
+import { AgentSteps } from './AgentSteps.tsx';
 
 const NONE: string[] = [];
 
@@ -82,6 +83,7 @@ export function PresenceLayer(): ReactNode {
   return (
     <div data-presence-layer="" className="contents">
       <PeerBoxes camera={camera} boxes={boxes} />
+      <AgentSteps />
       <PeerCursors camera={camera} peers={peers} shown={(peer: DesignPeer) => cursorsShown && here(peer.state?.page)} interpolate={false} message={(peer: DesignPeer) => peer.state?.chat ?? ''} />
     </div>
   );
