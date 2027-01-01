@@ -479,6 +479,25 @@ describe('MCP tools', () => {
     assert.equal((scoped.error as { code: string }).code, 'not_granted', 'a token without artifacts.read gets no page');
   });
 
+  it('refuses Design board captures by viewer and commenter agents before dispatch', async () => {
+    const services = host.services as { types: typeof host.services.types };
+    const types = services.types;
+    services.types = { ...types, get: id => id === 'design' ? { ...types.get('whiteboard')!, id } : types.get(id) };
+    try {
+      const design = await host.artifact(bo, { 'project/canvas.json': '{}' }, { type: 'design', title: 'Private design' });
+      const url = `open-handoff://artifact/${design.id}`;
+      for (const role of ['viewer', 'commenter'] as const) {
+        await host.catalog.upsertGrant({ artifactId: design.id, subjectKind: 'user', subject: ada.id, role, createdBy: bo.id });
+        const before = host.actions.length;
+        const result = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'snapshot', args: { board: 'Main.dc.html' } });
+        assert.equal((result.error as { code: string }).code, 'not_granted');
+        assert.equal(host.actions.length, before);
+      }
+    } finally {
+      services.types = types;
+    }
+  });
+
   it("opens a deck's snapshot address at the slide asked for", async () => {
     const services = host.services as { types: typeof host.services.types };
     const types = services.types;

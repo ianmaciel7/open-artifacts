@@ -64,7 +64,7 @@ import { shellOrigin } from './shell.ts';
  * listen to `cap_ev`.
  */
 export const BROKERED_METHODS: { readonly [K in CapabilityName]: readonly string[] } = {
-  artifact: ['title', 'list', 'readText', 'readBytes', 'publish', 'info', 'search', 'picture', 'outsiders', 'systemCopy'],
+  artifact: ['replyBoardSnapshot', 'title', 'list', 'readText', 'readBytes', 'publish', 'info', 'search', 'picture', 'outsiders', 'systemCopy'],
   assets: ['upload'],
   user: ['me'],
   agent: ['send', 'status'],
@@ -88,7 +88,7 @@ export const BROKERED_METHODS: { readonly [K in CapabilityName]: readonly string
  * named here once per granted capability and forwards its events.
  */
 export const BROKERED_EVENTS = {
-  artifact: { onChange: 'files', onOutsiders: 'outsiders' },
+  artifact: { onBoardSnapshot: 'boardSnapshot', onChange: 'files', onOutsiders: 'outsiders' },
   agent: { onStatus: 'status' },
   downloads: { onPermission: 'permission' },
   room: { onPeers: 'peers', onMessage: 'message', onConnection: 'connection' },
@@ -338,6 +338,10 @@ export function createShellProvider(options: ShellProviderOptions = {}): Capabil
         const ns: ArtifactCapability = {
           id: String(config.id ?? ''),
           title: () => c('title'),
+          ...(config.boardSnapshot === true ? {
+            onBoardSnapshot: (listener: (request: { board: string; ticket: string }) => void) => listen('artifact', BROKERED_EVENTS.artifact.onBoardSnapshot, listener),
+            replyBoardSnapshot: (ticket: string, png: Blob) => c<void>('replyBoardSnapshot', [ticket, png]),
+          } : {}),
           list: () => c('list'),
           readText: (path) => c('readText', [path]),
           readBytes: (path) => c('readBytes', [path]),

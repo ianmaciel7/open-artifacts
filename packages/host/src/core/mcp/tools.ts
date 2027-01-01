@@ -17,8 +17,8 @@
  * An artifact the person cannot open is `not_found`, whatever the scopes. Differences from the daemon: there is no
  * folder on the agent's computer, so files go through `Artifact` publish and read (and `doc/` and `sheet/` only
  * through their actions); `open` cannot show a page and returns `view_url`; `share` only reports; `adopt` does not
- * exist; `ArtifactData`'s `out_file` and `file_path` are refused; `snapshot` cannot take a picture (the host runs no
- * browser) and gives a short-lived, read-only address of the page instead, for the agent's own browser tool.
+ * exist; `ArtifactData`'s `out_file` and `file_path` are refused; `snapshot` returns a short-lived page
+ * address unless a Design board PNG is requested from an open editor.
  *
  * Wakes (comments and requests people send to the agent) wait in the owner's outbox. A call naming an artifact takes
  * that artifact's wakes along as `messages`; `ArtifactComments wait` takes any of the person's, waiting at most
@@ -179,7 +179,7 @@ export const REMOTE_NOTE = [
   '- You have no folder for an artifact. Write its files with Artifact {action: "publish", url, files: {"<path in root>": "<text>"}} and read them with Artifact {action: "read", url, path}; where the instructions say to write files into root, do that.',
   '- Artifact {action: "open"} cannot show the page here: it returns view_url. Once the artifact is filled and checked, give the person view_url; in an app that shows cards, ShowArtifact {url} shows it with an Open button.',
   '- People comment on the page. Their comments and requests reach you in the messages of your next call about that artifact, or from ArtifactComments {action: "wait"}; read them with ArtifactComments {action: "read", url}, handle them and reply.',
-  `- The server takes no pictures: Artifact {action: "call", url, name: "snapshot"} returns a read-only address of the page that works for ${SNAPSHOT_TOKEN_TTL_SECONDS / 60} minutes (with args: {at: n}, of the page as version n left it, where the type keeps versions). To see your work, open it with your browser tool if you have one, and click, scroll or wait there: the address takes none of the arguments that do so on a computer. If you have no browser tool, run check where the type has it, and read the files instead.`,
+  `- For Design, snapshot with args: {board: "Main.dc.html"} alone asks an open owner or editor page for a PNG (editor access required). Otherwise the server takes no pictures: Artifact {action: "call", url, name: "snapshot"} returns a read-only address of the page that works for ${SNAPSHOT_TOKEN_TTL_SECONDS / 60} minutes (with args: {at: n}, of the page as version n left it, where the type keeps versions). To see your work, open it with your browser tool if you have one, and click, scroll or wait there: the address takes none of the arguments that do so on a computer. If you have no browser tool, run check where the type has it, and read the files instead.`,
   '- Artifact {action: "import"} (a copy link, or a claude.ai link) is not available here: a copy is made with Open Handoff on the computer of the person who wants it.',
   '- When creating an artifact, omit library_folder to use the default folder the person chose on this site, including its sharing. Use library_folder: "top" when they ask for the top level.',
   '- Library folders here are the site\'s. Artifact {action: "list", scope: "folders"} lists the person\'s, and Artifact {action: "move", url, library_folder} files one of their own artifacts in one (or "top"). A move into or out of a folder shared with others changes who can open the artifact: it is refused here, and the person does it with Move to on the site. You do not make, rename, delete or share folders here.',
@@ -206,6 +206,18 @@ export const SNAPSHOT_LINK_ACTION: McpTypeAction = {
       at: { type: 'integer', description: 'A version number, as Artifact {action: "history"} lists them: the page as that version left it.' },
     },
     additionalProperties: false,
+  },
+};
+
+const DESIGN_SNAPSHOT_ACTION: McpTypeAction = {
+  ...SNAPSHOT_LINK_ACTION,
+  title: 'A read-only page address, or with board alone a PNG from an open owner or editor page (editor access required)',
+  schema: {
+    ...SNAPSHOT_LINK_ACTION.schema,
+    properties: {
+      ...(SNAPSHOT_LINK_ACTION.schema!.properties as Record<string, unknown>),
+      board: { type: 'string', description: 'Artboard path under project/, such as Main.dc.html. Use alone.' },
+    },
   },
 };
 
@@ -667,7 +679,7 @@ export class HostTools {
   /** `snapshot` as an artifact of the type takes it here, or null where no address of one would open. */
   #snapshotAction(type: string): McpTypeAction | null {
     const path = this.#pagePath(type);
-    return path === null ? null : path === PAGE_TYPE_ID ? PAGE_SNAPSHOT_LINK_ACTION : path === 'slides' ? SLIDES_SNAPSHOT_LINK_ACTION : SNAPSHOT_LINK_ACTION;
+    return path === null ? null : path === PAGE_TYPE_ID ? PAGE_SNAPSHOT_LINK_ACTION : path === 'design' ? DESIGN_SNAPSHOT_ACTION : path === 'slides' ? SLIDES_SNAPSHOT_LINK_ACTION : SNAPSHOT_LINK_ACTION;
   }
 
   #typeSummary(t: McpTypeInfo): Record<string, unknown> {
@@ -1508,6 +1520,11 @@ export class HostTools {
       const problem = checkArgs(name, action.schema, given);
       // A page's own instructions name arguments of the picture a computer takes (a click, a wait): done in the browser here.
       if (problem) throw invalid(problem, ...(page ? ['Here snapshot gives an address, not a picture: it takes width, height and scheme. Click, hover, scroll or wait in your browser tool, on the page the address opens.'] : []));
+      if (action === DESIGN_SNAPSHOT_ACTION && given.board !== undefined) {
+        if (Object.keys(given).length !== 1 || typeof given.board !== 'string' || !given.board.trim()) throw invalid('Use board alone with an artboard path.');
+        await this.#reach(args.url, 'editor', 'artifacts.read', 'capture an artboard');
+        return this.#action(artifact, name, given);
+      }
       return this.#snapshotLink(artifact, given);
     }
     if (LINK_REFUSED_ACTIONS.has(name)) {

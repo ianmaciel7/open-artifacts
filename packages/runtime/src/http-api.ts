@@ -50,6 +50,7 @@ export const API = {
   files: '_api/files',
   file: '_api/file',
   publish: '_api/publish',
+  boardSnapshot: '_api/board-snapshot',
   assets: '_api/assets',
   events: '_api/events',
   agentSend: '_api/agent/send',
@@ -528,6 +529,8 @@ export interface ServerEvents {
   sheetWalkthrough: SheetWalkthrough;
   /** A write to a doc, its tabs or its dropdown lists (types with `store: "doc"`). */
   doc: DocFrame;
+  /** Private to the selected Design editor stream. */
+  boardSnapshot: { board: string; ticket: string };
   /** `SessionResponse.outsiders` changed (the owner's pages only). */
   outsiders: boolean;
 }

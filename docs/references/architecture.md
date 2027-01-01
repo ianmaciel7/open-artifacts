@@ -3115,3 +3115,12 @@ storage is keyed by that id (the whiteboard keeps its camera, saved copy, load m
 in a corner column reports `toastPlace` (the column's foot, from the frame's top and end edges); the Shell's own toasts
 then stack down from there (`frame-toasts.ts`), and go back to the Shell's corner while the page reports none or is
 hidden under a Shell dialog, the Share panel included.
+
+## Design board snapshots
+
+The CLI, Harness API and MCP use the existing Artifact call. For Design, `snapshot` with `board` alone asks one
+open owner or editor connection via the Shell's `artifact.onBoardSnapshot`. The editor renders the artboard at
+its canvas size and calls `artifact.replyBoardSnapshot`. POST `_api/board-snapshot` requires edit access and
+a single-use ticket bound to the artifact, viewer and connection for 20 seconds. The type server checks the
+8 MiB limit and PNG chunks. It keeps the usual local snapshot file or returns a data URL for hosted MCP to send
+as image content. Ordinary hosted snapshots still return temporary read-only page addresses.
