@@ -47,6 +47,13 @@ Open **Share › Export** in the global frame shell to choose the file format an
   The **HTML** option by the artboard title downloads a zip. Keep the extracted files together and open the
   `.dc.html` file for an offline preview. To see edits made to the files, follow the README to serve that folder.
 
+## Code in the person's project
+
+Asked to build the design in a codebase: for each `x-import` of a design system component, read
+`project/api/components/<Comp>.md` in that system's folder. Its **Code** section gives the import, the source file and
+the prop names to use; use that component, never a copy of it. A card with no Code section, or saying it is not linked:
+look for the component in the codebase, else build it, and tell the person which components had no link.
+
 ## A page at another width
 
 A fluid PAGE (`expand: "fill"`) shows at its board's `w`. To show it at another width too, keep one source:
