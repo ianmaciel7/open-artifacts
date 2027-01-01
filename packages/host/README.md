@@ -452,6 +452,9 @@ too, in containers. **Not on Azure itself.**
 - **GitHub** (`{"kind":"github","clientId":"…","clientSecret":"…"}`). Create an OAuth app (not a GitHub App) with the
   callback URL `<OA_APP_ORIGIN>/auth/github/callback`. The host asks for `read:user user:email`.
 
+A signed-in person opens **Settings → Account** on the site (also from the account menu): the sign-in methods, the browser
+sessions (sign out one or all the others) and the connected agents (app, scopes, last used; disconnect).
+
 Google, with the callback `https://artifacts.example.com/auth/oidc:google/callback` registered in the Google Cloud console:
 
 ```sh

@@ -7,7 +7,7 @@
  * address, and Sign out goes there (the menu says so when `auth.me` names Access among the site's sign-ins).
  */
 
-import { ExternalLink, LogIn, LogOut } from 'lucide-react';
+import { CircleUserRound, ExternalLink, LogIn, LogOut } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, toast } from '@openhandoff/ui';
 import type { HomeCloud } from '../lib/cloud.ts';
@@ -123,6 +123,9 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
         </MenuItem>
       ))}
       {links.length > 0 ? <MenuSeparator /> : null}
+      <MenuItem icon={<CircleUserRound className="size-3.5" />} onSelect={() => goToSite(new URL('/#settings/account', cloud.signInUrl).href, cloud)}>
+        {t('yourAccount')}
+      </MenuItem>
       <MenuItem icon={<LogOut className="size-3.5" />} onSelect={() => void signOut(cloud.signOutUrl, accountOf(cloud.user))}>
         {access ? t('signOutAccess') : t('signOut')}
       </MenuItem>
