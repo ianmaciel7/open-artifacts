@@ -12,3 +12,4 @@ export * from './props.ts';
 export * from './generate.ts';
 export * from './search.ts';
 export * from './installed.ts';
+export * from './design-md.ts';

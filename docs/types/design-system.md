@@ -82,6 +82,15 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 - `https://claude.ai/code/artifact/<id>` and the design system's content address (`https://<uuid>.frame.claudeusercontent.com/…`) work too; anything after `#` or `?` is ignored.
 - Nothing of yours is sent: no sign-in, no cookie. Any failure writes nothing. When claude.ai asks for a check that only a browser passes, the copy cannot be made just then (`download_failed`): try again later.
 
+## DESIGN.md
+
+Ask your agent to build a design system from a [`DESIGN.md`](https://github.com/google-labs-code/design.md) file, or to give you the system as one.
+
+- **Import** writes the colours, text styles, radius and spacing to the tokens, and the prose to the README. A system that already has either is replaced only if you say so.
+- **Export** writes the same back. Components, motion and anything the tokens cannot hold are kept from the imported file. Font files, shadows, previews and assets are not part of a `DESIGN.md`.
+
+Agents use the `import-design-md` and `export-design-md` actions, or `open-handoff import-design-md <folder> <file>` and `open-handoff export-design-md <folder> [file]`.
+
 ## How to use (for agents)
 
 - **Type ID**: `design-system` (`type_url: "open-handoff://type/design-system"`)

@@ -129,6 +129,7 @@ a second one.
    text styles, 4 spacing steps, 3 radii, a one-paragraph README, no components) and say so.
    MUST: every system you make includes `project/README.md` (no tokens? the README is the system): every reader
    starts there. Either way, end with the cover (`reference/cover.md`): the last file before the index.
+   From a `DESIGN.md` follow `reference/from-design-md.md`.
    From a design tool follow `reference/from-design-tool.md`, from a code repository or a component library
    `reference/from-code.md` (the target is this system).
 2. Write every file at its path, `<root>/project/<its path>`; never paste base64 or file bodies into the
@@ -208,6 +209,7 @@ ZIP. Versions, undo, who changed something, archiving, sharing on the local netw
 | `reference/format.md` | writing components (the bundle, a preview, a library); an upload; a file, field, cap or path rule, or why a value dropped; using a system in other work |
 | `reference/craft.md` | writing the README, usage notes, themes and contrast (the why behind the checklist); motion; generating a picture, a recording to work from; a clean-up |
 | `reference/cover.md` | writing or changing the cover |
+| `reference/from-design-md.md` | building a system from a `DESIGN.md`, or giving the person one |
 | `reference/from-code.md` | building or re-syncing from a code repository or a component library; a system with `"editing": "code"` |
 | `reference/from-design-tool.md` | building or re-syncing from a file in a design tool |
 | `reference/revising.md` | changing a system that exists |
