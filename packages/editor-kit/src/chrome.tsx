@@ -83,8 +83,8 @@ export function Tip({
       <BaseTooltip.Trigger ref={escape.triggerRef} render={trigger} />
       {hint}
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={8} className="z-[1000]">
-          <BaseTooltip.Popup onMouseDown={keepFocusOnTipPress} className="flex max-w-80 items-center gap-1.5 rounded-[6px] bg-tip px-2 py-[5px] text-[13px] leading-[18px] text-tip-fg shadow-[0_1px_2px_rgb(11_11_11/0.06),0_2px_8px_rgb(11_11_11/0.08)] transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0">
+        <BaseTooltip.Positioner side={side} sideOffset={6} className="z-[1000]">
+          <BaseTooltip.Popup onMouseDown={keepFocusOnTipPress} className="flex max-w-80 items-center gap-1.5 rounded-md bg-tip px-3 py-1.5 text-xs text-tip-fg transition-[opacity,scale] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             <span>{label}</span>
             {shortcut ? (
               <>
@@ -249,9 +249,9 @@ export const SplitToolButton = forwardRef<HTMLButtonElement, SplitToolButtonProp
 
 /** Classes of a chrome menu's popup. */
 export const POPUP =
-  'min-w-[128px] max-w-[320px] rounded-[14px] bg-chrome p-1.5 text-[14px] leading-5 font-control text-chrome-fg shadow-chrome-popup outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-100 motion-reduce:transition-none data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0';
+  'min-w-[128px] max-w-[320px] rounded-lg bg-chrome p-1 text-sm leading-5 font-control text-chrome-fg shadow-chrome-popup outline-none origin-[var(--transform-origin)] transition-[opacity,transform] duration-100 motion-reduce:transition-none data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:opacity-0';
 const ITEM =
-  'flex h-7 cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 outline-none data-[highlighted]:bg-chrome-hover data-[popup-open]:bg-chrome-hover data-[disabled]:opacity-40';
+  'flex min-h-7 cursor-default select-none items-center gap-1.5 rounded-md px-1.5 outline-none data-[highlighted]:bg-chrome-hover data-[popup-open]:bg-chrome-hover data-[disabled]:opacity-50';
 
 /** A chrome menu. `trigger` is rendered as the menu's trigger. */
 export function ChromeMenu({
@@ -707,12 +707,12 @@ export function ChromeSubmenu({
 
 /** A menu separator. */
 export function ChromeMenuSeparator(): ReactNode {
-  return <BaseMenu.Separator className="mx-2.5 my-1 h-px bg-chrome-line" />;
+  return <BaseMenu.Separator className="-mx-1 my-1 h-px bg-chrome-line" />;
 }
 
 /** A muted group label inside a menu. */
 export function ChromeMenuLabel({ children }: { children: ReactNode }): ReactNode {
-  return <div className="px-2.5 py-1 text-[13px] font-medium text-chrome-muted">{children}</div>;
+  return <div className="px-1.5 py-1 text-xs font-medium text-chrome-muted">{children}</div>;
 }
 
 /* --------------------------------- popovers -------------------------------- */
