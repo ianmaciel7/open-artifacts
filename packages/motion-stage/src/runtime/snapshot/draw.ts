@@ -115,7 +115,10 @@ export function drawSnapshot(picture: SnapshotSource, w: number, h: number, into
  */
 export function whyNoDecode(svg: string): string {
   try {
-    const said = svg.length > 1e6 ? null : new DOMParser().parseFromString(svg, 'image/svg+xml').getElementsByTagName('parsererror')[0];
+    const said =
+      svg.length > 1e6 || /<!(?:DOCTYPE|ENTITY)\b/i.test(svg)
+        ? null
+        : new DOMParser().parseFromString(svg, 'image/svg+xml').getElementsByTagName('parsererror')[0];
     if (!said) return '';
     const words = ((said.querySelector('div') ?? said.firstChild ?? said).textContent ?? '')
       .replace(/\s+/g, ' ')

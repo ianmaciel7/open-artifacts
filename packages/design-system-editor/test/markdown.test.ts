@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { inlineText, parseInline, parseMarkdown } from '../src/markdown/markdown.ts';
+import { markdownOf } from '../src/markdown/markdown-dom.ts';
 
 describe('markdown', () => {
   it('parses blocks', () => {
@@ -69,5 +70,72 @@ a { color: red }
     const bottom = middle.items[0]!.sub as List;
     assert.equal(inlineText(bottom.items[0]!.children), 'bottom');
     assert.equal(list!.items.length, 2);
+  });
+
+  it('markdownOf escapes backslashes before pipes in table cells for GFM and round-trip', () => {
+    const prev = {
+      Node: (globalThis as Record<string, unknown>).Node,
+      HTMLElement: (globalThis as Record<string, unknown>).HTMLElement,
+      HTMLInputElement: (globalThis as Record<string, unknown>).HTMLInputElement,
+    };
+    class FakeNode {
+      static TEXT_NODE = 3;
+      nodeType: number;
+      nodeValue: string | null = null;
+      firstChild: FakeNode | null = null;
+      nextSibling: FakeNode | null = null;
+      parentElement: FakeHTMLElement | null = null;
+      constructor(nodeType: number, nodeValue: string | null = null) {
+        this.nodeType = nodeType;
+        this.nodeValue = nodeValue;
+      }
+    }
+    class FakeHTMLElement extends FakeNode {
+      tagName: string;
+      style: Record<string, string> = {};
+      dataset: Record<string, string> = {};
+      rows: FakeHTMLElement[] = [];
+      cells: FakeHTMLElement[] = [];
+      constructor(tag: string, children: FakeNode[] = []) {
+        super(1);
+        this.tagName = tag;
+        for (let i = 0; i < children.length; i++) {
+          const child = children[i]!;
+          child.parentElement = this;
+          child.nextSibling = children[i + 1] ?? null;
+        }
+        this.firstChild = children[0] ?? null;
+      }
+    }
+    class FakeHTMLInputElement extends FakeHTMLElement {}
+    (globalThis as Record<string, unknown>).Node = FakeNode;
+    (globalThis as Record<string, unknown>).HTMLElement = FakeHTMLElement;
+    (globalThis as Record<string, unknown>).HTMLInputElement = FakeHTMLInputElement;
+    try {
+      const cell = (tag: string, text: string) => new FakeHTMLElement(tag, [new FakeNode(3, text)]);
+      const row = (...cs: FakeHTMLElement[]) => {
+        const tr = new FakeHTMLElement('TR', cs);
+        tr.cells = cs;
+        return tr;
+      };
+      const table = new FakeHTMLElement('TABLE');
+      table.rows = [
+        row(cell('TH', 'Token'), cell('TH', 'Use')),
+        row(cell('TD', 'a\\|b'), cell('TD', 'x|y and C:\\path')),
+      ];
+      const md = markdownOf(table as unknown as Node);
+      const dataLine = md.trim().split('\n')[2]!;
+      assert.ok(dataLine.includes('a\\\\\\|b'), `expected escaped backslash before pipe in ${dataLine}`);
+      assert.ok(dataLine.includes('x\\|y and C:\\path'), `expected unchanged pipe and non-pipe backslash in ${dataLine}`);
+      const [parsed] = parseMarkdown(md);
+      assert.ok(parsed?.kind === 'table');
+      assert.equal(inlineText(parsed.rows[0]![0]!), 'a\\|b');
+      assert.equal(inlineText(parsed.rows[0]![1]!), 'x|y and C:\\path');
+    } finally {
+      for (const [k, v] of Object.entries(prev)) {
+        if (v === undefined) delete (globalThis as Record<string, unknown>)[k];
+        else (globalThis as Record<string, unknown>)[k] = v;
+      }
+    }
   });
 });

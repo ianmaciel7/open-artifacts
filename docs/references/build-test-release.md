@@ -87,6 +87,12 @@ then quit and reopen Gemini. Check **Customize → Connectors → Custom apps** 
 Desktop, reopen Gemini and check that the connector is gone and other connectors remain.
 Each release also includes `open-handoff-gemini.zip`. The Gemini connector has no separate repository.
 
+### Agentation (local only)
+
+`VITE_AGENTATION=1 npm run build` adds the [Agentation](https://www.agentation.com) toolbar to the Shell and the Design
+editor, to mark an element and copy it to an agent. It is licensed PolyForm Shield, so a normal build leaves it out;
+never publish a build made with the flag.
+
 ### Partial builds
 
 - `node scripts/build.mjs --only <part>` where `<part>` is one of:
@@ -256,7 +262,15 @@ Check (`.github/workflows/ci.yml`) and Check (Windows) (`.github/workflows/ci-wi
 in `npm run check` on Node 24 for pull requests and pushes to `main`. Check (Windows) skips draft pull requests (it
 starts when one is marked ready for review; it asks GitHub for the current draft state, since a push just before that click
 still says draft) and runs a failed test suite once more. On a draft the required check "Node 24 (Windows)" stays pending: a
-skipped one would count as passed. Each runner runs `npm ci`. Typechecking
+skipped one would count as passed.
+
+In this fork, a push to `main` first asks whether Linux and Windows already passed on that very tree
+(`.github/fork/tested-tree.mjs`). On a pull request each gate job, after its tests passed, uploads an artifact named
+after the tree it checked out. When `main` has the same tree, both workflows skip typechecking and tests, and Check
+still builds the bundle the deploy publishes. A different tree, a missing or expired (14 days) artifact, a run from
+a fork or a failed lookup runs everything.
+
+Each runner runs `npm ci`. Typechecking
 reads the sources while four runners each build and test a clean checkout. One runs `npm run test:unit`.
 On Linux, the isolated shards run six test files at once (`--concurrency 6`).
 The other three run `npm run test:integration -- --shard i/3`, one-based. The runner assigns isolated files
