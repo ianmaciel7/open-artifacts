@@ -267,9 +267,10 @@ export function designBranchPlan(base: Map<string, Buffer>, original: Map<string
       block(path);
       continue;
     }
-    const decision = equal ? 'same' : !b || (a && !other) ? 'keep' : both ? 'both' : 'apply';
+    const decision = equal ? 'same' : !b || !other ? 'keep' : both ? 'both' : 'apply';
     changes.push({ path, decision });
-    if (equal || !b || (a && !other)) continue;
+    // What the branch left alone stays as the original has it now, deleted included.
+    if (equal || !b || !other) continue;
     if (!key) {
       writes.set(path, b);
       continue;

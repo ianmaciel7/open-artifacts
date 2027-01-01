@@ -3,7 +3,8 @@ import { linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
 import { dirname, join } from 'node:path';
 import { ARTIFACT_ID, artifactUrl, OpenHandoffError, type ArtifactRecord } from '@openhandoff/protocol';
 import { History, HISTORY_SYSTEM, writeAtomicSync } from '../../type-server/src/history.ts';
-import { catchUpHistory, DESIGN_WRITE_LOCK } from '../../type-server/src/history-host.ts';
+import { catchUpHistory, DESIGN_MERGE_JOURNAL, DESIGN_WRITE_LOCK, recoverDesignMerge, type DesignMergeJournal } from '../../type-server/src/history-host.ts';
+import { lockWriterGone } from '../../type-server/src/write-lock.ts';
 import { MAX_BATCH_FILES, MAX_FILE_BYTES, pagePathProblem, sha256 } from '../../type-server/src/store.ts';
 import { designBranchPlan } from './replica/merge/design.ts';
 
@@ -92,13 +93,17 @@ async function exclusive<T>(records: ArtifactRecord[], run: () => Promise<T>) {
   try {
     for (const { root } of records) {
       const file = join(root, DESIGN_WRITE_LOCK);
-      if (info(file)) throw new OpenHandoffError('conflict', 'Design is busy. Retry after the edit finishes.');
+      if (info(file)) {
+        if (!lockWriterGone(file)) throw new OpenHandoffError('conflict', 'Design is busy. Retry after the edit finishes.');
+        rmSync(file, { force: true });
+      }
       writeFileSync(file, String(process.pid), { flag: 'wx' });
       locks.push(file);
+      recoverDesignMerge(root);
     }
     return await run();
   } finally {
-    for (const file of locks) unlinkSync(file);
+    for (const file of locks) rmSync(file, { force: true });
   }
 }
 
@@ -160,6 +165,8 @@ export async function compareBranch(copy: ArtifactRecord, lookup: (id: string) =
   requireValid(typeof meta?.originalId === 'string' && ARTIFACT_ID.test(meta.originalId) && meta.originalId !== copy.id, 'Invalid original ID');
   const original = lookup(meta.originalId);
   originalOnly(original);
+  // A merge a dead process left half-written is undone before anything is compared.
+  if (info(join(original.root, DESIGN_MERGE_JOURNAL))) await exclusive([original], async () => {});
   const base = loadBase(copy.root, meta);
   const here = snapshot(original.root), there = snapshot(copy.root);
   const revisionOf = (a: Tree, b: Tree) => sha256(JSON.stringify([copy.id, sha256(raw), hashes(a), hashes(b)]));
@@ -202,6 +209,11 @@ export async function compareBranch(copy: ArtifactRecord, lookup: (id: string) =
       });
     }
     const version = writes.size ? target.nextNumber() : target.versions().at(-1)!.n;
+    const journalFile = join(original.root, DESIGN_MERGE_JOURNAL);
+    if (writes.size) {
+      const journal: DesignMergeJournal = { version, files: [...writes].map(([path, bytes]) => ({ path, next: sha256(bytes), previous: here.get(path)?.toString('base64') ?? null })) };
+      writeAtomicSync(journalFile, JSON.stringify(journal));
+    }
     try {
       for (const [path, bytes] of writes) put(join(original.root, path), bytes, here.get(path));
       put(metaFile, encode({ originalId: original.id, version, files: hashes(there) }), raw);
@@ -212,8 +224,10 @@ export async function compareBranch(copy: ArtifactRecord, lookup: (id: string) =
         try { rollback(); } catch (failure) { failures.push(failure); }
       }
       if (failures.length) throw new AggregateError([error, ...failures], 'Could not roll back every file. Check Design history.');
+      rmSync(journalFile, { force: true });
       throw error;
     }
+    rmSync(journalFile, { force: true });
     return { url, version, ...plan };
   });
 }

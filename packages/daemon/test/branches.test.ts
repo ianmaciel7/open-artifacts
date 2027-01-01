@@ -1,6 +1,8 @@
 import { tempDir } from './helpers.ts';
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { History, HISTORY_SYSTEM } from '../../type-server/src/history.ts';
@@ -71,7 +73,9 @@ test('base survives pruning and one-sided deletions preserve files', async () =>
   assert.equal(read(root, file), 'three');
   unlinkSync(join(root, 'project', file));
   assert.equal((await merge((await diff()).revision)).error, undefined);
-  assert.equal(read(root, file), 'three');
+  // Deleted on the original and left alone on the branch: it stays deleted.
+  assert.equal(existsSync(join(root, 'project', file)), false);
+  put(root, file, 'three');
   unlinkSync(join(copy, 'project', file));
   assert.equal((await merge((await diff()).revision)).error, undefined);
   assert.equal(read(root, file), 'three');
@@ -140,4 +144,41 @@ test('matching edits appear once, original-only changes stay and a new board car
   assert.deepEqual(JSON.parse(read(root, 'canvas.json')), next);
   assert.equal(read(root, 'theme.css'), 'original');
   assert.equal(read(root, 'b.dc.html'), 'new');
+});
+
+test('a file and a board the original deleted do not come back from a branch that left them alone', async () => {
+  const root = tempDir();
+  const original = daemon.store.create({ root, type: 'design', title: 'Original' });
+  mkdirSync(join(root, 'project'));
+  put(root, file, 'base');
+  put(root, 'styles.css', 'blue');
+  put(root, 'canvas.json', canvas(0));
+  const url = String((await call('branch_create', original.id, { name: 'Untouched' })).url);
+  unlinkSync(join(root, 'project', file));
+  unlinkSync(join(root, 'project', 'styles.css'));
+  put(root, 'canvas.json', JSON.stringify({ boards: {}, order: [] }));
+  assert.equal((await call('branch_merge', url, { revision: (await call('branch_diff', url)).revision })).error, undefined);
+  assert.equal(existsSync(join(root, 'project', file)), false);
+  assert.equal(existsSync(join(root, 'project', 'styles.css')), false);
+  assert.deepEqual(JSON.parse(read(root, 'canvas.json')).boards, {});
+});
+
+test('a merge and a lock left by a process that died are cleared by the next call', async () => {
+  const { root, copy, diff, merge } = await fixture();
+  put(copy, file, 'edited');
+  const { revision } = await diff();
+  // Half a merge: one file replaced, one added, no version recorded, the lock still there.
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  put(root, file, 'edited');
+  put(root, 'new.css', 'half');
+  writeFileSync(join(root, 'history/merge.json'), JSON.stringify({ version: new History(root).nextNumber(), files: [
+    { path: 'project/' + file, next: sha('edited'), previous: Buffer.from('base').toString('base64') },
+    { path: 'project/new.css', next: sha('half'), previous: null },
+  ] }));
+  writeFileSync(join(root, '.design-write.lock'), String(spawnSync(process.execPath, ['-e', '']).pid));
+  assert.equal((await merge(revision)).error, undefined);
+  assert.equal(read(root, file), 'edited');
+  assert.equal(existsSync(join(root, 'project', 'new.css')), false);
+  assert.equal(existsSync(join(root, 'history/merge.json')), false);
+  assert.equal(existsSync(join(root, '.design-write.lock')), false);
 });
