@@ -3619,7 +3619,8 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       const change = await readJson<ShareChange>(req);
       return sendJson(res, 200, await artifact.run(() => changeSharing(artifact, change)));
     }
-    if (snapshot && rel === API.events) return handleApi(artifact, rel, req, res, url, { ...who, role: 'viewer' });
+    // The viewer object itself is kept when it can be: `snapshotUntil` is keyed by it, and a copy would never expire.
+    if (snapshot && rel === API.events) return handleApi(artifact, rel, req, res, url, who.role === 'viewer' ? who : { ...who, role: 'viewer' });
     if (rel.startsWith('_api/')) return handleApi(artifact, rel, req, res, url, who);
 
     if (rest[rest.length - 1] === 'support.js') return serveFile(res, join(assetsDir, 'support.js'));
