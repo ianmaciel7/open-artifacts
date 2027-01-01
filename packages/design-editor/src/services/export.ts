@@ -25,7 +25,6 @@ import { exportVisibility, type DrawingGate } from '../lib/export-visibility.ts'
 import { finishAnimations } from '../lib/reduced-motion.ts';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { SUPPORT_SCRIPT_TAG, supportScriptTag, escapeAttribute, escapeText, type BoardBoot } from '@openhandoff/dc';
-import { historyCapability } from './history.ts';
 import { normalizeCanvas, boardsOnPage, pageOf, serializeCanvas, type BoardEntry } from '@openhandoff/design-core';
 import { announce, assertMayExport, handOverExport, saveExport, saveFile, saveRefusal, type SavedFile, type SaveRefusal } from '@openhandoff/editor-kit';
 import { beginExport, exportBusy, exportSignal, finishExport, progress, reading, writing } from '../state/export-progress.ts';
@@ -445,7 +444,8 @@ export function exportElement(format: ElementFormat, scale: number): Promise<Exp
 export async function boardSnapshot(board: string, inspect?: string, version?: number): Promise<Blob> {
   const path = board.replace(/^project\//, '');
   if (version !== undefined) {
-    const history = historyCapability();
+    // Loaded here: the history controller pulls in the editor's UI, which the export tests do not run.
+    const history = (await import('./history.ts')).historyCapability();
     if (!history) throw new Error('History unavailable');
     const load = (target: string) => history.read(version, artifactPath(target));
     const { boards } = normalizeCanvas(JSON.parse(await load('canvas.json')));
