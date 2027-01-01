@@ -1202,7 +1202,6 @@
   "siteTypeFilterAdded": "Adicionados",
   "siteTypeFilterNative": "Nativos",
   "siteTypeNative": "Nativo",
-  "siteTypeAlwaysOn": "Sempre ativo",
   "siteTypeNoMatch": "Nenhum tipo encontrado",
   "siteTypeAdd": "Adicionar tipo",
   "siteTypeAddHint": "Envie o .zip do tipo. Um tipo novo começa privado: só você e os administradores veem.",
