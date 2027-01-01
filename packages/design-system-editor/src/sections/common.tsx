@@ -124,7 +124,7 @@ export function InlineText({
           });
         }}
         className={cn(
-          'block w-full rounded px-1 -mx-1 text-left text-[12px] leading-snug disabled:cursor-default',
+          'block w-full rounded-lg px-1 -mx-1 text-left text-[12px] leading-snug disabled:cursor-default',
           !readOnly && 'hover:bg-hover',
           value ? 'text-fg-muted' : 'italic text-fg-subtle',
           className,
@@ -160,7 +160,7 @@ export function InlineText({
           commit();
         }
       }}
-      className={cn('-mx-1 block w-[calc(100%+0.5rem)] resize-none overflow-hidden rounded border border-accent bg-surface px-1 text-[12px] leading-snug text-fg outline-none', className)}
+      className={cn('-mx-1 block w-[calc(100%+0.5rem)] resize-none overflow-hidden rounded-lg border border-accent bg-surface px-1 text-[12px] leading-snug text-fg outline-none', className)}
     />
   );
 }

@@ -244,7 +244,7 @@ function LineMarkers({ anchors, right }: { anchors: ReadonlyMap<string, number>;
           aria-label={markerSaid(line.ids.length)}
           title={markerSaid(line.ids.length)}
           className={cn(
-            'pointer-events-auto absolute flex h-[26px] min-w-[22px] items-center justify-center rounded-[8px] px-1 text-[11px] tabular-nums text-chrome-muted hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-chrome-focus',
+            'pointer-events-auto absolute flex h-[26px] min-w-[22px] items-center justify-center rounded-lg px-1 text-[11px] tabular-nums text-chrome-muted hover:bg-chrome-hover outline-none focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
             focused && line.ids.includes(focused) && 'bg-chrome-hover text-chrome-fg',
           )}
           style={{ top: line.top - 3, left: right + 4 }}

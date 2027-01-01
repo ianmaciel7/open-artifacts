@@ -48,7 +48,7 @@ export function CaptionLane({ context }: { context: LaneContext }): ReactElement
             data-now={playing ? '' : undefined}
             className={cn(
               'pointer-events-auto absolute inset-y-0.5 overflow-hidden rounded-[4px] border bg-chrome px-1 text-left text-[11px] leading-none outline-none',
-              'focus-visible:ring-2 focus-visible:ring-chrome-ring',
+              'focus-visible:ring-3 focus-visible:ring-chrome-ring/50',
               playing ? 'border-[var(--vid-played)]' : 'border-chrome-line',
             )}
             style={narrow ? { left: (left + right) / 2 - NARROW_PX / 2, width: NARROW_PX } : { left, width: right - left }}

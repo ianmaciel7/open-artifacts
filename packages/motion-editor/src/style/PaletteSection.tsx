@@ -39,7 +39,7 @@ function PaletteSwatch({ name, card, first, disabled, onPick, onOver }: SwatchPr
         onPointerLeave={() => onOver(false)}
         className={cn(
           'relative flex h-7 w-full min-w-0 overflow-hidden rounded-md outline-none ring-offset-chrome',
-          'focus-visible:ring-2 focus-visible:ring-chrome-focus focus-visible:ring-offset-2 disabled:opacity-50 pointer-coarse:h-10',
+          'focus-visible:ring-3 focus-visible:ring-chrome-focus/50 focus-visible:ring-offset-2 disabled:opacity-50 pointer-coarse:h-10',
           card.on && 'ring-[1.5px] ring-chrome-fg',
         )}
       >

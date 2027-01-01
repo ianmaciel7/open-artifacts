@@ -102,7 +102,7 @@ function ImportButton(): ReactElement {
         onClick={() => picker.current?.click()}
         className={cn(
           'flex w-full items-center gap-3 rounded-xl border border-chrome-line bg-chrome px-4 py-3 text-left outline-none transition-colors',
-          'hover:border-chrome-accent/60 focus-visible:ring-2 focus-visible:ring-chrome-focus',
+          'hover:border-chrome-accent/60 focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
         )}
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-chrome-hover text-chrome-muted" aria-hidden="true">

@@ -77,7 +77,7 @@ export function RemixPanel({ titled = true, held: styleHeld = false }: { titled?
                 }}
                 className={cn(
                   'flex min-h-14 min-w-0 items-center gap-2 rounded-lg border border-chrome-line bg-chrome px-2.5 py-2 text-start text-[13px] text-chrome-fg outline-none transition-colors',
-                  'focus-visible:ring-2 focus-visible:ring-chrome-focus',
+                  'focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
                   !busy && 'hover:border-chrome-accent/60 hover:text-chrome-fg',
                   marked && 'border-chrome-accent font-medium text-chrome-fg ring-2 ring-chrome-accent/40',
                   busy && !marked && 'opacity-50',

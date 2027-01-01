@@ -122,7 +122,7 @@ function SystemCard({ system, target, onReadme }: { system: InstalledSystem; tar
       title={open ? <a href={open} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{system.title}</a> : system.title}
       action={
         <Tip label={uiText("View this system (read-only)")}>
-          <button type="button" aria-label={uiFormat`View ${system.title}`} onClick={onReadme} className="flex size-6 items-center justify-center rounded-[6px] text-chrome-secondary hover:bg-chrome-hover hover:text-chrome-fg">
+          <button type="button" aria-label={uiFormat`View ${system.title}`} onClick={onReadme} className="flex size-6 items-center justify-center rounded-md text-chrome-secondary hover:bg-chrome-hover hover:text-chrome-fg">
             <BookOpen className="size-3.5" />
           </button>
         </Tip>
@@ -155,7 +155,7 @@ function SystemCard({ system, target, onReadme }: { system: InstalledSystem; tar
                     styleSelection({ [TARGET_PROPERTY[target]]: swatchValue(color) });
                     announce(uiFormat`Applied ${color.name}`);
                   }}
-                  className={cn('size-[22px] rounded-[6px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]', can ? 'cursor-pointer hover:outline-2 hover:outline-offset-1 hover:outline-chrome-accent' : 'cursor-default')}
+                  className={cn('size-[22px] rounded-md shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]', can ? 'cursor-pointer hover:outline-2 hover:outline-offset-1 hover:outline-chrome-accent' : 'cursor-default')}
                   style={{ background: color.value }}
                 />
               </Tip>
@@ -177,7 +177,7 @@ function SystemCard({ system, target, onReadme }: { system: InstalledSystem; tar
                   styleSelection(systemStylePatch(style));
                   announce(uiFormat`Applied text style ${style.name}`);
                 }}
-                className="flex w-full items-baseline gap-2 rounded-[6px] px-1.5 py-1 text-left enabled:hover:bg-chrome-hover disabled:cursor-default"
+                className="flex w-full items-baseline gap-2 rounded-lg px-1.5 py-1 text-left enabled:hover:bg-chrome-hover disabled:cursor-default"
               >
                 <span
                   className="min-w-0 flex-1 truncate text-chrome-fg"

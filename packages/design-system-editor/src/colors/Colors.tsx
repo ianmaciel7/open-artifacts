@@ -488,7 +488,7 @@ export function Colors() {
                   {editable ? (
                     <button
                       type="button"
-                      className="flex items-center gap-1 rounded px-1 font-normal text-fg-subtle opacity-0 pointer-coarse:opacity-100 hover:bg-hover hover:text-fg focus-visible:opacity-100 group-hover/stem:opacity-100"
+                      className="flex items-center gap-1 rounded-lg px-1 font-normal text-fg-subtle opacity-0 pointer-coarse:opacity-100 hover:bg-hover hover:text-fg focus-visible:opacity-100 group-hover/stem:opacity-100"
                       onClick={() => addToGroup(stem)}
                     >
                       <Plus className="size-3" /> {uiText('Add color')}

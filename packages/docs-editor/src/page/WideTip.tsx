@@ -109,7 +109,7 @@ export function WideTip({ editable }: { editable: boolean }): ReactNode {
           <p className="text-[13px] font-medium">{uiText('Need more room?')}</p>
           <p className="mt-1 text-[13px] text-chrome-muted">{uiText('Make the page wide from the zoom menu. Everyone sees the wider page.')}</p>
         </div>
-        <button type="button" aria-label={uiText('Close')} className="rounded p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => setOpen(false)}>
+        <button type="button" aria-label={uiText('Close')} className="rounded-lg p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => setOpen(false)}>
           <X className="size-4" strokeWidth={1.75} />
         </button>
       </div>

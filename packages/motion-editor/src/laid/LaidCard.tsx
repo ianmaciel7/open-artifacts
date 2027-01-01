@@ -595,7 +595,7 @@ function ReplaceButton({ item }: { item: LaidItem }): ReactElement | null {
             aria-label={label}
             disabled={off}
             data-laid-replace=""
-            className="size-7 shrink-0 overflow-hidden rounded-md ring-1 ring-chrome-ring hover:ring-chrome-focus disabled:opacity-40"
+            className="size-7 shrink-0 overflow-hidden rounded-md ring-1 ring-chrome-ring hover:ring-chrome-focus disabled:opacity-50"
             onClick={pick}
           >
             <img src={src} alt="" className="size-full object-cover" draggable={false} />

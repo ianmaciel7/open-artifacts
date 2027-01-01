@@ -64,7 +64,7 @@ export function PNote({ children, className }: { children: ReactNode; className?
 /* --------------------------------- fields --------------------------------- */
 
 const FIELD =
-  'h-7 min-w-0 rounded-[8px] bg-chrome-hover text-[13px] leading-4 text-chrome-fg outline-none transition-colors hover:bg-chrome-ring focus-within:ring-1 focus-within:ring-inset focus-within:ring-chrome-accent has-[:disabled]:opacity-50 pointer-coarse:h-8';
+  'h-7 min-w-0 rounded-lg bg-chrome-hover text-[13px] leading-4 text-chrome-fg outline-none transition-colors hover:bg-chrome-ring focus-within:ring-1 focus-within:ring-inset focus-within:ring-chrome-accent has-[:disabled]:opacity-50 pointer-coarse:h-8';
 
 /** Fields fill their row unless given a width. */
 const fill = (className?: string) => (className?.includes('w-[') ? null : 'w-full flex-1');
@@ -335,7 +335,7 @@ export function PSelect({
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-[1000]">
-          <BaseSelect.Popup ref={watchPopupBack} className="max-h-[min(420px,var(--available-height))] min-w-[var(--anchor-width)] overflow-auto rounded-[14px] bg-chrome p-1.5 text-[13px] text-chrome-fg shadow-chrome-popup outline-none">
+          <BaseSelect.Popup ref={watchPopupBack} className="max-h-[min(420px,var(--available-height))] min-w-[var(--anchor-width)] overflow-auto rounded-lg bg-chrome p-1 text-[13px] text-chrome-fg shadow-chrome-popup outline-none">
             <BaseSelect.List>
               {options.map((option) => {
                 const heading = option.group && option.group !== lastGroup ? option.group : null;
@@ -345,7 +345,7 @@ export function PSelect({
                     {heading ? <div className="px-2.5 pb-1 pt-2 text-[12px] font-medium text-chrome-muted first:pt-1">{heading}</div> : null}
                     <BaseSelect.Item
                       value={option.value}
-                      className="flex h-7 cursor-default select-none items-center gap-2 rounded-[8px] pl-2 pr-2.5 outline-none data-[highlighted]:bg-chrome-hover"
+                      className="flex h-7 cursor-default select-none items-center gap-2 rounded-md pl-2 pr-2.5 outline-none data-[highlighted]:bg-chrome-hover"
                     >
                       <span className="flex size-4 shrink-0 items-center justify-center">
                         <BaseSelect.ItemIndicator>
@@ -573,7 +573,7 @@ export const PIconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HT
       aria-label={label}
       aria-pressed={pressed}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-[8px] text-chrome-secondary outline-none transition-colors hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-accent disabled:pointer-events-none disabled:opacity-35',
+        'inline-flex shrink-0 items-center justify-center rounded-lg text-chrome-secondary outline-none transition-colors hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-accent disabled:pointer-events-none disabled:opacity-50',
         !className?.includes('size-') && 'size-7 pointer-coarse:size-8',
         pressed && 'bg-chrome-selected text-chrome-fg hover:bg-chrome-selected',
         className,
@@ -622,7 +622,7 @@ export function PSegments<T extends string>({
           disabled={disabled}
           onClick={() => onChange(option.value)}
           className={cn(
-            'flex h-full min-w-0 flex-1 items-center justify-center rounded-[7px] text-chrome-secondary outline-none hover:text-chrome-fg focus-visible:ring-1 focus-visible:ring-chrome-accent',
+            'flex h-full min-w-0 flex-1 items-center justify-center rounded-lg text-chrome-secondary outline-none hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-accent/50',
             value === option.value && 'bg-chrome shadow-[0_0_0_1px_var(--dc-field-ring)]',
           )}
         >
@@ -639,7 +639,7 @@ export function PButton({ primary, className, type = 'button', ...rest }: Button
     <button
       type={type}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] px-2.5 text-[13px] font-control outline-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-chrome-accent disabled:opacity-40',
+        'inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[13px] font-control outline-none transition-colors focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:opacity-50',
         primary ? 'bg-chrome-fg text-chrome hover:opacity-90' : 'text-chrome-fg shadow-[inset_0_0_0_1px_var(--dc-field-ring-strong)] hover:bg-chrome-hover',
         className,
       )}

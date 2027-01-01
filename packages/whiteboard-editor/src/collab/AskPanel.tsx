@@ -274,7 +274,7 @@ export function AskPanel() {
             disabled={!available}
             placeholder={available ? uiFormat`Ask ${name} to add, change or explain something` : uiText('No agent is connected to this board.')}
             aria-label={uiFormat`Request for ${name}`}
-            className="min-h-12 max-h-48 flex-1 resize-none rounded-[8px] bg-chrome-field px-2.5 py-2 text-[14px] leading-5 text-chrome-fg outline-none ring-1 ring-chrome-ring placeholder:text-chrome-muted focus:ring-chrome-accent"
+            className="min-h-12 max-h-48 flex-1 resize-none rounded-lg bg-chrome-field px-2.5 py-2 text-[14px] leading-5 text-chrome-fg outline-none ring-1 ring-chrome-ring placeholder:text-chrome-muted focus:ring-chrome-accent"
             onChange={(event) => useAsk.getState().setDraft(event.target.value)}
             onKeyDown={onKeyDown}
             onPaste={onPaste}

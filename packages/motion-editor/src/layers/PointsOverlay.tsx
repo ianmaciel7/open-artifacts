@@ -136,7 +136,7 @@ export function PointsOverlay({ layer, on, film }: { layer: LayerRow; on: Points
             aria-current={current || undefined}
             aria-disabled={waits || undefined}
             className={cn(
-              'pointer-events-auto absolute -m-3 size-6 touch-none rounded outline-none focus-visible:bg-white/35 focus-visible:ring-2 focus-visible:ring-accent',
+              'pointer-events-auto absolute -m-3 size-6 touch-none rounded-md outline-none focus-visible:bg-white/35 focus-visible:ring-3 focus-visible:ring-accent/50',
               'after:absolute after:left-[7.5px] after:top-[7.5px] after:size-[9px] after:border-[1.5px] after:border-accent after:shadow-[0_0_0_1px_#ffffff8c] after:content-[""]',
               curve ? 'after:rounded-full' : 'after:rounded-[2px]',
               current ? 'after:bg-accent' : 'after:bg-white',

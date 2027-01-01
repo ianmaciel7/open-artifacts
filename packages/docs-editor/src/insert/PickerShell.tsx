@@ -40,7 +40,7 @@ export function PickerShell({ view, pos, onChip, label, onEscape, className, chi
       ref={ref}
       role="dialog"
       aria-label={label}
-      className={cn(PLACED, 'rounded-[12px] bg-chrome text-[14px] leading-5 text-chrome-fg shadow-chrome-popup', className)}
+      className={cn(PLACED, 'rounded-xl bg-chrome text-[14px] leading-5 text-chrome-fg shadow-chrome-popup', className)}
       onKeyDown={event => {
         if (event.key !== 'Escape' || isComposingKey(event.nativeEvent)) return;
         event.preventDefault();

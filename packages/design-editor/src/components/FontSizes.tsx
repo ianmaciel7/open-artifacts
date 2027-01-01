@@ -14,7 +14,7 @@ export function FontSizes({ current, min, max, disabled, onPick }: { current: nu
       align="end"
       tip={{ label: LABEL, side: 'top' }}
       trigger={
-        <button type="button" aria-label={LABEL} disabled={disabled} tabIndex={-1} data-font-sizes="" className="flex h-7 shrink-0 items-center rounded-md px-0.5 text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:outline-2 focus-visible:outline-chrome-focus disabled:opacity-50">
+        <button type="button" aria-label={LABEL} disabled={disabled} tabIndex={-1} data-font-sizes="" className="flex h-7 shrink-0 items-center rounded-md px-0.5 text-chrome-muted outline-none hover:bg-chrome-hover hover:text-chrome-fg focus-visible:ring-3 focus-visible:ring-chrome-focus/50 disabled:opacity-50">
           <ChevronDown className="size-4" strokeWidth={1.75} />
         </button>
       }

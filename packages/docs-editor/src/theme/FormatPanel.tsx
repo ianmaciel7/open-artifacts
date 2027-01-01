@@ -107,7 +107,7 @@ export function FormatPanel(): ReactNode {
           aria-label={uiText('Text style')}
           value={format.block ?? 'paragraph'}
           onChange={event => void runOnEditor(setBlockStyle(event.target.value as BlockStyle))}
-          className="h-8 rounded-[8px] border border-chrome-line bg-chrome-field px-2 text-[13px] text-chrome-fg"
+          className="h-8 rounded-lg border border-chrome-line bg-chrome-field px-2 text-[13px] text-chrome-fg"
         >
           {BLOCK_STYLE_OPTIONS.map(opt => (
             <option key={opt.value} value={opt.value}>
@@ -120,7 +120,7 @@ export function FormatPanel(): ReactNode {
           <select
             aria-label={uiText('Font')}
             title={proposing ? WHILE_SUGGESTING.font : undefined}
-            className="h-8 min-w-0 flex-1 rounded-[8px] border border-chrome-line bg-chrome-field px-2 disabled:opacity-50"
+            className="h-8 min-w-0 flex-1 rounded-lg border border-chrome-line bg-chrome-field px-2 disabled:opacity-50"
             disabled={!canStyleText}
             value={format.font ?? ''}
             onChange={event => {
@@ -184,7 +184,7 @@ export function FormatPanel(): ReactNode {
               aria-pressed={pressed}
               onClick={run(command)}
               className={cn(
-                'flex h-8 items-center justify-center rounded-[8px] border transition-colors disabled:opacity-50',
+                'flex h-8 items-center justify-center rounded-lg border transition-colors disabled:opacity-50',
                 pressed ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg hover:bg-chrome-hover',
               )}
             >
@@ -235,7 +235,7 @@ export function FormatPanel(): ReactNode {
             aria-pressed={format.highlightColor === null}
             onClick={run(setHighlight(null))}
             className={cn(
-              'flex size-6 items-center justify-center rounded-[6px] border text-[10px] text-chrome-muted',
+              'flex size-6 items-center justify-center rounded-md border text-[10px] text-chrome-muted',
               format.highlightColor === null ? 'border-chrome-accent ring-1 ring-chrome-accent' : 'border-chrome-line',
             )}
           >
@@ -249,7 +249,7 @@ export function FormatPanel(): ReactNode {
               aria-pressed={format.highlightColor === row.key}
               onClick={run(setHighlight(row.key))}
               className={cn(
-                'size-6 rounded-[6px] border',
+                'size-6 rounded-md border',
                 format.highlightColor === row.key ? 'border-chrome-accent ring-1 ring-chrome-accent' : 'border-chrome-line',
               )}
               style={{ background: row.key === 'yellow' ? 'var(--doc-mark)' : `var(--doc-mark-${row.key})` }}
@@ -276,7 +276,7 @@ export function FormatPanel(): ReactNode {
               title={proposing ? WHILE_SUGGESTING.alignOrIndent : undefined}
               onClick={run(alignCommand(value))}
               className={cn(
-                'flex h-8 items-center justify-center rounded-[8px] border transition-colors disabled:opacity-50',
+                'flex h-8 items-center justify-center rounded-lg border transition-colors disabled:opacity-50',
                 align === value ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg hover:bg-chrome-hover',
               )}
             >
@@ -297,7 +297,7 @@ export function FormatPanel(): ReactNode {
                 title={proposing ? WHILE_SUGGESTING.spacing : undefined}
                 onClick={run(spacingCommand(opt.value))}
                 className={cn(
-                  'rounded-[6px] border px-2 py-0.5 text-[11px] tabular-nums disabled:opacity-50',
+                  'rounded-md border px-2 py-0.5 text-[11px] tabular-nums disabled:opacity-50',
                   lineSpacing === opt.value ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg hover:bg-chrome-hover',
                 )}
               >
@@ -324,7 +324,7 @@ export function FormatPanel(): ReactNode {
               title={disabled && proposing ? WHILE_SUGGESTING.indent : undefined}
               onClick={run(command)}
               className={cn(
-                'flex h-8 items-center justify-center rounded-[8px] border transition-colors disabled:opacity-50',
+                'flex h-8 items-center justify-center rounded-lg border transition-colors disabled:opacity-50',
                 pressed ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg hover:bg-chrome-hover',
               )}
             >

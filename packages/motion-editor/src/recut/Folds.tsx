@@ -206,7 +206,7 @@ export function Folds({ context }: { context: LaneContext }): ReactElement | nul
                 aria-label={label(fold)}
                 disabled={!writable}
                 className={cn(
-                  'pointer-events-auto absolute flex items-center justify-center gap-0.5 rounded-[5px] bg-chrome-accent/15 text-[11px] font-medium whitespace-nowrap tabular-nums text-chrome-accent outline-none hover:bg-chrome-accent hover:text-white focus-visible:ring-2 focus-visible:ring-chrome-accent disabled:opacity-50 forced-colors:border forced-colors:border-[ButtonText]',
+                  'pointer-events-auto absolute flex items-center justify-center gap-0.5 rounded-lg bg-chrome-accent/15 text-[11px] font-medium whitespace-nowrap tabular-nums text-chrome-accent outline-none hover:bg-chrome-accent hover:text-white focus-visible:ring-3 focus-visible:ring-chrome-accent/50 disabled:opacity-50 forced-colors:border forced-colors:border-[ButtonText]',
                   open === fold.id && 'bg-chrome-accent text-white',
                 )}
                 style={{
@@ -254,7 +254,7 @@ export function Folds({ context }: { context: LaneContext }): ReactElement | nul
                   type="button"
                   aria-label={words.CLOSE}
                   title={words.CLOSE}
-                  className="grid size-6 place-items-center rounded text-chrome-muted hover:text-chrome-fg"
+                  className="grid size-6 place-items-center rounded-md text-chrome-muted hover:text-chrome-fg"
                   onClick={() => setOpen(null)}
                 >
                   <X className="size-3.5" aria-hidden />

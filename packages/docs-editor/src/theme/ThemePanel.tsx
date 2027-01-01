@@ -141,7 +141,7 @@ function StyleNumber({ label, value, min, max, step, onCommit }: {
         setDraft(null);
         if (next !== value && next >= min && next <= max) onCommit(next);
       }}
-      className="h-7 min-w-0 rounded-[6px] border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
+      className="h-7 min-w-0 rounded-lg border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
     />
   );
 }
@@ -263,7 +263,7 @@ export function ThemePanel(): ReactNode {
             aria-selected={section === key}
             onClick={() => setSection(key)}
             className={cn(
-              'flex-1 rounded-[8px] px-2 py-1 text-[12px] font-medium transition-colors',
+              'flex-1 rounded-lg px-2 py-1 text-[12px] font-medium transition-colors',
               section === key ? 'bg-chrome text-chrome-fg shadow-xs' : 'text-chrome-muted hover:text-chrome-fg',
             )}
           >
@@ -287,7 +287,7 @@ export function ThemePanel(): ReactNode {
                   data-testid={`theme-card-${preset.id}`}
                   onClick={() => pickBuiltIn(preset)}
                   className={cn(
-                    'group relative flex flex-col gap-1.5 rounded-[10px] border p-2.5 text-left transition-all',
+                    'group relative flex flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-all',
                     selected ? 'border-chrome-accent ring-1 ring-chrome-accent' : 'border-chrome-line hover:border-chrome-muted',
                   )}
                   style={{ background: palette.background, color: palette.text }}
@@ -360,7 +360,7 @@ export function ThemePanel(): ReactNode {
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !isComposingKey(event.nativeEvent)) handleSaveCustom();
                 }}
-                className="h-7 min-w-0 flex-1 rounded-[6px] bg-chrome-field px-2 text-[12px] text-chrome-fg outline-none ring-1 ring-chrome-line focus:ring-2 focus:ring-chrome-ring"
+                className="h-7 min-w-0 flex-1 rounded-lg bg-chrome-field px-2 text-[12px] text-chrome-fg outline-none ring-1 ring-chrome-line focus:ring-3 focus:ring-chrome-ring/50"
               />
               <Button size="sm" variant="primary" onClick={handleSaveCustom}>
                 {uiText('Save')}
@@ -393,7 +393,7 @@ export function ThemePanel(): ReactNode {
                       type="button"
                       aria-label={uiFormat`Delete ${item.name}`}
                       onClick={() => deleteCustomTheme(item.id)}
-                      className="rounded p-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+                      className="rounded-lg p-1 text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -420,7 +420,7 @@ export function ThemePanel(): ReactNode {
                     aria-pressed={active}
                     onClick={() => updateColor('background', swatch)}
                     className={cn(
-                      'flex items-center gap-1.5 rounded-[8px] border px-2 py-1 text-[11px]',
+                      'flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px]',
                       active ? 'border-chrome-accent font-medium text-chrome-fg' : 'border-chrome-line text-chrome-muted hover:text-chrome-fg',
                     )}
                   >
@@ -443,7 +443,7 @@ export function ThemePanel(): ReactNode {
                     aria-label={row.label}
                     value={resolved.colors[row.key]}
                     onChange={event => updateColor(row.key, event.target.value)}
-                    className="size-6 cursor-pointer rounded border border-chrome-line bg-transparent p-0"
+                    className="size-6 cursor-pointer rounded-md border border-chrome-line bg-transparent p-0"
                   />
                 </span>
               </label>
@@ -467,7 +467,7 @@ export function ThemePanel(): ReactNode {
                 aria-pressed={activeStyle === key}
                 onClick={() => setActiveStyle(key)}
                 className={cn(
-                  'rounded-[8px] px-2.5 py-1 text-[12px] font-medium',
+                  'rounded-lg px-2.5 py-1 text-[12px] font-medium',
                   activeStyle === key ? 'bg-chrome-pressed text-chrome-pressed-fg' : 'bg-chrome-hover/60 text-chrome-muted hover:text-chrome-fg',
                 )}
               >
@@ -477,7 +477,7 @@ export function ThemePanel(): ReactNode {
             <button
               type="button"
               onClick={() => setShowMoreStyles(value => !value)}
-              className="rounded-[8px] px-2 py-1 text-[12px] text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
+              className="rounded-lg px-2 py-1 text-[12px] text-chrome-muted hover:bg-chrome-hover hover:text-chrome-fg"
             >
               {showMoreStyles ? uiText('Fewer styles') : uiText('More styles')}
             </button>
@@ -492,7 +492,7 @@ export function ThemePanel(): ReactNode {
                   aria-pressed={activeStyle === key}
                   onClick={() => setActiveStyle(key)}
                   className={cn(
-                    'rounded-[8px] px-2 py-1 text-[11px] font-medium',
+                    'rounded-lg px-2 py-1 text-[11px] font-medium',
                     activeStyle === key ? 'bg-chrome-pressed text-chrome-pressed-fg' : 'bg-chrome-hover/50 text-chrome-muted hover:text-chrome-fg',
                   )}
                 >
@@ -520,7 +520,7 @@ export function ThemePanel(): ReactNode {
                 aria-label={uiFormat`${STYLE_LABELS[activeStyle]} font`}
                 value={currentSpec.font ?? (activeStyle === 'code' ? 'mono' : activeStyle.startsWith('h') ? 'serif' : 'sans')}
                 onChange={event => updateStyle(activeStyle, { font: event.target.value as DocFont })}
-                className="h-7 rounded-[6px] border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
+                className="h-7 rounded-lg border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
               >
                 {FONT_OPTIONS.map(opt => (
                   <option key={opt.value} value={opt.value}>
@@ -537,7 +537,7 @@ export function ThemePanel(): ReactNode {
                   aria-label={uiFormat`${STYLE_LABELS[activeStyle]} weight`}
                   value={currentSpec.weight ?? 400}
                   onChange={event => updateStyle(activeStyle, { weight: Number(event.target.value) as ThemeWeight })}
-                  className="h-7 rounded-[6px] border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
+                  className="h-7 rounded-lg border border-chrome-line bg-chrome-field px-2 text-[12px] text-chrome-fg"
                 >
                   {WEIGHT_OPTIONS.map(opt => (
                     <option key={opt.value} value={opt.value}>
@@ -575,7 +575,7 @@ export function ThemePanel(): ReactNode {
                   aria-pressed={currentSpec.italic === true}
                   onClick={() => updateStyle(activeStyle, { italic: !currentSpec.italic })}
                   className={cn(
-                    'h-7 flex-1 rounded-[6px] border text-[12px] italic',
+                    'h-7 flex-1 rounded-lg border text-[12px] italic',
                     currentSpec.italic ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg',
                   )}
                 >
@@ -586,7 +586,7 @@ export function ThemePanel(): ReactNode {
                   aria-pressed={currentSpec.caps === true}
                   onClick={() => updateStyle(activeStyle, { caps: !currentSpec.caps })}
                   className={cn(
-                    'h-7 flex-1 rounded-[6px] border text-[11px] uppercase',
+                    'h-7 flex-1 rounded-lg border text-[11px] uppercase',
                     currentSpec.caps ? 'border-chrome-accent bg-chrome-pressed text-chrome-pressed-fg' : 'border-chrome-line text-chrome-fg',
                   )}
                 >
@@ -624,7 +624,7 @@ export function ThemePanel(): ReactNode {
                   aria-label={uiFormat`${STYLE_LABELS[activeStyle]} color`}
                   value={currentSpec.color ?? resolved.colors.text}
                   onChange={event => updateStyle(activeStyle, { color: event.target.value })}
-                  className="h-7 w-full cursor-pointer rounded border border-chrome-line bg-transparent p-0"
+                  className="h-7 w-full cursor-pointer rounded-lg border border-chrome-line bg-transparent p-0"
                 />
               </label>
             </div>

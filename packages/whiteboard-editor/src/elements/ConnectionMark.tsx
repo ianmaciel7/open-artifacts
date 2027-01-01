@@ -20,7 +20,7 @@ function Why({ name, words, tabIndex, children }: { name: string; words: readonl
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="top" sideOffset={6} collisionPadding={8} className="z-[1000]">
-          <Popover.Popup ref={watchPopupBack} aria-label={name} data-wb-chrome="" className="max-w-[min(18rem,calc(100vw-16px))] rounded-md bg-fg px-2 py-1.5 text-xs text-surface shadow-popup outline-none">
+          <Popover.Popup ref={watchPopupBack} aria-label={name} data-wb-chrome="" className="max-w-[min(18rem,calc(100vw-16px))] rounded-lg bg-fg px-2 py-1.5 text-xs text-surface shadow-popup outline-none">
             {words.map(line => <span key={line} className="block">{line}</span>)}
           </Popover.Popup>
         </Popover.Positioner>

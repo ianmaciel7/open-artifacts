@@ -23,7 +23,7 @@ export function Notices(): ReactElement | null {
               {notice.action.label}
             </Button>
           ) : null}
-          <button type="button" aria-label={DISMISS} className="rounded p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => useUi.getState().dismissNotice(notice.id)}>
+          <button type="button" aria-label={DISMISS} className="rounded-lg p-0.5 text-chrome-muted hover:bg-chrome-hover" onClick={() => useUi.getState().dismissNotice(notice.id)}>
             <X className="size-3.5" aria-hidden="true" />
           </button>
         </div>

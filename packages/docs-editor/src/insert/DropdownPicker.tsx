@@ -183,7 +183,7 @@ function OptionList({ view, pos, list, current, enums, onEdit, onNew, onSwitch }
           />
         </div>
       ) : null}
-      <div ref={listbox} tabIndex={-1} role="listbox" aria-label={list?.name ?? uiText('Dropdowns')} className="max-h-72 overflow-y-auto p-1.5 outline-none">
+      <div ref={listbox} tabIndex={-1} role="listbox" aria-label={list?.name ?? uiText('Dropdowns')} className="max-h-72 overflow-y-auto p-1 outline-none">
         {options.map(({ option, index }) => {
           const selected = index === current;
           return (
@@ -194,7 +194,7 @@ function OptionList({ view, pos, list, current, enums, onEdit, onNew, onSwitch }
               aria-disabled={option.disabled || undefined}
               data-active={activeKey === `opt-${index}`}
               className={cn(
-                'flex h-8 cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 hover:bg-chrome-hover',
+                'flex h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 hover:bg-chrome-hover',
                 activeKey === `opt-${index}` && 'bg-chrome-hover',
                 option.disabled && 'pointer-events-none opacity-50',
               )}
@@ -212,7 +212,7 @@ function OptionList({ view, pos, list, current, enums, onEdit, onNew, onSwitch }
             role="option"
             aria-selected="false"
             data-active={activeKey === 'create'}
-            className={cn('flex h-8 cursor-default select-none items-center gap-2 rounded-[8px] px-2.5 hover:bg-chrome-hover', activeKey === 'create' && 'bg-chrome-hover', adding && 'opacity-50')}
+            className={cn('flex h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 hover:bg-chrome-hover', activeKey === 'create' && 'bg-chrome-hover', adding && 'opacity-50')}
             onMouseDown={event => event.preventDefault()}
             onClick={() => void add(typed)}
           >
@@ -228,7 +228,7 @@ function OptionList({ view, pos, list, current, enums, onEdit, onNew, onSwitch }
         {list && list.options.length > 0 ? (
           <button
             type="button"
-            className="mt-1 flex h-8 w-full items-center gap-2 rounded-[8px] border-t border-chrome-line px-2.5 text-left text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
+            className="mt-1 flex h-8 w-full items-center gap-2 rounded-lg border-t border-chrome-line px-2.5 text-left text-chrome-muted outline-none hover:bg-chrome-hover focus-visible:bg-chrome-hover"
             onClick={onEdit}
           >
             <Pencil className="size-4" aria-hidden="true" />

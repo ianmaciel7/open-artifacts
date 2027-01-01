@@ -213,7 +213,7 @@ export function Composer({ value, onChange, onSubmit, onCancel, label, placehold
         onKeyDown={onKeyDown}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="block w-full resize-none rounded-[8px] bg-chrome-field px-2.5 py-1.5 text-[13px] leading-5 text-chrome-fg shadow-[inset_0_0_0_1px_var(--color-chrome-ring)] outline-none placeholder:text-chrome-muted focus:shadow-[inset_0_0_0_1px_var(--color-chrome-accent)]"
+        className="block w-full resize-none rounded-lg bg-chrome-field px-2.5 py-1.5 text-[13px] leading-5 text-chrome-fg shadow-[inset_0_0_0_1px_var(--color-chrome-ring)] outline-none placeholder:text-chrome-muted focus:shadow-[inset_0_0_0_1px_var(--color-chrome-accent)]"
         style={{ maxHeight: MAX_HEIGHT, ...(tagged ? { textIndent: tagWidth + 4 } : {}) }}
       />
       {tagged ? (
@@ -222,7 +222,7 @@ export function Composer({ value, onChange, onSubmit, onCancel, label, placehold
         </span>
       ) : null}
       {listOpen ? (
-        <ul role="listbox" aria-label={uiText('People to mention')} className="absolute top-full left-0 z-20 mt-1 w-full rounded-[10px] bg-chrome p-1 shadow-chrome-popup">
+        <ul role="listbox" aria-label={uiText('People to mention')} className="absolute top-full left-0 z-20 mt-1 w-full rounded-lg bg-chrome p-1 shadow-chrome-popup">
           {matches.map((candidate, index) => (
             <li
               key={candidate.key}
@@ -233,7 +233,7 @@ export function Composer({ value, onChange, onSubmit, onCancel, label, placehold
                 pick(candidate);
               }}
               onMouseEnter={() => setPicked(index)}
-              className={cn('flex h-7 cursor-default items-center gap-2 rounded-[6px] px-2 text-[13px]', index === picked && 'bg-chrome-hover')}
+              className={cn('flex h-7 cursor-default items-center gap-2 rounded-md px-2 text-[13px]', index === picked && 'bg-chrome-hover')}
             >
               <Initial name={candidate.name} agent={candidate.kind === 'agent'} />
               <span className="truncate">{candidate.name}</span>

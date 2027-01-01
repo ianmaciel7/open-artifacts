@@ -290,7 +290,7 @@ function TargetRow({ id, on, onHover, onPick, children }: { id: string; on: bool
       onMouseEnter={onHover}
       onMouseDown={event => event.preventDefault()}
       onClick={onPick}
-      className={cn('flex h-7 w-full cursor-pointer items-center rounded-[8px] px-2.5 text-left text-[13px] text-chrome-fg outline-none', on && 'bg-chrome-hover')}
+      className={cn('flex h-7 w-full cursor-pointer items-center rounded-md px-2.5 text-left text-[13px] text-chrome-fg outline-none', on && 'bg-chrome-hover')}
     >
       {children}
     </button>

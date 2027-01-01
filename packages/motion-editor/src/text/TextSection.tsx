@@ -64,8 +64,8 @@ function TextField({ word, number, order, disabled }: { word: EditableWord; numb
           disabled={disabled}
           data-video-text={word.id}
           className={cn(
-            'min-h-[26px] w-full min-w-0 resize-none rounded-[5px] bg-chrome-field px-2 py-[5px] text-[13px] leading-4 text-chrome-fg ring-1 ring-chrome-ring outline-none',
-            'focus:ring-2 focus:ring-chrome-focus disabled:opacity-50',
+            'min-h-[26px] w-full min-w-0 resize-none rounded-lg bg-chrome-field px-2 py-[5px] text-[13px] leading-4 text-chrome-fg ring-1 ring-chrome-ring outline-none',
+            'focus:ring-3 focus:ring-chrome-focus/50 disabled:opacity-50',
           )}
           onChange={(event) => change(event.target.value)}
           onFocus={() => useText.setState({ held: word, order: order() })}

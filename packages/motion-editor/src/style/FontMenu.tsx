@@ -158,7 +158,7 @@ export function FontMenu({ label, value, options, originalHint, disabled, mute, 
           setActive(0);
         }}
         onKeyDown={onKeyDown}
-        className="h-7 w-full min-w-0 rounded-[8px] border border-chrome-line bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus:border-chrome-accent"
+        className="h-7 w-full min-w-0 rounded-lg border border-chrome-line bg-chrome-field px-2 text-[13px] text-chrome-fg outline-none placeholder:text-chrome-muted focus:border-chrome-accent"
       />
       <div ref={listRef} id={listId} role="listbox" aria-label={label} className="max-h-[320px] overflow-y-auto">
         {flat.length === 0 ? <p className="px-2 py-1.5 text-[13px] text-chrome-muted">{NO_FONTS_MATCH}</p> : null}
@@ -180,7 +180,7 @@ export function FontMenu({ label, value, options, originalHint, disabled, mute, 
                   onPointerMove={() => setActive(at)}
                   onClick={() => choose(option)}
                   className={cn(
-                    'flex h-7 cursor-default select-none items-center gap-2 rounded-[8px] px-2 text-[13px]',
+                    'flex h-7 cursor-default select-none items-center gap-2 rounded-md px-2 text-[13px]',
                     at === active && 'bg-chrome-hover',
                     !allowed && 'opacity-40',
                   )}

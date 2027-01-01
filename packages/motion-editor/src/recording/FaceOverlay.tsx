@@ -191,8 +191,8 @@ export function FaceControls({ box, face }: { box: StageOverlayContext['box']; f
           data-recording-face-place={hidden ? 'hidden' : 'shown'}
           className={
             hidden
-              ? 'absolute inset-0 rounded-[var(--face-round)] border-2 border-dashed border-white/70 outline-none focus-visible:ring-2 focus-visible:ring-chrome-accent'
-              : 'absolute inset-0 cursor-grab touch-none rounded-[var(--face-round)] outline-1 outline-transparent hover:outline-chrome-accent hover:outline-dashed focus-visible:outline-2 focus-visible:outline-chrome-accent active:cursor-grabbing'
+              ? 'absolute inset-0 rounded-[var(--face-round)] border-2 border-dashed border-white/70 outline-none focus-visible:ring-3 focus-visible:ring-chrome-accent/50'
+              : 'absolute inset-0 cursor-grab touch-none rounded-[var(--face-round)] outline-1 outline-transparent hover:outline-chrome-accent hover:outline-dashed focus-visible:ring-3 focus-visible:ring-chrome-accent/50 active:cursor-grabbing'
           }
           style={{ pointerEvents: 'auto' }}
           onPointerDown={(event) => onPointerDown(event)}

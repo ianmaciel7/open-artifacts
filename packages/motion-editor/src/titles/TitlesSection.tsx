@@ -55,8 +55,8 @@ function TitleWords({ title, number, off }: { title: HandTitle; number: number; 
       value={value}
       maxLength={fieldLength(value)}
       className={cn(
-        'h-[26px] min-w-0 flex-1 rounded-[5px] bg-chrome-field px-2 text-[13px] leading-4 text-chrome-fg ring-1 ring-chrome-ring outline-none',
-        'focus:ring-2 focus:ring-chrome-focus disabled:opacity-50',
+        'h-[26px] min-w-0 flex-1 rounded-lg bg-chrome-field px-2 text-[13px] leading-4 text-chrome-fg ring-1 ring-chrome-ring outline-none',
+        'focus:ring-3 focus:ring-chrome-focus/50 disabled:opacity-50',
       )}
       onChange={(event) => change(event.target.value)}
       onBlur={leave}
@@ -111,7 +111,7 @@ function InkSwatches({ title, inks, off }: { title: HandTitle; inks: readonly Ti
               disabled={off}
               data-title-ink={ink.name}
               className={cn(
-                'size-5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)] outline-none ring-offset-1 ring-offset-chrome focus-visible:ring-2 focus-visible:ring-chrome-focus disabled:opacity-50',
+                'size-5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.2)] outline-none ring-offset-1 ring-offset-chrome focus-visible:ring-3 focus-visible:ring-chrome-focus/50 disabled:opacity-50',
                 index === on && 'ring-2 ring-chrome-fg',
               )}
               style={{ background: ink.value }}

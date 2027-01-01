@@ -565,7 +565,7 @@ function Bar({
       aria-keyshortcuts={locked || item.locked === true ? undefined : words.ROW_KEYS}
       className={cn(
         'pointer-events-auto absolute flex touch-none select-none items-center gap-1 overflow-hidden rounded-md border bg-chrome px-1.5 text-left text-[10px] text-chrome-fg outline-none',
-        'focus-visible:ring-2 focus-visible:ring-chrome-ring',
+        'focus-visible:ring-3 focus-visible:ring-chrome-ring/50',
         selected ? 'border-chrome-accent' : 'border-chrome-line',
         leftOut && 'border-dashed opacity-60',
         item.hidden === true && 'border-dashed [&_[data-laid-tiles]]:opacity-30 [&_[data-laid-ink]]:opacity-30',
@@ -745,10 +745,10 @@ export function LostRows(): ReactElement | null {
       {lost.map((item) => (
         <div key={item.id} data-laid-waiting={item.id} className="flex items-center gap-1 px-1 text-[10px] text-chrome-muted" style={{ height: LOST_ROW_HEIGHT }}>
           <span className="truncate">{words.lostScene(nameOf(item))}</span>
-          <button type="button" disabled={locked} className="shrink-0 rounded border border-chrome-line px-1.5 py-0.5 text-chrome-fg hover:bg-chrome-hover disabled:opacity-40" onClick={() => place(item)}>
+          <button type="button" disabled={locked} className="shrink-0 rounded-md border border-chrome-line px-1.5 py-0.5 text-chrome-fg hover:bg-chrome-hover disabled:opacity-50" onClick={() => place(item)}>
             {words.PLACE_AT_PLAYHEAD}
           </button>
-          <button type="button" disabled={locked} className="shrink-0 rounded border border-chrome-line px-1.5 py-0.5 text-chrome-fg hover:bg-chrome-hover disabled:opacity-40" onClick={() => remove(item)}>
+          <button type="button" disabled={locked} className="shrink-0 rounded-md border border-chrome-line px-1.5 py-0.5 text-chrome-fg hover:bg-chrome-hover disabled:opacity-50" onClick={() => remove(item)}>
             {words.REMOVE}
           </button>
         </div>
@@ -848,7 +848,7 @@ function ClipSoundBar({ row, context, locked }: { row: ClipSoundRowItem; context
             data-laid-unmute=""
             aria-label={`${UNMUTE}: ${words.soundOf(row.source.label)}`}
             title={UNMUTE}
-            className="relative ml-auto shrink-0 rounded p-0.5 hover:bg-chrome-hover"
+            className="relative ml-auto shrink-0 rounded-lg p-0.5 hover:bg-chrome-hover"
             onClick={() => unmuteClipSound(row)}
           >
             <Volume2 className="size-3" />
@@ -859,7 +859,7 @@ function ClipSoundBar({ row, context, locked }: { row: ClipSoundRowItem; context
             data-laid-restore=""
             aria-label={`${words.RESTORE_AUDIO}: ${words.soundOf(row.source.label)}`}
             title={words.RESTORE_AUDIO}
-            className="relative ml-auto shrink-0 rounded p-0.5 hover:bg-chrome-hover"
+            className="relative ml-auto shrink-0 rounded-lg p-0.5 hover:bg-chrome-hover"
             onClick={() => restoreSound(detached.id)}
           >
             <Undo2 className="size-3" />
@@ -872,7 +872,7 @@ function ClipSoundBar({ row, context, locked }: { row: ClipSoundRowItem; context
             data-laid-mute=""
             aria-label={`${MUTE}: ${words.soundOf(row.source.label)}`}
             title={MUTE}
-            className="relative ml-auto shrink-0 rounded p-0.5 hover:bg-chrome-hover"
+            className="relative ml-auto shrink-0 rounded-lg p-0.5 hover:bg-chrome-hover"
             onClick={(event) => {
               const bar = event.currentTarget.closest('[data-clip-sound]');
               if (!muteClipSound(row)) return;
@@ -887,7 +887,7 @@ function ClipSoundBar({ row, context, locked }: { row: ClipSoundRowItem; context
             data-laid-detach=""
             aria-label={`${words.DETACH}: ${words.soundOf(row.source.label)}`}
             title={words.DETACH}
-            className="relative shrink-0 rounded p-0.5 hover:bg-chrome-hover"
+            className="relative shrink-0 rounded-lg p-0.5 hover:bg-chrome-hover"
             onClick={() => void detachSound(row)}
           >
             <AudioLines className="size-3" />

@@ -71,7 +71,7 @@ export function SaidSection({ sceneId, off }: { sceneId: string; off: boolean })
           readOnly={off}
           aria-disabled={off || undefined}
           title={off ? words.WORDS_OFF : undefined}
-          className="field-sizing-content max-h-32 min-h-12 w-full min-w-0 resize-none rounded-md border border-chrome-line bg-transparent px-2 py-1.5 text-xs text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:ring-2 focus-visible:ring-chrome-focus aria-disabled:opacity-40 aria-disabled:focus-visible:opacity-100"
+          className="field-sizing-content max-h-32 min-h-12 w-full min-w-0 resize-none rounded-md border border-chrome-line bg-transparent px-2 py-1.5 text-xs text-chrome-fg outline-none placeholder:text-chrome-muted focus-visible:ring-3 focus-visible:ring-chrome-focus/50 aria-disabled:opacity-50 aria-disabled:focus-visible:opacity-100"
           onFocus={() => pause()}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={blur}

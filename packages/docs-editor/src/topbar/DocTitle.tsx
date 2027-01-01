@@ -72,7 +72,7 @@ function NameField({ name }: { name: string }): ReactNode {
       value={draft}
       maxLength={256}
       spellCheck={false}
-      className="h-7 w-48 min-w-0 rounded-[8px] bg-chrome-field px-2 text-sm font-medium text-chrome-fg outline-none ring-2 ring-chrome-ring"
+      className="h-7 w-48 min-w-0 rounded-lg bg-chrome-field px-2 text-sm font-medium text-chrome-fg outline-none ring-2 ring-chrome-ring"
       onChange={event => setDraft(event.target.value)}
       onBlur={() => {
         // Opened from a menu, which hands the keyboard back to its button as it closes: take it again.
