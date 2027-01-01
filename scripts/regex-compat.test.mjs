@@ -186,8 +186,8 @@ pattern("design-system-core/src/tokens.ts:158", "rgb(  1 2 3)", /^(?:rgba?|hsla?
   const PIECE = /<(?<close>\/?)(?<tag>[a-z][a-z0-9]*)(?<attrs>[^>]*)>|(?<text>[^<]+)/g;
   const htmlPieces = local(path, ['htmlPieces'], { PIECE });
   compare(path, "<b>a</b>abc<z",
-    html => Array.from(html.matchAll(PIECE), m => [m.groups.tag, m.groups.close, m.groups.attrs, m.groups.text]),
-    html => Array.from(htmlPieces(html), m => [m.groups.tag, m.groups.close, m.groups.attrs, m.groups.text]));
+    html => Array.from(html.matchAll(PIECE), m => [m.index, m[0], { ...m.groups }]),
+    html => Array.from(htmlPieces(html), m => [m.index, m[0], { ...m.groups }]));
 }
 pattern("docs-core/src/list-line.ts:21", "[x]   test", /^\[([xX ])\]\s+(.*)$/, /^\[([xX ])\]\s+(?!\s)(.*)$/);
 pattern("docs-core/src/list-line.ts:14", "1.  item", /^(?<indent>\s*)(?<number>\d+(?=[.)]))?(?<close>[-*.)])\s+(?<words>.*)$/, /^(?<indent>\s*)(?<number>\d+(?=[.)]))?(?<close>[-*.)])\s+(?!\s)(?<words>.*)$/);

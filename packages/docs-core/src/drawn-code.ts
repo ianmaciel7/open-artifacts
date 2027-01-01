@@ -237,5 +237,9 @@ function* htmlPieces(html: string) {
   const end = html.lastIndexOf('>') + 1;
   const tail = html.indexOf('<', end);
   yield* (tail < 0 ? html : html.slice(0, tail)).matchAll(PIECE);
-  if (tail >= 0) yield* html.slice(tail).matchAll(/(?<text>[^<]+)/g);
+  if (tail >= 0) {
+    const text = /(?<text>[^<]+)|(?<close>)(?<tag>)(?<attrs>)(?!)/g;
+    text.lastIndex = tail;
+    for (let match; (match = text.exec(html));) yield match;
+  }
 }
