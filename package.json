@@ -15,7 +15,7 @@
     "desktop": "node scripts/dev-desktop.mjs",
     "build": "node scripts/build.mjs",
     "lint": "oxlint",
-    "typecheck": "node --max-old-space-size=6144 node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json",
     "test": "node scripts/run-tests.mjs",
     "test:unit": "node scripts/run-tests.mjs --unit",
     "test:integration": "node scripts/run-tests.mjs --isolated",
@@ -27,30 +27,30 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.1",
     "@types/pg": "8.23.1",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "5.2.0",
-    "esbuild": "0.25.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@7.1.2",
+    "@vitejs/plugin-react": "6.4.0",
+    "esbuild": "0.28.2",
     "oxlint": "1.100.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "5.9.3",
-    "vite": "7.3.8"
+    "tailwindcss": "4.3.5",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vite": "8.4.6"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "lucide-react": "1.65.0",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "lucide-react": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwind-merge": "3.7.3",
-    "zustand": "5.0.10"
+    "zustand": "5.1.1"
   },
   "allowScripts": {
-    "esbuild@0.25.12": true,
     "esbuild@0.28.2": true
   }
 }

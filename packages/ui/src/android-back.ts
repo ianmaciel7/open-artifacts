@@ -2,7 +2,8 @@ import { onAndroid, type NavigatorLike } from './android.ts';
 import { holdPull } from './pull-refresh.ts';
 
 interface Watcher {
-  onclose: (() => void) | null;
+  // The DOM library passes the event; nothing here reads it.
+  onclose: ((...args: never[]) => unknown) | null;
   destroy(): void;
 }
 

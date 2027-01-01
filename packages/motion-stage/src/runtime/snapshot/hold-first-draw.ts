@@ -42,7 +42,7 @@ function maySpellSuchAFill(svg: string): boolean {
   return svg.indexOf('-clip') >= 0 || svg.indexOf('-box text') >= 0 || /background\s*:[^;:}"]{0,600}\btext\b/.test(svg);
 }
 
-function firefoxHold(now: () => number, random: <T extends ArrayBufferView>(array: T) => T): HoldFirstDraw {
+function firefoxHold(now: () => number, random: <T extends ArrayBufferView<ArrayBuffer>>(array: T) => T): HoldFirstDraw {
   const wait = setTimeout.bind(self);
   const clear = clearTimeout.bind(self);
   const Picture = Image;
