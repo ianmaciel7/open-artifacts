@@ -17,6 +17,7 @@
 - **Printing.** The browser's Print puts the whole brand book on paper, from the first section to the last, without the bar, the sidebar or the editing controls.
 - **Built from real sources**: Extract exact tokens, fonts, and exported components directly from an existing code repository, design tool export, or brand folder—or start lean from scratch.
 - **Reuse.** Install a copy in another artifact. After a brand change, ask the agent to refresh the installed copy in the work that needs it.
+- **Linked to your code.** `components/<Comp>/code.json` says where a component lives in your codebase: its import, source file and prop names. A sync from a repository writes it, and you can write it by hand. An agent that builds from a design then imports your component instead of writing a new one. Once one component is linked, the cards of the others say they have no link. For example: `{"import":"@acme/ui","export":"Button","file":"src/Button.tsx","props":{"icon":"iconStart"}}`.
 
 When another artifact shows a read-only copy of the live book, you can browse sections without a second toolbar.
 Open the book itself to edit or comment. On supported Android browsers, Back dismisses the topmost menu or dialog first.
@@ -80,6 +81,15 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 - Design systems, [design canvases](design.md#bring-a-design-over-from-claudeai), [slide decks](slides.md#bring-a-deck-over-from-claudeai) and [pages](page.md#bring-a-page-over-from-claudeai) copy this way. A Claude doc, sheet, whiteboard or dashboard is refused (`unsupported`): its content stays on claude.ai, and what its link shares is only Claude's editor. The answer says how to bring it over instead ([Docs](docs.md), [Sheets](sheets.md), [Whiteboard](whiteboard.md), [Data](data.md)). Another kind is refused too, and the answer says what it is.
 - `https://claude.ai/code/artifact/<id>` and the design system's content address (`https://<uuid>.frame.claudeusercontent.com/…`) work too; anything after `#` or `?` is ignored.
 - Nothing of yours is sent: no sign-in, no cookie. Any failure writes nothing. When claude.ai asks for a check that only a browser passes, the copy cannot be made just then (`download_failed`): try again later.
+
+## DESIGN.md
+
+Ask your agent to build a design system from a [`DESIGN.md`](https://github.com/google-labs-code/design.md) file, or to give you the system as one.
+
+- **Import** writes the colours, text styles, radius and spacing to the tokens, and the prose to the README. A system that already has either is replaced only if you say so.
+- **Export** writes the same back. Components, motion and anything the tokens cannot hold are kept from the imported file. Font files, shadows, previews and assets are not part of a `DESIGN.md`.
+
+Agents use the `import-design-md` and `export-design-md` actions, or `open-handoff import-design-md <folder> <file>` and `open-handoff export-design-md <folder> [file]`.
 
 ## How to use (for agents)
 

@@ -117,6 +117,7 @@ import { DOC_API, type DocCallRequest, type DocHistoryRequest, type DocReadReque
 import { DocHost, DocRequestError } from './docs/host.ts';
 import { assertRoomForGuest, uploadHeaders, uploadTypeOf } from './docs/uploads.ts';
 import { CaptionsError, type ReadCaptionsArgs, readCaptions } from './captions.ts';
+import { exportDesignMd, importDesignMd } from './design-md.ts';
 import { DOC_ACTIONS, type DocActionName, isDocAction, runDocAction } from './docs/actions.ts';
 import { dashboardPlaceOf, showActions, ShowArgsError, ShownPlace, showPlaceOf, whiteboardPlaceOf } from './show.ts';
 import { exportDocFile, importDocFile, DocTransferError } from './docs/transfer.ts';
@@ -274,6 +275,27 @@ export const MOTION_ACTIONS = [
 
 /** A design system's own: finding one thing in it without reading every file. */
 export const DESIGN_SYSTEM_ACTIONS = [
+  {
+    name: 'import-design-md',
+    title:
+      'Fill a design system from a DESIGN.md (args.text, or args.file: an absolute path on this computer): writes tokens.json and README.md; returns notes on what did not become a token',
+    effect: 'write',
+    schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', description: 'Absolute path of the DESIGN.md.' },
+        text: { type: 'string', description: 'The DESIGN.md itself, instead of file.' },
+        replace: { type: 'boolean', description: 'true: replace the tokens and README the system already has (ask the person first).' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'export-design-md',
+    title: 'The design system as a DESIGN.md: returns its text, or writes it to args.file (an absolute path); notes say what a DESIGN.md cannot carry',
+    effect: 'write',
+    schema: { type: 'object', properties: { file: { type: 'string', description: 'Absolute path to write; without it the text is returned.' } }, additionalProperties: false },
+  },
   {
     name: 'search',
     title: 'Find tokens, text styles, components, brand-book sections and assets that hold the words (args.query)',
@@ -3022,7 +3044,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     }
     if (name === 'show') return runShow(body, res);
     const motionAction = MOTION_ACTIONS.some((action) => action.name === name);
-    if (!motionAction && name !== 'search' && !SERVER_ACTIONS.some((action) => action.name === name)) throw new HttpError(404, 'unknown_action', `No action ${name}.`);
+    if (!motionAction && !DESIGN_SYSTEM_ACTIONS.some((action) => action.name === name) && !SERVER_ACTIONS.some((action) => action.name === name)) throw new HttpError(404, 'unknown_action', `No action ${name}.`);
     const opened = typeof body.id === 'string' ? byId.get(body.id) : undefined;
     const root = typeof body.root === 'string' && isAbsolute(body.root) ? resolve(body.root) : opened?.root;
     if (!root) throw new HttpError(400, 'invalid_argument', 'root (an absolute path) is required.');
@@ -3058,6 +3080,11 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     if (name === 'snapshot') {
       if (hosting) throw unsupported('snapshot');
       return sendJson(res, 200, await snapshot(root, type, opened, args));
+    }
+    if (name === 'import-design-md' || name === 'export-design-md') {
+      if (type !== 'design-system') throw new HttpError(404, 'unknown_action', `No action ${name}: only a design system has it, and ${root} is a ${type}.`);
+      if (hosting && args.file !== undefined) throw unsupported(`${name} with a file path`);
+      return sendJson(res, 200, name === 'import-design-md' ? await importDesignMd(store, args) : await exportDesignMd(store, args));
     }
     if (name === 'search') {
       if (type !== 'design-system') throw new HttpError(404, 'unknown_action', `No action search: only a design system has it, and ${root} is a ${type}.`);

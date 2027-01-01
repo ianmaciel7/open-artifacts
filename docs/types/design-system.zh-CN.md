@@ -18,6 +18,7 @@
 - **打印**。用浏览器的打印功能，可以把整本品牌手册从头到尾打印出来，不带工具栏、侧栏和编辑控件。
 - **从真实来源提取**：支持直接从前端代码仓库、设计工具导出文件或品牌资产目录提取精确令牌、字体和组件，也可从零快速起步。
 - **跨作品复用**。安装时，其他作品各自保留一份副本。品牌规范变动后，请让 Agent 更新需要跟进的作品。
+- **关联到你的代码**。`components/<Comp>/code.json` 记录组件在你代码库里的位置：导入路径、源文件和属性名。从代码仓库同步时会自动写入，也可以手写。之后 Agent 按设计稿写代码时，会直接导入你的组件，而不是另写一个。只要有一个组件建立了关联，其他组件的卡片就会注明没有关联。示例：`{"import":"@acme/ui","export":"Button","file":"src/Button.tsx","props":{"icon":"iconStart"}}`。
 
 ## 用户怎么用
 
@@ -74,6 +75,15 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./brand     # 放�
 - 能这样复制的有设计系统、[设计画布](design.zh-CN.md#把-claudeai-上的设计搬过来)、[幻灯片](slides.zh-CN.md#把-claudeai-上的幻灯片搬过来)和[网页](page.zh-CN.md#把-claudeai-上的网页搬过来)。Claude 文档、表格、白板和数据看板会被拒绝（`unsupported`）：它们的内容留在 claude.ai 上，链接分享出来的只是 Claude 的编辑器。答复会说明改用什么办法搬过来（见 [Docs](docs.zh-CN.md)、[Sheets](sheets.zh-CN.md)、[Whiteboard](whiteboard.zh-CN.md)、[Data](data.zh-CN.md)）。别的作品也会被拒绝，答复会说明它是什么。
 - `https://claude.ai/code/artifact/<id>` 和设计系统的内容地址（`https://<uuid>.frame.claudeusercontent.com/…`）也可以；`#` 后面和 `?` 后面的部分会被忽略。
 - 不会发出你的任何东西：不用登录，不带 cookie。任何一步失败都不会写下任何东西。claude.ai 要求做只有浏览器才能通过的验证时，这次就复制不了（`download_failed`），过一会儿再试。
+
+## DESIGN.md
+
+可以让 Agent 根据 [`DESIGN.md`](https://github.com/google-labs-code/design.md) 文件创建设计系统，或把设计系统导出为该文件。
+
+- **导入**：颜色、文字样式、圆角和间距写入 tokens，正文写入 README。系统里已有内容时，只有你同意才会替换。
+- **导出**：写回同样的内容。组件、动效以及 tokens 无法表示的部分会从导入的文件中保留。字体文件、阴影、预览和素材不属于 `DESIGN.md`。
+
+Agent 使用 `import-design-md` 和 `export-design-md` 操作，或命令 `open-handoff import-design-md <文件夹> <文件>` 和 `open-handoff export-design-md <文件夹> [文件]`。
 
 ## Agent 怎么用
 
