@@ -242,6 +242,9 @@ export interface ArtifactCapability {
   outsiders?(): Promise<boolean>;
   /** Calls `listener` with the new answer when {@link outsiders} changes (since 1.11.0). Returns an unsubscribe function. */
   onOutsiders?(listener: (outsiders: boolean) => void): () => void;
+  /** Capture one Design artboard on an owner or editor page. Only that page can return the PNG. */
+  onBoardSnapshot?(listener: (request: { board: string; ticket: string }) => void): () => void;
+  replyBoardSnapshot?(ticket: string, png: Blob): Promise<void>;
   /** Stable artifact id. */
   readonly id: string;
   /** Current title as recorded by the host. */

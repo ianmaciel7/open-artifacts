@@ -296,7 +296,8 @@ const STEP_FILL = `**Fill it.** The result carries the artifact's \`url\`, its \
    \`instructions\`. Follow them exactly: they say which files to write into \`root\` (with your own file tools, or, when
    you have none, with \`Artifact {action: "publish", url, files}\`) and how to check them
    (\`Artifact {action: "call", url, name: "check"}\`); fix what the check reports. When you can look at images,
-   \`Artifact {action: "call", url, name: "snapshot"}\` returns a screenshot's path. Never run the type's own
+   \`Artifact {action: "call", url, name: "snapshot"}\` returns a screenshot's path. For a Design PNG use
+   \`args: {board: "Main.dc.html"}\` alone with an owner or editor page open. Never run the type's own
    \`scripts/cli.mjs open | serve | share | wait\`: the daemon serves the page. For pictures, speech, transcripts,
    music, sound effects and video the instructions start with what makes each now and how to call it (\`media\` with
    \`kind\` needs \`modify\`, even for transcription; a video answers as a task). A file you made with a tool of your own

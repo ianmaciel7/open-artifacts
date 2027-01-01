@@ -140,6 +140,8 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./landing   # 放�
 
 ## Agent 怎么用
 
+要获取设计画板的 PNG，调用 `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`。只传相对于 `project/` 的画板路径。所有者或编辑者须已打开该设计。本机守护进程在 `image` 中返回文件路径。站点 MCP 要求调用者至少有编辑权限，返回图片内容块。
+
 - **类型 ID**：`design`（`type_url: "open-handoff://type/design"`）
 - **存储结构**：项目文件位于 `<root>/project/`：
   - `project/canvas.json` — 索引文件（`v: 3`、`createdOnFiles`、`title`、`launch`、`pages`、`boards`、`order`、`notes`、`designSystems`）。

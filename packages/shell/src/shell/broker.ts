@@ -227,6 +227,7 @@ export async function want(message: Extract<CapToShell, { openHandoff: 'cap_want
   // Whether it finds the artifacts the person can open by their title.
   if (cap === 'artifact' && typeof ns.search === 'function') config.search = true;
   // Whether it takes pictures of the artifacts its links point at.
+  if (cap === 'artifact' && typeof ns.replyBoardSnapshot === 'function') config.boardSnapshot = true;
   if (cap === 'artifact' && typeof ns.picture === 'function') config.picture = true;
   // Whether it tells that people from outside can open the artifact, or changed it.
   if (cap === 'artifact' && typeof ns.outsiders === 'function') config.outsiders = true;

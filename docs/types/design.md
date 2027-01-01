@@ -152,6 +152,8 @@ On a Gemini model (in [Antigravity](../../plugins/antigravity/README.md) or anot
 
 ## How to use (for agents)
 
+For a Design PNG, call `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`. Use the artboard path under `project/` alone. An owner or editor must have the design open. The local daemon returns a file path in `image`. Hosted MCP requires editor access or higher and returns an image block.
+
 - **Type ID**: `design` (`type_url: "open-handoff://type/design"`)
 - **Storage model**: Project files under `<root>/project/`:
   - `project/canvas.json` — index (`v: 3`, `createdOnFiles`, `title`, `launch`, `pages`, `boards`, `order`, `notes`, `designSystems`).

@@ -643,6 +643,36 @@ describe('type server', () => {
     assert.equal(((await reserved.json()) as { code: string }).code, 'unknown_action');
   });
 
+  it('captures a Design board from the open page without Chrome', async () => {
+    const call = (args: object) => fetch(new URL('/__open-handoff/actions/snapshot', page), {
+      method: 'POST', headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ root, args }),
+    });
+    const board = 'Main.dc.html';
+    assert.equal((await call({ board, at: 1 })).status, 400);
+    assert.equal((await call({ board: '../Main.dc.html' })).status, 400);
+    const stream = await fetch(new URL('_api/events?client=camera', page));
+    const reader = stream.body!.getReader();
+    try {
+      const result = call({ board });
+      const { data } = await nextEvent(reader, name => name === 'boardSnapshot');
+      const ask = data as { board: string; ticket: string };
+      assert.equal(ask.board, board);
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+      const post = (client: string, body: Buffer) => fetch(new URL(`_api/board-snapshot?client=${client}&ticket=${ask.ticket}`, page), {
+        method: 'POST', body: new Uint8Array(body), headers: { 'content-type': 'image/png', origin: new URL(page).origin },
+      });
+      assert.equal((await post('elsewhere', png)).status, 403);
+      assert.equal((await post('camera', png.subarray(0, 20))).status, 400);
+      assert.equal((await post('camera', png)).status, 200);
+      assert.equal((await post('camera', png)).status, 403);
+      const shot = await (await result).json() as { image: string };
+      assert.deepEqual(await readFile(shot.image), png);
+    } finally {
+      await reader.cancel();
+    }
+  });
+
   it('snapshot: a PNG of the page under _agent/snapshots, written by a page that changes nothing', async () => {
     const call = (body: unknown): Promise<Response> =>
       fetch(new URL('/__open-handoff/actions/snapshot', page), {

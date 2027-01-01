@@ -314,6 +314,23 @@ test('artifact takes pictures only when the Shell grants it, leaves the signal b
   });
 });
 
+test('a Design capture crosses the artifact broker in both directions', async () => {
+  await withFakeWindow(async ({ posted, answer, provider }) => {
+    const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;
+    answer({ openHandoff: 'cap_grant', cap: 'artifact', ok: true, gen: 0, config: { boardSnapshot: true } });
+    const artifact = (await pending)!;
+    const png = new Blob(['test'], { type: 'image/png' });
+    let reply: Promise<void> | undefined;
+    const stop = artifact.onBoardSnapshot!(({ ticket }) => { reply = artifact.replyBoardSnapshot!(ticket, png); });
+    answer({ openHandoff: 'cap_ev', cap: 'artifact', event: 'boardSnapshot', data: { board: 'A.dc.html', ticket: 'once' } });
+    const call = posted.find(m => m.openHandoff === 'cap' && m.method === 'replyBoardSnapshot')!;
+    assert.deepEqual(call.args, ['once', png]);
+    answer({ openHandoff: 'cap_r', id: call.id, result: undefined });
+    await reply;
+    stop();
+  });
+});
+
 test('artifact tells whether people from outside are on it only when the Shell grants it, and hears it change', async () => {
   await withFakeWindow(async ({ posted, answer, provider }) => {
     const pending = provider.get('artifact') as Promise<ArtifactCapability | null>;

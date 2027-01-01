@@ -95,6 +95,7 @@ import { ARM_RESCAN_MS, DbHost, threadRequestText, toHttpError } from './db-host
 import { HISTORY_AGENT, HistoryHost, personOf } from './history-host.ts';
 import { applyStore, isStoreAction, runStoreAction, storeTakes, type StoreTarget } from './store-sync.ts';
 import { isHistoryAction, keptVersion, runHistoryAction, writeVersionCopy, type HistoryTarget } from './history-agent.ts';
+import { BOARD_LIMIT, BoardSnapshots } from './board-snapshot.ts';
 import { findChrome, snapshotPage, snapshotPageAndRead, snapshotPreview, type SnapshotRequest } from './snapshot.ts';
 import { readPageFile } from './page-files.ts';
 import { PostedComments } from './posted-comments.ts';
@@ -239,6 +240,7 @@ export const SERVER_ACTIONS = [
         width: { type: 'integer', description: 'Viewport width in pixels, 320 to 3840 (default 1440).' },
         height: { type: 'integer', description: 'Viewport height in pixels, 240 to 2160 (default 900).' },
         at: { type: 'integer', description: 'A version number, as Artifact {action: "history"} lists them: the page as that version left it.' },
+        board: { type: 'string', description: 'Design only, alone. Artboard path under project/ (Main.dc.html). Requires an open owner or editor page.' },
         slide: { type: ['integer', 'string'], description: "A deck only: one slide alone, by its place in the deck from 1 or its id. Without it a deck's picture is the editor on its first slide." },
       },
       additionalProperties: false,
@@ -915,6 +917,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
   const log = options.log ?? (() => undefined);
   const hosting = options.hosting ?? null;
   /** A single writer whose `fs.watch` reports every write (`hosting.watch`): no timer only to notice changes. */
+  const boardSnapshots = new BoardSnapshots();
   const eventsMode = hosting?.watch === 'events';
   const systemSettleMs = options.systemSettleMs ?? SYSTEM_SETTLE_MS;
   /** Hosted idle close, ms (0: never). */
@@ -2382,6 +2385,13 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
         return sendJson(res, 200, { hashes });
       }
 
+      case API.boardSnapshot: {
+        if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST only.');
+        const bytes = await readBody(req, BOARD_LIMIT);
+        boardSnapshots.accept(artifact, who, url.searchParams.get('client') ?? '', url.searchParams.get('ticket') ?? '', bytes);
+        return sendJson(res, 200, { ok: true });
+      }
+
       case API.assets: {
         if (method !== 'POST') throw new HttpError(405, 'invalid', 'POST only.');
         const name = url.searchParams.get('name') ?? '';
@@ -2875,16 +2885,21 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       // Gone before the answer: the agent never finds the copy left in the temporary folder.
       if (shown !== artifact) await closeFrozen(shown);
     }
+    const image = await saveSnapshot(root, png);
+    const note = (at !== undefined ? snapshotAtNote(at) : SNAPSHOT_NOTE) + (slide ? SNAPSHOT_SLIDE_NOTE : '');
+    return { image, width, height, bytes: png.length, ...(at !== undefined ? { version: at } : {}), ...(slide ? { slide: slide.id, position: slide.position, count: slide.count } : {}), note };
+  };
+
+  const saveSnapshot = async (root: string, png: Uint8Array): Promise<string> => {
     const files = new WorkspaceDirectory(root);
     const dir = files.resolve('_agent/snapshots');
     await mkdir(dir, { recursive: true });
-    const image = files.resolve(join(dir, `snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}.png`), false);
+    const image = files.resolve(join(dir, `snapshot-${new Date().toISOString().replace(/[:.]/g, '-')}-${randomBytes(4).toString('hex')}.png`), false);
     await writeFile(image, png, { flag: 'wx' });
     const old = (await readdir(dir)).filter((name) => /^snapshot-.*\.png$/.test(name)).sort();
     for (const name of old.slice(0, Math.max(0, old.length - SNAPSHOTS_KEPT))) await rm(files.resolve(join(dir, name), false), { force: true });
     // Named as the folder is (its real path checked above), so it reads as a file of the artifact the agent knows.
-    const note = (at !== undefined ? snapshotAtNote(at) : SNAPSHOT_NOTE) + (slide ? SNAPSHOT_SLIDE_NOTE : '');
-    return { image: join(root, relative(files.root, image)), width, height, bytes: png.length, ...(at !== undefined ? { version: at } : {}), ...(slide ? { slide: slide.id, position: slide.position, count: slide.count } : {}), note };
+    return join(root, relative(files.root, image));
   };
 
   /** The folder a Sheet's or a doc's call names, the artifact open on it here, and its type. */
@@ -3056,6 +3071,18 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       }
     }
     if (name === 'snapshot') {
+      if (args.board !== undefined) {
+        const board = args.board;
+        if (type !== 'design' || typeof board !== 'string' || !board.trim() || board.length > 512 ||
+            board.includes('\\') || board.split('/').some(part => !part || part === '.' || part === '..') || Object.keys(args).length !== 1) {
+          throw new HttpError(400, 'invalid_argument', 'Use board alone with a Design artboard path under project/, such as Main.dc.html.');
+        }
+        const open = opened?.root === root ? opened : [...byId.values()].find(a => a.root === root);
+        if (open) requireAuthorized(open);
+        const png = await boardSnapshots.request(open, board);
+        const image = hosting ? 'data:image/png;base64,' + png.toString('base64') : await saveSnapshot(root, png);
+        return sendJson(res, 200, { board, image, width: png.readUInt32BE(16), height: png.readUInt32BE(20), bytes: png.length });
+      }
       if (hosting) throw unsupported('snapshot');
       return sendJson(res, 200, await snapshot(root, type, opened, args));
     }
@@ -3548,6 +3575,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
 
     // A page loaded for a snapshot must not change anything (its view context is not the person's).
     if (rel.startsWith('_api/') && snapshot && req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+      if (rel === API.boardSnapshot) throw new HttpError(403, 'not_writer', 'A snapshot page cannot return an artboard.');
       // Sheets and docs read with POST, their charts and other widgets too. What such a call would write is refused for a viewer.
       if (req.method === 'POST' && [SHEET_API.read, SHEET_API.widget, DOC_API.session, DOC_API.read, DOC_API.call, DOC_API.history, DOC_API.version].some(route => route === rel))
         return handleApi(artifact, rel, req, res, url, { ...who, role: 'viewer' });
@@ -3588,6 +3616,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
       const change = await readJson<ShareChange>(req);
       return sendJson(res, 200, await artifact.run(() => changeSharing(artifact, change)));
     }
+    if (snapshot && rel === API.events) return handleApi(artifact, rel, req, res, url, { ...who, role: 'viewer' });
     if (rel.startsWith('_api/')) return handleApi(artifact, rel, req, res, url, who);
 
     if (rest[rest.length - 1] === 'support.js') return serveFile(res, join(assetsDir, 'support.js'));
@@ -3764,7 +3793,7 @@ export function createTypeServer(options: TypeServerOptions): TypeServer {
     if (!isTypeName(type) || !artifact || artifact.type !== type || rest.join('/') !== API.events) return 404;
     if (!originAllowed(artifact)) return 403;
     // The owner over loopback, or a guest by their share cookie (a viewer, whoever, when read-only).
-    const who = localViewerOf(artifact, req);
+    const who = snapshotTokens.has(token!) ? { ...viewer, role: 'viewer' as const } : localViewerOf(artifact, req);
     if (!who || !mayHoldClient(artifact, client, who)) return 403;
     return { artifact, who, client };
   }
