@@ -1,5 +1,5 @@
 /*
- * shadcn's `tooltip` (Base UI base), with the kit's look: no arrow. Editors use `Tooltip` from `../tooltip.tsx`, which
+ * shadcn's `tooltip` (Base UI base), with its default look in the kit's colours. Editors use `Tooltip` from `../tooltip.tsx`, which
  * adds what every tip of the kit does: the shortcut said to screen readers, Escape inside a dialog and keeping focus.
  */
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
@@ -19,8 +19,9 @@ export function TooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
 
 export function TooltipContent({
   className,
+  children,
   side = 'bottom',
-  sideOffset = 6,
+  sideOffset = 4,
   align,
   alignOffset,
   collisionPadding,
@@ -40,11 +41,14 @@ export function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'rounded-md bg-fg px-2 py-1 text-xs text-surface shadow-popup data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 transition-opacity',
+            'z-50 inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-fg px-3 py-1.5 text-xs text-surface transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0',
             className,
           )}
           {...props}
-        />
+        >
+          {children}
+          <TooltipPrimitive.Arrow className="size-2.5 rotate-45 rounded-[2px] bg-fg data-[side=bottom]:top-[-3px] data-[side=left]:right-[-3px] data-[side=right]:left-[-3px] data-[side=top]:bottom-[-3px]" />
+        </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>
     </TooltipPrimitive.Portal>
   );

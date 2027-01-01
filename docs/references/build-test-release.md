@@ -117,6 +117,7 @@ is resolved from the build's working directory. See
 
 ```bash
 npm run typecheck                     # tsc -p tsconfig.json
+npm run lint                          # Oxlint (no formatter); the typecheck job runs it with --quiet, so only errors fail
 npm test                              # scripts/run-tests.mjs across packages/*, plugins/*, examples/*, scripts (shared-process pure pool + process-isolated pool)
 npm run test:unit                     # Shared-process pure unit pool only
 npm run test:integration              # Process-isolated stateful, server, Chrome and subprocess tests only
