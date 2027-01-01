@@ -4,6 +4,7 @@
  * sheet. The file itself is never changed.
  */
 
+import { quoteReader } from './quote-reader.ts';
 import { parseColor } from './css/color.ts';
 
 /** The colors of one installed system: token name (without `--`) → a color slides accept. */
@@ -27,13 +28,11 @@ export function designColors(tokens: ColorTokens): DesignColors {
   return table;
 }
 
-/** Comments, quoted text and bare `url(…)`: a name in there is not a variable. */
-const LITERAL_TEXT = /\/\*[\s\S]*?(?:\*\/|$)|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|\burl\(\s*[^\s"')][^)]*\)/gi;
 const NAME = String.raw`--([^\s"'(),:;{}]+)`;
 
 /** The variables (without `--`) a sheet uses with no fallback and never declares, in the order it first uses them. */
 export function undeclaredNames(css: string): string[] {
-  const code = css.replace(LITERAL_TEXT, ' ');
+  const code = withoutLiterals(css);
   const names = new Set<string>();
   for (const [, name] of code.matchAll(new RegExp(String.raw`\bvar\(\s*${NAME}\s*\)`, 'gi'))) names.add(name!);
   if (names.size) for (const [, name] of code.matchAll(new RegExp(String.raw`(?<![\w-])${NAME}\s*:`, 'g'))) names.delete(name!);
@@ -47,4 +46,33 @@ export function withDesignColors(css: string, systems: readonly DesignColors[]):
     return system ? [`--${name}:${system.get(name)!}`] : [];
   });
   return declared.length ? `:root{${declared.join(';')}}${css}` : css;
+}
+
+/** Comments, quoted text and bare `url(…)`: a name in there is not a variable. */
+function withoutLiterals(css: string): string {
+  const quotedEnd = quoteReader(css, true);
+  const tokens = /\/\*|["']|\burl\(\s*(?=[^\s"')])/gi;
+  const parts: string[] = [];
+  const lastClose = css.lastIndexOf(')');
+  let from = 0;
+  for (let match; (match = tokens.exec(css));) {
+    const at = match.index;
+    if (match[0] === '/*') {
+      const end = css.indexOf('*/', at + 2);
+      tokens.lastIndex = end < 0 ? css.length : end + 2;
+    } else if (match[0].length === 1) {
+      const end = quotedEnd(at);
+      if (end < 0) continue;
+      tokens.lastIndex = end;
+    } else {
+      if (tokens.lastIndex >= lastClose) {
+        tokens.lastIndex = at + 1;
+        continue;
+      }
+      tokens.lastIndex = css.indexOf(')', tokens.lastIndex) + 1;
+    }
+    parts.push(css.slice(from, at), ' ');
+    from = tokens.lastIndex;
+  }
+  return parts.join('') + css.slice(from);
 }

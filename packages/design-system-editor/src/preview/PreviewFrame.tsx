@@ -60,7 +60,7 @@ export function previewDocument(address: string, preview: string, head: string, 
   const style = `<style>${reset}@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>`;
   const inject = `${base}${first}${bare ? '' : report}${PREVIEW_FOCUS_HOLD}${PREVIEW_STILL_DRAWINGS}${style}${PREVIEW_REDUCED_MOTION_CSS}${head}`;
   const body = preview.replace(/^\s*<!--\s*@dsCard[\s\S]*?-->\s*/, '');
-  const match = /<head(\s[^>]*)?>/i.exec(body);
+  const match = /<head(\s[^>]*)?>/i.exec(body.slice(0, body.lastIndexOf('>') + 1));
   if (match) return `${body.slice(0, match.index + match[0].length)}${inject}${body.slice(match.index + match[0].length)}`;
   return `<!doctype html><html><head><meta charset="utf-8">${inject}</head><body>${body}</body></html>`;
 }

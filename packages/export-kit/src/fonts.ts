@@ -9,7 +9,7 @@
 
 /** The `@font-face` blocks of a stylesheet. */
 export function fontFaceBlocks(css: string): string[] {
-  return css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+  return css.slice(0, css.lastIndexOf('}') + 1).match(/@font-face\s*\{[^}]*\}/g) ?? [];
 }
 
 /** The `unicode-range` value of a `@font-face` block, if it has one. */

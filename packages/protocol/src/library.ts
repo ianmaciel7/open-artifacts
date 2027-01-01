@@ -850,7 +850,7 @@ export const NO_PROJECT = '';
 
 /** A project's name: its folder's own name. */
 export function projectName(project: string): string {
-  return project.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || project;
+  return project.replace(/(?<![\\/])[\\/]+$/, '').split(/[\\/]/).pop() || project;
 }
 
 /** A project a list has artifacts of ({@link projectChoices}). */

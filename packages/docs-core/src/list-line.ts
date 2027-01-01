@@ -11,14 +11,14 @@ export interface ListItem {
 
 /** The item on `line`, or null. */
 export function itemIn(line: string): ListItem | null {
-  const found = /^(?<indent>\s*)(?<number>\d+(?=[.)]))?(?<close>[-*.)])\s+(?<words>.*)$/.exec(line)?.groups;
+  const found = /^(?<indent>\s*)(?<number>\d+(?=[.)]))?(?<close>[-*.)])\s+(?!\s)(?<words>.*)$/.exec(line)?.groups;
   if (!found || (found.number === undefined) !== '-*'.includes(found.close!)) return null;
   return { indent: found.indent!, number: found.number ?? null, close: found.close!, words: found.words! };
 }
 
 /** A bullet that is a task: whether it is done, and what it says. */
 export function taskIn(words: string): { done: boolean; words: string } | null {
-  const [, tick, task] = /^\[([xX ])\]\s+(.*)$/.exec(words) ?? [];
+  const [, tick, task] = /^\[([xX ])\]\s+(?!\s)(.*)$/.exec(words) ?? [];
   return tick === undefined ? null : { done: tick !== ' ', words: task! };
 }
 

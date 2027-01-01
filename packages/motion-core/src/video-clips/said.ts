@@ -178,12 +178,26 @@ export function parseSaidJson(json: string): SaidLine[] | null {
   return lines;
 }
 
-const SAID_LINE = /^const SAID = (\[[^\n]*\]);[ \t]*(?:\/\/[^\n]*)?\r?\n/m;
+const SAID_LINE = /^const SAID = (\[[^\n]*\]);[ \t]*(?:\/\/[^\n]*)?\r?\n/;
 
 /** The module's SAID line: its captions and where the line sits; `null` when there is none that reads. */
 export function readSaidLine(text: string): { lines: SaidLine[]; start: number; end: number } | null {
-  const match = SAID_LINE.exec(text);
+  const match = saidLine(text);
   if (match === null) return null;
   const lines = parseSaidJson(match[1]!);
   return lines === null ? null : { lines, start: match.index, end: match.index + match[0].length };
+}
+
+function saidLine(text: string) {
+  // Only LF terminates the declaration. Other line breaks can start one.
+  for (const line of text.matchAll(/(?<![^\n])[^\n]*\n/g)) {
+    const start = line[0].search(/^const SAID = \[/m);
+    if (start < 0) continue;
+    const match = SAID_LINE.exec(line[0].slice(start));
+    if (match) {
+      match.index += line.index + start;
+      return match;
+    }
+  }
+  return null;
 }

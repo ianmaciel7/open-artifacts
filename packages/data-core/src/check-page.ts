@@ -70,7 +70,7 @@ export const DASH_DEFINED_TOKENS: ReadonlySet<string> = new Set([
   ...Object.keys(DASH_CLAUDE_TOKEN_ALIASES),
 ]);
 const TOKEN_USE_PATTERN = /var\(\s*(--(?:dash|color|font|cds)-[A-Za-z0-9_-]+)/g;
-const TOKEN_DEFINITION_PATTERN = /(--[A-Za-z0-9_-]+)\s*:/g;
+const TOKEN_DEFINITION_PATTERN = /(--[A-Za-z0-9_-]+)\s*:|--[\w-]+/g;
 
 export function decodeHtmlEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (match: string, entity: string) => {
@@ -305,7 +305,7 @@ function checkTokens(page: ReturnType<typeof scanHtml>, js: readonly PageScript[
   const texts = [...css, ...js.map((script) => script.text)];
   const own = new Set<string>();
   for (const text of [...texts, ...page.elements.map((element) => element.attrs.style ?? '')])
-    for (const match of text.matchAll(TOKEN_DEFINITION_PATTERN)) own.add(match[1] ?? '');
+    for (const match of text.matchAll(TOKEN_DEFINITION_PATTERN)) if (match[1]) own.add(match[1]);
   const unknown = new Set<string>();
   for (const text of [...texts, ...page.elements.map((element) => element.attrs.style ?? '')])
     for (const match of text.matchAll(TOKEN_USE_PATTERN)) {

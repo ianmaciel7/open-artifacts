@@ -35,7 +35,7 @@ export function splitTopLevel(text: string, separator: ',' | 'space'): string[] 
   return parts;
 }
 
-const LENGTH = /^([+-]?(?:\d+\.?\d*|\.\d+))(px)?$/i;
+const LENGTH = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(px)?$/i;
 
 /** A px length (or a bare 0), else null. */
 function px(text: string): number | null {
@@ -194,7 +194,7 @@ export function newFilter(kind: FilterKind): FilterFunction {
   return kind === 'drop-shadow' ? { kind, shadow: { ...DEFAULT_DROP_SHADOW } } : { kind, value: FILTER_SPECS[kind].initial };
 }
 
-const ANGLE = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|grad|rad|turn)?$/i;
+const ANGLE = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(deg|grad|rad|turn)?$/i;
 
 /** Degrees of an angle (a bare 0 allowed). */
 function degrees(text: string): number | null {

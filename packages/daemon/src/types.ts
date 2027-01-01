@@ -203,7 +203,7 @@ export function readFrontmatter(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   const lines = match[1]!.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
-    const kv = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[i]!);
+    const kv = /^([A-Za-z0-9_-]+):\s*(?!\s)(.*)$/.exec(lines[i]!);
     if (!kv) continue;
     const key = kv[1]!;
     let value = kv[2]!;

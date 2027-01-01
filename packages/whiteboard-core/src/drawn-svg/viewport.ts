@@ -34,7 +34,7 @@ function frameInside(frame: DrawingViewport, page: DrawingViewport): boolean {
 export function drawingSpace(root: Pick<XmlElement, 'getAttribute'>): DrawingSpace | undefined {
   const text = root.getAttribute('viewBox')?.trim();
   if (!text) return undefined;
-  const view = dimensions(text.replace(/[ \t\r\n\f]*,[ \t\r\n\f]*/g, ' ').split(/[ \t\r\n\f]+/));
+  const view = dimensions(text.replace(/,/g, ' ').split(/[ \t\r\n\f]+/));
   const tag = root.getAttribute('class');
   if (!view) return undefined;
   const original = tag?.startsWith('of ') && dimensions(tag.substring(3).split(' '));

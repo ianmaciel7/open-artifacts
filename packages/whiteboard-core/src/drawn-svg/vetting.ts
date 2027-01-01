@@ -245,5 +245,9 @@ export function drawingSvgOrPlaceholder(svg: string, safeMode = false): string {
 
 /** Adds the SVG namespace to the root `<svg>` when it has none. */
 export function ensureSvgNamespace(svg: string): string {
-  return /<svg[^>]*\sxmlns=/.test(svg) ? svg : svg.replace(/<svg/, `<svg xmlns="${SVG_NAMESPACE}"`);
+  for (const piece of svg.split('>')) {
+    const start = piece.indexOf('<svg');
+    if (start >= 0 && /\sxmlns=/.test(piece.slice(start))) return svg;
+  }
+  return svg.replace(/<svg/, `<svg xmlns="${SVG_NAMESPACE}"`);
 }

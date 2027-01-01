@@ -420,7 +420,7 @@ export interface Background {
 /** Reads `background`: a color, one gradient (optionally with a color under it) or an image fill. */
 export function parseBackground(raw: string): ParseResult<Background> {
   const value = raw.trim();
-  const urlMatch = /^url\(\s*(['"]?)([^'")]+)\1\s*\)\s*(.*)$/i.exec(value);
+  const urlMatch = /^url\(\s*(?=\S|\s\))(['"]?)([^'")]+)(?=['")])\1\s*\)\s*(?!\s)(.*)$/i.exec(value);
   if (urlMatch) {
     const rest = urlMatch[3]!.trim().toLowerCase().replace(/\s+/g, ' ');
     const size = /(?:^|\s)contain$/.test(rest) ? 'contain' : 'cover';
@@ -584,12 +584,13 @@ function readTranslate(part: string): ParseResult<number | '-50%'> {
 export function parseTransform(raw: string): ParseResult<Transform> {
   const value = raw.trim();
   if (value.toLowerCase() === 'none') return ok({});
-  const re = /([a-zA-Z]+)\(([^)]*)\)/g;
+  const re = /(?<![a-zA-Z])([a-zA-Z]+)\(([^)]*)\)/g;
   const out: Transform = {};
   let last = -1;
   let consumed = '';
   let warning: string | undefined;
-  for (let m = re.exec(value); m; m = re.exec(value)) {
+  const complete = value.slice(0, value.lastIndexOf(')') + 1);
+  for (const m of complete.matchAll(re)) {
     consumed += m[0];
     const fn = m[1]!.toLowerCase();
     const args = splitTopLevel(m[2]!, ',');
@@ -692,11 +693,12 @@ export type Filters = Partial<Record<FilterFunction, number>>;
 export function parseFilters(raw: string): ParseResult<Filters> {
   const value = raw.trim();
   if (value.toLowerCase() === 'none') return ok({});
-  const re = /([a-z-]+)\(([^)]*)\)/gi;
+  const re = /(?<![a-z-])([a-z-]+)\(([^)]*)\)/gi;
   const out: Filters = {};
   let consumed = '';
   let warning: string | undefined;
-  for (let m = re.exec(value); m; m = re.exec(value)) {
+  const complete = value.slice(0, value.lastIndexOf(')') + 1);
+  for (const m of complete.matchAll(re)) {
     consumed += m[0];
     const fn = m[1]!.toLowerCase() as FilterFunction;
     const spec = FILTER_FUNCTIONS[fn];

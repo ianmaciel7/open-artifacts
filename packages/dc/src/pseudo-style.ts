@@ -31,7 +31,7 @@ export function stateDeclarationProblem(declaration: StyleDeclaration): string |
   // A comment left open would swallow the rest of the rule and the stylesheet after it.
   if (value.includes('/*')) return `${declaration.property}: the value may not contain /*`;
   if (/expression\s*\(|javascript:|vbscript:|-moz-binding|behavior\s*:|@import/i.test(value)) return `${declaration.property}: the value runs code`;
-  for (const match of value.matchAll(/url\((?:\s*"([^"]*)"\s*|\s*'([^']*)'\s*|([^)]*))\)/gi)) {
+  for (const match of value.slice(0, value.lastIndexOf(')') + 1).matchAll(/url\((?:\s*"([^"]*)"\s*|\s*'([^']*)'\s*|([^)]*))\)/gi)) {
     const url = (match[1] ?? match[2] ?? match[3] ?? '').trim();
     if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(url) || /^(javascript|vbscript|data:text)/i.test(url)) return `${declaration.property}: url(…) may only name a file of this design or an upload`;
   }
@@ -42,7 +42,8 @@ export function stateDeclarationProblem(declaration: StyleDeclaration): string |
 export function readStateStyle(text: string): { declarations: StyleDeclaration[]; problems: string[] } {
   const declarations: StyleDeclaration[] = [];
   const problems: string[] = [];
-  if (/[{}<>]/.test(text.replace(/\{\{[\s\S]*?\}\}/g, ''))) problems.push('a state style holds declarations only (no { } < >)');
+  const end = text.lastIndexOf('}}') + 2;
+  if (/[{}<>]/.test(text.slice(0, end).replace(/\{\{[\s\S]*?\}\}/g, '') + text.slice(end))) problems.push('a state style holds declarations only (no { } < >)');
   for (const declaration of parseStyle(text)) {
     const problem = stateDeclarationProblem(declaration);
     if (problem) problems.push(problem);

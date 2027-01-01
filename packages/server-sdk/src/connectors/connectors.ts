@@ -74,7 +74,8 @@ export function connectorsFile(env: NodeJS.ProcessEnv = process.env): string {
 
 /** Replaces `${NAME}` and `${NAME:-default}` with the environment's values. */
 export function expandVariables(text: string, env: NodeJS.ProcessEnv = process.env): string {
-  return text.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_match, name: string, fallback: string | undefined) => env[name] ?? fallback ?? '');
+  const end = text.lastIndexOf('}') + 1;
+  return text.slice(0, end).replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_match, name: string, fallback: string | undefined) => env[name] ?? fallback ?? '') + text.slice(end);
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

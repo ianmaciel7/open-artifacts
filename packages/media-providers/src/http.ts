@@ -1,10 +1,11 @@
 /** Talking to a vendor: one request, its error answer as a {@link MediaFailure}, never a redirect followed. */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import { cancelledFailure, failureFromStatus, MediaFailure } from './failure.ts';
 
 /** The base URL without trailing slashes. */
 export function trimBase(url: string): string {
-  return url.replace(/\/+$/, '');
+  return stripTrailingSlashes(url);
 }
 
 /** The host name of a URL ('' when it is not one). */

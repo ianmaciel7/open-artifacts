@@ -215,3 +215,10 @@ export function isLoopbackHostName(hostname: string): boolean {
 export function isPrivateNetworkHostName(hostname: string): boolean {
   return httpAllowance(hostname) !== 'refused';
 }
+
+/** Remove only the final slash run, preserving the rest of the URL verbatim. */
+export function stripTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
