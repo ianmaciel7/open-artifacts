@@ -21,8 +21,10 @@ export interface PeerBox {
   rect: Box;
   /** A chip over its top-right corner ("Ana is editing", "Agent edited"). */
   label?: string;
-  /** The agent's box: `working` passes a light over the box, `done` draws a check in the chip. */
-  agent?: 'working' | 'done';
+  /** The agent's box: `working` passes a light over the box, `done` draws a check in the chip, `element` rings what it changed. */
+  agent?: 'working' | 'done' | 'element';
+  /** No outline, only the chip. */
+  quiet?: boolean;
 }
 
 /** Peers' outlines and chips, in screen space. */
@@ -34,8 +36,8 @@ export function PeerBoxes({ camera, boxes }: { camera: Camera; boxes: readonly P
         return (
           <div
             key={b.key}
-            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'agent-box', b.agent === 'working' && 'agent-glow')}
-            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.color, '--agent-color': b.color } as CSSProperties}
+            className={cn('pointer-events-none absolute left-0 top-0 rounded-[2px] border-2', b.agent && 'agent-box', b.agent === 'working' && 'agent-glow', b.agent === 'element' && 'agent-glow agent-part')}
+            style={{ transform: `translate3d(${left}px, ${top}px, 0)`, width, height, borderColor: b.quiet ? 'transparent' : b.color, '--agent-color': b.color } as CSSProperties}
           >
             {b.label ? (
               <span

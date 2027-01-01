@@ -21,6 +21,7 @@ import { usePresence, type DesignPeer } from '../services/presence.ts';
 import { useAgent } from '../services/agent.ts';
 import { Tip } from '@openhandoff/editor-kit/react';
 import { AgentSteps } from './AgentSteps.tsx';
+import { useTouched } from '../services/agent-rise.ts';
 
 const NONE: string[] = [];
 
@@ -35,6 +36,7 @@ export function PresenceLayer(): ReactNode {
   const agentWrote = usePresence((s) => s.agentWrote);
   const working = useAgent((s) => (s.status.busy && !s.status.waitingForPerson ? s.workingOn : NONE));
   const agentName = useAgent((s) => s.status.name);
+  const touched = useTouched((s) => s.boards);
   const page = useView((s) => s.page);
   const mode = useView((s) => s.mode);
   const layoutTick = useView((s) => s.layoutTick);
@@ -67,7 +69,13 @@ export function PresenceLayer(): ReactNode {
     }
     for (const path of agentWrote?.paths ?? []) {
       const e = canvas.boards[path];
-      if (e && here(e.page)) out.push({ key: `agent:${path}`, color: AGENT_COLOR, rect: e, label: uiText('Agent edited'), agent: 'done' });
+      if (!e || !here(e.page)) continue;
+      // Outline the changed elements; the artboard keeps only the chip then.
+      const parts = (touched[path] ?? []).flatMap((tid) => {
+        const r = liveElementRect(path, tid);
+        return r ? [{ key: `agent:${path}:${tid}`, color: AGENT_COLOR, rect: { x: e.x + r.x, y: e.y + r.y, w: r.w, h: r.h }, agent: 'element' as const }] : [];
+      });
+      out.push(...parts, { key: `agent:${path}`, color: AGENT_COLOR, rect: e, label: uiText('Agent edited'), agent: 'done', quiet: parts.length > 0 });
     }
     for (const path of working) {
       const e = canvas.boards[path];
@@ -75,7 +83,7 @@ export function PresenceLayer(): ReactNode {
     }
     return out;
     // layoutTick: element boxes move as artboards re-render.
-  }, [peers, agentWrote, working, agentName, canvas, page, layoutTick]);
+  }, [peers, agentWrote, working, agentName, touched, canvas, page, layoutTick]);
 
   const cursorsShown = useOthersCursors((s) => s.shown);
   const camera = useLiveCamera(mode === 'canvas' && (boxes.length > 0 || peers.some(peer => peer.cursor && here(peer.state?.page))));
