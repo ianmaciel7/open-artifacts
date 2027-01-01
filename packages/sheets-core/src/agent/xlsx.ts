@@ -58,7 +58,7 @@ export const MOST_FILE_NAME_BYTES = 240;
 const UNSEEN = /[\u00AD\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/gu;
 /** Runs of spaces, control characters, blank-looking letters and what a file system or a link reads, which become a space. */
 const NOT_IN_FILE_NAMES = /[\s\p{Cc}\u2800\uFFFC\u{1D159}\u{13441}\u{13442}\u{16910}\u115F\u1160\u3164\uFFA0\\/:*?"<>|%]+/gu;
-const SPACES_AND_DOTS_AT_ENDS = /^[\s.]+|[\s.]+$/gu;
+const SPACES_AND_DOTS_AT_ENDS = /^[\s.]+|(?<![\s.])[\s.]+$/gu;
 
 /** A part of a file name, with what no file name holds taken out or turned into a space. */
 export const fileNamePart = (text: string): string =>

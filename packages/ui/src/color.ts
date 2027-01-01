@@ -136,7 +136,7 @@ interface Token {
   unit: string;
 }
 
-const NUMBER = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/i;
+const NUMBER = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(%|deg|grad|rad|turn)?$/i;
 
 function token(text: string): Token | null {
   if (text.toLowerCase() === 'none') return { value: 0, unit: '' };

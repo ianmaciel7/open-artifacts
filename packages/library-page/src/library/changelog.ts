@@ -77,7 +77,7 @@ export function parseChangelog(text: string): ReleaseNotes[] {
       if (open === 'summary') open = null;
       continue;
     }
-    const item = /^[-*]\s+(.*)$/.exec(text);
+    const item = /^[-*]\s+(?!\s)(.*)$/.exec(text);
     if (item && section !== null) {
       section.items.push(item[1]!);
       open = 'item';
@@ -131,13 +131,11 @@ export async function fetchReleaseNotes(sources: readonly string[], version: str
 /** A piece of an item's Markdown: plain text, `code`, **bold** or a link. */
 export type Inline = { kind: 'text' | 'code' | 'strong'; text: string } | { kind: 'link'; text: string; href: string };
 
-const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
-
 /** Splits an item's Markdown into the pieces the page draws. Links are kept only when they go to http(s). */
 export function inlinePieces(text: string): Inline[] {
   const pieces: Inline[] = [];
   let at = 0;
-  for (const match of text.matchAll(INLINE)) {
+  for (const match of inlineMatches(text)) {
     if (match.index > at) pieces.push({ kind: 'text', text: text.slice(at, match.index) });
     if (match[1] !== undefined) pieces.push({ kind: 'code', text: match[1] });
     else if (match[2] !== undefined) pieces.push({ kind: 'strong', text: match[2] });
@@ -147,4 +145,35 @@ export function inlinePieces(text: string): Inline[] {
   }
   if (at < text.length) pieces.push({ kind: 'text', text: text.slice(at) });
   return pieces;
+}
+
+function* inlineMatches(text: string) {
+  const tokens = /`([^`]+)`|\*\*([^*]+)\*\*|\[/g;
+  let close = -1;
+  let end = -1;
+  let failedUntil = 0;
+  for (let match; (match = tokens.exec(text));) {
+    if (match[0] !== '[') {
+      yield match;
+      continue;
+    }
+    // A group of nested openers shares one label end and destination.
+    if (close < tokens.lastIndex) {
+      close = text.indexOf(']', tokens.lastIndex);
+      if (close < 0) close = text.length;
+      end = -1;
+      if (close > tokens.lastIndex && text[close + 1] === '(' && close >= failedUntil) {
+        let stop = close + 2;
+        while (stop < text.length && !/[)\s]/.test(text[stop]!)) stop++;
+        if (stop > close + 2 && text[stop] === ')') end = stop + 1;
+        else failedUntil = stop;
+      }
+    }
+    if (end < 0 || close === tokens.lastIndex) continue;
+    match[3] = text.slice(tokens.lastIndex, close);
+    match[4] = text.slice(close + 2, end - 1);
+    tokens.lastIndex = end;
+    match[0] = text.slice(match.index, end);
+    yield match;
+  }
 }

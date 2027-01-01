@@ -37,7 +37,7 @@ function typeWrittenBy(writes: unknown): TypeName | null {
   if (!Array.isArray(writes)) return null;
   for (const write of writes) {
     if (!isPlain(write) || (write.op !== 'set' && write.op !== 'update')) continue;
-    const named = String(write.path ?? (write.collection != null && write.doc_id != null ? `${String(write.collection)}/${String(write.doc_id)}` : '')).replace(/^\/+|\/+$/g, '');
+    const named = String(write.path ?? (write.collection != null && write.doc_id != null ? `${String(write.collection)}/${String(write.doc_id)}` : '')).replace(/^\/+|(?<!\/)\/+$/g, '');
     const type = Object.values(TYPES).find((t) => t.store === 'db' && t.marker === `${named}.json`);
     if (type) return type.name;
   }

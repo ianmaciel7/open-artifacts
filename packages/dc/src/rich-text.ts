@@ -504,7 +504,7 @@ export function importTextTargets(element: HtmlElement, known: ReadonlySet<strin
 
 /** Normalizes retyped words. */
 export const retypedWords = (text: string): string =>
-  text.replace(/[ \t\n\r\f ]*[ \t\n\r\f][ \t\n\r\f ]*/g, ' ').replace(/^[\s ]+|[\s ]+$/g, '');
+  text.replace(/(?<![ \t\n\r\f ]) *[ \t\n\r\f][ \t\n\r\f ]*/g, ' ').replace(/^\s+|(?<!\s)\s+$/g, '');
 
 /** What retyping an instance's words comes to. */
 export type ImportTextOutcome =

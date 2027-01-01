@@ -31,7 +31,7 @@ export class FolderNames {
 export const sourceRootFolder = (stem: string): string => (WINDOWS_RESERVED.test(stem) ? '_' + stem : stem) + '/';
 
 /** A font family as a folder name. */
-export const fontFolder = (family: string): string => 'fonts/' + (family.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'font') + '/';
+export const fontFolder = (family: string): string => 'fonts/' + (family.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'font') + '/';
 
 export function licenceFileName(licence: FontLicence): string {
   switch (licence) {

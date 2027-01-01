@@ -7,6 +7,7 @@
  * (`isKeyReference`): the daemon puts the key in its place first, and one that is still a reference here is never sent.
  */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import {
   DEFAULT_MODEL_BASE_URLS,
   HARNESS_NAME,
@@ -49,7 +50,8 @@ export const ENV_KEY = /^\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-[^}]*)?\}$/;
 
 /** Replaces `${NAME}` and `${NAME:-default}` with the environment's values (as `connectors.json` reads its strings). */
 export function expandVariables(text: string, env: SourceEnv = {}): string {
-  return text.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_match, name: string, fallback: string | undefined) => env[name] ?? fallback ?? '');
+  const end = text.lastIndexOf('}') + 1;
+  return text.slice(0, end).replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_match, name: string, fallback: string | undefined) => env[name] ?? fallback ?? '') + text.slice(end);
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -445,7 +447,7 @@ export async function listModels(
   reach?: ReachProblem,
 ): Promise<{ models: string[] } | { message: string; status?: number }> {
   if (config.apiKey && isKeyReference(config.apiKey)) return { message: keyStoreFailure(config).message };
-  const base = baseUrlOf(config).replace(/\/+$/, '');
+  const base = stripTrailingSlashes(baseUrlOf(config));
   const key = keyOf(config, env);
   const label = labelOf(config);
   let url: string;

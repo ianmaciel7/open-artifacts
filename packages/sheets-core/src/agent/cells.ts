@@ -130,7 +130,7 @@ export function markdownOfRichText(input: EngineMessage): string | null {
       let text = escapeMarkdown(run.text);
       // A mark's signs go inside the run's spaces: "** bold**" is no bold in markdown.
       const lead = /^\s*/.exec(text)![0];
-      const tail = /\s*$/.exec(text.slice(lead.length))![0];
+      const tail = text.slice(Math.max(lead.length, text.trimEnd().length));
       const core = text.slice(lead.length, text.length - tail.length);
       text = core === '' ? text : lead + marks.map((m) => OPEN[m]).join('') + core + [...marks].reverse().map((m) => CLOSE[m]).join('') + tail;
       line += run.link ? `[${text}](${run.link.replace(/[()\\]/g, (ch) => `\\${ch}`)})` : text;
@@ -247,7 +247,7 @@ export function looksLikeSomethingElse(text: string): boolean {
   if (t === '') return false;
   if (/^[=+'@]/.test(t)) return true;
   if (/^(true|false)$/i.test(t)) return true;
-  if (/^[-+(]?\s*[$€£¥]?\s*[-+]?(\d[\d,]*\.?\d*|\.\d+)(e[-+]?\d+)?\s*%?\)?$/i.test(t)) return true;
+  if (/^[-+(]?\s*(?:[$€£¥]\s*)?[-+]?(\d[\d,]*(?:\.\d*)?|\.\d+)(e[-+]?\d+)?\s*%?\)?$/i.test(t)) return true;
   if (/^\d{1,4}[-/.]\d{1,2}([-/.]\d{1,4})?(\s|T|$)/.test(t)) return true;
   if (/^\d{1,2}:\d{2}/.test(t)) return true;
   if (/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(\b|,)/i.test(t)) return true;

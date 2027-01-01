@@ -711,7 +711,7 @@ export function linkGone(req: IncomingMessage, res: ServerResponse): void {
 
 /** `html` with {@link SECURE_CONTEXT_SHIM} first in its `<head>` (unchanged when it has none). */
 export function withShim(html: string): string {
-  const at = html.search(/<head(\s[^>]*)?>/i);
+  const at = html.slice(0, html.lastIndexOf('>') + 1).search(/<head(\s[^>]*)?>/i);
   if (at < 0) return html;
   const end = html.indexOf('>', at) + 1;
   return html.slice(0, end) + SECURE_CONTEXT_SHIM + html.slice(end);

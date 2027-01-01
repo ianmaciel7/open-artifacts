@@ -47,12 +47,10 @@ interface Tag {
   to: number;
 }
 
-const MARKUP = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<[?!][^>]*>|<(\/?)([^\s/>]+)((?:"[^"]*"|'[^']*'|[^'">])*?)(\/?)>/g;
-
 /** An element's attributes, in the order written. */
 function attributesOf(text: string): [string, string][] {
   const out: [string, string][] = [];
-  for (const match of text.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) out.push([match[1]!, match[2] ?? match[3] ?? '']);
+  for (const match of text.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')|[^\s=/>]+/g)) if (match[1]) out.push([match[1], match[2] ?? match[3] ?? '']);
   return out;
 }
 
@@ -60,20 +58,18 @@ function attributesOf(text: string): [string, string][] {
 function tagsOf(svg: string): Tag[] {
   const tags: Tag[] = [];
   const open: Tag[] = [];
-  for (const match of svg.matchAll(MARKUP)) {
-    const [whole, closing, qualified, rest, empty] = match;
-    if (qualified === undefined) continue;
+  for (const match of markup(svg)) {
+    const { closing, qualified, rest, empty, end } = match;
     const name = qualified.slice(qualified.indexOf(':') + 1);
     if (closing) {
       let depth = open.length - 1;
       while (depth >= 0 && open[depth]!.name !== name) depth -= 1;
       if (depth < 0) continue;
-      open[depth]!.to = match.index + whole.length;
+      open[depth]!.to = end;
       open.length = depth;
       continue;
     }
     const written = attributesOf(rest ?? '');
-    const end = match.index + whole.length;
     const tag: Tag = { name, written, attributes: new Map(written), parent: open.at(-1) ?? null, from: match.index, opened: end, to: end };
     tags.push(tag);
     if (!empty) open.push(tag);
@@ -372,7 +368,10 @@ function changesOnlyLook(loop: Tag): boolean {
  * its loops only turn, grow or fade what shows anyway.
  */
 function drawsWithout(svg: string, tags: readonly Tag[], loops: readonly Tag[]): boolean {
-  if (/<!DOCTYPE[^>[]*\[/i.test(svg)) return false;
+  for (const part of svg.split('>')) {
+    const at = part.search(/<!DOCTYPE/i);
+    if (at >= 0 && part.includes('[', at)) return false;
+  }
   const sheets = tags.filter((tag) => tag.name === 'style').map((tag) => svg.slice(tag.opened, tag.to).replace(/<[^<]*$/, ''));
   const css = [...sheets, ...tags.map((tag) => tag.attributes.get('style') ?? '')].flatMap(declarationsIn);
   if (loops.length === 0 && !css.some(({ property, value }) => property.startsWith('animation') && /\binfinite\b/.test(value))) return true;
@@ -390,4 +389,45 @@ function drawsWithout(svg: string, tags: readonly Tag[], loops: readonly Tag[]):
   const to = Math.max(left + width, top + height);
   const places = drawing.flatMap((tag) => [...PLACES.map((name) => tag.attributes.get(name) ?? ''), ...[...(tag.attributes.get('transform') ?? '').matchAll(/translate\(([^)]*)/g)].map((move) => move[1]!)]);
   return places.flatMap(numbersIn).every((at) => at >= from && at <= to);
+}
+
+// Walk backwards once to find where each possible attribute list ends.
+// A quoted value jumps over any > inside it. Even a malformed name can
+// contain a quote, so keep the longest name with a valid remainder.
+function* markup(svg: string) {
+  const ends = new Uint32Array(svg.length + 1);
+  const names = new Uint32Array(svg.length + 1);
+  let single = svg.length, double = svg.length;
+  for (let i = svg.length - 1; i >= 0; i--) {
+    const c = svg[i]!;
+    if (c === "'") {
+      ends[i] = ends[single + 1] ?? 0;
+      single = i;
+    } else if (c === '"') {
+      ends[i] = ends[double + 1] ?? 0;
+      double = i;
+    } else ends[i] = c === '>' ? i + 1 : ends[i + 1]!;
+    if (!/[\s/>]/.test(c)) names[i] = names[i + 1] || (ends[i + 1] ? i + 1 : 0);
+  }
+  const lastComment = svg.lastIndexOf('-->');
+  const lastData = svg.lastIndexOf(']]>');
+  for (let at = svg.indexOf('<'); at >= 0;) {
+    let end = -1;
+    if (svg.startsWith('<!--', at) && at + 4 <= lastComment) end = svg.indexOf('-->', at + 4) + 3;
+    else if (svg.startsWith('<![CDATA[', at) && at + 9 <= lastData) end = svg.indexOf(']]>', at + 9) + 3;
+    else if (svg[at + 1] === '!' || svg[at + 1] === '?') {
+      end = svg.indexOf('>', at) + 1;
+      if (!end) break;
+    } else {
+      const start = at + (svg[at + 1] === '/' ? 2 : 1);
+      const nameEnd = names[start];
+      if (nameEnd) {
+        end = ends[nameEnd]!;
+        const empty = svg[end - 2] === '/' ? '/' : '';
+        yield { index: at, end, closing: start === at + 2, qualified: svg.slice(start, nameEnd),
+          rest: svg.slice(nameEnd, end - 1 - empty.length), empty };
+      }
+    }
+    at = svg.indexOf('<', end < 0 ? at + 1 : end);
+  }
 }

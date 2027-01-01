@@ -50,7 +50,7 @@ const unescaped = (text: string): string => text.replace(/&(?:lt|gt|quot|amp);/g
 function elementsOf(html: string): Element['children'] {
   const root: Element = { tag: '', attrs: '', children: [] };
   const open = [root];
-  for (const { groups } of html.matchAll(PIECE)) {
+  for (const { groups } of htmlPieces(html)) {
     const { close, tag, attrs, text } = groups!;
     if (text !== undefined) open.at(-1)!.children.push(unescaped(text));
     else if (close) open.pop();
@@ -231,4 +231,11 @@ export const isSourceNote = (what: string | undefined): boolean => Object.values
 /** Notes what a print page still has as source. */
 export function noteLeft(page: string, notes: ExportNotes): void {
   for (const kind of leftToDraw(page)) noteSource(kind, notes);
+}
+
+function* htmlPieces(html: string) {
+  const end = html.lastIndexOf('>') + 1;
+  const tail = html.indexOf('<', end);
+  yield* (tail < 0 ? html : html.slice(0, tail)).matchAll(PIECE);
+  if (tail >= 0) yield* html.slice(tail).matchAll(/(?<text>[^<]+)/g);
 }

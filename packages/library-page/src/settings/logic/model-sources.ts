@@ -4,6 +4,7 @@
  * it runs under `node --test`. A key typed into the form leaves only in those two bodies, to the daemon's own origin.
  */
 
+import { stripTrailingSlashes } from '@openhandoff/protocol/network';
 import {
   DEFAULT_ANTHROPIC_MODELS,
   DEFAULT_MODEL_BASE_URLS,
@@ -85,7 +86,7 @@ const MAX_KEY_LENGTH = 48;
  * one `-` (`Work OpenAI` → `work-openai`). A name with no such letters (all Chinese, say) gets the type's id.
  */
 export function sourceKeyOf(name: string, kind: ModelProviderKind): string {
-  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, MAX_KEY_LENGTH).replace(/-+$/, '');
+  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, MAX_KEY_LENGTH).replace(/-$/, '');
   return slug || kind;
 }
 
@@ -188,7 +189,7 @@ export function providerConfigOf(draft: SourceDraft, editing?: EditedSource | nu
   return {
     kind: draft.kind,
     label: draft.name.trim(),
-    baseUrl: draft.baseUrl.trim().replace(/\/+$/, ''),
+    baseUrl: stripTrailingSlashes(draft.baseUrl.trim()),
     ...(apiKey ? { apiKey } : {}),
     models,
     ...(draft.effort ? { effort: draft.effort } : {}),
