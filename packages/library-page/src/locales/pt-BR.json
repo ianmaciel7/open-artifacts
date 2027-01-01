@@ -370,7 +370,7 @@
   "saveTemplate.id": "Id",
   "saveTemplate.idHint": "Letras minúsculas, dígitos, pontos, sublinhados e hifens.",
   "saveTemplate.idInvalid": "Um id tem letras minúsculas, dígitos, pontos, sublinhados e hifens, começa com letra ou dígito e tem no máximo 64.",
-  "saveTemplate.idTaken": "Esse id é de um tipo integrado ou é reservado: escolha outro.",
+  "saveTemplate.idTaken": "Esse id é de um tipo nativo ou é reservado: escolha outro.",
   "saveTemplate.name": "Nome",
   "saveTemplate.scope": "Guardar",
   "saveTemplate.scopeUser": "Com meus tipos (este computador)",

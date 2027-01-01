@@ -308,7 +308,8 @@ export function libraryRoutes(router: Router<AppCtx>): void {
   // What the home page's New offers: the built-in types this site can make.
   router.get(`/api/open-handoff.${SITE_NEW_TYPES_ROUTE}`, async (request, ctx) => {
     await signedIn(request, ctx);
-    const types = ctx.createContent ? ctx.builtinTypes().map(({ id, title }) => ({ id, title, description: '', scope: 'builtin' })) : [];
+    const off = await ctx.catalog.offBuiltinTypes();
+    const types = ctx.createContent ? ctx.builtinTypes().filter(({ id }) => !off.has(id)).map(({ id, title }) => ({ id, title, description: '', scope: 'builtin' })) : [];
     return json({ types });
   });
 
@@ -319,6 +320,7 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     const type = body.type;
     const info = ctx.builtinTypes().find((t) => t.id === type);
     if (!ctx.createContent || !info) throw httpError('unsupported', `This site makes no ${type} artifact from its home page.`, { status: 400 });
+    if ((await ctx.catalog.offBuiltinTypes()).has(type)) throw httpError('unsupported', `${info.title} is turned off on this site.`, { status: 400, fix: 'A site admin turns it on in Settings → Types.' });
     const title = (typeof body.title === 'string' ? body.title.trim() : '').slice(0, MAX_TITLE) || info.title;
     const id = newArtifactId(ctx.now());
     await guards.create(ctx, auth.principal, { type, title, via: 'site' });

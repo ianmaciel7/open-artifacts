@@ -89,6 +89,16 @@ describe('MCP and the types published to the site', () => {
     assert.equal(((await host.tool(boToken, 'Artifact', { action: 'quickstart', type: 'secret-kit' })).error as { code: string }).code, 'type_missing', 'private: unknown to another member');
   });
 
+  it('makes nothing of a built-in type the site turned off', async () => {
+    await host.catalog.setBuiltinTypeOff('whiteboard', true);
+    assert.ok(!typeIds(await host.tool(boToken, 'Artifact', { action: 'list', scope: 'types' })).includes('whiteboard'));
+    for (const args of [{ action: 'publish', type_url: 'open-handoff://type/whiteboard' }, { action: 'quickstart', type: 'whiteboard' }]) {
+      assert.match(String(((await host.tool(boToken, 'Artifact', args)).error as { message: string }).message), /turned off/);
+    }
+    await host.catalog.setBuiltinTypeOff('whiteboard', false);
+    assert.ok(typeIds(await host.tool(boToken, 'Artifact', { action: 'list', scope: 'types' })).includes('whiteboard'));
+  });
+
   it('keeps quickstart guidance short when hundreds of published types share a title', async (t) => {
     const poll = (await new SiteTypes(host.catalog.driver).byId('poll-kit'))!;
     const rows = Array.from({ length: 500 }, (_, i) => ({ ...poll, id: `poll-kit-${String(i).padStart(3, '0')}`, uid: `uid-poll-${i}` }));
