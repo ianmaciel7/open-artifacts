@@ -39,7 +39,7 @@ const ONE_SIDE_ARGS: Record<string, { only: 'computer' | 'site'; why: string }> 
 const TYPE_ACTIONS_NOT_ON_SITE: Record<string, string> = {
   upload: 'files go through publish',
   'read-captions': 'needs the computer',
-  snapshot: 'the site answers it with a page address instead of a picture',
+  snapshot: 'the site handles snapshot separately, returning an address or a Design board PNG',
   share: 'sharing is the person\'s',
   duplicate: 'needs the computer',
   import: 'needs the computer',

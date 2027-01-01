@@ -15,7 +15,7 @@ Open Handoff 内置了 **9 种 Artifact 类型**。每种类型都包含一套�
 | 类型 ID | 详细指南 | 适用场景 | 存储方式与标识文件 | 支持导入 | 支持导出 | 支持设计系统 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `slides` | [Slides 幻灯片](types/slides.zh-CN.md) | 演示文稿、融资推介、分享讲稿、汇报 PPT | 项目文件（`project/deck.json`） | PowerPoint（`.pptx`）、PDF、图片、视频、音频、字体；claude.ai 上分享的幻灯片（用它的链接） | 通过 **Download** 下载 PDF、PPTX、HTML（支持页码范围）、PNG | 支持 |
-| `design` | [Design 设计画布](types/design.zh-CN.md) | UI 界面、落地页、App 原型、可点击交互原型、海报、印刷品 | 项目文件（`project/canvas.json`） | 图片、视频、字体、CSS/JS；claude.ai 上分享的设计画布（用它的链接） | PNG、JPEG、PDF、HTML（含 Figma 采集页、Entire project (.zip)，项目太大时分成几个编号的 zip） | 支持 |
+| `design` | [Design 设计画布](types/design.zh-CN.md) | UI 界面、落地页、App 原型、可点击交互原型、海报、印刷品 | 项目文件（`project/canvas.json`） | 图片、视频、字体、CSS/JS；claude.ai 上分享的设计画布（用它的链接） | PNG、JPEG、PDF、HTML（含 Figma 采集页、Entire project (.zip)，项目太大时分成几个编号的 zip）。打开设计后，所有者或编辑者的页面可为 Agent 生成单个画板的 PNG。 | 支持 |
 | `design-system` | [Design System 设计系统](types/design-system.zh-CN.md) | 可搜索的品牌手册、主题令牌、字体规范、独立 HTML 页面、组件预览、分组素材 | 项目文件（`project/design-system.json`） | 代码仓库、设计稿文件、品牌素材、受支持的设计系统公开分享链接 | 安装到其他作品（`tokens.css`、`manifest.json`、`api/`），或下载整个文件夹的 ZIP 包 | —（作为来源） |
 | `whiteboard` | [Whiteboard 白板](types/whiteboard.zh-CN.md) | 头脑风暴、复盘、流程图、架构图、思维导图、工作坊 | 实时文档库（`db/board/meta.json`） | 图片、SVG、交互网页嵌入 | PNG、流动箭头的 GIF 动图和 MP4 视频（及 `.zip` 归档） | 否 |
 | `sheets` | [Sheets 电子表格](types/sheets.zh-CN.md) | 预算表、进度追踪、排期表、记录清单、带公式的财务模型 | 工作簿操作日志（`sheet/sheet.json`） | CSV | XLSX、CSV（及 `.zip` 归档） | 否 |
@@ -27,6 +27,8 @@ Open Handoff 内置了 **9 种 Artifact 类型**。每种类型都包含一套�
 `page` 没有自己声明导出格式时，也能存成 PDF（用打印对话框）或 Markdown。
 
 将 PowerPoint 或 PDF 文件拖入空白的 [Slides 演示文稿](types/slides.zh-CN.md) 即可导入。PowerPoint 版式可复用，PDF 的每页会转为图片。如果只保存了部分页面，点击 **导入剩余部分** 并重新选择原文件即可继续。可编辑的 PowerPoint 可保留分步动画的时序，离线 HTML 可播放自定义转场。
+
+Design 的 `check` 会在内联样式足以判断时，提示文字对比度不足、控件过小以及颜色与已安装设计系统不匹配的问题。
 
 Design 页面上的画板较多时，点击预览即可优先加载对应的画板。在「图层」里选中单个元素，可从「属性 → 导出」保存图片。选 PNG 可保留透明背景。要离线预览单张画板，从画板标题旁下载 HTML，解压后打开 `.dc.html` 文件。
 在缩放菜单里打开**画布帧率**（Canvas FPS），可查看平移或缩放时的画布帧率和最大帧间隔。

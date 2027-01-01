@@ -804,7 +804,9 @@ Run here with curl as the client: registration, consent, token, `initialize` (se
 list, `list` and `snapshot`. Not run with a real agent app; how to add an MCP server with OAuth differs per app (for
 example a "custom connector" or `mcp add --transport http`), see the app's documentation.
 
-What it can and cannot do: there is no picture made on the site. `Artifact {action: "call", name: "snapshot"}` answers
+For a Design PNG, call `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`. Use the artboard path under `project/` alone. An owner or editor must have the design open. The local daemon returns a file path in `image`. Hosted MCP requires editor access or higher and returns an image block.
+
+Without a board, `Artifact {action: "call", name: "snapshot"}` answers
 with a read-only page address valid for 5 minutes (`page_url`, 1440×900) for a client that can open pages itself.
 On a deck, `args: {slide}` (a slide's place from 1, or its id) opens it at that slide.
 The page there is read-only, whatever the person's role: nothing done on it is saved, nobody sees the agent there, and

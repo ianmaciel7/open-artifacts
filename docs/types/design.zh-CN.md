@@ -40,6 +40,14 @@ Main 用 `<sc-if>` 和 `<dc-import>` 切换屏幕，把数据传给子组件，�
 
 如果所有界面都写在 Main 里，可以告诉 Agent **“把 Main 按屏拆开，保留现有布局和交互”**。已有的屏幕文件和画板位置可以沿用。如果一块画板只引用了 `order` 里的第一块画板或某块交互画板，`check` 会给出警告，检查仍可通过。
 
+**自动设计审查。** `check` 为每个 `.dc.html` 文件最多列出五条详细警告，并汇总其余警告的数量。只有警告时检查仍可通过。
+
+- 文字对比度应达到 4.5:1，字号达到 24px 时降至 3:1。审查会沿祖先元素查找内联样式中的文字颜色、字号和纯色背景。
+- 如果 `button`、`a` 或 `input` 的内联宽度或高度小于 44px，审查会给出警告。请在预览中确认实际点击范围。
+- 安装设计系统后，审查会将直接写入样式的颜色与 `project/ds/*/tokens.json` 中所有主题的颜色令牌值进行比较。
+
+审查能识别不透明的十六进制颜色、整数 RGB、black 和 white。它会跳过带样式表的文件，遇到类名、变量、图片、渐变、透明度或模板占位符等不确定因素时避免猜测。请另行检查渲染后的布局。
+
 有多块画板的设计打开时显示画布。如果 `launch` 让它一打开就全窗口显示其中一块，`check` 也会警告：所有打开这份设计的人（包括打开分享链接的人）都会直接进入那块画板，交互画板还会直接运行。想自己指定，在画布上不选任何东西，到属性面板里设置 **Opens**（中文界面里是“打开时显示”）。
 
 ### 整理画布与批量编辑
@@ -139,6 +147,8 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./landing   # 放�
 用 Gemini 模型时（在 [Antigravity](../../plugins/antigravity/README.md) 或其他应用里），建议给 Design 搭配 Google 的 [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md) skill：它负责视觉方向、配色、字体、布局和动效，Design 自带的 skill 负责画布怎么写。Open Handoff 不附带这个 skill，请按 [`google-gemini/demolab`](https://github.com/google-gemini/demolab) 仓库 README 的说明安装（只装这一个：`npx skills add google-gemini/demolab --skill gemini-frontend-design`）。没装也能正常用：Agent 开始设计前会提一次这个链接，方便你先装上；你不说话它就照常往下做。
 
 ## Agent 怎么用
+
+要获取设计画板的 PNG，调用 `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`。只传相对于 `project/` 的画板路径。所有者或编辑者须已打开该设计。本机守护进程在 `image` 中返回文件路径。站点 MCP 要求调用者至少有编辑权限，返回图片内容块。
 
 - **类型 ID**：`design`（`type_url: "open-handoff://type/design"`）
 - **存储结构**：项目文件位于 `<root>/project/`：

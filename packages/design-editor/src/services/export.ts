@@ -439,6 +439,15 @@ export function exportElement(format: ElementFormat, scale: number): Promise<Exp
   });
 }
 
+/** Render the requested board without starting a download or changing the selection. */
+export async function boardSnapshot(board: string): Promise<Blob> {
+  const path = board.replace(/^project\//, '');
+  const boards = useDocument.getState().canvas.boards;
+  if (!Object.hasOwn(boards, path)) throw new Error('Unknown artboard');
+  const { w, h } = entryOf(path);
+  return withBoard(path, { width: w, height: h }, (doc, width, height) => pageImage(doc, width, height, { scale: 1 }));
+}
+
 /** The artboard as a PNG at its own size (`scale` 1 or 2), or at `width` wide and full length. */
 export function exportPng(path: string, scale: number, width?: number): Promise<ExportOutcome> {
   return run('PNG', async () => {

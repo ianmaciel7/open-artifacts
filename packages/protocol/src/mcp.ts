@@ -107,6 +107,11 @@ export function toolCallContent(result: ToolCallResult | null | undefined, struc
   const { messages, _meta, ...rest } = result ?? {};
   // An app-only tool can return a large picture. Keep it out of the text transcript.
   if (structured === 'app' && !isError) return { content: [], isError, structuredContent: rest };
+  if (!isError && typeof rest.board === 'string' && typeof rest.image === 'string' && rest.image.startsWith('data:image/png;base64,')) {
+    const { image, ...details } = rest;
+    return { content: [{ type: 'text', text: JSON.stringify(details) }, { type: 'image', data: image.slice(22), mimeType: 'image/png' },
+      ...(messages ?? []).map(text => ({ type: 'text', text }))], isError, ...(structured ? { structuredContent: rest } : {}) };
+  }
   if (structured === 'app-content' && !isError) {
     const { image, ...said } = rest as Record<string, unknown>;
     const [, mimeType, data] = (typeof image === 'string' && /^data:(image\/[\w.+-]+);base64,(.+)$/.exec(image)) || [];

@@ -35,6 +35,7 @@ import { awaitingAnswer, onFileChangedAnswer, resetFileChanged, takeAnswer, wait
 
 /** Delay between the last change and the save, ms. */
 const SAVE_DELAY = 600;
+let stopSnapshots: (() => void) | undefined;
 let opening = 0;
 
 /** One pass of remote changes. */
@@ -133,6 +134,15 @@ export async function loadProject(loaded?: () => void): Promise<void> {
   if (useDocument.getState().status === 'ready') loaded?.();
   onFileChangedAnswer((board, hash) => void sync.applyRemote({ [artifactPath(board)]: hash }, { force: true }));
   sync.start();
+  stopSnapshots?.();
+  if (canEdit && artifact.replyBoardSnapshot) {
+    const reply = artifact.replyBoardSnapshot;
+    stopSnapshots = artifact.onBoardSnapshot?.(({ board, ticket }) => {
+      void import('./export.ts').then(module => module.boardSnapshot(board)).then(png => reply(ticket, png)).catch(() => {
+        // Failed captures expire on the server. Never substitute another board.
+      });
+    });
+  }
   watchPreviews({ settle, written(path, before, after) {
     if (before !== after) invalidateAll([path]);
   } });

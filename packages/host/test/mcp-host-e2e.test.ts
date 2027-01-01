@@ -216,6 +216,51 @@ describe('remote MCP on a Node host, end to end', () => {
     assert.equal((bad.error as { code: string }).code, 'invalid_argument');
   });
 
+  it('returns the PNG from the signed-in editor stream through hosted MCP', async () => {
+    const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-handoff://type/design', title: 'Capture' }));
+    const url = String(created.url);
+    const id = url.replace('open-handoff://artifact/', '');
+    const person = await host.catalog.createUser({ name: 'Painter', email: 'painter@example.com', emailVerified: true });
+    const page = async (role: 'editor' | 'viewer' | 'commenter') => {
+      await host.catalog.upsertGrant({ artifactId: id, subjectKind: 'user', subject: person.id, role, createdBy: ownerId });
+      const row = (await host.catalog.getArtifact(id))!;
+      return (await host.rooms.pageFor(row, { kind: 'user', id: person.id, name: person.name, siteRole: person.siteRole }, role)).pageUrl;
+    };
+    const send = (address: string, png?: Buffer) => new Promise<import('node:http').IncomingMessage>((resolve, reject) => {
+      const target = new URL(address);
+      request({ host: '127.0.0.1', port: host.port, path: target.pathname + target.search, method: png ? 'POST' : 'GET',
+        headers: { host: target.host, origin: app, ...(png ? { 'content-type': 'image/png' } : {}) } }, resolve).on('error', reject).end(png);
+    });
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+    const upload = '_api/board-snapshot?client=camera&ticket=';
+    for (const role of ['viewer', 'commenter'] as const) {
+      const refused = await send(await page(role) + upload + 'wrong', png);
+      refused.resume();
+      assert.equal(refused.statusCode, 403);
+    }
+    const base = await page('editor');
+    const stream = await send(base + '_api/events?client=camera');
+    try {
+      assert.equal(stream.statusCode, 200);
+      const result = client.callTool('Artifact', { action: 'call', url, name: 'snapshot', args: { board: 'Main.dc.html' } });
+      let frames = '';
+      stream.setTimeout(5000, () => stream.destroy(new Error('No capture request')));
+      for await (const chunk of stream) {
+        frames += String(chunk);
+        const ticket = /"ticket":"([a-f0-9]+)"/.exec(frames)?.[1];
+        if (!ticket) continue;
+        const response = await send(base + upload + ticket, png);
+        response.resume();
+        assert.equal(response.statusCode, 200);
+        assert.deepEqual((await result).content[1], { type: 'image', data: png.toString('base64'), mimeType: 'image/png' });
+        return;
+      }
+      assert.fail('No capture event');
+    } finally {
+      stream.destroy();
+    }
+  });
+
   // `snapshot` gave every type an address, and a page's answered 403 from the first request on (#219).
   it('gives a board and a page a snapshot address that opens', async () => {
     /** What a clean browser (no cookie) gets for an address of the site. */
@@ -237,6 +282,10 @@ describe('remote MCP on a Node host, end to end', () => {
       return { url: String(created.url), actions: (read.actions as Array<{ name: string }>).map((a) => a.name) };
     };
     const snapshots = async (): Promise<number> => (await host.catalog.listAudit({})).filter((a) => a.action === 'mcp.snapshot_link').length;
+
+    const design = await make('design');
+    const missed = textOf(await client.callTool('Artifact', { action: 'call', url: design.url, name: 'snapshot', args: { board: 'Main.dc.html' } }));
+    assert.match(JSON.stringify(missed.error), /No owner or editor page is open/);
 
     const board = await make('whiteboard');
     assert.ok(board.actions.includes('snapshot'), board.actions.join(','));

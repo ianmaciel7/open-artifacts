@@ -48,6 +48,14 @@ If your screens are all in Main, ask the agent to **split Main into screen files
 layout and behavior**. It can reuse the screen files and their positions. `check` warns when a board only
 imports the first board in `order` or an interactive board. The warning does not cause the check to fail.
 
+**Automatic design review.** `check` gives up to five detailed warnings per `.dc.html` file and counts any others. Warnings alone let the check pass.
+
+- Text needs 4.5:1 contrast, or 3:1 at 24px and above. The reviewer follows inline text color, font size and solid backgrounds through ancestors.
+- A `button`, `a` or `input` with an inline width or height under 44px gets a warning. Check the actual hit area in the preview.
+- With a design system installed, the reviewer compares literal colors with color token values across all themes in `project/ds/*/tokens.json`.
+
+The reviewer recognizes opaque hex, integer RGB, black and white. It skips files with stylesheets and avoids guesses about classes, variables, images, gradients, opacity and template holes. Review the rendered layout separately.
+
 A design of several artboards opens on the canvas. `check` also warns when its `launch` opens one of them
 full window instead: everyone who opens the design, a shared link too, would land in that artboard, running
 if it is interactive. To choose yourself, select nothing and set **Opens** in the properties panel.
@@ -151,6 +159,8 @@ of claude.ai artifact is refused in the dialog, which says how to bring a Claude
 On a Gemini model (in [Antigravity](../../plugins/antigravity/README.md) or another app), pair Design with Google's [`gemini-frontend-design`](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md) skill: it guides visual direction, color, typography, layout and motion, while the Design skill covers how the canvas is written. Open Handoff does not ship it; install it from [`google-gemini/demolab`](https://github.com/google-gemini/demolab) as that repository's README describes (for one skill: `npx skills add google-gemini/demolab --skill gemini-frontend-design`). Without it, the agent mentions the link once before it starts a design, so you can install it first, and goes on without it unless you say otherwise.
 
 ## How to use (for agents)
+
+For a Design PNG, call `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`. Use the artboard path under `project/` alone. An owner or editor must have the design open. The local daemon returns a file path in `image`. Hosted MCP requires editor access or higher and returns an image block.
 
 - **Type ID**: `design` (`type_url: "open-handoff://type/design"`)
 - **Storage model**: Project files under `<root>/project/`:
