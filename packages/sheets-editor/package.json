@@ -9,7 +9,7 @@
     "dev": "vite"
   },
   "dependencies": {
-    "@base-ui/react": "1.10.0",
+    "@base-ui/react": "1.8.0",
     "@internationalized/date": "3.12.4",
     "@openhandoff/editor-kit": "0.43.2",
     "@openhandoff/export-kit": "0.43.2",
