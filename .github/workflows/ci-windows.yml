@@ -39,9 +39,29 @@ jobs:
           fi
           echo "run=$([[ "$draft" == true ]] && echo false || echo true)" | tee -a "$GITHUB_OUTPUT"
 
+  # This fork: on main, the tests are skipped when Linux and Windows already passed on this very tree, in the pull
+  # request that brought it. Any doubt runs them all: .github/fork/tested-tree.mjs.
+  tested:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository != 'openartifactsai/open-artifacts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.find.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: find
+        run: node .github/fork/tested-tree.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   typecheck:
-    needs: ready
-    if: needs.ready.outputs.run == 'true'
+    needs: [ready, tested]
+    if: ${{ !cancelled() && needs.ready.outputs.run == 'true' && needs.tested.outputs.skip != 'true' }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -69,8 +89,8 @@ jobs:
       - run: npm run typecheck
 
   tests:
-    needs: ready
-    if: needs.ready.outputs.run == 'true'
+    needs: [ready, tested]
+    if: ${{ !cancelled() && needs.ready.outputs.run == 'true' && needs.tested.outputs.skip != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -120,10 +140,30 @@ jobs:
   # as passed, so this job is never skipped: on a draft it takes another name, and "Node 24 (Windows)" stays pending.
   check-windows:
     name: ${{ needs.ready.outputs.run == 'false' && 'Windows not run (draft)' || 'Node 24 (Windows)' }}
-    needs: [ready, typecheck, tests]
+    needs: [ready, tested, typecheck, tests]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - if: needs.ready.outputs.run != 'false'
+      - if: needs.ready.outputs.run != 'false' && needs.tested.outputs.skip != 'true'
         run: test "${{ needs.typecheck.result }}" = success && test "${{ needs.tests.result }}" = success
+
+      # This fork: remember the tree that passed, so main does not test it again. Failing here only costs that.
+      - id: tree
+        if: github.event_name == 'pull_request' && needs.ready.outputs.run == 'true'
+        continue-on-error: true
+        shell: bash
+        run: |
+          tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)"
+          echo "$tree" > tree.txt
+          echo "sha=$tree" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: github.event_name == 'pull_request' && needs.ready.outputs.run == 'true' && steps.tree.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: tested-windows-${{ steps.tree.outputs.sha }}
+          path: tree.txt
+          overwrite: true
+          retention-days: 14
