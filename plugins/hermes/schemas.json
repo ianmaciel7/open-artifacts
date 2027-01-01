@@ -17,6 +17,7 @@
        "move",
        "read",
        "history",
+       "restore",
        "open",
        "call",
        "adopt",

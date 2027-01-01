@@ -401,9 +401,15 @@ export function createLocalProvider(options: LocalProviderOptions = {}): Capabil
 
   const builders: { [K in CapabilityName]: () => Promise<CapabilityMap[K] | null> } = {
     async artifact() {
-      const { artifact, stores, outsiders } = await getSession();
+      const { artifact, stores, outsiders, viewer } = await getSession();
       const capability: ArtifactCapability = {
         id: artifact.id,
+        ...(artifact.type === 'design' && canEdit(viewer.role) ? {
+          onBoardSnapshot: (listener: Listener<'boardSnapshot'>) => subscribe('boardSnapshot', listener),
+          replyBoardSnapshot: async (ticket: string, png: Blob) => {
+            await json(API.boardSnapshot, { method: 'POST', body: png }, { client, ticket });
+          },
+        } : {}),
         ...(stores?.systemCopy ? {
           systemCopy: (namespace: string, action: import('./capabilities.ts').SystemCopyAction) =>
             json<import('./capabilities.ts').SystemCopyStatus>(API.systemCopy, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ namespace, action }) }),

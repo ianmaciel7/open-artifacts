@@ -586,7 +586,7 @@ one per artifact where the adapter names it (`sendChoiceOf`, Sheets). Only the b
 (`setSendNew(send, true)`).
 
 - **Tools** (defined in `packages/protocol/src/tools.ts`, implemented in `packages/daemon/src/tools.ts`):
-  - `Artifact`: `quickstart`, `list`, `publish`, `read`, `open`, `call`, `adopt`, `import`, `delete`, `share`. `import`
+  - `Artifact`: `quickstart`, `list`, `publish`, `read`, `history`, `restore` (version `at` back as a new version), `open`, `call`, `adopt`, `import`, `delete`, `share`. `import`
     (kind `write`, needs `create`) makes a local copy of an artifact shared to the web from its copy link
     (`packages/daemon/src/share-copy.ts`), or of a design canvas, a slide deck, a design system or a page shared on
     claude.ai from its link (`packages/daemon/src/claude-artifact.ts`); `packages/daemon/src/import-link.ts` tells the two apart. An
@@ -3115,3 +3115,12 @@ storage is keyed by that id (the whiteboard keeps its camera, saved copy, load m
 in a corner column reports `toastPlace` (the column's foot, from the frame's top and end edges); the Shell's own toasts
 then stack down from there (`frame-toasts.ts`), and go back to the Shell's corner while the page reports none or is
 hidden under a Shell dialog, the Share panel included.
+
+## Design board snapshots
+
+The CLI, Harness API and MCP use the existing Artifact call. For Design, `snapshot` with `board` alone asks one
+open owner or editor connection via the Shell's `artifact.onBoardSnapshot`. The editor renders the artboard at
+its canvas size and calls `artifact.replyBoardSnapshot`. POST `_api/board-snapshot` requires edit access and
+a single-use ticket bound to the artifact, viewer and connection for 20 seconds. The type server checks the
+8 MiB limit and PNG chunks. It keeps the usual local snapshot file or returns a data URL for hosted MCP to send
+as image content. Ordinary hosted snapshots still return temporary read-only page addresses.

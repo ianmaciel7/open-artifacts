@@ -1057,6 +1057,39 @@ test('Library API: runtime.status returns running version and runtime.update ref
   assert.equal(foreignChangelog.status, 403);
 });
 
+// An agent could read an old version but only go back by rewriting the files by hand (#110).
+test('MCP: restore brings a version back as a new one, and the later versions stay', async () => {
+  const caller = { harness: 'dsh', session: 'restore-1', workspace };
+  const call = (args: Record<string, unknown>): Promise<ToolCallResult> => api<ToolCallResult>(state, 'tools.call', { name: 'Artifact', arguments: args, caller });
+  const url = `open-handoff://artifact/${await createDesign('Restore', 'restore-1')}`;
+  const root = String((await call({ action: 'read', url })).root);
+  mkdirSync(join(root, 'project'), { recursive: true });
+  const board = join(root, 'project', 'Board.html');
+  writeFileSync(board, 'first\n');
+  const first = ((await call({ action: 'history', url })).versions as Array<{ n: number }>)[0]!.n;
+  new History(root).setNote(first, 'Approved');
+  // Written and never listed: restore records it before going back.
+  writeFileSync(board, 'later\n');
+
+  const back = await call({ action: 'restore', url, at: first });
+  assert.equal(back.error, undefined, JSON.stringify(back.error));
+  assert.equal(readFileSync(board, 'utf8'), 'first\n');
+  assert.ok((back.changed as string[]).includes('project/Board.html'), JSON.stringify(back));
+
+  const versions = (await call({ action: 'history', url })).versions as Array<{ n: number; restoredFrom?: number }>;
+  assert.deepEqual([versions[0]!.n, versions[0]!.restoredFrom], [back.version, first]);
+  const later = versions[1]!.n;
+  assert.ok(later > first);
+  assert.equal((await call({ action: 'read', url, path: 'project/Board.html', at: later })).content, 'later\n');
+
+  const only = await call({ action: 'restore', url, at: later, paths: ['project/Board.html'] });
+  assert.equal(only.error, undefined, JSON.stringify(only.error));
+  assert.equal(readFileSync(board, 'utf8'), 'later\n');
+  for (const [args, code] of [[{ at: 9999 }, 'not_found'], [{}, 'invalid_argument'], [{ at: first, paths: ['../x'] }, 'invalid_argument']] as const) {
+    assert.equal(((await call({ action: 'restore', url, ...args })).error as { code: string }).code, code, JSON.stringify(args));
+  }
+});
+
 // The Artifact tool had no way into an artifact's version history, and read had no `at` (#190).
 test('MCP: history lists the versions and read at gives a file as a version left it', async () => {
   const caller = { harness: 'dsh', session: 'history-1', workspace };

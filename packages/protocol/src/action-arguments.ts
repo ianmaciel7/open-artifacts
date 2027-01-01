@@ -21,6 +21,7 @@ export const ACTION_ARGUMENTS: Record<ToolName, Record<string, readonly string[]
     move: ['url', 'library_folder', 'from'],
     read: ['url', 'path', 'paths', 'at', 'limit', 'cursor', 'lines', 'type_url'],
     history: ['url', 'all'],
+    restore: ['url', 'at', 'paths'],
     open: ['url', 'panel'],
     call: ['url', 'name', 'args'],
     adopt: ['url', 'folder'],

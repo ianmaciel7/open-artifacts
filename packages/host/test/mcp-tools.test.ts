@@ -413,6 +413,19 @@ describe('MCP tools', () => {
     assert.ok(refused.error, JSON.stringify(refused));
   });
 
+  it('refuses restore to a viewer, and runs it for who may write, as the agent', async () => {
+    const row = await host.artifact(ada);
+    const url = `open-handoff://artifact/${row.id}`;
+    await host.catalog.upsertGrant({ artifactId: row.id, subjectKind: 'user', subject: bo.id, role: 'viewer', createdBy: ada.id });
+    host.actions.length = 0;
+    const refused = await host.tool(boToken, 'Artifact', { action: 'restore', url, at: 2 });
+    assert.equal((refused.error as { code: string }).code, 'not_granted', JSON.stringify(refused));
+    assert.equal(host.actions.length, 0);
+    const done = await host.tool(adaToken, 'Artifact', { action: 'restore', url, at: 2 });
+    assert.ok(!done.error, JSON.stringify(done));
+    assert.deepEqual([host.actions[0]!.name, host.actions[0]!.args.n], ['open-handoff.history.restore', 2]);
+  });
+
   it('hands out a short-lived read-only page address for snapshot, as a viewer, audited', async () => {
     const row = await host.artifact(ada);
     const url = `open-handoff://artifact/${row.id}`;
@@ -464,6 +477,25 @@ describe('MCP tools', () => {
     const commentsOnly = (await host.connect(cookie, { scope: 'comments' })).access_token;
     const scoped = await host.tool(commentsOnly, 'Artifact', { action: 'call', url, name: 'snapshot' });
     assert.equal((scoped.error as { code: string }).code, 'not_granted', 'a token without artifacts.read gets no page');
+  });
+
+  it('refuses Design board captures by viewer and commenter agents before dispatch', async () => {
+    const services = host.services as { types: typeof host.services.types };
+    const types = services.types;
+    services.types = { ...types, get: id => id === 'design' ? { ...types.get('whiteboard')!, id } : types.get(id) };
+    try {
+      const design = await host.artifact(bo, { 'project/canvas.json': '{}' }, { type: 'design', title: 'Private design' });
+      const url = `open-handoff://artifact/${design.id}`;
+      for (const role of ['viewer', 'commenter'] as const) {
+        await host.catalog.upsertGrant({ artifactId: design.id, subjectKind: 'user', subject: ada.id, role, createdBy: bo.id });
+        const before = host.actions.length;
+        const result = await host.tool(adaToken, 'Artifact', { action: 'call', url, name: 'snapshot', args: { board: 'Main.dc.html' } });
+        assert.equal((result.error as { code: string }).code, 'not_granted');
+        assert.equal(host.actions.length, before);
+      }
+    } finally {
+      services.types = types;
+    }
   });
 
   it("opens a deck's snapshot address at the slide asked for", async () => {
