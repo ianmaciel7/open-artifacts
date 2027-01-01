@@ -12,7 +12,7 @@
 
 import { componentProps } from './props.ts';
 import { parseTokensFile } from './edit.ts';
-import { buildManifest, listAssets, listComponents, listSections, normalizeSystemIndex, parseBundleHeader, type ComponentInfo, type SystemIndex, type SystemManifest } from './system.ts';
+import { buildManifest, listAssets, listComponents, listSections, normalizeSystemIndex, parseBundleHeader, type ComponentCode, type ComponentInfo, type SystemIndex, type SystemManifest } from './system.ts';
 import { compileTokensCss, cssIdent, normalizeTokens, type NormalizedTokens } from './tokens.ts';
 
 /** Markers around the generated block of `README.md`. */
@@ -325,8 +325,22 @@ function tokensCard({ tokens, files }: GenerateInput) {
   return { markdown: `${lines.join('\n').trimEnd()}\n`, sections: [...sections] };
 }
 
+/** What to write in the person's codebase for a linked component. Its values passed `parseComponentCode`. */
+function codeSection(name: string, code: ComponentCode): string[] {
+  const lines = ['## Code', '', 'In the project\'s code, use this component; do not write it again.', ''];
+  if (code.import) {
+    const exported = code.export ?? name;
+    const statement = exported === 'default' ? `import ${name} from '${code.import}';` : `import { ${exported} } from '${code.import}';`;
+    lines.push('```js', statement, '```', '');
+  }
+  if (code.file) lines.push(`Source: \`${code.file}\`.`, '');
+  const props = Object.entries(code.props ?? {});
+  if (props.length) lines.push('| Design prop | Code prop |', '|---|---|', ...props.map(([from, to]) => `| \`${from}\` | \`${to}\` |`), '');
+  return lines;
+}
+
 /** One component card. */
-function componentCard(input: GenerateInput, { name, page, hasPreview }: ComponentInfo): string {
+function componentCard(input: GenerateInput, { name, page, hasPreview, code }: ComponentInfo, anyLinked: boolean): string {
   const { files } = input;
   const namespace = bundleNamespace(input);
   const readme = files.get(`components/${name}/README.md`)?.trim();
@@ -349,6 +363,8 @@ function componentCard(input: GenerateInput, { name, page, hasPreview }: Compone
       lines.push('## Declaration', '', '```ts', dts.trim(), '```', '');
     }
   }
+  if (code) lines.push(...codeSection(name, code));
+  else if (anyLinked && !page) lines.push('## Code', '', 'Not linked to code. Build it from this card, and tell the person it has no link.', '');
   if (readme) lines.push('## Notes', '', readme.replace(/^#\s+[^\n]*\n+/, ''), '');
   if (hasPreview) lines.push(`Preview: \`components/${name}/preview.html\`.`);
   return `${lines.join('\n').trimEnd()}\n`;
@@ -375,7 +391,8 @@ export function buildApiCards(input: GenerateInput): Record<string, string> {
   const hasAssets = groups.length > 0;
   const tokens = tokensCard(input);
   cards['api/tokens.md'] = tokens.markdown;
-  for (const component of components) cards[`api/components/${component.name}.md`] = componentCard(input, component);
+  const anyLinked = components.some((component) => component.code);
+  for (const component of components) cards[`api/components/${component.name}.md`] = componentCard(input, component, anyLinked);
   if (hasAssets) cards['api/assets.md'] = assetsCard(input);
   const groupPaths = new Set<string>();
   for (const group of groups) {

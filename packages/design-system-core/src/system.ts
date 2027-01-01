@@ -185,6 +185,7 @@ export type FileRole =
   | 'types'
   | 'library'
   | 'component-preview'
+  | 'component-code'
   | 'component-readme'
   | 'component-types'
   | 'component-source'
@@ -231,10 +232,11 @@ export function fileRole(path: string): FileRole {
   if (path === 'components/index.d.ts') return 'types';
   if (path.startsWith('components/lib/') && path.endsWith('.js')) return 'library';
   if (path.startsWith('components/src/')) return 'component-source';
-  const component = /^components\/([^/]+)\/(preview\.html|README\.md|[^/]+\.d\.ts)$/.exec(path);
+  const component = /^components\/([^/]+)\/(preview\.html|README\.md|code\.json|[^/]+\.d\.ts)$/.exec(path);
   if (component && COMPONENT_NAME.test(component[1]!)) {
     if (component[2] === 'preview.html') return 'component-preview';
     if (component[2] === 'README.md') return 'component-readme';
+    if (component[2] === 'code.json') return 'component-code';
     return 'component-types';
   }
   if (/\.mdx?$/i.test(path) && !path.startsWith('components/')) return 'section';
@@ -327,6 +329,58 @@ export interface ComponentInfo {
   hasPreview: boolean;
   hasReadme: boolean;
   marker: CardMarker | null;
+  /** Where it lives in the person's codebase (`components/<Comp>/code.json`). */
+  code?: ComponentCode;
+}
+
+/** A component's link to the real one in the person's code. */
+export interface ComponentCode {
+  /** What code imports it from: `@acme/ui`, `@/components/button`. */
+  import?: string;
+  /** The exported name, or `default`; absent, the component's own name. */
+  export?: string;
+  /** Its source file in the repository. */
+  file?: string;
+  /** Design prop → code prop, for the ones that differ or need saying. */
+  props?: Record<string, string>;
+}
+
+/** Most prop mappings one component holds. */
+const MAX_CODE_PROPS = 60;
+const CODE_IMPORT = /^[A-Za-z0-9@_~#.$/:-]{1,200}$/;
+const CODE_EXPORT = /^[A-Za-z_$][A-Za-z0-9_$]{0,99}$/;
+// The values reach generated markdown: no quotes, backticks, pipes, angle brackets, backslashes or line breaks.
+const CODE_FILE = /^[^\u0000-\u001f\u007f\u2028\u2029`|<>"'\\]{1,200}$/;
+const CODE_PROP = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
+
+/** Reads a `code.json`: the link, or why it cannot be used. */
+export function parseComponentCode(text: string): { code: ComponentCode; problem?: undefined } | { code?: undefined; problem: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { problem: 'Not valid JSON.' };
+  }
+  const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (!record(raw)) return { problem: 'Must be an object.' };
+  const code: ComponentCode = {};
+  for (const [key, pattern] of [['import', CODE_IMPORT], ['export', CODE_EXPORT], ['file', CODE_FILE]] as const) {
+    const value = raw[key];
+    if (value === undefined) continue;
+    if (typeof value !== 'string' || !pattern.test(value)) return { problem: `"${key}" is not a value that can be used.` };
+    code[key] = value;
+  }
+  if (!code.import && !code.file) return { problem: 'Name "import", "file" or both.' };
+  if (raw.props !== undefined) {
+    if (!record(raw.props)) return { problem: '"props" must map a design prop to a code prop.' };
+    const pairs = Object.entries(raw.props);
+    if (pairs.length > MAX_CODE_PROPS) return { problem: `"props" holds at most ${MAX_CODE_PROPS} entries.` };
+    if (!pairs.every(([from, to]) => CODE_PROP.test(from) && typeof to === 'string' && CODE_PROP.test(to))) {
+      return { problem: '"props" must map a prop name to a prop name.' };
+    }
+    if (pairs.length) code.props = Object.fromEntries(pairs) as Record<string, string>;
+  }
+  return { code };
 }
 
 /** The marks a backslash escapes in prose here: the escape goes, the mark stays. A backslash before anything else is kept. */
@@ -385,6 +439,9 @@ export function listComponents(files: ReadonlyMap<string, string>): ComponentInf
     if (marker?.page && index >= bundleCount) info.page = true;
     const summary = readme ? firstSentence(readme) : undefined;
     if (summary) info.summary = summary;
+    const link = files.get(`components/${name}/code.json`);
+    const code = link === undefined ? undefined : parseComponentCode(link).code;
+    if (code) info.code = code;
     return info;
   });
 }
@@ -519,7 +576,7 @@ export interface SystemManifest {
   name: string;
   namespace: string;
   libraries: Library[];
-  components: { name: string; group?: string; summary?: string; page?: boolean }[];
+  components: { name: string; group?: string; summary?: string; page?: boolean; code?: ComponentCode }[];
   lastChange?: LastChange;
   assetGroups: { name: string; tile?: TileSize; order?: string[]; files?: { path: string; id: string }[] }[];
   sections?: Record<string, string>;
@@ -534,15 +591,16 @@ export function buildManifest(index: SystemIndex, files: ReadonlyMap<string, str
     namespace: index.namespace || parseBundleHeader(files.get('components/bundle.js') ?? '')?.namespace || toNamespace(index.title),
     files: [...new Set([...files.keys()].filter((path) => {
       const role = fileRole(path);
-      if (['bundle', 'bundle-css', 'types', 'component-readme', 'component-types', 'library', 'font', 'section'].includes(role)) return true;
+      if (['bundle', 'bundle-css', 'types', 'component-readme', 'component-code', 'component-types', 'library', 'font', 'section'].includes(role)) return true;
       return role === 'asset' && path.endsWith('/README.md');
     }).concat(files.has('tokens.json') ? ['tokens.css'] : []))].sort(),
     libraries: index.libraries,
-    components: listComponents(files).filter(({ name }) => name !== 'Cover').map(({ name, group, summary, page }) => ({
+    components: listComponents(files).filter(({ name }) => name !== 'Cover').map(({ name, group, summary, page, code }) => ({
       name,
       ...(group ? { group } : {}),
       ...(summary ? { summary } : {}),
       ...(page ? { page } : {}),
+      ...(code ? { code } : {}),
     })),
     assetGroups: listAssets(index, files.keys()).filter((group) => group.items.length || files.has(`assets/${group.name}/README.md`)).map((group) => {
       const key = assetGroupKey(index.assetGroups, group.name);

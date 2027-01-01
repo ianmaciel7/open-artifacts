@@ -153,7 +153,11 @@ gets a LIVE preview (Published, then Built) and when a preview stays static.
      vouches for running its build. A few SMALL components the user explicitly asks for may be
      hand-written as `from-design-tool.md` step 7 describes, each README saying
      "hand-written from <path>".
-8. **Record the source.** In tokens.json
+8. **Link and record the source.** For each component whose place in the code you
+   are sure of, write `components/<Comp>/code.json` (`format.md`): what code
+   imports it from, the export, its file, and any prop that is named differently.
+   Not sure: no file. On a re-sync, keep what the person wrote unless the code moved.
+   In tokens.json
    `"meta": {"source": "github", "repo": "owner/name", "ref": "main@1a2b3c4", "package": "packages/ui", "paths": {"tokens": ["…"], "fonts": ["…"], "assets": ["…"], "docs": ["…"]}, "components": {"Button": "src/Button.tsx"}, "synced": "<date>"}`
    (a provenance note the page keeps and a re-sync shows the user, never
    an input); the system's `lastChange` (a key of its index) =

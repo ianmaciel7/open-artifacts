@@ -15,7 +15,7 @@ import {
   isUploadId,
   listSections,
   normalizeSystemIndex,
-  parseBundleHeader,
+  listComponents, parseBundleHeader, parseComponentCode,
   parseCardMarker,
   pathProblem,
 } from './system.ts';
@@ -36,6 +36,7 @@ const CAPS: Record<string, number> = {
   library: 2 * 1024 * 1024,
   'component-preview': 256 * 1024,
   'component-readme': 64 * 1024,
+  'component-code': 8 * 1024,
   'component-source': 512 * 1024,
 };
 
@@ -160,12 +161,19 @@ export function checkDesignSystem(files: ReadonlyMap<string, string>, blobExists
   }
 
   // Every file.
+  const components = new Set(listComponents(files).map((component) => component.name));
   for (const [path, content] of files) {
     const problem = pathProblem(path);
     if (problem) add(path, 'error', `Path ${problem}.`);
     const role = fileRole(path);
     const cap = CAPS[role];
     if (cap !== undefined && new TextEncoder().encode(content).length > cap) add(path, 'error', `Larger than ${Math.round(cap / 1024)} KB.`);
+    if (role === 'component-code') {
+      const { problem } = parseComponentCode(content);
+      if (problem) add(path, 'error', problem);
+      const name = path.split('/')[1]!;
+      if (!components.has(name)) add(path, 'warning', `No component ${name}: add it to the bundle, or give it a README.md or preview.html.`);
+    }
     if (role === 'component-preview') {
       if (!parseCardMarker(content)) add(path, 'warning', 'Start the preview with the <!-- @dsCard group="\u2026" height=N --> marker after any doctype.');
       if (PREVIEW_EMBEDS.test(content)) add(path, 'error', 'Previews may not use iframe, frame, object, embed, portal or noscript.');
