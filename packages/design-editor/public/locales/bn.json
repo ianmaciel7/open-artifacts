@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "পুরো কাজের ওপর মন্তব্য যোগ করুন অথবা যে স্থানে মন্তব্য করতে চান সেখানে ক্লিক করুন।",
   "Resize comment box": "মন্তব্য বক্সের আকার বদলান",
   "Drag to resize": "আকার বদলাতে টানুন",
-  "Left and Right arrows resize this box": "বাম ও ডান তীর কী দিয়ে এই বক্সের আকার বদলায়"
+  "Left and Right arrows resize this box": "বাম ও ডান তীর কী দিয়ে এই বক্সের আকার বদলায়",
+  "Request variations…": "ভিন্ন সংস্করণ চান…",
+  "Variations of {1}": "{1}-এর ভিন্ন সংস্করণ",
+  "How many": "কয়টি",
+  "How much to change": "কতটা বদলাবে",
+  "Refine": "পরিমার্জন",
+  "Explore": "অন্বেষণ",
+  "Reimagine": "নতুন করে ভাবুন",
+  "What can change": "কী বদলাতে পারে",
+  "Images": "ছবি",
+  "Anything else? (optional)": "আর কিছু? (ঐচ্ছিক)",
+  "Copy request": "অনুরোধ কপি করুন"
 }

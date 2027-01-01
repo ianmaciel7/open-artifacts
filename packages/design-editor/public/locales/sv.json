@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Kommentera hela verket eller klicka på platsen du vill kommentera.",
   "Resize comment box": "Ändra storlek på kommentarsrutan",
   "Drag to resize": "Dra för att ändra storlek",
-  "Left and Right arrows resize this box": "Vänster- och högerpil ändrar rutans storlek"
+  "Left and Right arrows resize this box": "Vänster- och högerpil ändrar rutans storlek",
+  "Request variations…": "Be om varianter…",
+  "Variations of {1}": "Varianter av {1}",
+  "How many": "Hur många",
+  "How much to change": "Hur mycket ska ändras",
+  "Refine": "Finjustera",
+  "Explore": "Utforska",
+  "Reimagine": "Tänk om",
+  "What can change": "Vad får ändras",
+  "Images": "Bilder",
+  "Anything else? (optional)": "Något mer? (valfritt)",
+  "Copy request": "Kopiera begäran"
 }

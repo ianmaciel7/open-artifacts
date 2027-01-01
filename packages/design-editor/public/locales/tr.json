@@ -1993,5 +1993,16 @@
   "Add a comment on the whole artifact, or click the spot you want to comment on.": "Tüm çalışma hakkında yorum ekleyin veya yorum yapmak istediğiniz noktaya tıklayın.",
   "Resize comment box": "Yorum kutusunu yeniden boyutlandır",
   "Drag to resize": "Yeniden boyutlandırmak için sürükleyin",
-  "Left and Right arrows resize this box": "Sol ve sağ oklar bu kutuyu yeniden boyutlandırır"
+  "Left and Right arrows resize this box": "Sol ve sağ oklar bu kutuyu yeniden boyutlandırır",
+  "Request variations…": "Varyasyon iste…",
+  "Variations of {1}": "{1} varyasyonları",
+  "How many": "Kaç tane",
+  "How much to change": "Ne kadar değişsin",
+  "Refine": "İncelt",
+  "Explore": "Keşfet",
+  "Reimagine": "Yeniden kurgula",
+  "What can change": "Neler değişebilir",
+  "Images": "Görseller",
+  "Anything else? (optional)": "Başka bir şey? (isteğe bağlı)",
+  "Copy request": "İsteği kopyala"
 }
