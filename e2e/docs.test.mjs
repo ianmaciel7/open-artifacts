@@ -9694,6 +9694,8 @@ describePart(3, `${TYPE} in Chrome: comment marks`, { skip: skip() || chromeSkip
     assert.equal(thread.messages[0].annotation.marks[0].kind, 'ellipse');
     assert.equal(thread.location.target.kind, 'paragraph');
     // A plain comment, on the list item: its place is named too, and it has no marks.
+    // The posted thread's card may open after the daemon has it: wait for it, so closeCard does not run too early.
+    await page.waitFor(doc(`!!document.querySelector('[data-comment-card][data-open]')`), 4000);
     await closeCard();
     await tap(`[...document.querySelectorAll('.doc-text li')].find(li => li.textContent.startsWith('Second stop'))`);
     await key('Home');
