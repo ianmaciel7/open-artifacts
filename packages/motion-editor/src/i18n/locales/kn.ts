@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'ನೀವು ಈ ವೀಡಿಯೊವನ್ನು ರಫ್ತು ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.',
   'This {0} file is too large to save here.': '{0} ಗಾತ್ರದ ಈ ಫೈಲ್ ಇಲ್ಲಿ ಉಳಿಸಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ.',
   'This page can no longer change the video. Reload the page to try again.': 'ಈ ಪುಟದಿಂದ ಇನ್ನು ಮುಂದೆ ವೀಡಿಯೊವನ್ನು ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.',
+  'Nothing here yet': "ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ",
+  'Describe the video to the agent.': "ಏಜೆಂಟ್‌ಗೆ ವೀಡಿಯೊವನ್ನು ವಿವರಿಸಿ.",
 };

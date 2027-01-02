@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Je kunt deze video niet exporteren.',
   'This {0} file is too large to save here.': 'Dit bestand van {0} is te groot om hier op te slaan.',
   'This page can no longer change the video. Reload the page to try again.': 'Deze pagina kan de video niet meer wijzigen. Laad de pagina opnieuw om het nog eens te proberen.',
+  'Nothing here yet': "Hier staat nog niets",
+  'Describe the video to the agent.': "Beschrijf de video aan de agent.",
 };

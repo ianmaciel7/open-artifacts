@@ -1594,7 +1594,7 @@ describe('slides', { skip: skipFor('slides') }, () => {
         };
       })()`);
       // A heading and one line, centred on the whole stage, then a card per first slide.
-      assert.match(layout.text, /Start your deck|Nothing here yet/);
+      assert.match(layout.text, /Nothing here yet/);
       assert.match(layout.text, /Choose a first slide\.|Pick a first slide, or ask the agent\./);
       assert.ok(layout.offset < 2, `the start is ${layout.offset}px off the stage's centre`);
       assert.deepEqual(layout.cards, ['Title', 'Bullets', 'Image + caption', 'Blank']);

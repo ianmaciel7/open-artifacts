@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'ይህን ቪዲዮ ወደ ውጭ መላክ አይችሉም።',
   'This {0} file is too large to save here.': 'ይህ የ{0} ፋይል እዚህ ለማስቀመጥ በጣም ትልቅ ነው።',
   'This page can no longer change the video. Reload the page to try again.': 'ይህ ገጽ ከአሁን በኋላ ቪዲዮውን መቀየር አይችልም። እንደገና ለመሞከር ገጹን ዳግም ይጫኑ።',
+  'Nothing here yet': "እዚህ ገና ምንም የለም",
+  'Describe the video to the agent.': "ቪዲዮውን ለወኪሉ ይግለጹ።",
 };

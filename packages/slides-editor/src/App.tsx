@@ -9,13 +9,11 @@
 
 import { uiText } from './i18n/locale.ts';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Presentation } from 'lucide-react';
 import { LIMITS } from '@openhandoff/slides-core';
 import { CrashBoundary } from '@openhandoff/ui';
 import { inSafari, watchTextareaArrows } from '@openhandoff/ui/textarea-arrows';
 import { useDeck } from './state/deck.ts';
 import { useOrder } from './state/outline.ts';
-import { useUi } from './state/ui.ts';
 import { propertiesWanted, railWanted, slideOnly, useView, watchRailFit, watchTightTyping } from './state/view.ts';
 import { watchSlidePicks } from './components/useSlideDrag.ts';
 import { watchKeyboardRoom } from './lib/keyboard-room.ts';
@@ -60,7 +58,7 @@ import { SlideEdgeLines } from './components/SlideEdgeLines.tsx';
 import { useEdgeLinesShown } from './components/useEdgeLinesShown.ts';
 import { Stage } from './components/Stage.tsx';
 import { StageChrome } from './components/StageChrome.tsx';
-import { Announcer, ExportDeliveryDialog, TipGroup } from '@openhandoff/editor-kit/react';
+import { Announcer, EmptyScreen, ExportDeliveryDialog, TipGroup } from '@openhandoff/editor-kit/react';
 import { announce, closeMenusForFiles, guardFileDrops, keepPageScale } from '@openhandoff/editor-kit';
 import { COMMENTS_ROOM, CommentList } from './components/comments/CommentList.tsx';
 import { PropertiesPanel } from './components/properties/PropertiesPanel.tsx';
@@ -137,21 +135,11 @@ function EmptyDeck(): ReactNode {
   if (writing && !importing) return <CreationView />;
   if (editable) return <StartDeck agent={agent.available ? agent.name : null} />;
   return (
-    <div data-open-handoff-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto text-center">
-      <div className="m-auto flex flex-col items-center gap-3 p-6">
-        <Presentation className="size-14 text-chrome-fg opacity-25" strokeWidth={1.5} aria-hidden />
-        <p className="max-w-md text-sm text-chrome-muted">{emptyDeckMessage({ editable, agent: agent.available ? agent.name : null })}</p>
-        {editable ? (
-          <button
-            type="button"
-            className="h-7 rounded-[6px] bg-chrome-hover px-2.5 text-[13px] font-control text-chrome-fg outline-none hover:bg-chrome-selected focus-visible:ring-2 focus-visible:ring-chrome-focus"
-            onClick={() => useUi.getState().open('newSlide')}
-          >
-            {uiText('Add slide')}
-          </button>
-        ) : null}
-      </div>
-    </div>
+    <EmptyScreen
+      title={uiText('Nothing here yet')}
+      description={emptyDeckMessage({ editable, agent: agent.available ? agent.name : null })}
+      attrs={{ 'data-open-handoff-empty-deck': '' }}
+    />
   );
 }
 

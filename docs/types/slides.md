@@ -41,7 +41,7 @@ Select **Version history** just before **Share** in the top bar. The list opens 
 /open-handoff slides a 10-slide Q3 engineering review in 4:3 using our Acme design system
 ```
 
-Or start with no agent: on the home page, pick **Slides** in the **New** menu (rename it later from its card). A deck with no slides opens on **Start your deck**: choose a first slide (Title, Bullets, Image + caption, Blank, or a design system's own), or ask the agent. While that is the deck's only slide, a **Change layout** row under it swaps it for another layout and keeps what you typed into its first text. Ask the agent then and it fills in your slide, keeping the heading you typed. What you **Send to agent** waits until a session takes the deck.
+Or start with no agent: on the home page, pick **Slides** in the **New** menu (rename it later from its card). A deck with no slides opens on **Nothing here yet**: choose a first slide (Title, Bullets, Image + caption, Blank, or a design system's own), import a PowerPoint or PDF via the link below, or ask the agent. While that is the deck's only slide, a **Change layout** row under it swaps it for another layout and keeps what you typed into its first text. Ask the agent then and it fills in your slide, keeping the heading you typed. What you **Send to agent** waits until a session takes the deck.
 
 ### Edit, review & export
 - **Direct edits**: Click text to edit inline, drag cards in a row or column to reorder them, rearrange slides in the left rail or section overview, and open speaker notes at the bottom.

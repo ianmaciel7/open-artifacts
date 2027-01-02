@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': '您无法导出此视频。',
   'This {0} file is too large to save here.': '此文件大小为 {0}，过大，无法在此处保存。',
   'This page can no longer change the video. Reload the page to try again.': '此页面无法再更改该视频。请重新加载页面后重试。',
+  'Nothing here yet': "这里还没有内容",
+  'Describe the video to the agent.': "向 Agent 描述你想做的视频。",
 };

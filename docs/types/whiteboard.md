@@ -28,6 +28,8 @@ Select **Version history** just before **Share** in the top bar. The list opens 
 
 Or start with no agent: on the home page, pick **Whiteboard** in the **New** menu (rename it later from its card). A blank board opens in its editor and you add notes yourself (right-click the board, **Add a note here**). A board made empty some other way opens on its empty state; its **Start blank** opens the same editor. What you **Send to agent** waits until a session takes the board.
 
+If you own an empty board and are alone on it while the agent is available, choose **Diagram**, **Timeline**, **Ideas** or **Prototype** to send a request immediately. The sketch stays until you click, type or the board fills.
+
 ### Edit a board
 
 - Select a sticky note, shape or text box, or edit its text. Open **List** on the floating toolbar and choose **Bulleted list** or **Numbered list**. Choose **None** to remove the bullets or numbers.

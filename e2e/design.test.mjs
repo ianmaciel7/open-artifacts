@@ -2065,7 +2065,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       let page = await browser.load(new URL('index.html', edited.url).href, { ready: card, settle: 400 });
       try {
         assert.match(await page.evaluate(`${card}.innerText`), /Nothing here yet[\s\S]*Choose a first artboard\.[\s\S]*Desktop[\s\S]*Phone[\s\S]*Square[\s\S]*Letter/);
-        assert.match(await page.evaluate(`${card}.innerText`), /Drag in an image from your computer\./);
+        assert.match(await page.evaluate(`${card}.innerText`), /Drop an image/);
         await clickOn(page, size('desktop'), 'Desktop');
         assert.ok(await until(() => Object.values(canvasOf(edited.root).boards).some(entry => entry.title === 'Desktop' && entry.w === 1440 && entry.h === 1024), 10000), 'a 1440 × 1024 Desktop artboard was added');
         assert.ok(await page.waitFor(`!${card}`, 5000), 'the card went');
@@ -2085,7 +2085,7 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
       const waiting = await startWait(ctx, chosen.root, 60);
       page = await browser.load(new URL('index.html', chosen.url).href, { ready: card, settle: 350 });
       try {
-        assert.ok(await page.waitFor(`${card}?.innerText.includes("Pick a size, or ask the agent.")`, 6000));
+        assert.ok(await page.waitFor(`${card}?.innerText.includes("Choose a first artboard or ask the agent.")`, 6000));
         await clickOn(page, size('desktop'), 'Desktop');
         // The canvas entry can reach disk before the file it names.
         let source = '';

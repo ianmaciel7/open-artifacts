@@ -1,24 +1,22 @@
 /**
- * The starters on an empty page: "Start your board" with four cards. A press
+ * The starters on an empty page: "Nothing here yet" with four cards. A press
  * sends the agent that kind of request at once; the cards step aside, and the
  * chosen kind's sketch stays at the top of the page until the person clicks
  * or types, or the board fills.
  */
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactElement } from 'react';
-import { moveAmongCards } from '@openhandoff/editor-kit';
+import { EmptyScreen } from '@openhandoff/editor-kit/react';
+import { uiText } from '../i18n/locale.ts';
 import { blockColorHex } from '@openhandoff/whiteboard-core';
 import { toast } from '@openhandoff/ui';
 import {
   SKETCH_H,
   SKETCH_TOP_PX,
   SKETCH_W,
-  START_HEADING,
   START_LINE,
   START_UNSENT,
   STARTER_LEAVE_MS,
-  STARTER_TALL_PX,
-  STARTER_WIDE_PX,
   shownStarters,
   sketchWidth,
   starterSketch,
@@ -116,10 +114,9 @@ function useDismissal(on: boolean, dismiss: () => void): void {
 }
 
 /** The starters and, once one is picked, its sketch. Both leave the page together with the empty board. */
-export function StartBoard({ onUp }: { onUp: (up: boolean) => void }): ReactElement | null {
+export function StartBoard({ showHint }: { showHint: boolean }): ReactElement | null {
   const offered = useStartersOffered();
   const { w, h } = useWindowSize();
-  const roomy = w >= STARTER_WIDE_PX && h >= STARTER_TALL_PX;
   const quiet = useMediaQuery(REDUCED_MOTION);
   const [picked, setPicked] = useState<BoardStarterId>();
   const [shown, setShown] = useState<BoardStarterId>();
@@ -129,7 +126,6 @@ export function StartBoard({ onUp }: { onUp: (up: boolean) => void }): ReactElem
   const up = offered && picked === undefined;
   const cardsKept = useLingering(up, STARTER_LEAVE_MS);
   const sketchKept = useLingering(picked !== undefined, STARTER_LEAVE_MS);
-  useEffect(() => onUp(up), [up, onUp]);
   useEffect(() => {
     if (filled) setPicked(undefined);
   }, [filled]);
@@ -144,7 +140,14 @@ export function StartBoard({ onUp }: { onUp: (up: boolean) => void }): ReactElem
     });
   };
   const width = sketchWidth(w, h);
-  const starters = shownStarters(true);
+  const title = uiText('Nothing here yet');
+  if (!cardsKept && !sketchKept && showHint) {
+    return (
+      <div className="wb-empty" data-uncommentable="">
+        <EmptyScreen title={title} description={maybeSession()?.canEdit ? uiText('Ask the agent or start editing.') : undefined} className="pointer-events-none" />
+      </div>
+    );
+  }
   return (
     <>
       {sketchKept && shown !== undefined ? (
@@ -163,21 +166,19 @@ export function StartBoard({ onUp }: { onUp: (up: boolean) => void }): ReactElem
         </div>
       ) : null}
       {cardsKept ? (
-        <div className="wb-start" data-up={up ? '' : undefined} data-quiet={quiet ? '' : undefined} data-roomy={roomy ? '' : undefined} data-uncommentable="" inert={!up}>
-          <div className="wb-start-offer">
-            <h2 className="wb-start-heading">{START_HEADING()}</h2>
-            <p id="wb-start-line" className="wb-start-line-text">{START_LINE()}</p>
-            <div role="group" aria-labelledby="wb-start-line" className="wb-start-row" onKeyDown={moveAmongCards}>
-              {starters.map((starter, i) => (
-                <button key={starter.id} type="button" className="wb-start-card" data-wb-starter={starter.id} {...(i === 0 ? { 'data-first-step': '' } : {})} onClick={() => press(starter)}>
-                  <span className="wb-start-face">
-                    <StarterArt id={starter.id} />
-                  </span>
-                  <span className="wb-start-name">{starter.name()}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="wb-start" data-up={up ? '' : undefined} data-quiet={quiet ? '' : undefined} data-uncommentable="" inert={!up}>
+          <EmptyScreen
+            title={title}
+            description={START_LINE()}
+            cardsClassName="pointer-events-auto"
+            cards={shownStarters(true).map((starter) => ({
+              key: starter.id,
+              label: starter.name(),
+              preview: <StarterArt id={starter.id} />,
+              attrs: { 'data-wb-starter': starter.id },
+              onSelect: () => press(starter),
+            }))}
+          />
         </div>
       ) : null}
     </>

@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "कोई फ़ॉर्मैट चुनें या एजेंट से पूछें।",
   "Dashboard": "डैशबोर्ड",
+  "Import CSV, Excel or JSON": "CSV, Excel या JSON आयात करें",
   "Visual analysis": "दृश्य विश्लेषण",
   "Scrollyteller": "स्क्रॉल करते हुए कहानी",
   "Visual short": "छोटी दृश्य कहानी",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "आपका ड्राफ़्ट अभी शुरू नहीं हुआ है। दोबारा शुरू करने के लिए रद्द करें।",
   "Showing the saved artifact. Press Redo to see the draft again.": "सहेजी हुई रचना दिख रही है। ड्राफ़्ट दोबारा देखने के लिए ‘फिर से करें’ दबाएँ।",
   "Nothing here yet": "यहाँ अभी कुछ नहीं है",
-  "Choose a format.": "कोई फ़ॉर्मैट चुनें।",
   "Import a file": "फ़ाइल इंपोर्ट करें",
-  "CSV, Excel, or JSON": "CSV, Excel या JSON",
   "Importing…": "इंपोर्ट हो रहा है…",
   "Not imported": "इंपोर्ट नहीं हुआ",
   "Remove {1}": "{1} हटाएँ",

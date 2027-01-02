@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'คุณไม่สามารถส่งออกวิดีโอนี้ได้',
   'This {0} file is too large to save here.': 'ไฟล์ขนาด {0} นี้ใหญ่เกินกว่าจะบันทึกที่นี่ได้',
   'This page can no longer change the video. Reload the page to try again.': 'หน้านี้ไม่สามารถเปลี่ยนแปลงวิดีโอได้อีกต่อไป โหลดหน้านี้ซ้ำเพื่อลองอีกครั้ง',
+  'Nothing here yet': "ยังไม่มีเนื้อหา",
+  'Describe the video to the agent.': "อธิบายวิดีโอให้เอเจนต์ฟัง",
 };

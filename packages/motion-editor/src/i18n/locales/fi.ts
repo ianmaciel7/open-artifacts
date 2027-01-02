@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Et voi viedä tätä videota.',
   'This {0} file is too large to save here.': 'Tämä tiedosto ({0}) on liian suuri tallennettavaksi tähän.',
   'This page can no longer change the video. Reload the page to try again.': 'Tämä sivu ei voi enää muuttaa videota. Päivitä sivu ja yritä uudelleen.',
+  'Nothing here yet': "Täällä ei ole vielä mitään",
+  'Describe the video to the agent.': "Kuvaile video agentille.",
 };

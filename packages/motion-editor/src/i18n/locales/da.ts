@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Du kan ikke eksportere denne video.',
   'This {0} file is too large to save here.': 'Denne fil på {0} er for stor til at blive gemt her.',
   'This page can no longer change the video. Reload the page to try again.': 'Denne side kan ikke længere ændre videoen. Genindlæs siden for at prøve igen.',
+  'Nothing here yet': "Her er tomt endnu",
+  'Describe the video to the agent.': "Beskriv videoen for agenten.",
 };

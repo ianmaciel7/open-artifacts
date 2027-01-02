@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Vælg et format, eller spørg agenten.",
   "Dashboard": "Dashboard",
+  "Import CSV, Excel or JSON": "Importer CSV, Excel eller JSON",
   "Visual analysis": "Visuel analyse",
   "Scrollyteller": "Rullefortælling",
   "Visual short": "Kort visuel fortælling",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Din kladde er ikke påbegyndt. Vælg Annuller for at starte forfra.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Viser det gemte artefakt. Vælg Gentag for at se kladden igen.",
   "Nothing here yet": "Her er tomt endnu",
-  "Choose a format.": "Vælg et format.",
   "Import a file": "Importér en fil",
-  "CSV, Excel, or JSON": "CSV, Excel eller JSON",
   "Importing…": "Importerer…",
   "Not imported": "Ikke importeret",
   "Remove {1}": "Fjern {1}",

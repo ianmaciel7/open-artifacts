@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { emptyDeckMessage, emptyDeckToolbar, startDeckLine } from '../src/lib/empty-deck.ts';
+import { emptyDeckMessage, emptyDeckToolbar, startDeckHeading, startDeckLine } from '../src/lib/empty-deck.ts';
 
 const deck = { editable: true, writing: false, importing: false, slides: 0, maxSlides: 200 };
 
@@ -31,7 +31,9 @@ describe('the line a deck without slides shows', () => {
     assert.equal(emptyDeckMessage({ editable: false, agent: 'Claude' }), 'This presentation has no slides yet. Slides will show here once they are added.');
   });
 
-  it('asks for a first slide, or a design system when the deck has some', () => {
+  it('uses the shared empty heading and asks for a first slide, or a design system when the deck has some', () => {
+    assert.equal(startDeckHeading('Agent'), 'Nothing here yet');
+    assert.equal(startDeckHeading(null), 'Nothing here yet');
     assert.equal(startDeckLine({ systems: 0, agent: 'Agent' }), 'Pick a first slide, or ask the agent.');
     assert.equal(startDeckLine({ systems: 0, agent: null }), 'Choose a first slide.');
     assert.equal(startDeckLine({ systems: 2, agent: 'Agent' }), 'Choose a design system to add your first slide.');

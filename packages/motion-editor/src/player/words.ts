@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/labels.ts';
-export const NO_ANIMATION = uiText('No video yet');
+export const EMPTY_TITLE = uiText('Nothing here yet');
+export const EMPTY_LINE = uiText('Describe the video to the agent.');
 export const PLAYS_HERE_YOURS = uiText('Your video plays here when it\u2019s ready.');
 export const PLAYS_HERE = uiText('It plays here when it\u2019s ready.');
-export const NOTHING_TO_PLAY = uiText('Nothing to play yet. Your video will show up here.');
 export const LOADING = uiText('Loading the video\u2026');
 export const STOPPED_WITH_ERROR = uiText('The video stopped with an error');
 export const IN_LOADING = uiText('It happened while loading the code.');

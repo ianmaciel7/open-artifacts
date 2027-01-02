@@ -19,7 +19,7 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { ARTIFACT_ID, FRAME_BACKED_CAPABILITIES, FRAME_MCP_ROUTES, FRAME_MEDIA_ROUTES, FRAME_SITE_MEDIA_ROUTES, SITE_MEDIA_EDITORS_ONLY, FRAME_SAMPLE_ROUTES, declaredMcpServers, FRAME_DEVICE_CAPABILITIES, declaredDeviceCapabilities, FRAME_STUBBED_CAPABILITIES, artifactUrl, RESTRICTED_FRAME_SANDBOX, declaredCapabilities, pagePathOf, readCommentPlace, titleInHtml, type CommentPlace, type SampleError, type FrameSampleState, type SampleLimits, type TypeApiSampleRequest, type TypeApiMediaRequest } from '@openhandoff/protocol';
+import { ARTIFACT_ID, FRAME_BACKED_CAPABILITIES, FRAME_MCP_ROUTES, FRAME_MEDIA_ROUTES, FRAME_SITE_MEDIA_ROUTES, SITE_MEDIA_EDITORS_ONLY, FRAME_SAMPLE_ROUTES, declaredMcpServers, FRAME_DEVICE_CAPABILITIES, declaredDeviceCapabilities, FRAME_STUBBED_CAPABILITIES, artifactUrl, RESTRICTED_FRAME_SANDBOX, declaredCapabilities, pagePathOf, readCommentPlace, renderEmptyPageHtml, titleInHtml, type CommentPlace, type SampleError, type FrameSampleState, type SampleLimits, type TypeApiSampleRequest, type TypeApiMediaRequest } from '@openhandoff/protocol';
 import { SECURE_CONTEXT_SHIM } from '../secure-context.ts';
 import type { ArtifactRef, ServerAction } from '../serve.ts';
 import { AGENT_AUTHOR, COMMENTS_FILE, CommentStore, agentView, pageAnnotation, type AgentViewOptions, type Author, type Thread } from './comments.ts';
@@ -138,18 +138,9 @@ export function pageDeclaration(root: string): Declaration {
 /** What a snapshot's documents tell search engines: its address is one agent's, for minutes. */
 const SNAPSHOT_ROBOTS = 'noindex, nofollow';
 
-/** What a page artifact shows before it has an index.html: a quiet empty page, which reloads once one is written. */
-function emptyPage(portuguese: boolean): string {
-  const title = portuguese ? 'Página vazia' : 'Empty page';
-  const message = portuguese
-    ? 'Esta página está vazia por enquanto. Ela aparecerá aqui assim que o arquivo index.html for criado.'
-    : 'This page is empty for now. It shows up here as soon as its index.html is written.';
-  return (
-    `<!doctype html><html lang="${portuguese ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>` +
-    '<style>:root{color-scheme:light dark}html,body{height:100%;margin:0}body{display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,sans-serif;color:#6b6f76;background:Canvas}' +
-    'p{margin:0;text-align:center;max-width:28em;padding:0 16px}</style></head>' +
-    `<body data-open-handoff-empty><p>${message}</p></body></html>`
-  );
+/** What a page artifact shows before it has an index.html: the shared empty screen, which reloads once one is written. */
+function emptyPage(lang: string | null): string {
+  return renderEmptyPageHtml(lang);
 }
 
 /**
@@ -1990,7 +1981,7 @@ export class FrameCore {
       try {
         html = readFileSync(file, 'utf8');
       } catch {
-        html = emptyPage(new URL(req.url || '/', 'http://local').searchParams.get('open_handoff_empty_lang') === 'pt-BR');
+        html = emptyPage(new URL(req.url || '/', 'http://local').searchParams.get('open_handoff_empty_lang'));
       }
     } else {
       const own = this.env.type.indexHtml();

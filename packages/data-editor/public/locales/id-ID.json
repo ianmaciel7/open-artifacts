@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Pilih format atau tanya agen.",
   "Dashboard": "Dasbor",
+  "Import CSV, Excel or JSON": "Impor CSV, Excel, atau JSON",
   "Visual analysis": "Analisis visual",
   "Scrollyteller": "Cerita bergulir",
   "Visual short": "Kisah visual singkat",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Draf Anda belum dimulai. Pilih Batal untuk memulai lagi.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Menampilkan artefak tersimpan. Tekan Ulangi untuk melihat draf lagi.",
   "Nothing here yet": "Belum ada apa pun",
-  "Choose a format.": "Pilih format.",
   "Import a file": "Impor file",
-  "CSV, Excel, or JSON": "CSV, Excel, atau JSON",
   "Importing…": "Mengimpor…",
   "Not imported": "Tidak diimpor",
   "Remove {1}": "Hapus {1}",

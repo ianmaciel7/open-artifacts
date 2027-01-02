@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Kies een indeling of vraag het de agent.",
   "Dashboard": "Dashboard",
+  "Import CSV, Excel or JSON": "CSV, Excel of JSON importeren",
   "Visual analysis": "Visuele analyse",
   "Scrollyteller": "Scrollverhaal",
   "Visual short": "Kort beeldverhaal",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Je concept is nog niet gestart. Annuleer om opnieuw te beginnen.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Je ziet het opgeslagen werk. Kies Opnieuw uitvoeren om het concept weer te zien.",
   "Nothing here yet": "Hier staat nog niets",
-  "Choose a format.": "Kies een indeling.",
   "Import a file": "Bestand importeren",
-  "CSV, Excel, or JSON": "CSV, Excel of JSON",
   "Importing…": "Importeren…",
   "Not imported": "Niet geïmporteerd",
   "Remove {1}": "{1} verwijderen",

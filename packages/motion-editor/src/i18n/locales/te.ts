@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'మీరు ఈ వీడియోను ఎగుమతి చేయలేరు.',
   'This {0} file is too large to save here.': 'ఈ {0} ఫైల్ ఇక్కడ సేవ్ చేయడానికి చాలా పెద్దదిగా ఉంది.',
   'This page can no longer change the video. Reload the page to try again.': 'ఈ పేజీ ఇకపై వీడియోను మార్చలేదు. మళ్లీ ప్రయత్నించడానికి పేజీని రీలోడ్ చేయండి.',
+  'Nothing here yet': "ఇక్కడ ఇంకా ఏమీ లేదు",
+  'Describe the video to the agent.': "వీడియోను ఏజెంట్‌కు వివరించండి.",
 };

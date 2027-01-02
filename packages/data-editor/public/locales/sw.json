@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Chagua muundo au muulize wakala.",
   "Dashboard": "Dashibodi",
+  "Import CSV, Excel or JSON": "Ingiza CSV, Excel au JSON",
   "Visual analysis": "Uchambuzi wa kuona",
   "Scrollyteller": "Simulizi la kusogeza",
   "Visual short": "Simulizi fupi la picha",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Rasimu yako bado haijaanza. Ghairi ili kuanza upya.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Unaona kazi iliyohifadhiwa. Bonyeza Rudia ili kuona rasimu tena.",
   "Nothing here yet": "Bado hakuna kitu hapa",
-  "Choose a format.": "Chagua umbizo.",
   "Import a file": "Leta faili",
-  "CSV, Excel, or JSON": "CSV, Excel au JSON",
   "Importing…": "Inaleta…",
   "Not imported": "Haikuletwa",
   "Remove {1}": "Ondoa {1}",

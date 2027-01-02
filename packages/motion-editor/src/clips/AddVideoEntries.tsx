@@ -3,10 +3,10 @@ import { uiText } from '../i18n/labels.ts';
 import { useLayoutEffect, type ReactElement } from 'react';
 import { handFocusBack } from './focus-back.ts';
 import { pickSounds } from '../media/sound-files.ts';
-import { AudioLines, CircleDot, Clapperboard, Film, ImageIcon, Plus, Trash2 } from 'lucide-react';
+import { AudioLines, CircleDot, Clapperboard, Film, ImageIcon, Trash2 } from 'lucide-react';
 import { isPhotoSceneId, splitGoesOn } from '@openhandoff/motion-core';
-import { ChromeButton, ChromeMenu, ChromeMenuItem, ToolButton } from '@openhandoff/editor-kit/react';
-import { Button, MenuItem } from '@openhandoff/ui';
+import { ChromeButton, ChromeMenu, ChromeMenuItem, EMPTY_SCREEN_LINK_CLASS, EmptyScreenLink, ToolButton } from '@openhandoff/editor-kit/react';
+import { MenuItem } from '@openhandoff/ui';
 import type { SceneMenuContext } from '../timeline/scene-menu.ts';
 import { editingShown, useWorking } from '../stores/working.ts';
 import { toolbarPlace, usePopupSide, useToolbarWidths } from '../transport/placement.ts';
@@ -117,14 +117,22 @@ export function EmptyFilmAdd(): ReactElement | null {
   const label = addPhotoAvailable() ? words.ADD_VIDEO_OR_PHOTO : words.ADD_VIDEO;
   if (addsMore())
     return (
-      <ChromeMenu side="bottom" align="center" trigger={<Button className="mt-2 self-center" icon={<Plus className="size-4" />} data-empty-add="">{label}</Button>}>
+      <ChromeMenu
+        side="bottom"
+        align="center"
+        trigger={
+          <button type="button" className={EMPTY_SCREEN_LINK_CLASS} data-empty-add="">
+            {label}
+          </button>
+        }
+      >
         <AddMediaItems after={null} />
       </ChromeMenu>
     );
   return (
-    <Button className="mt-2 self-center" icon={<Plus className="size-4" />} onClick={() => openAddVideo(null)} data-empty-add="">
+    <EmptyScreenLink onClick={() => openAddVideo(null)} attrs={{ 'data-empty-add': '' }}>
       {words.ADD_VIDEO}
-    </Button>
+    </EmptyScreenLink>
   );
 }
 

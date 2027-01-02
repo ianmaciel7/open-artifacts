@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Scegli un formato o chiedi all’agente.",
   "Dashboard": "Dashboard",
+  "Import CSV, Excel or JSON": "Importa CSV, Excel o JSON",
   "Visual analysis": "Analisi visiva",
   "Scrollyteller": "Racconto a scorrimento",
   "Visual short": "Storia visiva breve",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "La bozza non è ancora iniziata. Scegli Annulla per ricominciare.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Stai vedendo l’artefatto salvato. Premi Ripeti per rivedere la bozza.",
   "Nothing here yet": "Ancora niente qui",
-  "Choose a format.": "Scegli un formato.",
   "Import a file": "Importa un file",
-  "CSV, Excel, or JSON": "CSV, Excel o JSON",
   "Importing…": "Importazione…",
   "Not imported": "Non importato",
   "Remove {1}": "Rimuovi {1}",

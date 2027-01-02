@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'रउआ ई वीडियो एक्सपोर्ट ना कर सकेनी।',
   'This {0} file is too large to save here.': '{0} के ई फाइल एतना बड़ बा कि एकरा के इहाँ सेव ना कइल जा सकेला।',
   'This page can no longer change the video. Reload the page to try again.': 'ई पेज अब वीडियो में बदलाव ना कर सकेला। फेर से कोसिस करे खातिर पेज रीलोड करीं।',
+  'Nothing here yet': "इहाँ अभी कुछ नइखे",
+  'Describe the video to the agent.': "एजेंट के वीडियो के बारे में बताईं।",
 };

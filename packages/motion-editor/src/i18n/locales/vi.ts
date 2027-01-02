@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Bạn không thể xuất video này.',
   'This {0} file is too large to save here.': 'Tệp {0} này quá lớn để lưu tại đây.',
   'This page can no longer change the video. Reload the page to try again.': 'Trang này không thể thay đổi video được nữa. Hãy tải lại trang để thử lại.',
+  'Nothing here yet': "Chưa có nội dung",
+  'Describe the video to the agent.': "Mô tả video cho tác nhân.",
 };

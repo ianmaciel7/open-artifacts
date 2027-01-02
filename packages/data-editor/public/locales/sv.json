@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Välj ett format eller fråga agenten.",
   "Dashboard": "Instrumentpanel",
+  "Import CSV, Excel or JSON": "Importera CSV, Excel eller JSON",
   "Visual analysis": "Visuell analys",
   "Scrollyteller": "Rullande berättelse",
   "Visual short": "Kort bildberättelse",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Ditt utkast har inte påbörjats. Välj Avbryt för att börja om.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Visar den sparade artefakten. Välj Gör om för att se utkastet igen.",
   "Nothing here yet": "Här är tomt än så länge",
-  "Choose a format.": "Välj ett format.",
   "Import a file": "Importera en fil",
-  "CSV, Excel, or JSON": "CSV, Excel eller JSON",
   "Importing…": "Importerar…",
   "Not imported": "Inte importerad",
   "Remove {1}": "Ta bort {1}",

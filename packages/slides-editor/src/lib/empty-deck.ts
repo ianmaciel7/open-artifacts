@@ -41,10 +41,9 @@ export function emptyDeckMessage({ editable, agent }: EmptyDeckViewer): string {
   return agent ? uiFormat`${lead} Add one, or let ${agent} add some.` : uiFormat`${lead} Add one to get started.`;
 }
 
-/** The line under "Start your deck". */
-/** The start screen's heading: an invitation when the agent can be asked, else a plain note. */
-export function startDeckHeading(agent: string | null): string {
-  return agent ? uiText('Start your deck') : uiText('Nothing here yet');
+/** The start screen's heading: the shared empty title across editors. */
+export function startDeckHeading(_agent?: string | null): string {
+  return uiText('Nothing here yet');
 }
 
 export function startDeckLine({ systems, agent }: { systems: number; agent: string | null }): string {

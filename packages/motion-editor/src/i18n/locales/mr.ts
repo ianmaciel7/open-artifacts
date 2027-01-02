@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'तुम्ही हा व्हिडिओ निर्यात करू शकत नाही.',
   'This {0} file is too large to save here.': 'ही {0} ची फाइल येथे सेव्ह करण्यासाठी खूप मोठी आहे.',
   'This page can no longer change the video. Reload the page to try again.': 'या पेजवरून आता व्हिडिओ बदलता येणार नाही. पुन्हा प्रयत्न करण्यासाठी पेज रीलोड करा.',
+  'Nothing here yet': "इथे अजून काही नाही",
+  'Describe the video to the agent.': "एजंटला व्हिडिओचे वर्णन करा.",
 };

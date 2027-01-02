@@ -386,9 +386,9 @@ editorSuite({
       fs.mkdirSync(root);
       const out = await ctx.cli.json(['open', root, '--type', 'design-system', '--title', 'Empty System', '--json']);
       const w = await startWait(ctx, root, 60);
-      const page = await (await ctx.browser()).load(out.url, { ready: textIn('Sync from GitHub'), settle: 800 });
+      const page = await (await ctx.browser()).load(out.url, { ready: textIn('GitHub'), settle: 800 });
       try {
-        await clickOn(page, `[...document.querySelectorAll('button')].find(b => b.textContent.startsWith('Sync from GitHub'))`, 'Sync from GitHub');
+        await clickOn(page, `document.querySelector('[data-ds-start="github"]')`, 'GitHub');
         const { code, stdout } = await w.done;
         assert.equal(code, 0, stdout);
         assert.match(stdout, /GitHub repository/);
@@ -404,9 +404,9 @@ editorSuite({
       fs.mkdirSync(root);
       const out = await ctx.cli.json(['open', root, '--type', 'design-system', '--json']);
       const w = await startWait(ctx, root, 60);
-      const page = await (await ctx.browser()).load(out.url, { ready: textIn('Build from connectors') });
+      const page = await (await ctx.browser()).load(out.url, { ready: textIn('Connectors') });
       try {
-        await clickOn(page, `[...document.querySelectorAll('button')].find(b => b.textContent.startsWith('Build from connectors'))`, 'Build from connectors');
+        await clickOn(page, `document.querySelector('[data-ds-start="connectors"]')`, 'Connectors');
         const { code, stdout } = await w.done;
         assert.equal(code, 0, stdout);
         assert.match(stdout, /which sources are available/);

@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Huwezi kuhamisha video hii.',
   'This {0} file is too large to save here.': 'Faili hili la {0} ni kubwa mno kuhifadhiwa hapa.',
   'This page can no longer change the video. Reload the page to try again.': 'Ukurasa huu hauwezi tena kubadilisha video. Pakia upya ukurasa ili ujaribu tena.',
+  'Nothing here yet': "Bado hakuna kitu hapa",
+  'Describe the video to the agent.': "Eleza video kwa wakala.",
 };

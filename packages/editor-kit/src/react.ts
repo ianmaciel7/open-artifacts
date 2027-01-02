@@ -35,6 +35,15 @@ export * from './artifact-icons.tsx';
 export { ArtifactName, ArtifactNameButton, type ArtifactNameProps } from './ArtifactName.tsx';
 export { CardControls, type CardControlsProps } from './CardControls.tsx';
 export { CardInUseBar, type CardInUseBarProps } from './CardInUseBar.tsx';
+export {
+  EmptyScreen,
+  EmptyScreenLink,
+  EMPTY_SCREEN_LINK_CLASS,
+  type EmptyScreenAction,
+  type EmptyScreenAttrs,
+  type EmptyScreenCard,
+  type EmptyScreenProps,
+} from './EmptyScreen.tsx';
 /** Key labels for the chrome's shortcut chips (also in the pure entry). */
 export { ALT, MOD, SHIFT } from './keys.ts';
 export { useSystemCopy, type SystemCopy } from './use-system-copy.tsx';

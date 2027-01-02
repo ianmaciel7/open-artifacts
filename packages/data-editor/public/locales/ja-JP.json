@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "形式を選ぶか、エージェントに依頼してください。",
   "Dashboard": "ダッシュボード",
+  "Import CSV, Excel or JSON": "CSV、Excel、またはJSONを読み込む",
   "Visual analysis": "ビジュアル分析",
   "Scrollyteller": "スクロールで読む物語",
   "Visual short": "短いビジュアル記事",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "下書きの作成はまだ始まっていません。「キャンセル」で最初からやり直せます。",
   "Showing the saved artifact. Press Redo to see the draft again.": "保存済みの作品を表示しています。「やり直す」で下書きを再表示できます。",
   "Nothing here yet": "まだ何もありません",
-  "Choose a format.": "形式を選んでください。",
   "Import a file": "ファイルをインポート",
-  "CSV, Excel, or JSON": "CSV、Excel、JSON",
   "Importing…": "インポート中…",
   "Not imported": "未インポート",
   "Remove {1}": "{1} を削除",

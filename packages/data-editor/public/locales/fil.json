@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Pumili ng format o magtanong sa agent.",
   "Dashboard": "Dashboard",
+  "Import CSV, Excel or JSON": "Mag-import ng CSV, Excel o JSON",
   "Visual analysis": "Biswal na pagsusuri",
   "Scrollyteller": "Kuwentong ini-scroll",
   "Visual short": "Maikling biswal na kuwento",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Hindi pa nasisimulan ang draft. Piliin ang Kanselahin para magsimula ulit.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Ipinapakita ang na-save na artifact. Pindutin ang Gawin ulit para makita muli ang draft.",
   "Nothing here yet": "Wala pa rito",
-  "Choose a format.": "Pumili ng format.",
   "Import a file": "Mag-import ng file",
-  "CSV, Excel, or JSON": "CSV, Excel, o JSON",
   "Importing…": "Nag-i-import…",
   "Not imported": "Hindi na-import",
   "Remove {1}": "Alisin ang {1}",
