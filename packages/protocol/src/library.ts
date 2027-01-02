@@ -8,6 +8,7 @@
  */
 
 import { OpenHandoffError } from './errors.ts';
+import type { ArtifactFileInfo } from './files.ts';
 import type { AgentAccess } from './settings.ts';
 import type { ResolvedEntry, TypeRuntime, TypeScope } from './manifest.ts';
 import type { LinkSiteType, SiteTypeDetail } from './link.ts';
@@ -254,6 +255,8 @@ export interface ArtifactView {
   typeTitle: string;
   /** The type is not installed any more. */
   typeMissing: boolean;
+  /** Set for an uploaded file (`type: 'file'`): original filename, MIME, size and viewer kind. */
+  file?: ArtifactFileInfo;
   /**
    * Set by the daemon: the template it was made with ({@link ArtifactRecord.template}), with that template's name, its
    * names by language tag when its manifest has any (`templateNameIn` picks one; an older daemon leaves them out), and
@@ -1262,6 +1265,10 @@ export const LIBRARY_ROUTES = {
    * From the CLI or the home page, never from a page.
    */
   import: 'artifacts.import',
+  /** Upload any file to a site's library (`POST /api/open-handoff.files.upload`). */
+  fileUpload: 'files.upload',
+  /** Read or download an uploaded file's bytes (`GET /api/open-handoff.file.content?id=...[&download=1]`). */
+  fileContent: 'file.content',
   /**
    * Local runtime version and updates (`GET runtime.status` → {@link RuntimeStatus}, `POST runtime.check` →
    * {@link RuntimeStatus}, `POST runtime.update` → {@link RuntimeUpdateResult}, `POST runtime.policy` →
@@ -1350,6 +1357,8 @@ export interface ShellBoot {
   title: string;
   type: string;
   typeTitle: string;
+  /** Set for an uploaded file (`type: 'file'`): filename, MIME, size and viewer kind. */
+  file?: ArtifactFileInfo;
   root: string;
   /** The artifact page's address (absolute), once opened. */
   page: string | null;
@@ -1568,8 +1577,8 @@ export interface HomeBoot {
   cloud?: Omit<ShellCloud, 'role' | 'settings' | 'agent'> & {
     /** Days an artifact stays in the trash before the host deletes it for good (`OA_TRASH_DAYS`; 0: until purged). */
     trashDays?: number;
-    /** What the host accepts: `importBytes`, the largest archive (zip) an upload may be. */
-    limits?: { importBytes: number };
+    /** What the host accepts: `importBytes` (artifact archive zip) and `fileBytes` (uploaded file, default 30 MiB). */
+    limits?: { importBytes: number; fileBytes?: number };
     /** The site keeps published types and serves the catalog API. */
     siteTypes?: boolean;
     /** The built-in editors shown to a site admin in Settings on a one-domain site (`page` among them where pages run). */

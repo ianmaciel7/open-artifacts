@@ -450,6 +450,14 @@ export const zh = {
   'move.keeps': '直接共享给的人仍保留访问权限。',
   'move.stale': '你确认期间情况有变化，请再看一遍。',
   'move.changes': '移动会改变谁能打开它。',
+  'type.file': '文件',
+  'kind.label': '按类别筛选',
+  'kind.all': '全部',
+  'kind.artifacts': '作品',
+  'kind.files': '文件',
+  'card.artifact': '作品',
+  'card.file': '文件',
+  'card.fileSize': '文件 · {size}',
 };
 
 /** A key of the dictionaries. */
@@ -897,6 +905,14 @@ export const en: Record<Key, string> = {
   'move.keeps': 'Anyone it’s shared with directly keeps their access.',
   'move.stale': 'Something changed while you were deciding. Check this again.',
   'move.changes': 'Moving it changes who can open it.',
+  'type.file': 'File',
+  'kind.label': 'Filter by kind',
+  'kind.all': 'All',
+  'kind.artifacts': 'Artifacts',
+  'kind.files': 'Files',
+  'card.artifact': 'Artifact',
+  'card.file': 'File',
+  'card.fileSize': 'File · {size}',
 };
 
 /** Brazilian Portuguese. */

@@ -619,5 +619,13 @@
   "move.losesBoth": "O acesso por meio de {from} será encerrado para {people} e para quem tiver o link da pasta.",
   "move.keeps": "Quem recebeu acesso direto ao item continuará com esse acesso.",
   "move.stale": "Algo mudou enquanto você decidia. Confira de novo.",
-  "move.changes": "Mover o item muda quem pode abri-lo."
+  "move.changes": "Mover o item muda quem pode abri-lo.",
+  "type.file": "Arquivo",
+  "kind.label": "Filtrar por tipo",
+  "kind.all": "Tudo",
+  "kind.artifacts": "Artefatos",
+  "kind.files": "Arquivos",
+  "card.artifact": "Artefato",
+  "card.file": "Arquivo",
+  "card.fileSize": "Arquivo · {size}"
 }

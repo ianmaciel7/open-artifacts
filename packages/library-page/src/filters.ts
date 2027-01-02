@@ -1,7 +1,7 @@
 /**
  * Sorting, filtering and searching the list: pure functions of the artifacts and what the person picked.
  */
-import { DATE_RANGES, inDateRange, NO_PROJECT, type DateRange, type Sharing } from '@openhandoff/protocol';
+import { DATE_RANGES, FILE_TYPE, inDateRange, NO_PROJECT, type DateRange, type Sharing } from '@openhandoff/protocol';
 import type { Translate } from './i18n.ts';
 import type { PageArtifact } from './library/routes.ts';
 
@@ -10,9 +10,14 @@ export { NO_PROJECT, projectChoices, projectName, SHARINGS, type DateRange, type
 /** What the list is sorted by. */
 export type Sort = 'opened' | 'updated' | 'created' | 'name';
 
+/** Top-level library filter between artifacts and uploaded files. */
+export type KindFilter = 'all' | 'artifacts' | 'files';
+
 /** The filter menu's choices. */
 export interface Filters {
   sort: Sort;
+  /** All items, only artifacts, or only uploaded files (default `'all'`). */
+  kind?: KindFilter;
   /** Type ids; empty: all. */
   types: readonly string[];
   /** Project folders ({@link PageArtifact.project}; {@link NO_PROJECT} for artifacts of none); empty: all. */
@@ -25,7 +30,7 @@ export interface Filters {
 }
 
 /** Nothing picked. */
-export const NO_FILTERS: Filters = Object.freeze({ sort: 'opened', types: [], projects: [], date: 'any', sharing: 'any', site: null, pinned: false });
+export const NO_FILTERS: Filters = Object.freeze({ sort: 'opened', kind: 'all', types: [], projects: [], date: 'any', sharing: 'any', site: null, pinned: false });
 /** The sort choices, in menu order. */
 export const SORTS: readonly Sort[] = ['opened', 'updated', 'created', 'name'];
 /** The date choices (when an artifact was last opened), in menu order. */
@@ -33,7 +38,7 @@ export const DATES: readonly DateRange[] = DATE_RANGES;
 
 /** Whether anything but the sort narrows the list. */
 export function isFiltered(f: Filters): boolean {
-  return f.types.length > 0 || f.projects.length > 0 || f.date !== 'any' || f.sharing !== 'any' || f.site !== null || f.pinned;
+  return (f.kind ?? 'all') !== 'all' || f.types.length > 0 || f.projects.length > 0 || f.date !== 'any' || f.sharing !== 'any' || f.site !== null || f.pinned;
 }
 
 /**
@@ -104,7 +109,10 @@ export interface ListQuery {
 /** The artifacts the page lists: filtered, searched (title, a page's description, session title, folder, project) and sorted. */
 export function visibleArtifacts(list: readonly PageArtifact[], { filters, query, now, locale, sessionTitle }: ListQuery): PageArtifact[] {
   const q = query.trim().toLowerCase();
+  const kind = filters.kind ?? 'all';
   const kept = list.filter((a) => {
+    if (kind === 'artifacts' && a.type === FILE_TYPE) return false;
+    if (kind === 'files' && a.type !== FILE_TYPE) return false;
     if (filters.types.length > 0 && !filters.types.includes(a.type)) return false;
     if (filters.projects.length > 0 && !filters.projects.includes(a.project ?? NO_PROJECT)) return false;
     if (filters.pinned && !a.pinned) return false;

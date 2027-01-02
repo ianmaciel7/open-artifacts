@@ -18,7 +18,7 @@ import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { appRouter, connectedAppRoutes, Router, siteTypeApiPath, siteTypeRoutes, type AppCtx, type UserRecord } from '@openhandoff/host';
 import { LINK_API_PREFIX, LINK_FOLDER_ROUTES, LINK_ROUTES, readSiteDiscovery, SITE_DISCOVERY_PATH, SITE_TYPE_ROUTES, type HomeBoot } from '@openhandoff/protocol';
-import { CLOUDFLARE_IMPORT_MAX_BYTES, HEALTH_PATH, IMPORT_PATH, STATS_PATH, Site, productRouter } from '../src/site.ts';
+import { CLOUDFLARE_FILE_MAX_BYTES, CLOUDFLARE_IMPORT_MAX_BYTES, HEALTH_PATH, IMPORT_PATH, STATS_PATH, Site, productRouter } from '../src/site.ts';
 import { ROOM_CALL_HEADER } from '../src/room-calls.ts';
 import { ARTIFACT_HEADER } from '../src/room.ts';
 import { HUB_CALL_HEADER } from '../src/hub.ts';
@@ -422,7 +422,7 @@ test("the home page says the Worker's own upload limit and OA_TRASH_DAYS, and th
     assert.equal(home.status, 200);
     const boot = bootOf(await home.text(), '__OPEN_HANDOFF_HOME__') as HomeBoot;
     assert.equal(boot.cloud?.trashDays, 7);
-    assert.deepEqual(boot.cloud?.limits, { importBytes: CLOUDFLARE_IMPORT_MAX_BYTES });
+    assert.deepEqual(boot.cloud?.limits, { importBytes: CLOUDFLARE_IMPORT_MAX_BYTES, fileBytes: CLOUDFLARE_FILE_MAX_BYTES });
     assert.equal(boot.cloud?.eventSocket, true);
   } finally {
     await app.close();

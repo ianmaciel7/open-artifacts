@@ -6,7 +6,7 @@
  * the left, and the embedding page's main action on the right.
  */
 
-import { PanelLeft, CloudAlert, CloudOff, ExternalLink, History, House, LoaderCircle, Lock, MessageSquare, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, PanelLeft, CloudAlert, CloudOff, Download, ExternalLink, History, House, LoaderCircle, Lock, MessageSquare, RotateCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button, IconButton, cn } from '@openhandoff/ui';
 import { StatusDot } from '../../components/OwnerBadge.tsx';
@@ -19,7 +19,8 @@ import { SiteBrand } from '../../components/SiteBrand.tsx';
 import { barSlots } from '../bar.ts';
 import { useAgentName, useCanOpenSession, useCloud, useMayAsk, useOpenOwnerMode, useOwner, useOwnerState, useTitle, useWorking } from '../hooks.ts';
 import { SAVING_SHOWN_AFTER_MS, saveIndicator } from '../model.ts';
-import { useBoot, useShell } from '../store.ts';
+import { exportAllowed, useBoot, useShell } from '../store.ts';
+import { fileContentUrl } from './FileViewer.tsx';
 import { Peers } from './Peers.tsx';
 import { SharePanel } from './SharePanel.tsx';
 import { CommentsButton } from './CommentsButton.tsx';
@@ -218,7 +219,55 @@ export function TopBar() {
   const snapshotRows = useSnapshot((state) => state.menu.length > 0);
   const portal = inPortal(boot.cloud);
   const bar = barSlots(boot, { hosted, hostToolbar, hostHome, portal, canAsk, snapshotRows });
+  const canDownloadFile = useShell(exportAllowed);
   const docs = bar.short;
+  if (bar.file) {
+    const backHref = cloud?.user ? `${cloud.appOrigin}/` : '/';
+    const downloadUrl = fileContentUrl(boot.id, true);
+    return (
+      <header
+        aria-label={t('topBar')}
+        data-shell-file-bar=""
+        className="flex shrink-0 flex-col gap-2 border-b border-line bg-surface px-3 py-2.5 sm:h-12 sm:flex-row sm:items-center sm:justify-between sm:py-0"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {!portal ? (
+            <a
+              href={backHref}
+              aria-label={t('fileBack')}
+              title={t('fileBack')}
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-fg outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </a>
+          ) : null}
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg sm:text-base" title={title} data-shell-title="">
+            {title}
+          </span>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {canDownloadFile ? (
+            <a
+              href={downloadUrl}
+              download
+              data-testid="file-download"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-fg no-underline hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent sm:text-sm"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              <span>{t('downloadFile')}</span>
+            </a>
+          ) : (
+            <Button size="md" variant="secondary" disabled title={t('fileDownloadBlocked')} icon={<Download className="size-3.5" />}>
+              {t('downloadFile')}
+            </Button>
+          )}
+          <SharePanel />
+          <TitleMenu compactTrigger />
+          {bar.account && cloud ? <Account cloud={cloud} /> : null}
+        </div>
+      </header>
+    );
+  }
   return (
     <header
       ref={ZOOMABLE_EDITORS.has(boot.type) ? keepTitleBarScale : undefined}

@@ -73,6 +73,7 @@ export * from './key-storage.ts';
 export * from './comment-threads.ts';
 export * from './manifest.ts';
 export * from './library.ts';
+export * from './files.ts';
 export * from './folders.ts';
 export * from './folder-shares.ts';
 export * from './design-systems.ts';

@@ -107,6 +107,22 @@ two.
   search, [**Select**](#select-several-artifacts), **Sort and filter** and the list or grid switch at its right; **New**
   stays at the top. A folder's page has them in its own heading. An empty library has a **New** button of its own.
 
+## Uploaded files on a site
+
+On a hosted site, the library accepts any file alongside your artifacts, up to **30 MiB** per file.
+
+- **Upload**: use **Upload file** at the top of the library, drag and drop files onto the library, or paste files from
+  your clipboard. An artifact `.zip` still imports as an artifact; a plain `.zip` uploads as a file.
+- **Filter**: switch between **All**, **Artifacts**, and **Files** right above the list.
+- **View and download**: opening a file displays an inline viewer for **PDF**, **raster images** (PNG, JPEG, GIF,
+  WebP, AVIF, BMP, ICO), **plain text**, **CSV/TSV** (table or raw), and **JSON**. Other types (DOCX, XLSX, PPTX,
+  archives, binaries, HTML, SVG) are download-only. Uploaded files never execute scripts on the site origin: HTML and
+  SVG are never rendered inline as documents, and file responses always send `X-Content-Type-Options: nosniff`,
+  `Content-Disposition: attachment`, and a sandboxing CSP.
+- **Organize and share**: folders, sharing roles, pins, rename, and trash work the same way as for artifacts. Viewers
+  can view a shared file and download it when the owner allows viewer exports. With viewer exports off, a viewer still
+  sees the previewable kinds (the preview gives the browser the file's contents), and gets nothing of the others.
+
 ## Local copies
 
 An artifact shared live to a site can be worked on as a [local copy](sharing.md#a-local-copy-on-your-computer) that syncs

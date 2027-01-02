@@ -3,7 +3,7 @@
  * empty state (hand the artifact to an agent), or the problem state.
  */
 
-import { SHELL_FRAME_NAME, builtinStartOf } from '@openhandoff/protocol';
+import { FILE_TYPE, SHELL_FRAME_NAME, builtinStartOf } from '@openhandoff/protocol';
 import { Copy, ExternalLink, FilePlus, LoaderCircle, MessageSquare, MessagesSquare, Play, RotateCw, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, cn } from '@openhandoff/ui';
@@ -20,6 +20,7 @@ import { alignSpin } from '../preboot.ts';
 import { pageBehindDialog } from '../page-inert.ts';
 import { snapshotOf } from '../snapshot.ts';
 import { useBoot, useShell } from '../store.ts';
+import { FileViewer } from './FileViewer.tsx';
 import { HandedToNotice, HandOverPicker, IdleApps, offersHandOver, useHandedTo, useHandOverChoices, useHandOverDraft, useStartedHere } from './HandOver.tsx';
 import { modelText, openSessionLabel, sessionTip, useOwnerSession } from './OwnerSession.tsx';
 import { RestrictedNotice } from './RestrictedNotice.tsx';
@@ -433,7 +434,9 @@ export function Stage() {
   const gen = useShell((state) => state.bootGen);
   // A page made with someone else's template: the bar that says so (and lifts it) goes above it.
   const restricted = useShell((state) => !!state.artifact?.restricted);
-  const content = boot.pending ? (
+  const content = boot.type === FILE_TYPE && boot.file ? (
+    <FileViewer />
+  ) : boot.pending ? (
     <PageLoading />
   ) : boot.empty ? (
     <EmptyArtifact />

@@ -5,7 +5,7 @@
  * state, the AI mark, History) are "allowed" here and still hide themselves. Pure, for `node --test`.
  */
 
-import type { ShareCloudView, ShellBoot } from '@openhandoff/protocol';
+import { FILE_TYPE, type ShareCloudView, type ShellBoot } from '@openhandoff/protocol';
 import { mayAsk, mayComment, roleOf } from '../lib/cloud.ts';
 import { snapshotOf } from './snapshot.ts';
 
@@ -42,6 +42,8 @@ export interface BarSlots {
   usageNotice: boolean;
   /** The bar is the docs type's shorter one (`h-10`). */
   short: boolean;
+  /** Uploaded file viewer bar: back to library, title, Download, Share, More. */
+  file?: boolean;
 }
 
 /** What decides the bar beyond the boot. */
@@ -90,6 +92,29 @@ export function barSlots(boot: Pick<ShellBoot, 'type' | 'typeServer' | 'cloud' |
   const standalone = !!boot.typeServer;
   const role = roleOf(boot);
   const home = !!context.hostHome && !context.hostToolbar;
+  if (boot.type === FILE_TYPE) {
+    return {
+      brand: null,
+      home: false,
+      title: 'menu',
+      copy: false,
+      working: false,
+      saveState: false,
+      aiBadge: false,
+      readOnlyMark: false,
+      peers: false,
+      history: false,
+      share: true,
+      comments: null,
+      ask: false,
+      account: !!boot.cloud,
+      close: false,
+      snapshot: false,
+      usageNotice: false,
+      short: false,
+      file: true,
+    };
+  }
   return {
     brand: boot.cloud?.site?.brand ? 'site' : null,
     home,

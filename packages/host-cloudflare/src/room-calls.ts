@@ -73,6 +73,18 @@ export async function handleRoomCall(room: ArtifactRoom, host: RoomCallHost, req
         const bytes = new Uint8Array(await request.arrayBuffer());
         return Response.json(await room.importArtifact(bytes, { id, ...(host.limits ? { limits: host.limits } : {}) }));
       }
+      case 'upload-file': {
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        const meta = JSON.parse(decodeURIComponent(request.headers.get('x-open-handoff-file-meta') ?? '{}'));
+        await room.uploadFile(id, bytes, meta);
+        return Response.json({ ok: true });
+      }
+      case 'read-file': {
+        await room.ready(id);
+        const bytes = await room.readUploadedFile();
+        if (!bytes) return Response.json({ code: 'not_found', message: 'No such file.' }, { status: 404 });
+        return new Response(bytes as BodyInit, { headers: { 'content-type': 'application/octet-stream' } });
+      }
       case 'archive': {
         await room.ready(id);
         const folder = url.searchParams.get('folder') ?? undefined;
@@ -235,6 +247,33 @@ export class RoomClient {
     try {
       const response = await this.call('file', { query: { path } });
       return { bytes: new Uint8Array(await response.arrayBuffer()), etag: response.headers.get('etag') ?? '' };
+    } catch (error) {
+      if (error instanceof OpenHandoffError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async uploadFile(bytes: Uint8Array, meta: unknown): Promise<void> {
+    const url = new URL('upload-file', BASE);
+    url.searchParams.set('id', this.#id);
+    const response = await this.#stub.fetch(
+      new Request(url, {
+        method: 'POST',
+        headers: { [ROOM_CALL_HEADER]: '1', 'x-open-handoff-file-meta': encodeURIComponent(JSON.stringify(meta)) },
+        body: bytes as BodyInit,
+      }),
+    );
+    if (!response.ok) {
+      const error = (await response.json().catch(() => null)) as { code?: unknown; message?: unknown } | null;
+      throw new OpenHandoffError((typeof error?.code === 'string' ? error.code : 'server_failed') as OpenHandoffErrorCode, typeof error?.message === 'string' ? error.message : `HTTP ${response.status}`, { status: response.status });
+    }
+    await response.body?.cancel();
+  }
+
+  async readUploadedFile(): Promise<Uint8Array | null> {
+    try {
+      const response = await this.call('read-file');
+      return new Uint8Array(await response.arrayBuffer());
     } catch (error) {
       if (error instanceof OpenHandoffError && error.status === 404) return null;
       throw error;

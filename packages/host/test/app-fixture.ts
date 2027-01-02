@@ -81,6 +81,8 @@ export interface FakeOptions {
   pluginFetch?: typeof fetch;
   /** The pictures the site's pages name, by artifact: with them the site runs pages. */
   pictures?: FakePictures;
+  /** Override the uploaded file size cap in tests. */
+  fileMaxBytes?: number;
 }
 
 /** What a page's files hold of its pictures (`files`); a page in `broken` cannot be read. `looked` lists each look. */
@@ -138,6 +140,7 @@ export async function makeApp(options: FakeOptions = {}): Promise<TestApp> {
   const logs: string[] = [];
   let minted = 0;
   const linked = new Set<string>();
+  const uploadedFiles = new Map<string, Uint8Array>();
   let access: AccessCache | null = null;
   const started = startSitePlugins({
     loaded: (options.plugins ?? []).map((item) => {
@@ -181,6 +184,11 @@ export async function makeApp(options: FakeOptions = {}): Promise<TestApp> {
       return new Response(method === 'HEAD' ? null : 'PK-fake', { headers });
     },
     importArchive: options.importArchive ?? fakeImport,
+    writeFile: async (id, bytes) => {
+      uploadedFiles.set(id, new Uint8Array(bytes));
+    },
+    readFile: async (id) => uploadedFiles.get(id) ?? null,
+    ...(options.fileMaxBytes !== undefined ? { fileMaxBytes: options.fileMaxBytes } : {}),
     shellHtml: async () => SHELL_HTML,
     homeHtml: async () => HOME_HTML,
     connected: (id) => online.get(id) ?? [],

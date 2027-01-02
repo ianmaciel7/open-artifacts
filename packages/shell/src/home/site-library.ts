@@ -11,7 +11,7 @@
 import type { CardAction, PageApi, PageHost, SettingsApi } from '@openhandoff/library-page';
 import { deleteAnswer, folderList, pageView, typeTiles, RouteError, type PageArtifact, type PageFolder, type SettingsRoute } from '@openhandoff/library-page/library';
 import type { Key } from '@openhandoff/library-page/words';
-import { LIBRARY_ROUTES, SITE_NEW_TYPES_ROUTE, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent, type TypeView } from '@openhandoff/protocol';
+import { FILE_TYPE, LIBRARY_ROUTES, SITE_NEW_TYPES_ROUTE, type ArtifactView, type FolderView, type HomeToHost, type LibraryEvent, type TypeView } from '@openhandoff/protocol';
 import type { MediaDescribeRequest, MediaDescribeResult, MediaListResponse, MediaSetRequest, MediaTestRequest, MediaTestResult, UsageSummaryResponse } from '@openhandoff/protocol';
 import { loadInChoice } from '../lib/host-language.ts';
 import { libraryText, type Locale, type MessageKey } from '../lib/i18n.ts';
@@ -213,12 +213,23 @@ export function keepCopyAction({ appOrigin, t, copy, say }: KeepCopyEnv): CardAc
     label: t('keepCopy'),
     // A laptop.
     icon: 'M4 3.5h8a1 1 0 0 1 1 1v5.25H3V4.5a1 1 0 0 1 1-1ZM1.75 12.25h12.5',
-    for: (artifact) => artifact.role === 'editor',
+    for: (artifact) => artifact.role === 'editor' && artifact.type !== FILE_TYPE,
     run: (artifact) =>
       void copy(`${appOrigin}/a/${artifact.id}`).then(
         () => say(t('keepCopySaid', { title: artifact.title })),
         (error: unknown) => say(error instanceof Error ? error.message : String(error), 'error'),
       ),
+  };
+}
+
+/** "Download" on a file card's menu: downloads the original file from the site. */
+export function downloadFileAction({ t, download }: { t: (key: MessageKey) => string; download(url: string): void }): CardAction {
+  return {
+    id: 'download-file',
+    label: t('downloadFile'),
+    icon: 'M8 2.5v7.5M5 7.25l3 3 3-3M3 13.25h10',
+    for: (artifact) => artifact.type === FILE_TYPE,
+    run: (artifact) => download(`/api/open-handoff.${LIBRARY_ROUTES.fileContent}?id=${encodeURIComponent(artifact.id)}&download=1`),
   };
 }
 

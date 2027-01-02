@@ -160,6 +160,7 @@ const MARKS: Record<string, string> = {
   data: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   motion: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
   page: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  file: '<path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/>',
 };
 const OTHER_MARK = '<rect x="4" y="4" width="16" height="16" rx="3"/>';
 const FOLDER_MARK = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';

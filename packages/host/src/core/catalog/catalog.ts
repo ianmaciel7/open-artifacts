@@ -25,6 +25,7 @@ import {
   isRequestSettled,
   moveRefusal,
   wakeItemsOf,
+  type ArtifactFileInfo,
   type ArtifactRequest,
   type FolderLimits,
   type RequestState,
@@ -289,6 +290,7 @@ interface ArtifactDbRow {
   change_seq: number;
   thumbnail: string | null;
   thumbnail_change: number | null;
+  file_json?: string | null;
   owner_user: string;
   workspace_id: string | null;
   general_access: string;
@@ -425,6 +427,7 @@ const toArtifact = (r: ArtifactDbRow): ArtifactRow => ({
   ...(r.change_seq === undefined ? {} : { change: Number(r.change_seq) }),
   ...(r.thumbnail ? { thumbnail: r.thumbnail } : {}),
   ...(r.thumbnail_change === null || r.thumbnail_change === undefined ? {} : { thumbnailChange: Number(r.thumbnail_change) }),
+  ...(r.file_json ? (() => { const f = parseJson<ArtifactFileInfo | null>(r.file_json, null); return f ? { file: f } : {}; })() : {}),
   ownerUser: r.owner_user,
   workspaceId: r.workspace_id,
   generalAccess: (['restricted', 'link', 'public'].includes(r.general_access) ? r.general_access : 'restricted') as GeneralAccess,
@@ -1030,6 +1033,8 @@ export class Catalog {
     workspaceId?: string | null;
     generalAccess?: GeneralAccess;
     settings?: Partial<ArtifactSettings>;
+    /** Uploaded file metadata (`type: 'file'`). */
+    file?: ArtifactFileInfo;
   }): Promise<ArtifactRow> {
     const id = input.id ?? newArtifactId(this.#now());
     if (!ARTIFACT_ID.test(id)) throw httpError('invalid_argument', `Not an artifact id: ${id}`);
@@ -1037,7 +1042,10 @@ export class Catalog {
     await this.driver.batch([
       take(CHANGE_SEQ_KEY),
       {
-        sql: `INSERT INTO artifacts (id, type, type_release, title, owner_user, workspace_id, general_access, settings_json, grants_version, created_at, updated_at, title_source, title_version, change_seq, changed_at)
+        sql: input.file
+          ? `INSERT INTO artifacts (id, type, type_release, title, owner_user, workspace_id, general_access, settings_json, grants_version, created_at, updated_at, title_source, title_version, change_seq, changed_at, file_json)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ${CHANGE_TAKEN}, ?, ?)`
+          : `INSERT INTO artifacts (id, type, type_release, title, owner_user, workspace_id, general_access, settings_json, grants_version, created_at, updated_at, title_source, title_version, change_seq, changed_at)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ${CHANGE_TAKEN}, ?)`,
         params: [
           id,
@@ -1053,6 +1061,7 @@ export class Catalog {
           input.titleSource ?? null,
           input.titleSource !== undefined ? 1 : 0,
           now,
+          ...(input.file ? [JSON.stringify(input.file)] : []),
         ],
       },
       // Published again under the id it had.

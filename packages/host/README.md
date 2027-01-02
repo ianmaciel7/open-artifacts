@@ -698,8 +698,12 @@ There are four ways to get an artifact onto the host:
 - **Import on the server:** `node packages/host/src/node/main.ts import <folder|zip> [--owner <email>]`. In Docker
   (**not run here**), first copy the zip into the volume:
   `docker compose cp my.zip host:/data/my.zip && docker compose exec host node packages/host/src/node/main.ts import /data/my.zip`.
-- **Upload:** `POST /api/open-handoff.artifacts.import` takes a `.zip` of up to 100 MiB from a signed-in person. The
-  home page's Upload button (or dropping a `.zip` on the page) uses it.
+- **Upload:** `POST /api/open-handoff.artifacts.import` takes an artifact `.zip` of up to 100 MiB from a signed-in person.
+  `POST /api/open-handoff.files.upload` takes any file up to 30 MiB (catalog `type: 'file'`, migration 29) and serves
+  its bytes at `GET /api/open-handoff.file.content?id=<id>[&download=1]` behind the same artifact permissions, always
+  sending `X-Content-Type-Options: nosniff`, `Content-Disposition: attachment`, `X-Frame-Options: DENY` and a sandboxing
+  CSP (`sandbox; default-src 'none'; ...`) with `application/octet-stream` for HTML, SVG and other non-preview types.
+  The home page's **Upload file** button (or dragging/pasting files on the library) uses both.
 - **New** on the home page: `GET /api/open-handoff.artifacts.types` lists the built-in types a signed-in person can
   make, and `POST /api/open-handoff.artifacts.create` (`{type, title?}`) makes an empty one.
 - **Link a computer's daemon and publish** (next section).

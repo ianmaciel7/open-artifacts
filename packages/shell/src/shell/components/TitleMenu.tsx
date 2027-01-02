@@ -25,6 +25,7 @@ import {
   MessageCircle,
   MessageSquare,
   Lock,
+  MoreHorizontal,
   Pencil,
   Pin,
   PinOff,
@@ -39,7 +40,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { templateNameIn } from '@openhandoff/protocol';
+import { FILE_TYPE, templateNameIn } from '@openhandoff/protocol';
 import { ConfirmDialog, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSubmenu, TextInput, cn, isComposingKey } from '@openhandoff/ui';
 import { hasPermissions, openDevicePanel } from '../device-shell.ts';
 import { ago, bytesText } from '../../lib/format.ts';
@@ -174,8 +175,9 @@ function SwitchItems() {
 }
 
 /** The title button with the artifact's menu. */
-export function TitleMenu() {
+export function TitleMenu({ compactTrigger = false }: { compactTrigger?: boolean } = {}) {
   const boot = useBoot();
+  const isFile = boot.type === FILE_TYPE;
   const title = useTitle();
   const open = useShell((state) => state.menuOpen);
   const renaming = useShell((state) => state.renaming);
@@ -292,21 +294,34 @@ export function TitleMenu() {
         align="start"
         scrolls
         trigger={
-          <button
-            type="button"
-            ref={folder.trigger}
-            title={`${title} · ${boot.typeTitle}${live ? `\n${live.says}` : ''}`}
-            aria-label={t('artifactOptions')}
-            aria-description={live?.says}
-            className="inline-flex h-8 min-w-0 max-w-full items-center gap-1 rounded-control px-2.5 text-sm font-medium text-fg outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent data-[popup-open]:bg-hover"
-          >
-            <span className="truncate">{title}</span>
-            {live ? <LiveIcon mark={live} /> : null}
-            <ChevronDown className="size-3.5 shrink-0 text-fg-muted" />
-          </button>
+          compactTrigger ? (
+            <button
+              type="button"
+              ref={folder.trigger}
+              title={t('more')}
+              aria-label={t('artifactOptions')}
+              data-testid="file-more-menu"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-fg outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent data-[popup-open]:bg-hover"
+            >
+              <MoreHorizontal className="size-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              ref={folder.trigger}
+              title={`${title} · ${boot.typeTitle}${live ? `\n${live.says}` : ''}`}
+              aria-label={t('artifactOptions')}
+              aria-description={live?.says}
+              className="inline-flex h-8 min-w-0 max-w-full items-center gap-1 rounded-control px-2.5 text-sm font-medium text-fg outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent data-[popup-open]:bg-hover"
+            >
+              <span className="truncate">{title}</span>
+              {live ? <LiveIcon mark={live} /> : null}
+              <ChevronDown className="size-3.5 shrink-0 text-fg-muted" />
+            </button>
+          )
         }
       >
-        {switches ? (
+        {switches && !isFile ? (
           <MenuSubmenu
             icon={<LayoutGrid className="size-3.5" />}
             label={
@@ -338,7 +353,7 @@ export function TitleMenu() {
         <MenuItem icon={<Share className="size-3.5" />} onSelect={() => store.openShare('share')}>
           {t('share')}
         </MenuItem>
-        {canExport ? <MenuItem icon={<Download className="size-3.5" />} disabled={!hasExportPage(report)} onSelect={() => store.openShare('export')}>
+        {canExport && !isFile ? <MenuItem icon={<Download className="size-3.5" />} disabled={!hasExportPage(report)} onSelect={() => store.openShare('export')}>
           {t('export')}
         </MenuItem> : null}
         {modelsHere ? (
