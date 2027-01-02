@@ -149,7 +149,7 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./landing   # 放�
 
 ## Agent 怎么用
 
-要获取设计画板的 PNG，调用 `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`。只传相对于 `project/` 的画板路径。所有者或编辑者须已打开该设计。本机守护进程在 `image` 中返回文件路径。站点 MCP 要求调用者至少有编辑权限，返回图片内容块。
+要获取设计画板的 PNG，调用 `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`。传入相对于 `project/` 的画板路径。所有者或编辑者须已打开该设计。本机守护进程在 `image` 中返回文件路径。站点 MCP 要求调用者至少有编辑权限，返回图片内容块。在本机，可在 `args` 中加入 `inspect: ".card"`，测量该画板内首个匹配 CSS 选择器的可见元素及其后代。除了 PNG，还会返回 `element`，每行列出一个元素的位置、尺寸、颜色、字体、间距和 CSS 变量。选择器最多 500 个字符。没有可见匹配时，`element` 返回 `Nothing visible matches.`。 在本机，传入 `{board: "Main.dc.html", before: 3}` 可同时获取当前的 `image` 和历史版本 3 的 `before.image`，两者均为 PNG 路径。版本号取自 `history`。此操作不会还原设计。旧图使用当时的画板尺寸、源码和导入的画板，其他资源使用当前文件。`inspect` 只测量当前画板。
 
 - **类型 ID**：`design`（`type_url: "open-handoff://type/design"`）
 - **存储结构**：项目文件位于 `<root>/project/`：
@@ -185,3 +185,17 @@ open-handoff import https://claude.ai/artifact/<id> --folder ./landing   # 放�
 6. **生成媒体。** 说明开头写着现在能生成什么。只在设计需要时生成图片，先出 `draft`；用户自己的照片和 Logo 留图片占位。每次调用花的都是用户的账户。
 
 完整 `.dc.html` 语法、布局、着色器与打印参考见 [artifact-types/design/SKILL.md](../../artifact-types/design/SKILL.md) 及 `artifact-types/design/reference/`。
+
+## 本地设计分支
+
+本地 MCP 工具 `Artifact` 和命令 `open-handoff artifact` 接受相同的 JSON。请用返回的地址和修订标识替换占位符。
+
+```json
+{"action":"branch_create","url":"<original>","name":"Option B"}
+{"action":"branch_diff","url":"<copy>"}
+{"action":"branch_merge","url":"<copy>","revision":"<revision>"}
+```
+
+照常在编辑器里修改副本。创建分支需要原件的读取权限和创建权限。比较需要读取两份设计。先检查 `changes` 和 `conflicts`，有原件编辑权限才能合并。任一项目变化后都要重新比较。若合并受阻，请先解决共享文件冲突或解锁相关画板。
+
+每个画板包含 HTML 和画布中的条目。只改一边时保留该修改。两边改法不同时，在原画板旁添加副本。分支上的删除不会带回原设计。原设计上删除的画板保持删除，除非分支改过它。两份设计各自保留历史。仅支持本地设计，分支不能再创建分支。只复制 `project/`（最多 500 个文件，单个 16 MiB，总计 64 MiB），不复制外部的评论和上传资源。

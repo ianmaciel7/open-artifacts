@@ -161,7 +161,7 @@ On a Gemini model (in [Antigravity](../../plugins/antigravity/README.md) or anot
 
 ## How to use (for agents)
 
-For a Design PNG, call `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`. Use the artboard path under `project/` alone. An owner or editor must have the design open. The local daemon returns a file path in `image`. Hosted MCP requires editor access or higher and returns an image block.
+For a Design PNG, call `Artifact {action: "call", url, name: "snapshot", args: {board: "Main.dc.html"}}`. Use the artboard path under `project/`. An owner or editor must have the design open. The local daemon returns a file path in `image`. Hosted MCP requires editor access or higher and returns an image block. Locally, add `inspect: ".card"` to `args` to measure the first visible CSS match and its descendants inside that board. Alongside the PNG, `element` lists boxes, colors, fonts, spacing and CSS tokens, one line per element. A selector can have up to 500 characters. If nothing matches, `element` says `Nothing visible matches.` Locally, pass `{board: "Main.dc.html", before: 3}` to get both PNG paths, current `image` and `before.image` from version 3. Use a version number from `history`. This reads saved dimensions, source and imported boards without restoring the design. Other assets use current files. `inspect` measures the current board only.
 
 - **Type ID**: `design` (`type_url: "open-handoff://type/design"`)
 - **Storage model**: Project files under `<root>/project/`:
@@ -201,3 +201,17 @@ The child's `renderVals()` can override the template value, for example to show 
 6. **Generated media.** Your instructions start with what you can generate now. A picture only where the design needs one, a `draft` first; their own photos and logos get a picture slot instead. Each call spends the person's account.
 
 For full `.dc.html` syntax, layout, shader, and print references, read [artifact-types/design/SKILL.md](../../artifact-types/design/SKILL.md) and `artifact-types/design/reference/`.
+
+## Local Design branches
+
+Use the same JSON with the local MCP tool `Artifact` or as the argument to `open-handoff artifact`. Replace the URLs and revision with the returned values.
+
+```json
+{"action":"branch_create","url":"<original>","name":"Option B"}
+{"action":"branch_diff","url":"<copy>"}
+{"action":"branch_merge","url":"<copy>","revision":"<revision>"}
+```
+
+Edit the copy in the usual editor. Creation needs access to the original and permission to create. Compare with read access to both. Review `changes` and `conflicts` before merging with permission to edit the original. If either project changed, compare again. Resolve shared file conflicts and unlock affected boards before retrying a blocked merge.
+
+Each board includes its HTML and canvas entry. A one-sided edit carries over. Divergent edits put a second board beside the original. A deletion made on the branch is not carried over. A board deleted on the original stays deleted unless the branch changed it. Both artifacts keep their histories. Only local Designs can branch, and a branch cannot itself branch. Only `project/` is copied (500 files, 16 MiB each, 64 MiB total). Comments and uploads outside it stay behind.

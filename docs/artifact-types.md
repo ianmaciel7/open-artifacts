@@ -17,7 +17,7 @@ rename leaves the HTML intact. Editing the page's `<title>` gives it a new name.
 | Type ID | Guide | Best for | Storage & folder marker | Imports | Exports | Uses Design System |
 | --- | --- | --- | --- | --- | --- | --- |
 | `slides` | [Slides](types/slides.md) | Presentations, pitch decks, talks, review decks | Project files (`project/deck.json`) | PowerPoint (`.pptx`), PDF, images, video, audio, fonts; a slide deck shared on claude.ai, from its link | PDF, PPTX, HTML (with slide range), PNG from **Download** | Yes |
-| `design` | [Design](types/design.md) | UI screens, landing pages, app mockups, clickable prototypes, posters, print pieces | Project files (`project/canvas.json`) | Images, video, fonts, CSS/JS; a design canvas shared on claude.ai, from its link | PNG, JPEG, PDF, HTML (+ Figma capture, Entire project (.zip), split into numbered zips when large). An open owner or editor page can capture a single artboard as PNG for an agent. | Yes |
+| `design` | [Design](types/design.md) | UI screens, landing pages, app mockups, clickable prototypes, posters, print pieces | Project files (`project/canvas.json`), local Design branches | Images, video, fonts, CSS/JS; a design canvas shared on claude.ai, from its link | PNG, JPEG, PDF, HTML (+ Figma capture, Entire project (.zip), split into numbered zips when large). An open owner or editor page can capture a single artboard as PNG for an agent. | Yes |
 | `design-system` | [Design System](types/design-system.md) | Searchable brand books, theme tokens, typography, live HTML pages, component previews, grouped assets | Project files (`project/design-system.json`) | Codebases, design files, brand assets, supported public design-system links | Install in other types (`tokens.css`, `manifest.json`, `api/`) or download the folder as ZIP | — (is the source) |
 | `whiteboard` | [Whiteboard](types/whiteboard.md) | Brainstorms, retros, flowcharts, architecture diagrams, mind maps, workshops | Live doc store (`db/board/meta.json`) | Images, SVGs, embeds | PNG, animated GIF and MP4 video of flowing arrows (+ `.zip` archive) | No |
 | `sheets` | [Sheets](types/sheets.md) | Budgets, trackers, schedules, record tables, financial models with live formulas | Workbook edit log (`sheet/sheet.json`) | CSV | XLSX, CSV (+ `.zip` archive) | No |
@@ -29,6 +29,8 @@ rename leaves the HTML intact. Editing the page's `<title>` gives it a new name.
 A `page` that declares no export formats of its own can still be saved as a PDF, with the print dialog, or as Markdown.
 
 To start from a PowerPoint file or a PDF, drop it into an empty [Slides deck](types/slides.md). PowerPoint layouts can be reused. Each PDF page becomes an image. Choose **Import the rest** with the same file to finish a partially saved import. Editable PowerPoint can retain timed builds, and offline HTML plays styled transitions.
+
+With an owner or editor page open, local Design `snapshot` accepts `{board: "Main.dc.html", inspect: ".card"}` to return element measurements in `element` alongside the PNG. Locally, pass `{board: "Main.dc.html", before: 3}` to get both PNG paths, current `image` and `before.image` from version 3. Use a version number from `history`. This reads saved dimensions, source and imported boards without restoring the design. Other assets use current files. `inspect` measures the current board only.
 
 Design’s `check` warns about low text contrast, small controls and colors outside installed design systems when inline styles make them clear.
 

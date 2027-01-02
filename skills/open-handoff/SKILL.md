@@ -80,9 +80,8 @@ skip to Steps.
     `design-system`. The person's existing design systems are artifacts of that type: when
     they say "use our brand" or name one, find it with `Artifact {action: "list", type: "design-system", scope: "all"}`
     and read it before you design.
-  - Anything else (a task list, …) goes to an artifact only when a type for
-    it is installed: `Artifact {action: "list", scope: "types"}` tells you, quickly; check it silently. If none is,
-    do it the usual way: a reply, or a file.
+  - Anything else needs an installed type. Silently check `Artifact {action: "list", scope: "types"}`. If none fits, reply or write a file.
+- **Local Design branches.** Use `Artifact {action: "branch_create", url, name}`. On the copy review `branch_diff` before `branch_merge` with its `revision`.
 - **A type by name.** "Make this in slides", "put it on a whiteboard" mean that type, not a look to imitate in some
   other format. Pick the type that fits what they are making, usually the one they named.
 - **An artifact inside another.** When what you make should show one of the person's artifacts (this quarter's
@@ -91,11 +90,10 @@ skip to Steps.
   says how. Where it cannot go in, give its link.
   - No link in the request: look with `Artifact {action: "list", scope: "all"}`. Ask when several match, when none
     does, or when the only match is someone else's and the person did not name it.
-  - When the thing to show does not exist yet, make it first as an artifact of the type that fits, then put it in; it
-    may still be filling up. Do not make extra artifacts nobody asked for.
+  - If missing, create the requested artifact first and embed it while it fills up. Make only requested artifacts.
   - A link may point at a single part: add `#` and the part's id (`#slide-2`). The whole artifact still loads, so this
     keeps nothing private. Each viewer needs access to the inner artifact and otherwise sees a notice in its place.
-  - Changing the inner artifact is a separate request: leave it as it is unless the person agrees.
+  - Leave the inner artifact unchanged unless the person agrees.
 - **How it leaves later is not a file format.** Emailed, printed, presented or uploaded: the person exports from the
   page (a deck as PDF, PPTX, HTML or PNG; a design as PNG, JPEG, PDF or HTML; a board as PNG; a dashboard as PDF, HTML or JSON; a film as MP4, MOV, GIF, HTML or a source ZIP; other types list theirs
   in `exports`). Make a plain file instead only when the person names the format ("a .pptx file", "a Keynote file"),
@@ -178,12 +176,11 @@ that alone is no reason to refuse an artifact they asked for.
    `location: "workspace"` (in the project) or `"home"` (their Open Handoff folder), `folder` for an exact path
    they name, or `library_folder: "fld_…"` for a library folder they or your prompt named (a folder of the library
    page, not on disk; `list` with `scope: "folders"` gives the ids: never guess one).
-4. **Fill it.** The result carries the artifact's `url`, its `root` folder, its `view_url` and the type's
-   `instructions`. Follow them exactly: they say which files to write into `root` (with your own file tools, or, when
-   you have none, with `Artifact {action: "publish", url, files}`) and how to check them
-   (`Artifact {action: "call", url, name: "check"}`); fix what the check reports. When you can look at images,
-   `Artifact {action: "call", url, name: "snapshot"}` returns a screenshot's path. For a Design PNG use
-   `args: {board: "Main.dc.html"}` alone with an owner or editor page open. Never run the type's own
+4. **Fill it.** The result includes `url`, its `root` folder, its `view_url` and the type's
+   `instructions`. Follow them exactly to write files in `root` (use your file tools or, if unavailable, `Artifact {action: "publish", url, files}`) and check them
+   (`Artifact {action: "call", url, name: "check"}`); fix reported issues.
+   `Artifact {action: "call", url, name: "snapshot"}` returns a PNG path. Design needs
+   `args: {board: "Main.dc.html"}` and an open owner/editor page. Locally `inspect: ".card"` measures `element`, `before: n` adds `before.image` from history version n. Never run the type's
    `scripts/cli.mjs open | serve | share | wait`: the daemon serves the page. For pictures, speech, transcripts,
    music, sound effects and video the instructions start with what makes each now and how to call it (`media` with
    `kind` needs `modify`, even for transcription; a video answers as a task). A file you made with a tool of your own
