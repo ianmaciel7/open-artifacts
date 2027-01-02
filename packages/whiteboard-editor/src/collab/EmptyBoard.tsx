@@ -5,9 +5,8 @@
  * working line (or, while it waits on the person, "Waiting for you in the chat").
  */
 
-import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState } from 'react';
-import { EmptyScreen } from '@openhandoff/editor-kit/react';
+import { StartBoard } from './StartBoard.tsx';
 import { useAgent } from '../services/agent.ts';
 import { maybeSession } from '../services/session.ts';
 import { useBoard } from '../state/board.ts';
@@ -102,26 +101,16 @@ export function EmptyBoard() {
     if (filled) setEverFilled(true);
   }, [filled]);
 
-  if (!empty) return null;
-
   const working = phase === 'working' || phase === 'waits';
-  if (working && canEdit) {
-    return (
-      <div className="wb-empty">
-        <EmptyBoardWaiting name={name} waits={phase === 'waits'} />
-      </div>
-    );
-  }
-
-  if (everFilled || claiming || acted || tool !== 'select') return null;
-
+  const showHint = empty && !everFilled && !claiming && !acted && tool === 'select';
   return (
-    <div className="wb-empty" data-uncommentable="">
-      <EmptyScreen
-        title={uiText('Nothing here yet')}
-        description={canEdit ? uiText('Ask the agent or start editing.') : undefined}
-        className="pointer-events-none"
-      />
-    </div>
+    <>
+      <StartBoard showHint={showHint && !working} />
+      {empty && working && canEdit ? (
+        <div className="wb-empty">
+          <EmptyBoardWaiting name={name} waits={phase === 'waits'} />
+        </div>
+      ) : null}
+    </>
   );
 }

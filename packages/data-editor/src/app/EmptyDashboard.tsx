@@ -153,10 +153,9 @@ function BuildSentNote({ sent }: { sent: BuildSent }): ReactElement {
   );
 }
 
-/** The choices for the first build: the format cards, the import link, and once files are picked, the file list and Build. */
+/** The choices for the first build: the format cards, the import link, optional files and Build. */
 function StartChoices(): ReactElement {
   const form = useEmptyPage((state) => state.form);
-  const files = useEmptyPage((state) => state.files);
   const sent = useEmptyPage((state) => state.sent);
   const name = useId();
   if (sent !== null) return <BuildSentNote sent={sent} />;
@@ -182,12 +181,8 @@ function StartChoices(): ReactElement {
       cardsClassName="dash-forms"
       action={<ImportLink />}
     >
-      {files.length > 0 ? (
-        <>
-          <PickedFiles />
-          <BuildButton />
-        </>
-      ) : null}
+      <PickedFiles />
+      <BuildButton />
     </EmptyScreen>
   );
 }

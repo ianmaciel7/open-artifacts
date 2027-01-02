@@ -24,7 +24,7 @@ describe('unified empty screens across Slides, Design, Data, Design System, Moti
       'data-editor/src/app/EmptyDashboard.tsx',
       'design-system-editor/src/overview/Welcome.tsx',
       'motion-editor/src/player/FilmStates.tsx',
-      'whiteboard-editor/src/collab/EmptyBoard.tsx',
+      'whiteboard-editor/src/collab/StartBoard.tsx',
     ];
     for (const rel of reactEditors) {
       const source = readFileSync(join(PACKAGES, rel), 'utf8');

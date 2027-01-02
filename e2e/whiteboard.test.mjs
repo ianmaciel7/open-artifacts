@@ -1376,6 +1376,41 @@ describe(`whiteboard (part ${PART} of 2)`, { skip: skipFor('whiteboard') }, () =
     } finally { await p.close(); }
   });
 
+  own('offers the starters on an empty board while the agent waits, and a pick sends one request', { skip: noBrowser, timeout: 90000 }, async () => {
+    const board = tmpDir('whiteboard-starters');
+    fs.mkdirSync(path.join(board, 'db/board'), { recursive: true });
+    fs.writeFileSync(path.join(board, 'db/board/meta.json'), JSON.stringify({ v: 1, title: 'Empty board', order: [] }));
+    const opened = await run.json(['open', board, '--type', 'whiteboard', '--json']);
+    const cards = "[...document.querySelectorAll('[data-open-handoff-empty-screen] button[data-wb-starter]')]";
+    let p, waiter;
+    try {
+      p = await browser.load(opened.url, { ready });
+      // Nobody takes requests yet: no starters.
+      await new Promise(done => setTimeout(done, 1500));
+      assert.equal(await p.evaluate(`${cards}.length`), 0);
+      waiter = await run.start(['wait', board, '--timeout', '60'], { firstLine: false });
+      assert.ok(await until(() => fs.existsSync(path.join(board, '_agent', 'waiting')), 10000), 'wait wrote no heartbeat');
+      assert.ok(await p.waitFor(`${cards}.length === 4`, 15000), 'no starters while the agent waits');
+      assert.equal(await p.evaluate("document.querySelectorAll('[data-open-handoff-empty-screen]').length"), 1);
+      const names = await p.evaluate(`${cards}.map(card => card.textContent.trim())`);
+      assert.deepEqual(names, ['Diagram', 'Timeline', 'Ideas', 'Prototype']);
+      // The cards rise in: wait until the middle of the second one is the card itself, then press there.
+      const middle = `(() => { const box = ${cards}[1].getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; })()`;
+      assert.ok(await p.waitFor(`${cards}[1].contains(document.elementFromPoint(...${middle}))`, 5000), 'Timeline is not up yet');
+      await clickStill(p, middle);
+      const { code } = await waiter.exited;
+      assert.equal(code, 0, waiter.stdout());
+      assert.match(waiter.stdout(), /Make a timeline on this board\./);
+      // The cards step aside and the timeline's sketch holds the page until the person acts.
+      assert.ok(await p.waitFor(`${cards}.length === 0 && !!document.querySelector('[data-wb-sketch="timeline"]:not([data-out])')`, 5000));
+      await p.press('Escape');
+      assert.ok(await p.waitFor(`!document.querySelector('[data-wb-sketch="timeline"]:not([data-out])')`, 5000), 'a key leaves the sketch up');
+    } finally {
+      waiter?.child.kill();
+      await p?.close();
+    }
+  });
+
   own('shows the shared empty screen on an empty board and hides it once the person acts', { skip: noBrowser, timeout: 90000 }, async () => {
     const board = tmpDir('whiteboard-empty-screen');
     fs.mkdirSync(path.join(board, 'db/board'), { recursive: true });

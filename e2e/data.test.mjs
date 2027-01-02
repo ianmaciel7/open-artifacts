@@ -1610,7 +1610,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
     }
   });
 
-  it('offers the formats on an empty dashboard, lists the imported files, and Build hands the agent the pick and the files', T, async () => {
+  async function withPickedFormat(check) {
     const { dir } = install(typePath(TYPE), 'data-empty-type');
     const empty = cli(dir, { OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(tmpDir('data-empty-state'), 'state'), OPEN_HANDOFF_USER: 'E2E' });
     const root = path.join(tmpDir('data-empty'), 'dashboard');
@@ -1627,6 +1627,27 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
         await until(async () => (await empty.json(['context', root, '--json'])).context?.form === 'scroll-story', 10000),
         'the picked format never reached the view context',
       );
+      await check({ page, waiter, root });
+    } finally {
+      waiter?.child.kill();
+      await page?.close();
+      await empty.run(['stop']).catch(() => {});
+    }
+  }
+
+  it('sends the selected dashboard format without importing a file', T, async () => {
+    await withPickedFormat(async ({ page, waiter }) => {
+      assert.ok(await page.waitFor("document.querySelector('.dash-build:enabled')?.offsetWidth > 0", 3000), 'missing Build without files');
+      await page.evaluateAll("document.querySelector('.dash-build')?.click()");
+      assert.equal((await waiter.exited).code, 0, waiter.stdout());
+      assert.match(waiter.stdout(), /Build this dashboard as a Scrollyteller\. I picked the format on the empty page and gave no file/);
+      assert.ok(await page.waitFor("document.querySelector('.dash-build-sent[data-status=delivered] .dash-build-summary')?.innerText === 'Scrollyteller'", 10000));
+      assert.deepEqual(page.problems, []);
+    });
+  });
+
+  it('offers the formats on an empty dashboard, lists the imported files, and Build hands the agent the pick and the files', T, async () => {
+    await withPickedFormat(async ({ page, waiter, root }) => {
       const handed = await page.evaluateAll(`(() => {
         const input = document.querySelector('.dash-empty input[type=file]');
         if (!input) return false;
@@ -1653,11 +1674,7 @@ describe(`${TYPE} in a browser`, { skip: skip() || browserSkip }, () => {
       // The page says the request reached the agent, and what it held.
       assert.ok(await page.waitFor("document.querySelector('.dash-build-sent[data-status=delivered]')?.innerText.includes('Scrollyteller · sales.csv, Budget.xlsx')", 10000));
       assert.deepEqual(page.problems, []);
-    } finally {
-      waiter?.child.kill();
-      await page?.close();
-      await empty.run(['stop']).catch(() => {});
-    }
+    });
   });
 
   async function withDataShell(run) {

@@ -20,11 +20,10 @@ export interface BoardStarter {
 export const BOARD_STARTERS: readonly BoardStarter[] = [
   { id: 'diagram', name: () => uiText('Diagram'), label: 'Diagram', request: 'Make a diagram on this board.' },
   { id: 'timeline', name: () => uiText('Timeline'), label: 'Timeline', request: 'Make a timeline on this board.' },
-  { id: 'brainstorm', name: () => uiText('Brainstorm'), label: 'Brainstorm', request: 'Brainstorm on this board.' },
+  { id: 'brainstorm', name: () => uiText('Ideas'), label: 'Brainstorm', request: 'Brainstorm on this board.' },
   { id: 'prototype', name: () => uiText('Prototype'), label: 'Prototype', request: 'Make a clickable prototype on this board.' },
 ];
 
-export const START_HEADING = (): string => uiText('Start your board');
 export const START_LINE = (): string => uiText('Pick one to start with the agent.');
 export const START_UNSENT = (): string => uiText('Couldn’t reach the agent just now. Try again in a moment.');
 
@@ -59,9 +58,6 @@ export function startersOffered(chances: StarterChances): boolean {
   return chances.owner && chances.canEdit && reachable && chances.blank && !chances.company && !chances.occupied;
 }
 
-/** The narrowest window that shows the cards side by side, and the shortest that shows them at all. */
-export const STARTER_WIDE_PX = 552;
-export const STARTER_TALL_PX = 620;
 /** How long the cards and the sketch take to leave once they go. */
 export const STARTER_LEAVE_MS = 500;
 /** The sketch's room at the top of the page. */
