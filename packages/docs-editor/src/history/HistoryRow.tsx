@@ -1,7 +1,7 @@
 /** One row of the history list: a version, the current one, a restore, or a folded run of one author's versions. */
 import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
-import { cn } from '@openhandoff/ui';
+import { HistoryEntry, cn } from '@openhandoff/ui';
 import { uiFormat, uiText } from '@openhandoff/ui/language';
 import { Bot, ChevronRight, Ellipsis, User } from 'lucide-react';
 import { type ReactNode } from 'react';
@@ -109,11 +109,7 @@ function VersionItem({ version, row, tab, versions, first, caret, indent = false
           onClick={() => (selected ? setHistory({ preview: null }) : selectPreview(preview))}
           className="min-w-0 flex-1 text-left before:absolute before:inset-0 before:content-[''] focus-visible:outline-hidden"
         >
-          <div className="relative text-[13px] text-chrome-fg">
-            {whenLabel(version.at)}
-            {current ? <span className="ml-2 text-[11px] text-chrome-muted">{uiText('Current')}</span> : null}
-          </div>
-          <div className="relative mt-1 flex min-w-0 items-center gap-1.5 text-[11px] text-chrome-muted">
+          <HistoryEntry date={whenLabel(version.at)} current={current ? uiText('Current') : null} author={<>
             <WhoAvatar version={version} />
             <span className={asker ? 'shrink-0' : 'truncate'}>{who}</span>
             {asker ? <ForWhom name={asker} /> : null}
@@ -127,7 +123,7 @@ function VersionItem({ version, row, tab, versions, first, caret, indent = false
                 · {note}
               </span>
             ) : null}
-          </div>
+          </>} />
         </button>
         <RowMenu preview={preview} selected={selected} />
         {caret}

@@ -151,7 +151,7 @@ describe('the editors’ language', { skip: skip() }, () => {
     assert.deepEqual(doc.problems, []);
 
     const sheet = await open(ctx.sheets);
-    assert.ok(await sheet.waitFor(EDITOR('sheets', 'pt-BR', 'Formula bar'), 20000), 'the Sheet keeps untranslated controls in English');
+    assert.ok(await sheet.waitFor(EDITOR('sheets', 'pt-BR', 'Barra de fórmulas'), 20000), 'the Sheet editor is in Portuguese');
     assert.deepEqual(sheet.problems, []);
   }));
 

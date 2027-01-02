@@ -1534,17 +1534,17 @@ export function viewportCenter(): { x: number; y: number } {
 /** Adds a page and switches to it. The first page is created implicitly. */
 export function addPage(): void {
   const doc = useDocument.getState();
-  const pages = doc.canvas.pages.length ? doc.canvas.pages : [{ id: 'p1', name: 'Page 1' }];
+  const pages = doc.canvas.pages.length ? doc.canvas.pages : [{ id: 'p1', name: uiText('Page 1') }];
   const id = freshId('p', pages.map((p) => p.id));
   const names = new Set(pages.map((p) => p.name));
   let number = pages.length + 1;
   for (let n = 1; ; n++) {
-    if (!names.has(`Page ${n}`)) {
+    if (!names.has(uiFormat`Page ${n}`)) {
       number = n;
       break;
     }
   }
-  doc.updateCanvas((canvas) => ({ ...canvas, pages: [...pages, { id, name: `Page ${number}` }] }));
+  doc.updateCanvas((canvas) => ({ ...canvas, pages: [...pages, { id, name: uiFormat`Page ${number}` }] }));
   useView.getState().setPage(id);
 }
 

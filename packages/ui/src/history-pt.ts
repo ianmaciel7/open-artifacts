@@ -12,6 +12,7 @@ export const historyPt: Record<string, string> = {
   "Agent": "Agente",
   "You": "Você",
   "Someone": "Alguém",
+  "{1} at {2}": "{1} às {2}",
   "Today": "Hoje",
   "Yesterday": "Ontem",
   "A binary file: no text to compare.": "Um arquivo binário: nenhum texto para comparar.",

@@ -6,7 +6,7 @@
 
 > **When NOT to use Data:** Don't use it when the user wants an editable cell/formula spreadsheet (use [Sheets](sheets.md)) or a slide presentation (use [Slides](slides.md)).
 
-Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version.
 
 ## Key features
 

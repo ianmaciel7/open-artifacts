@@ -6,7 +6,7 @@
 
 > **When NOT to use Sheets:** Don't use it when the user explicitly asks for a raw `.csv` or `.xlsx` file without an interactive sheet, or for narrative/d3 executive dashboards connected to live MCP data sources (use [Data](data.md)).
 
-Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Cell edit history remains separate.
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version. Cell edit history remains separate.
 
 ## Key features
 

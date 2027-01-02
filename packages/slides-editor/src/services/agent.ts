@@ -277,7 +277,9 @@ export function startPresence(): void {
       room.presence(followPresence(state, [FOLLOW_AGENT])).catch(() => undefined);
     });
   }
-  watchAgentStatus(agent, (status) => useAgent.setState({ status }));
+  watchAgentStatus(agent, (status) => useAgent.setState({
+    status: status.name === 'Agent' ? { ...status, name: uiText('Agent') } : status,
+  }));
   // Starting a show of one's own stops following (a single-slide link is not a show one started).
   useView.subscribe((state, previous) => {
     if (state.presenting && !previous.presenting && !state.presenting.only && useAgent.getState().following) useAgent.getState().follow(null);

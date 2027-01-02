@@ -49,7 +49,7 @@ export function tidySelection(): void {
 }
 
 /** The pages of a canvas, with the implicit first one when it has none. */
-const pagesOf = (canvas: Canvas): CanvasPage[] => (canvas.pages.length ? canvas.pages : [{ id: 'p1', name: 'Page 1' }]);
+const pagesOf = (canvas: Canvas): CanvasPage[] => (canvas.pages.length ? canvas.pages : [{ id: 'p1', name: uiText('Page 1') }]);
 
 /** The pages the selection can move to: every page but the current one. */
 export function otherPages(): CanvasPage[] {
@@ -84,8 +84,8 @@ export function moveSelectionToPage(pageId: string | null): void {
     if (newPageRefusal()) return;
     const names = new Set(pages.map((page) => page.name));
     let n = 1;
-    while (names.has(`Page ${n}`)) n++;
-    target = { id: freshId('p', pages.map((page) => page.id)), name: `Page ${n}` };
+    while (names.has(uiFormat`Page ${n}`)) n++;
+    target = { id: freshId('p', pages.map((page) => page.id)), name: uiFormat`Page ${n}` };
   }
   const page = target;
   doc.updateCanvas((canvas) => {

@@ -44,7 +44,7 @@ interface VersionsListed {
 }
 /** An author of a version as the pane shows it: a person's name is null while their profile is awaited. */
 /** Who made a version: the agent (with the name of the person it worked for, or '' when none), or a person. */
-export type ShownAuthor = { kind: 'agent'; nameOfPerson: string } | { kind: 'person'; userId: string; name: string | null; avatarUrl: string };
+export type ShownAuthor = { kind: 'agent'; nameOfPerson: string; forViewer?: boolean } | { kind: 'person'; userId: string; name: string | null; avatarUrl: string };
 /** A version as the pane lists it. */
 export interface ShownVersion {
   revision: number;
@@ -856,10 +856,15 @@ export function authorShown(author: EditAuthor, profilesById: Map<string, Profil
   // The local server calls its default owner "You". Keep actual profile names intact.
   const displayName = (id: string, name: string) =>
     name === 'You' && id === personId('owner') ? translationWithId('You') ?? name : name;
-  if (author.kind === 'agent') return {
+  if (author.kind === 'agent') {
+    const id = author.onBehalfOf;
+    const name = id === null ? '' : profilesById.get(id)?.name ?? '';
+    return {
       kind: 'agent',
-      nameOfPerson: author.onBehalfOf === null ? '' : displayName(author.onBehalfOf, profilesById.get(author.onBehalfOf)?.name ?? ''),
+      ...(id === personId('owner') && name === 'You' ? { forViewer: true } : {}),
+      nameOfPerson: id === null ? '' : displayName(id, name),
     };
+  }
   let { name = '', avatarUrl = '' }: Partial<ProfileOfPerson> = profilesById.get(author.userId) ?? {};
   return {
     ...author,

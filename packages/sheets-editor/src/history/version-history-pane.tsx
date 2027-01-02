@@ -1,3 +1,4 @@
+import { HistoryEntry } from '@openhandoff/ui';
 import { Menu } from '../kit/menu.tsx';
 import { Avatar } from '../kit/avatar.tsx';
 import { PERSON_AVATAR_LOOK } from '../chips/person-avatar-look.ts';
@@ -15,7 +16,6 @@ import {
   versionHistoryMessages,
   versionAuthorsText,
   versionHistoryFailureText,
-  formatShortDate,
 } from './version-text.ts';
 import { showTitleIfTextOverflows } from '../ui/card-rows.tsx';
 import { blockRepeatedEnterOrSpace, useLayerFocusContext, Layers } from '../ui/repeated-key-guards.tsx';
@@ -154,12 +154,18 @@ export function VersionRow(props: VersionRowProps) {
   }, [isCurrent]);
   let rowContents = <>{name !== null &&
         !isBeingNamed &&
-        <span className="relative block pe-12 text-body-semibold wrap-anywhere text-primary">{name}{' '}</span>}<span className={`relative block tabular-nums ${name !== null || isBeingNamed ? 'mt-1 text-caption text-secondary' : 'pe-12 text-body text-primary'}`}>{versionTimeText(atMs, nowMs)}{isCurrent && ' '}{isCurrent &&
-            <span className="ms-xs text-caption text-secondary">{versionHistoryMessages.currentVersion()}</span>}</span>{summary?.kind === 'awaited' &&
+        <span className="relative block pe-12 text-body-semibold wrap-anywhere text-primary">{name}{' '}</span>}
+      <span className="block pe-12">
+        <HistoryEntry date={versionTimeText(atMs, nowMs)} current={isCurrent ? versionHistoryMessages.currentVersion() : null} author={<>
+          <VersionAuthorAvatars authors={authors} />
+          <span className={isExpanded || isCurrent ? 'min-w-0 wrap-anywhere' : 'truncate'} onPointerEnter={showTitleIfTextOverflows}>{versionAuthorsText(authors)}</span>
+        </>} />
+      </span>
+      {summary?.kind === 'awaited' &&
         !isBeingNamed &&
         <span className="mt-1 flex min-h-[1lh] items-center text-caption"><Skeleton as="span" decorative width="70%" /></span>}{summary?.kind === 'written' &&
         !isBeingNamed &&
-        <span className={`relative mt-1 block text-caption text-primary ${isExpanded || isCurrent ? 'wrap-anywhere' : 'truncate'}`} onPointerEnter={showTitleIfTextOverflows}><span className="sr-only">{versionHistoryMessages.summaryByAgent()}{' '}</span><bdi>{summary.text}</bdi>{' '}</span>}<span className="relative mt-1 flex min-h-4 min-w-0 items-start gap-1.5 text-caption leading-4 text-secondary"><VersionAuthorAvatars authors={authors} /><span className={isExpanded || isCurrent ? 'min-w-0 wrap-anywhere' : 'truncate'} onPointerEnter={showTitleIfTextOverflows}>{versionAuthorsText(authors)}</span></span></>;
+        <span className={`relative mt-1 block text-caption text-primary ${isExpanded || isCurrent ? 'wrap-anywhere' : 'truncate'}`} onPointerEnter={showTitleIfTextOverflows}><span className="sr-only">{versionHistoryMessages.summaryByAgent()}{' '}</span><bdi>{summary.text}</bdi>{' '}</span>}</>;
   return <li ref={rowRef} aria-current={isCurrent || undefined} onKeyDownCapture={(event) => event.key === 'Enter' && blockRepeatedEnterOrSpace(event)} {...{
       [VERSION_ROW_ATTRIBUTE]: firstRevision,
     }} className={`group/version relative px-sm py-0.5 focus-visible:outline-hidden ${isFirst || isExpanded ? '' : 'before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-alpha-1 hover:before:hidden has-focus-visible:before:hidden'}`}><div className={isExpanded ? 'rounded-lg bg-fill-ghost-hover outline-1 -outline-offset-1 outline-transparent' : undefined}><div role="presentation" onContextMenu={(event) => {
@@ -356,7 +362,14 @@ export function NamedVersionRow(props: NamedVersionRowProps) {
     wasPointerPressedLast,
   });
   const isExpanded = props.isPicked && restore !== null;
-  let children = <><Icon name="BookmarkFilled" size="sm" className="mt-0.5 shrink-0 text-accent" /><span className={`min-w-0 flex-1 text-body-semibold text-primary ${isExpanded ? 'wrap-anywhere' : 'truncate'}`} onPointerEnter={showTitleIfTextOverflows}><bdi>{version.name}</bdi>{' '}</span><span className="shrink-0 text-caption leading-5 text-secondary tabular-nums">{version.isCurrent ? versionHistoryMessages.currentVersion() : formatShortDate(version.atMs, nowMs)}</span></>;
+  const children = <>
+    <Icon name="BookmarkFilled" size="sm" className="mt-0.5 shrink-0 text-accent" />
+    <span className="min-w-0 flex-1">
+      <span className={`block text-body-semibold text-primary ${isExpanded ? 'wrap-anywhere' : 'truncate'}`} onPointerEnter={showTitleIfTextOverflows}><bdi>{version.name}</bdi></span>
+      <HistoryEntry date={versionTimeText(version.atMs, nowMs)} current={version.isCurrent ? versionHistoryMessages.currentVersion() : null}
+        author={<span className="truncate">{versionAuthorsText(version.authors)}</span>} />
+    </span>
+  </>;
   return <li {...{
       [NAMED_VERSION_ROW_ATTRIBUTE]: version.firstRevision,
     }} className="px-sm"><div className={isExpanded ? 'rounded-lg bg-fill-ghost-hover outline-1 -outline-offset-1 outline-transparent' : undefined}>{restore === null && !props.isAnotherPicked

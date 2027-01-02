@@ -24,6 +24,15 @@ export function dictionaryFor(
 
 let current: EditorLanguage = { lang: 'en', messages: {} };
 
+/** Default names only. A page renamed by its author keeps its spelling. */
+export function unnamedPageLabel(number: string | number): string {
+  return current.lang === 'pt-BR' ? `Página ${number}` : uiFormat`Page ${number}`;
+}
+
+export function defaultAgentLabel(): string {
+  return current.lang === 'pt-BR' ? 'Agente' : 'Agent';
+}
+
 export function uiText(key: string): string {
   return formatLabel(current.messages, key);
 }

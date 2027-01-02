@@ -315,6 +315,7 @@ function AskField(): ReactNode {
   };
 
   const open = focused || text.length > 0;
+  const ask = name === uiText('Agent') ? uiText('Ask agent') : uiFormat`Ask ${name}`;
   return (
     <form
       data-open-handoff-ask=""
@@ -328,8 +329,8 @@ function AskField(): ReactNode {
       {busy ? <Loader2 className="size-4 shrink-0 animate-spin text-chrome-muted" aria-label={uiFormat`${name} is working`} /> : null}
       <input
         value={text}
-        aria-label={uiFormat`Ask ${name}`}
-        placeholder={open ? (selected ? uiFormat`Ask ${name} about the selection\u2026` : onSlide ? uiFormat`Ask ${name} to change this slide\u2026` : uiFormat`Ask ${name} to make some slides\u2026`) : uiFormat`Ask ${name}`}
+        aria-label={ask}
+        placeholder={open ? (selected ? uiFormat`Ask ${name} about the selection\u2026` : onSlide ? uiFormat`Ask ${name} to change this slide\u2026` : uiFormat`Ask ${name} to make some slides\u2026`) : ask}
         className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-chrome-fg outline-none placeholder:text-chrome-muted"
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}

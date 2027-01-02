@@ -3176,6 +3176,10 @@ export function fill(template: string, vars?: Record<string, string | number>): 
 
 /** The message for `key` in `lang` (English when there is no translation), filled with `vars`. */
 export function translate(lang: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
+  if (lang === 'pt-BR' && vars?.agent === PT_BR.agent) {
+    if (key === 'ask') return 'Perguntar ao agente';
+    if (key === 'messageAgent') return 'Enviar mensagem ao agente sobre este artefato';
+  }
   return fill(dictionaries[lang]?.shell[key] ?? EN[key], vars);
 }
 

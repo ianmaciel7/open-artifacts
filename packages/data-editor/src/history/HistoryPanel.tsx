@@ -23,6 +23,7 @@ import {
   diffLines,
   diffStats,
   isComposingKey,
+  HistoryEntry,
   preventRepeatedActivation,
   toast,
   useRenameField,
@@ -86,7 +87,6 @@ import {
   listVersionChanges,
   noteToSave,
   restoreEarlierDescription,
-  versionByline,
   versionChangeName,
   versionDiffSides,
   versionsWereRemoved,
@@ -94,7 +94,7 @@ import {
   type VersionChange,
 } from './describe.ts';
 import { restoreAndTell, useRestoreHeld } from './restore.ts';
-import { authorNames, nameMaxLength, nameToSave, orderRows, rowTime, rowTitle, rowTooltip, stepRow } from './rows.ts';
+import { authorNames, nameMaxLength, nameToSave, orderRows, rowTitle, rowTooltip, stepRow } from './rows.ts';
 import {
   historyCapability,
   keepTypedNote,
@@ -113,10 +113,9 @@ const DIFF_CONTEXT_LINES = 2;
 /** The avatars a row shows. */
 const AVATARS = 3;
 
-/** Who made a row's change: up to three faces and their names, then when. */
-function Authors({ people, agent, time }: { people: readonly string[]; agent: boolean; time: string | null }): ReactNode {
-  const names = authorNames(people, agent);
-  const line = time === null ? names : versionByline(names, time);
+/** Who made a row's change: up to three faces and their names. */
+function Authors({ people, agent }: { people: readonly string[]; agent: boolean }): ReactNode {
+  const line = authorNames(people, agent);
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-chrome-muted">
       {people.length > 0 || agent ? (
@@ -532,7 +531,6 @@ function VersionRow({ version, versions, now, held }: VersionRowProps): ReactNod
   const looked = usePersonName(version.author.kind === 'person' ? version.author.id : '');
   const people = version.author.kind === 'person' ? [version.author.name || looked] : [];
   const agent = version.author.kind === 'agent';
-  const time = title.kind === 'time' ? null : rowTime(at, now);
   const selected = useVersionHistory((state) => state.opened === version.n);
   const shown = useVersionHistory((state) => (state.shown?.n === version.n ? state.shown : null));
   const renaming = useVersionHistory((state) => state.renaming === version.n);
@@ -642,8 +640,12 @@ function VersionRow({ version, versions, now, held }: VersionRowProps): ReactNod
             onKeyDown={preventRepeatedActivation}
             className={ROW_BUTTON_CLASS}
           >
-            <Title text={title.text} named={title.kind === 'name'} tag={current ? (draftWaits ? PUBLISHED_LABEL : CURRENT_VERSION_LABEL) : null} />
-            <Authors people={people} agent={agent} time={time} />
+            {title.kind !== 'time' && <Title text={title.text} named={title.kind === 'name'} tag={null} />}
+            <HistoryEntry
+              date={when}
+              current={current ? (draftWaits ? PUBLISHED_LABEL : CURRENT_VERSION_LABEL) : null}
+              author={<Authors people={people} agent={agent} />}
+            />
           </button>
           <RowMenu menu={menu} onMenu={setMenu} actions={actions} stays={selected || current} />
         </>
@@ -738,7 +740,7 @@ function OpenDraftRow({ now }: { now: number }): ReactNode {
         className={ROW_BUTTON_CLASS}
       >
         <Title text={changed ?? OPEN_DRAFT_LABEL} tag={tag} />
-        {who === '' ? null : <Authors people={people} agent={agent} time={null} />}
+        {who === '' ? null : <Authors people={people} agent={agent} />}
       </button>
       <RowMenu menu={menu} onMenu={setMenu} actions={actions} stays={selected} />
       {selected && showChanges ? <DraftChanges changes={changes} titles={titles} /> : null}

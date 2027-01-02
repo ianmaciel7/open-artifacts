@@ -139,11 +139,18 @@ export function pageDeclaration(root: string): Declaration {
 const SNAPSHOT_ROBOTS = 'noindex, nofollow';
 
 /** What a page artifact shows before it has an index.html: a quiet empty page, which reloads once one is written. */
-const EMPTY_PAGE =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Empty page</title>' +
-  '<style>:root{color-scheme:light dark}html,body{height:100%;margin:0}body{display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,sans-serif;color:#6b6f76;background:Canvas}' +
-  'p{margin:0;text-align:center;max-width:28em;padding:0 16px}</style></head>' +
-  '<body data-open-handoff-empty><p>This page is empty for now. It shows up here as soon as its index.html is written.</p></body></html>';
+function emptyPage(portuguese: boolean): string {
+  const title = portuguese ? 'Página vazia' : 'Empty page';
+  const message = portuguese
+    ? 'Esta página está vazia por enquanto. Ela aparecerá aqui assim que o arquivo index.html for criado.'
+    : 'This page is empty for now. It shows up here as soon as its index.html is written.';
+  return (
+    `<!doctype html><html lang="${portuguese ? 'pt-BR' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>` +
+    '<style>:root{color-scheme:light dark}html,body{height:100%;margin:0}body{display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,sans-serif;color:#6b6f76;background:Canvas}' +
+    'p{margin:0;text-align:center;max-width:28em;padding:0 16px}</style></head>' +
+    `<body data-open-handoff-empty><p>${message}</p></body></html>`
+  );
+}
 
 /**
  * Mounts one artifact folder on an environment. Throws when the type carries no declaration, or when the page is
@@ -1983,7 +1990,7 @@ export class FrameCore {
       try {
         html = readFileSync(file, 'utf8');
       } catch {
-        html = EMPTY_PAGE;
+        html = emptyPage(new URL(req.url || '/', 'http://local').searchParams.get('open_handoff_empty_lang') === 'pt-BR');
       }
     } else {
       const own = this.env.type.indexHtml();

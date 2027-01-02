@@ -6,7 +6,7 @@
 
 > **When NOT to use Motion:** Don't use it when a human presenter wants to step through static slides at their own pace (use [Slides](slides.md)) or for static marketing graphics (use [Design](design.md)).
 
-Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version.
 
 ## Default player
 

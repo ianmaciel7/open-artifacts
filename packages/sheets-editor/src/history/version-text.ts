@@ -1,5 +1,5 @@
-import { AGENT_NAME } from '../agent/agent-name.ts';
-import { translateMessage, localeForSheetFormatting } from '../i18n/messages.ts';
+import { AGENT_NAME, DEFAULT_AGENT_NAME } from '../agent/agent-name.ts';
+import { translationWithId, translateMessage, localeForSheetFormatting } from '../i18n/messages.ts';
 import type { HistoryWhy, VersionNotTakenNotice, VersionRestoredOffer } from '../state/initial-state.ts';
 import { MOST_VERSION_NAMES, type ShownAuthor, capitalizeFirst } from './version-history.ts';
 import type { VersionNameOutcome } from './requests.ts';
@@ -85,6 +85,7 @@ export function versionAuthorsText(authors: ShownAuthor[]): string {
   if (authors.map(versionAuthorName).includes('')) return '';
   let [first, second, ...others] = authors.filter(({ kind }) => kind !== 'agent').map(versionAuthorName);
   let agentAuthor = authors.find(({ kind }) => kind === 'agent');
+  const agent = AGENT_NAME === DEFAULT_AGENT_NAME ? translationWithId('Fa+180yLJt') ?? AGENT_NAME : AGENT_NAME;
   let otherCount = others.length;
   if (first === undefined) return agentAuthor === undefined ? '' : versionAuthorName(agentAuthor);
   if (second === undefined)
@@ -97,7 +98,7 @@ export function versionAuthorsText(authors: ShownAuthor[]): string {
           },
           {
             a: first,
-            agent: AGENT_NAME,
+            agent,
           },
         );
   if (otherCount === 0)
@@ -120,7 +121,7 @@ export function versionAuthorsText(authors: ShownAuthor[]): string {
           {
             a: first,
             b: second,
-            agent: AGENT_NAME,
+            agent,
           },
         );
   return agentAuthor === undefined
@@ -144,7 +145,7 @@ export function versionAuthorsText(authors: ShownAuthor[]): string {
           a: first,
           b: second,
           n: otherCount,
-          agent: AGENT_NAME,
+          agent,
         },
       );
 }
@@ -330,7 +331,7 @@ export const formatLongDateTime = (atMs: number, nowMs: number): string =>
   }).format(atMs);
 export const versionAuthorName = (author: ShownAuthor): string => {
   if (author.kind === 'agent') {
-    if (author.nameOfPerson !== '') return agentForPersonName(author.nameOfPerson);
+    if (author.nameOfPerson !== '') return agentForPersonName(author.nameOfPerson, author.forViewer);
     return translateMessage({
       defaultMessage: 'Agent',
       id: 'Fa+180yLJt',
@@ -343,7 +344,8 @@ export const versionAuthorName = (author: ShownAuthor): string => {
     id: 'zOTWnVXc9G',
   });
 };
-export let agentForPersonName = (name: string): string =>
+export let agentForPersonName = (name: string, forViewer = false): string =>
+  (forViewer && translationWithId('Your agent')) ||
   translateMessage(
     {
       defaultMessage: 'Agent for {name}',

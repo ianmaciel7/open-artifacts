@@ -63,7 +63,7 @@ export function formatEditTime(atMs: number, nowMs: number): string {
 }
 export function editAuthorName(author: ShownAuthor | null): string {
   if (author?.kind === 'agent') {
-    if (author.nameOfPerson !== '') return agentForPersonName(author.nameOfPerson);
+    if (author.nameOfPerson !== '') return agentForPersonName(author.nameOfPerson, author.forViewer);
     return translateMessage({
       defaultMessage: 'Agent',
       id: 'teDwFHksGO',

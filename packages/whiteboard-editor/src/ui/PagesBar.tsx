@@ -10,7 +10,7 @@
  * board and closes once a page is picked.
  */
 
-import { uiText } from '../i18n/locale.ts';
+import { unnamedPageLabel, uiText } from '../i18n/locale.ts';
 import { ConfirmDialog, cn, useRenameField } from '@openhandoff/ui';
 import { MAX_PAGES, cleanPageName, dropPlace, pageAncestors, type ListedPage, type PageId, type PagePlace } from '@openhandoff/whiteboard-core';
 import { ChevronDown, ChevronRight, Ellipsis, FileText, Plus } from 'lucide-react';
@@ -77,7 +77,11 @@ export function PagesBar() {
   const readOnly = !canEditBoard();
   const content = useBoard((state) => state.whole.content);
   const open = useBoard((state) => state.page);
-  const pages = listedPages(content);
+  const pages = listedPages(content).map(page => {
+    const number = /^Page (\d+)$/.exec(page.name)?.[1];
+    if (!number || content.pages?.some(stored => stored.id === page.id && stored.name)) return page;
+    return { ...page, name: unnamedPageLabel(number) };
+  });
   const docks = useMediaQuery(DOCKS_QUERY);
   const nested = pages.some((page) => page.under !== undefined);
   const stays = docks && nested;

@@ -26,6 +26,25 @@ import { ScrollBody } from './scroll.tsx';
 
 export * from './history-diff.ts';
 
+/** The containing button owns selection, focus and preview. */
+export function HistoryEntry({ date, author, current, children }: {
+  date: string;
+  author: ReactNode;
+  current?: string | null;
+  children?: ReactNode;
+}) {
+  return (
+    <span data-history-entry="" className="relative flex min-w-0 flex-1 flex-col gap-1 text-left text-[13px] leading-5">
+      <span className="flex min-w-0 items-center gap-2">
+        <time className="min-w-0 tabular-nums">{date}</time>
+        {current && <span data-history-current="" className="shrink-0 rounded bg-accent-soft px-1.5 text-[11px] font-medium text-accent">{current}</span>}
+      </span>
+      <span data-history-author="" className="flex min-w-0 items-center gap-1.5 text-[12px] leading-4 text-fg-muted">{author}</span>
+      {children}
+    </span>
+  );
+}
+
 const phoneQuery = '(max-width: 639px)';
 function watchPhone(refresh: () => void) {
   const query = window.matchMedia(phoneQuery);
@@ -138,7 +157,7 @@ function defaultFormatPath(path: string): string {
 
 function authorName(uiText: ControlLabels['uiText'], author: HistoryPanelAuthor, viewerId?: string): string {
   if (author.kind === 'system') return uiText('Original');
-  if (author.kind === 'agent') return author.name || uiText('Agent');
+  if (author.kind === 'agent') return author.name && author.name !== 'Agent' ? author.name : uiText('Agent');
   if (viewerId && author.id === viewerId) return uiText('You');
   return author.name || uiText('Someone');
 }
@@ -411,9 +430,10 @@ function HistoryList({ history, viewerId, onPreview, previewing = null, onRestor
               <h3 className="sticky top-0 z-[1] bg-surface px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{dayLabel(uiText, day.date, formats)}</h3>
               {day.runs.map((run) => (
                 <div key={run.versions[0]!.n} className="mx-2 mb-1">
-                  <div className="px-1 pb-0.5 pt-1 text-xs font-medium text-fg">{authorName(uiText, run.author, viewerId)}</div>
                   {run.versions.map((version) => {
                     const expanded = open === version.n;
+                    const date = dayLabel(uiText, day.date, formats);
+                    const time = formats.time.format(new Date(version.at));
                     const isPreview = previewing === version.n;
                     return (
                       <div
@@ -426,10 +446,14 @@ function HistoryList({ history, viewerId, onPreview, previewing = null, onRestor
                           className="flex w-full min-w-0 items-center gap-2 rounded-control px-2 py-1.5 text-left text-xs hover:bg-hover"
                           onClick={() => setOpen(expanded ? null : version.n)}
                         >
-                          <span className="w-12 shrink-0 text-fg-subtle">{formats.time.format(new Date(version.at))}</span>
-                          <span className="min-w-0 flex-1 truncate text-fg">{summary(words, version, formatPath)}</span>
+                          <HistoryEntry
+                            date={lang === 'pt-BR' ? formatLabel(historyPt, '{1} at {2}', [date, time]) : `${date} · ${time}`}
+                            author={<span className="truncate">{authorName(uiText, version.author, viewerId)}</span>}
+                            current={version.current ? uiText('Current') : null}
+                          >
+                            <span className="truncate text-xs">{summary(words, version, formatPath)}</span>
+                          </HistoryEntry>
                           {version.overwrote?.length ? <TriangleAlert className="size-3 shrink-0 text-warning" aria-label={uiText('Undid a recent change')} /> : null}
-                          {version.current ? <span className="shrink-0 rounded bg-accent-soft px-1.5 text-[10px] font-medium text-accent">{uiText('Current')}</span> : null}
                           {isPreview ? <span className="shrink-0 text-[10px] font-medium text-accent">{uiText('Previewing')}</span> : null}
                         </button>
                         {expanded ? (

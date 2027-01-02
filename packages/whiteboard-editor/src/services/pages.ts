@@ -4,7 +4,7 @@
  * page also deletes what is on it, and undoing brings both back.
  */
 
-import { uiFormat, uiText } from '../i18n/locale.ts';
+import { uiFormat, uiText, unnamedPageLabel } from '../i18n/locale.ts';
 import {
   COORDINATE_LIMIT,
   FIRST_PAGE_ID,
@@ -255,8 +255,8 @@ function atPageLimit(content: BoardContent): boolean {
 /** The next free "Page N" name. */
 function nextPageName(pages: readonly ListedPage[]): string {
   let n = pages.length + 1;
-  while (pages.some((page) => page.name === `Page ${n}`)) n += 1;
-  return `Page ${n}`;
+  while (pages.some((page) => page.name === unnamedPageLabel(n))) n += 1;
+  return unnamedPageLabel(n);
 }
 
 /** Adds a page after the others (or a subpage, last under `under`) and opens it; returns its id. */

@@ -101,7 +101,7 @@ function SavedPlayer({ documents }: { documents: FilmDocuments }): ReactElement 
     {missing.length > 0 && <p role="status" className="max-h-16 overflow-auto text-xs">{uiText('Missing or unreadable:')} {missing.join(', ')}</p>}
     {error || duration === null ? <p role="status">{error || uiText('Loading video\u2026')}</p> :
       <div className="flex items-center gap-2">
-        <Button size="sm" onClick={() => playing ? seek(time) : setPlaying(true)}>{playing ? 'Pause' : uiText('Play from start')}</Button>
+        <Button size="sm" onClick={() => playing ? seek(time) : setPlaying(true)}>{playing ? uiText('Pause') : uiText('Play from start')}</Button>
         <input aria-label={uiText('Preview time')} className="min-w-0 flex-1" type="range" min={0} max={duration} step={0.01} value={time} onChange={(event) => seek(event.target.valueAsNumber)} />
         <span className="text-xs tabular-nums">{time.toFixed(1)} / {duration.toFixed(1)} s</span>
       </div>}
@@ -128,7 +128,7 @@ function SavedFilm({ history, n }: { history: HistoryCapability; n: number }): R
       <span className="flex-1 truncate">{uiText('Version {0}', n)}{typeof title === 'string' && ` \u00b7 ${title}`}</span>
       {versions.records.length > 0 && <select aria-label={uiText('Film cut')} value={cut ?? ''} onChange={(event) => setCut(event.target.value || null)}>
         {versionOrder(versions).map((id) => <option key={id ?? ''} value={id ?? ''}>
-          {versionLabel(versions, id, 'Original', (index) => `Cut ${index}`)}
+          {versionLabel(versions, id, uiText('Original'), (index) => `${uiText('Cut')} ${index}`)}
         </option>)}
       </select>}
     </div>

@@ -2,16 +2,36 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { it } from 'node:test';
+import { cli } from './lib/cli.mjs';
 import { launch } from './lib/browser.mjs';
 import { chromeSkip } from './lib/editor.mjs';
-import { repoRoot, tmpDir, removeTmp } from './lib/target.mjs';
+import { repoRoot, tmpDir, removeTmp, typePath } from './lib/target.mjs';
 
 const examples = {
   docs: 'browser-qa', sheets: 'sales', slides: 'browser-smoke', whiteboard: 'elements',
   design: 'locks', 'design-system': 'tidepool', motion: 'playback', data: 'crossings', page: null,
 };
 
-it('orders history before Share and opens one Portuguese panel against the right edge', { skip: chromeSkip(), timeout: 180000 }, async () => {
+// Docs and Data hide the original until the first edit. Motion also needs a named agent author.
+async function saveRevision(type, root, home) {
+  if (!['docs', 'data', 'motion'].includes(type)) return;
+  const run = cli(typePath(type), { HOME: home, OPEN_HANDOFF_TYPE_SERVER_HOME: path.join(home, 'state') });
+  if (type === 'docs') {
+    const [file] = (await run.json(['read', root])).files;
+    await run.json(['update', root, JSON.stringify({
+      tab: file.id, ops: [{ op: 'insert', target: { kind: 'root' }, source: { markdown: 'Outra revisão.' } }],
+    })]);
+  } else {
+    await run.json(['history', root, '--json']);
+    const file = path.join(root, type === 'data' ? 'db/files/index.html.json' : 'db/modules/shared.js.json');
+    const content = JSON.parse(fs.readFileSync(file, 'utf8'));
+    content.text = content.text.replace('Bridges by bike', 'Pontes de bicicleta').replace('Hello motion', 'Olá');
+    fs.writeFileSync(file, JSON.stringify(content));
+    await run.json(['history', root, '--json']);
+  }
+}
+
+it('orders history before Share and opens one Portuguese panel against the right edge', { skip: chromeSkip(), timeout: 180000 }, async t => {
   const tmp = tmpDir('history-panel');
   Object.assign(process.env, {
     OPEN_HANDOFF_HOME: path.join(tmp, 'home'), OPEN_HANDOFF_USER_TYPES: path.join(tmp, 'types'),
@@ -26,11 +46,9 @@ it('orders history before Share and opens one Portuguese panel against the right
         for (const [type, fixture] of Object.entries(examples)) {
           const root = path.join(tmp, width + type);
           if (fixture) fs.cpSync(path.join(repoRoot, 'test-artifacts', type, fixture), root, { recursive: true });
-          else {
-            fs.mkdirSync(root);
-            fs.writeFileSync(path.join(root, 'index.html'), '<h1>Projeto</h1>');
-          }
+          else fs.mkdirSync(root);
           fs.writeFileSync(path.join(root, '.artifact.json'), JSON.stringify({ type }));
+          await saveRevision(type, root, tmp);
           const { id } = daemon.store.create({ root, type, title: 'Projeto' });
           const history = 'document.querySelector("button[aria-label=\'Histórico de versões\']:enabled")';
           const page = await browser.load(daemon.origin + '/a/' + id + '?lang=pt-BR', { ready: fixture ? '!!' + history : '!!document.querySelector("[data-comments-button]")' });
@@ -47,11 +65,32 @@ it('orders history before Share and opens one Portuguese panel against the right
           assert.equal(labels.at(-1), 'Fechar');
           if (type === 'page') {
             assert.equal(versions, -1);
+            await t.test(`Page shows the Portuguese empty prompt at ${width}`, async () => {
+              assert.ok(await page.waitFor('document.querySelector("[data-open-handoff-empty]")?.innerText.includes("Esta página")', 5000));
+            });
             await page.close();
             continue;
           }
           assert.ok(versions >= 0 && versions < share, type);
           assert.ok(labels.findLastIndex(label => label.startsWith('Aqui agora')) < versions);
+          if (type === 'docs' && width === 1280) {
+            await t.test('Docs translates the generic agent button', async () => {
+              assert.ok(await page.waitFor('document.body.innerText.includes("Pedir ao agente")', 5000));
+            });
+          }
+          if ((type === 'design' || type === 'whiteboard') && width === 1280) {
+            await t.test(`${type} translates the page and default agent controls`, async () => {
+              assert.ok(await page.waitFor('document.body.innerText.includes("Página 1")', 5000));
+              assert.ok(await page.waitFor('[...document.querySelectorAll("button")].some(b => b.textContent.trim() === "Perguntar ao agente" && !b.closest("header"))', 5000));
+            });
+          }
+          if (type === 'sheets' && width === 1280) {
+            await t.test('Sheets names the formatting tools in Portuguese', async () => {
+              for (const label of ['Negrito', 'Itálico', 'Sublinhado', 'Alinhar', 'Inserir gráfico', 'Lista suspensa']) {
+                assert.ok(await page.waitFor(`document.querySelector('[aria-label="${label}"]')`, 3000), label);
+              }
+            });
+          }
           await page.evaluate(history + '.click()');
           assert.ok(await page.waitFor(`(() => {
             const panels = document.querySelectorAll('[data-version-panel]');
@@ -62,6 +101,29 @@ it('orders history before Share and opens one Portuguese panel against the right
               ? box.left < 1 && box.top < 1 && box.bottom >= innerHeight - 1
               : box.left > innerWidth / 2 && box.height > innerHeight * .75);
           })()`, 6000), type + ' at ' + width);
+          await t.test(`${type} uses the shared row at ${width}`, async () => {
+            assert.ok(await page.waitFor(`(() => {
+              const row = document.querySelector('[data-history-entry]');
+              return row?.querySelector('time')?.innerText && row.querySelector('[data-history-author]')?.innerText.trim()
+                && row.querySelector('[data-history-current]')?.innerText === 'Atual';
+            })()`, 6000));
+          });
+          if (type === 'motion' || type === 'sheets') {
+            await t.test(`${type} localizes the agent author at ${width}`, async () => {
+              const author = type === 'motion' ? 'Agente' : 'Seu agente';
+              assert.ok(await page.waitFor(`document.querySelector('[data-version-panel]')?.innerText.split('\\n').includes('${author}')`, 3000));
+            });
+          }
+          if (type === 'motion') {
+            await t.test(`Motion preview can pause playback in Portuguese at ${width}`, async () => {
+              await page.evaluateAll(`[...document.querySelectorAll('[data-history-entry]')].at(-1)?.closest('button')?.click()`);
+              const button = label => `[...document.querySelectorAll('[data-version-panel] button')].find(b => b.textContent.trim() === '${label}')`;
+              for (const label of ['Pré-visualizar', 'Reproduzir do início', 'Pausar']) {
+                assert.ok(await page.waitFor(button(label), 10000), label);
+                await page.evaluateAll(`${button(label)}?.click()`);
+              }
+            });
+          }
           await page.close();
         }
       } finally { await browser.close(); }

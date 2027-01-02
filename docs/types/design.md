@@ -6,7 +6,7 @@
 
 > **When NOT to use Design:** Don't use it for slide decks (use [Slides](slides.md)) or freeform team sticky-note brainstorming (use [Whiteboard](whiteboard.md)).
 
-Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version.
 
 ## Key features
 

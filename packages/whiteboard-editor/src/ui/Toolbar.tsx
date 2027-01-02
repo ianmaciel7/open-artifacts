@@ -24,7 +24,8 @@
  * board's bar back with the tool that was in hand.
  */
 
-import { uiFormat, uiText } from '../i18n/locale.ts';
+import { askButtonName } from '../collab/empty-tips.ts';
+import { defaultAgentLabel, uiFormat, uiText } from '../i18n/locale.ts';
 import { ChevronDown, Eraser, Highlighter, Images, MessageCircle, Paintbrush, PenLine, Pencil, Spline } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { shapesButtonTools, isApplePlatform, modKey, penShortcutKey, toolShortcutKey, type ToolName, type ToolPick } from '../lib/tools.ts';
@@ -298,7 +299,8 @@ function MediaButton({ touch, input, onDirect }: { touch: boolean; input: RefObj
 }
 
 /** "Ask <agent>": a text pill that opens the Ask panel about the board. */
-function AskButton({ name, busy, waiting }: { name: string; busy: boolean; waiting: boolean }) {
+function AskButton({ name: agent, busy, waiting }: { name: string; busy: boolean; waiting: boolean }) {
+  const name = agent === 'Agent' ? defaultAgentLabel() : agent;
   const open = useAsk((state) => state.open);
   const notice = useAsks((state) => askNotice(state.asks.values(), busy, waiting));
   const title = notice === 'question' ? askStatusLabel('working', { waitingForPerson: true })
@@ -314,7 +316,7 @@ function AskButton({ name, busy, waiting }: { name: string; busy: boolean; waiti
         {notice ? <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${notice === 'failed' ? 'bg-danger' : 'bg-accent'}`} />
           : busy ? <span aria-hidden="true" className="size-1.5 shrink-0 animate-pulse rounded-full bg-warning" /> : null}
         <MessageCircle aria-hidden="true" className="hidden size-4 in-data-[fold-short]:block" />
-        <span className="in-data-[fold-short]:sr-only">{uiFormat`Ask ${name}`}</span>
+        <span className="in-data-[fold-short]:sr-only">{askButtonName(agent)}</span>
       </ChromeButton>
     </Tip>
   );
