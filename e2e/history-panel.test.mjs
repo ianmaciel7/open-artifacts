@@ -42,6 +42,7 @@ it('orders history before Share and opens one Portuguese panel against the right
   try {
     for (const width of [1280, 390]) {
       const browser = await launch({ width, height: 844 });
+      const rowLooks = {};
       try {
         for (const [type, fixture] of Object.entries(examples)) {
           const root = path.join(tmp, width + type);
@@ -107,6 +108,63 @@ it('orders history before Share and opens one Portuguese panel against the right
               return row?.querySelector('time')?.innerText && row.querySelector('[data-history-author]')?.innerText.trim()
                 && row.querySelector('[data-history-current]')?.innerText === 'Atual';
             })()`, 6000));
+            const looks = (await page.evaluateAll(`(() => {
+              const panel = document.querySelector('[data-version-panel]');
+              if (!panel) return null;
+              const panelBox = panel.getBoundingClientRect();
+              const entries = [...panel.querySelectorAll('[data-history-entry]')];
+              if (!entries.length) return null;
+              const rows = entries.map(entry => {
+                const time = entry.querySelector('time');
+                const author = entry.querySelector('[data-history-author]');
+                const current = entry.querySelector('[data-history-current]');
+                const card = entry.closest('[data-history-row]');
+                const wrapper = entry.closest('li, [data-testid="history-version"]') || card;
+                const before = wrapper ? getComputedStyle(wrapper, '::before') : null;
+                const cardStyle = card ? getComputedStyle(card) : null;
+                const cardBox = card ? card.getBoundingClientRect() : null;
+                return {
+                  hasCard: Boolean(card),
+                  childCount: entry.children.length,
+                  hasChangeCount: /\\b\\d+\\s+(alteraç|change)/i.test(entry.innerText),
+                  authorIcons: author ? author.querySelectorAll('svg, img, [data-ui="Avatar"], span.rounded-full').length : -1,
+                  hasSeparator: Boolean(before && before.content !== 'none' && before.height === '1px' && before.backgroundColor !== 'rgba(0, 0, 0, 0)'),
+                  timeColor: time ? getComputedStyle(time).color : null,
+                  authorColor: author ? getComputedStyle(author).color : null,
+                  isCurrent: Boolean(current),
+                  cardBg: cardStyle?.backgroundColor ?? null,
+                  cardRadius: cardStyle?.borderRadius ?? null,
+                  insetFromPanel: cardBox ? cardBox.left > panelBox.left + 4 && cardBox.right < panelBox.right - 4 : false,
+                };
+              });
+              const cur = rows.find(r => r.isCurrent) ?? rows[0];
+              return {
+                hasCard: rows.every(r => r.hasCard),
+                childCount: cur.childCount,
+                hasChangeCount: rows.some(r => r.hasChangeCount),
+                authorIcons: rows.reduce((n, r) => n + r.authorIcons, 0),
+                hasSeparator: rows.some(r => r.hasSeparator),
+                timeColor: cur.timeColor,
+                authorColor: cur.authorColor,
+                cardBg: cur.cardBg,
+                cardRadius: cur.cardRadius,
+                insetFromPanel: cur.insetFromPanel,
+              };
+            })()`)).find(Boolean);
+            assert.ok(looks, `${type} at ${width}: missing history rows`);
+            assert.deepEqual(looks, {
+              hasCard: true,
+              childCount: 2,
+              hasChangeCount: false,
+              authorIcons: 0,
+              hasSeparator: false,
+              timeColor: 'rgb(28, 28, 26)',
+              authorColor: 'rgb(92, 92, 87)',
+              cardBg: 'rgba(37, 99, 235, 0.12)',
+              cardRadius: '6px',
+              insetFromPanel: true,
+            }, `${type} at ${width}: history row style drifted`);
+            rowLooks[type] = looks;
           });
           if (type === 'motion' || type === 'sheets') {
             await t.test(`${type} localizes the agent author at ${width}`, async () => {
@@ -126,6 +184,13 @@ it('orders history before Share and opens one Portuguese panel against the right
           }
           await page.close();
         }
+        await t.test(`Docs, Sheets, and Data match the reference row at ${width}`, () => {
+          assert.ok(rowLooks.slides, `missing slides reference at ${width}`);
+          for (const type of ['docs', 'sheets', 'data', 'whiteboard', 'design', 'design-system', 'motion']) {
+            assert.ok(rowLooks[type], `missing ${type} row metrics at ${width}`);
+            assert.deepEqual(rowLooks[type], rowLooks.slides, `${type} vs slides at ${width}`);
+          }
+        });
       } finally { await browser.close(); }
     }
   } finally {

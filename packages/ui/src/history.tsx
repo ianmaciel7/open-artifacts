@@ -26,6 +26,26 @@ import { ScrollBody } from './scroll.tsx';
 
 export * from './history-diff.ts';
 
+/** Shared card surface of one version row across every editor (no divider rules, uniform tint and corners). */
+export function historyRowClass({ current, selected, previewing, className }: {
+  current?: boolean;
+  selected?: boolean;
+  previewing?: boolean;
+  className?: string;
+} = {}): string {
+  return cn(
+    'rounded-control text-fg',
+    current && 'bg-accent-soft',
+    selected && !current && 'bg-surface-2',
+    previewing && 'ring-1 ring-accent',
+    className,
+  );
+}
+
+/** Shared interactive row layout: padding, hover wash, focus ring. */
+export const HISTORY_ROW_BUTTON_CLASS =
+  'flex w-full min-w-0 items-center gap-2 rounded-control px-2 py-1.5 text-left text-xs text-fg outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset';
+
 /** The containing button owns selection, focus and preview. */
 export function HistoryEntry({ date, author, current, children }: {
   date: string;
@@ -34,9 +54,9 @@ export function HistoryEntry({ date, author, current, children }: {
   children?: ReactNode;
 }) {
   return (
-    <span data-history-entry="" className="relative flex min-w-0 flex-1 flex-col gap-1 text-left text-[13px] leading-5">
+    <span data-history-entry="" className="relative flex min-w-0 flex-1 flex-col gap-1 text-left text-[13px] leading-5 text-fg">
       <span className="flex min-w-0 items-center gap-2">
-        <time className="min-w-0 tabular-nums">{date}</time>
+        <time className="min-w-0 text-fg tabular-nums">{date}</time>
         {current && <span data-history-current="" className="shrink-0 rounded bg-accent-soft px-1.5 text-[11px] font-medium text-accent">{current}</span>}
       </span>
       <span data-history-author="" className="flex min-w-0 items-center gap-1.5 text-[12px] leading-4 text-fg-muted">{author}</span>
@@ -58,7 +78,7 @@ export const HistoryRail = forwardRef<HTMLElement, ComponentPropsWithoutRef<'asi
   function HistoryRail({ previewing, style, className, ...props }, ref) {
     const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(phoneQuery).matches, () => false);
     return <aside {...props} ref={ref} data-version-panel=""
-      className={cn('flex min-h-0 min-w-0 w-84 shrink-0 flex-col border-l border-line bg-surface', className)}
+      className={cn('flex min-h-0 min-w-0 w-84 shrink-0 flex-col border-l border-line bg-surface text-fg', className)}
       style={phone ? {
         ...style, position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh',
         zIndex: 80, ...(previewing === 'split' ? { top: '50%', height: '50dvh' } : previewing && { display: 'none' }),
@@ -429,7 +449,7 @@ function HistoryList({ history, viewerId, onPreview, previewing = null, onRestor
             <section key={day.key} className="pb-1">
               <h3 className="sticky top-0 z-[1] bg-surface px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle">{dayLabel(uiText, day.date, formats)}</h3>
               {day.runs.map((run) => (
-                <div key={run.versions[0]!.n} className="mx-2 mb-1">
+                <div key={run.versions[0]!.n} className="mx-2 mb-1 flex flex-col gap-0.5">
                   {run.versions.map((version) => {
                     const expanded = open === version.n;
                     const date = dayLabel(uiText, day.date, formats);
@@ -438,28 +458,27 @@ function HistoryList({ history, viewerId, onPreview, previewing = null, onRestor
                     return (
                       <div
                         key={version.n}
-                        className={cn('rounded-control', version.current && 'bg-accent-soft', expanded && 'bg-surface-2', isPreview && 'ring-1 ring-accent')}
+                        data-history-row=""
+                        className={historyRowClass({ current: version.current, selected: expanded, previewing: isPreview })}
                       >
                         <button
                           type="button"
                           aria-expanded={expanded}
-                          className="flex w-full min-w-0 items-center gap-2 rounded-control px-2 py-1.5 text-left text-xs hover:bg-hover"
+                          className={HISTORY_ROW_BUTTON_CLASS}
                           onClick={() => setOpen(expanded ? null : version.n)}
                         >
                           <HistoryEntry
                             date={lang === 'pt-BR' ? formatLabel(historyPt, '{1} at {2}', [date, time]) : `${date} · ${time}`}
                             author={<span className="truncate">{authorName(uiText, version.author, viewerId)}</span>}
                             current={version.current ? uiText('Current') : null}
-                          >
-                            <span className="truncate text-xs">{summary(words, version, formatPath)}</span>
-                          </HistoryEntry>
+                          />
                           {version.overwrote?.length ? <TriangleAlert className="size-3 shrink-0 text-warning" aria-label={uiText('Undid a recent change')} /> : null}
                           {isPreview ? <span className="shrink-0 text-[10px] font-medium text-accent">{uiText('Previewing')}</span> : null}
                         </button>
                         {expanded ? (
                           <div className="flex flex-col gap-1 px-2 pb-2">
                             <div className="text-[11px] text-fg-subtle">
-                              {uiFormat`Version ${version.n}`} {'\xb7'} {timeRange(version, formats.time)}
+                              {uiFormat`Version ${version.n}`} {'\xb7'} {timeRange(version, formats.time)} {'\xb7'} {summary(words, version, formatPath)}
                             </div>
                             <ul className="flex flex-col">
                               {version.files.map((change) => {

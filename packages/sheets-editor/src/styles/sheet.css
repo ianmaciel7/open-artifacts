@@ -398,10 +398,6 @@ body {
   color: var(--ui-text-secondary);
 }
 
-.sheet-side-pane[data-version-panel] [aria-current="true"] {
-  background-color: var(--ui-bg-accent);
-}
-
 @media (min-width: 600px) {
   :root[data-top-row] .sheet-side-pane {
     top: var(--sheet-formula-row-height);

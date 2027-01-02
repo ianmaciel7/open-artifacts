@@ -1,9 +1,9 @@
 /** One row of the history list: a version, the current one, a restore, or a folded run of one author's versions. */
 import type { DocVersion } from '@openhandoff/runtime/doc-api';
 import { ChromeMenu, ChromeMenuItem } from '@openhandoff/editor-kit/react';
-import { HistoryEntry, cn } from '@openhandoff/ui';
+import { HistoryEntry, cn, historyRowClass } from '@openhandoff/ui';
 import { uiFormat, uiText } from '@openhandoff/ui/language';
-import { Bot, ChevronRight, Ellipsis, User } from 'lucide-react';
+import { ChevronRight, Ellipsis } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { ForWhom } from '../app/ForWhom.tsx';
 import { useDocs } from '../app/store.ts';
@@ -48,7 +48,7 @@ export function HistoryRow({ row, tab, versions, first }: RowProps): ReactNode {
         }
       />
       {expanded ? (
-        <div role="group" aria-label={versionsLabel(count)}>
+        <div role="group" aria-label={versionsLabel(count)} className="mt-0.5 flex flex-col gap-0.5">
           {row.versions.map(version => (
             <VersionItem
               key={version.rev}
@@ -74,7 +74,7 @@ interface ItemProps extends RowProps {
   indent?: boolean;
 }
 
-function VersionItem({ version, row, tab, versions, first, caret, indent = false }: ItemProps): ReactNode {
+function VersionItem({ version, row, tab, versions, caret, indent = false }: ItemProps): ReactNode {
   const me = useDocs(state => state.me);
   const selected = useVersionHistory(state => state.preview?.row === row.key && state.preview.tab === tab);
   const count = row.versions.length;
@@ -86,19 +86,13 @@ function VersionItem({ version, row, tab, versions, first, caret, indent = false
   return (
     <div
       data-testid="history-version"
-      className={cn(
-        'group/vhrow relative py-0.5',
-        !first &&
-          !selected &&
-          "before:absolute before:top-0 before:right-2 before:h-px before:bg-chrome-line before:content-[''] hover:before:hidden has-[button[aria-pressed]:focus-visible]:before:hidden",
-        indent ? 'before:left-6' : 'before:left-2',
-      )}
+      data-history-row=""
+      className={historyRowClass({ current, selected, previewing: selected, className: 'group/vhrow relative' })}
     >
       <div
         className={cn(
-          'relative flex w-full items-start gap-2 rounded-md py-2.5 pr-2 has-[>button[aria-pressed]:focus-visible]:ring-2 has-[>button[aria-pressed]:focus-visible]:ring-chrome-focus has-[>button[aria-pressed]:focus-visible]:ring-inset',
+          'relative flex w-full items-center gap-2 rounded-control py-1.5 pr-2 hover:bg-hover has-[[data-popup-open]]:bg-hover has-[>button[aria-pressed]:focus-visible]:ring-2 has-[>button[aria-pressed]:focus-visible]:ring-accent has-[>button[aria-pressed]:focus-visible]:ring-inset',
           indent ? 'pl-6' : 'pl-2',
-          selected ? 'bg-chrome-pressed' : 'group-hover/vhrow:bg-chrome-hover has-[[data-popup-open]]:bg-chrome-hover',
         )}
       >
         <button
@@ -110,7 +104,6 @@ function VersionItem({ version, row, tab, versions, first, caret, indent = false
           className="min-w-0 flex-1 text-left before:absolute before:inset-0 before:content-[''] focus-visible:outline-hidden"
         >
           <HistoryEntry date={whenLabel(version.at)} current={current ? uiText('Current') : null} author={<>
-            <WhoAvatar version={version} />
             <span className={asker ? 'shrink-0' : 'truncate'}>{who}</span>
             {asker ? <ForWhom name={asker} /> : null}
             {count > 1 ? (
@@ -129,15 +122,6 @@ function VersionItem({ version, row, tab, versions, first, caret, indent = false
         {caret}
       </div>
     </div>
-  );
-}
-
-function WhoAvatar({ version }: { version: DocVersion }): ReactNode {
-  const Icon = version.by === 'agent' ? Bot : User;
-  return (
-    <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-chrome-hover text-chrome-muted">
-      <Icon className="size-2.5" strokeWidth={2} />
-    </span>
   );
 }
 

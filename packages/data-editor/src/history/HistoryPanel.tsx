@@ -7,7 +7,7 @@
  */
 
 import { uiFormat } from '../i18n/locale.ts';
-import { Bookmark, Bot, ChevronRight, LoaderCircle, MoreHorizontal, NotebookPen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronRight, LoaderCircle, MoreHorizontal, NotebookPen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { announce } from '@openhandoff/editor-kit';
 import type { HistoryFileDiff, HistoryVersion } from '@openhandoff/runtime';
@@ -23,7 +23,9 @@ import {
   diffLines,
   diffStats,
   isComposingKey,
+  HISTORY_ROW_BUTTON_CLASS,
   HistoryEntry,
+  historyRowClass,
   preventRepeatedActivation,
   toast,
   useRenameField,
@@ -65,7 +67,6 @@ import {
   SAVE_NOTE_LABEL,
   SAVING_NOTE_LABEL,
   SHOW_CHANGES_LABEL,
-  SOMEONE_LABEL,
   TODAYS_DATA_LABEL,
   TOO_MUCH_CHANGED_MESSAGE,
   TRY_AGAIN_LABEL,
@@ -110,27 +111,13 @@ import {
 
 /** Lines of context around a change. */
 const DIFF_CONTEXT_LINES = 2;
-/** The avatars a row shows. */
-const AVATARS = 3;
 
-/** Who made a row's change: up to three faces and their names. */
+/** Who made a row's change. */
 function Authors({ people, agent }: { people: readonly string[]; agent: boolean }): ReactNode {
   const line = authorNames(people, agent);
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-chrome-muted">
-      {people.length > 0 || agent ? (
-        <span aria-hidden="true" className="flex flex-none -space-x-1">
-          {people.slice(0, agent ? AVATARS - 1 : AVATARS).map((name, index) => (
-            <span key={index} className="flex size-4 items-center justify-center rounded-full bg-chrome-hover text-[9px] font-semibold uppercase text-chrome-fg">
-              {(name || SOMEONE_LABEL).slice(0, 1)}
-            </span>
-          ))}
-          {agent ? <Bot className="size-4" /> : null}
-        </span>
-      ) : null}
-      <span className="truncate" title={line}>
-        {line}
-      </span>
+    <span className="truncate" title={line}>
+      {line}
     </span>
   );
 }
@@ -294,7 +281,7 @@ function RowMenu({ menu, onMenu, actions, stays }: { menu: RowMenuState; onMenu(
             data-row-menu=""
             icon={<MoreHorizontal className="size-3.5" aria-hidden="true" />}
             className={cn(
-              'opacity-0 group-hover/version:opacity-100 group-focus-within/version:opacity-100 aria-expanded:opacity-100',
+              'opacity-0 group-hover/version:opacity-100 group-has-[:focus-visible]/version:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100',
               stays && '[@media(hover:none)]:opacity-100 [@media(pointer:coarse)]:opacity-100',
             )}
           />
@@ -318,15 +305,14 @@ function RowMenu({ menu, onMenu, actions, stays }: { menu: RowMenuState; onMenu(
   );
 }
 
-const ROW_BUTTON_CLASS =
-  'flex w-full min-w-0 flex-col gap-0.5 rounded-md py-1.5 ps-2 pe-9 text-start outline-none hover:bg-chrome-hover focus-visible:ring-3 focus-visible:ring-chrome-focus/50';
+const ROW_BUTTON_CLASS = cn(HISTORY_ROW_BUTTON_CLASS, 'flex-col items-stretch gap-0.5 pe-9');
 
 function Title({ text, named, tag }: { text: string; named?: boolean; tag: string | null }): ReactNode {
   return (
-    <span className="flex min-w-0 items-center gap-2 text-[13px] text-chrome-fg">
+    <span className="flex min-w-0 items-center gap-2 text-[13px] text-fg">
       {named === true ? <Bookmark className="size-3 flex-none fill-current" aria-hidden="true" /> : null}
       <span className={cn('truncate', named === true && 'font-medium')}>{text}</span>
-      {tag === null ? null : <span className="flex-none text-[11px] text-chrome-muted">{tag}</span>}
+      {tag === null ? null : <span className="flex-none text-[11px] text-fg-muted">{tag}</span>}
     </span>
   );
 }
@@ -606,7 +592,8 @@ function VersionRow({ version, versions, now, held }: VersionRowProps): ReactNod
   return (
     <li
       ref={row}
-      className={cn('group/version relative flex flex-col rounded-md', selected && 'bg-chrome-hover')}
+      data-history-row=""
+      className={historyRowClass({ current, selected, previewing: selected, className: 'group/version relative flex flex-col' })}
       onContextMenu={(event) => {
         if (actions.length === 0 || (event.target as Element).closest('input, textarea') !== null) return;
         event.preventDefault();
@@ -647,7 +634,7 @@ function VersionRow({ version, versions, now, held }: VersionRowProps): ReactNod
               author={<Authors people={people} agent={agent} />}
             />
           </button>
-          <RowMenu menu={menu} onMenu={setMenu} actions={actions} stays={selected || current} />
+          <RowMenu menu={menu} onMenu={setMenu} actions={actions} stays={selected} />
         </>
       )}
       {editingNote ? (
@@ -717,7 +704,8 @@ function OpenDraftRow({ now }: { now: number }): ReactNode {
   return (
     <li
       ref={row}
-      className={cn('group/version relative flex flex-col rounded-md', selected && 'bg-chrome-hover')}
+      data-history-row=""
+      className={historyRowClass({ selected, previewing: selected, className: 'group/version relative flex flex-col' })}
       data-open-draft=""
       onContextMenu={(event) => {
         if (actions.length === 0) return;
@@ -739,8 +727,7 @@ function OpenDraftRow({ now }: { now: number }): ReactNode {
         onKeyDown={preventRepeatedActivation}
         className={ROW_BUTTON_CLASS}
       >
-        <Title text={changed ?? OPEN_DRAFT_LABEL} tag={tag} />
-        {who === '' ? null : <Authors people={people} agent={agent} />}
+        <HistoryEntry date={changed ?? OPEN_DRAFT_LABEL} current={tag} author={who === '' ? null : <Authors people={people} agent={agent} />} />
       </button>
       <RowMenu menu={menu} onMenu={setMenu} actions={actions} stays={selected} />
       {selected && showChanges ? <DraftChanges changes={changes} titles={titles} /> : null}
@@ -757,7 +744,8 @@ function DiscardedDraftRow({ draft, now }: { draft: PastDraftHead; now: number }
   const actions: RowAction[] = [{ label: restoreDraftLabel(when), icon: <RotateCcw className="size-3.5" />, disabled: restoring, run: () => void restoreSharedDraft(draft) }];
   return (
     <li
-      className="group/version relative flex flex-col"
+      data-history-row=""
+      className={historyRowClass({ className: 'group/version relative flex flex-col' })}
       data-draft={draft.id}
       onContextMenu={(event) => {
         event.preventDefault();
