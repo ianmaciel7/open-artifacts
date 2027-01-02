@@ -619,5 +619,13 @@
   "move.losesBoth": "{people}과 {from} 링크가 있는 사람은 더 이상 그 폴더를 통해 열 수 없습니다.",
   "move.keeps": "직접 공유받은 사람의 권한은 그대로 유지됩니다.",
   "move.stale": "결정하는 동안 변경된 내용이 있습니다. 다시 확인해 주세요.",
-  "move.changes": "이동하면 열 수 있는 사람이 달라집니다."
+  "move.changes": "이동하면 열 수 있는 사람이 달라집니다.",
+  "type.file": "파일",
+  "kind.label": "종류별 필터",
+  "kind.all": "전체",
+  "kind.artifacts": "아티팩트",
+  "kind.files": "파일",
+  "card.artifact": "아티팩트",
+  "card.file": "파일",
+  "card.fileSize": "파일 · {size}"
 }

@@ -13,14 +13,16 @@ import {
   createPageStore,
   EMPTY_SESSIONS,
   EnvProvider,
+  isEditableTarget,
   StoreProvider,
   usePage,
   type PageEnv,
   type PageArtifact,
   type PageFolder,
 } from '@openhandoff/library-page';
+import { FILE_UPLOAD_MAX_BYTES } from '@openhandoff/protocol';
 import { ExternalLink, LogIn, TriangleAlert, Upload, X } from 'lucide-react';
-import { useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type ReactNode } from 'react';
 import { subscribeLibraryEvents } from '../../lib/api.ts';
 import { leavesSite, pageSiteName, siteLinks, signInHref } from '../../lib/cloud.ts';
 import { copyText } from '../../lib/format.ts';
@@ -33,9 +35,9 @@ import { uploadFiles } from '../actions.ts';
 import { pathFolderAddress, syncFolderAddress } from '../folder-address.ts';
 import { homeBoot, toHost } from '../host.ts';
 import { browserAddress, syncSettingsHash } from '../library/page.ts';
-import { keepCopyAction, siteApi, siteArtifact, siteHost, siteSections, siteSettings, siteSettingsHash, siteWords } from '../site-library.ts';
+import { downloadFileAction, keepCopyAction, siteApi, siteArtifact, siteHost, siteSections, siteSettings, siteSettingsHash, siteWords } from '../site-library.ts';
 import { useHome } from '../store.ts';
-import { dragHasFiles, uploadBusy, uploadPercent } from '../upload.ts';
+import { dragHasFiles, sizeText, uploadBusy, uploadPercent } from '../upload.ts';
 import { FolderShareDialog } from './FolderShareDialog.tsx';
 import { PurgeDialog, siteSettingsSections } from './SiteSettings.tsx';
 
@@ -92,18 +94,31 @@ export const siteStore = createPageStore({
 });
 
 /** What the site adds to a card's menu. */
-const cardActions = signedIn
-  ? [
-      keepCopyAction({
-        appOrigin: cloud?.appOrigin || location.origin,
-        t,
-        copy: async (text) => {
-          if (!(await copyText(text))) throw new Error('the clipboard refused it');
-        },
-        say: (message, kind) => siteStore.getState().showToast(message, kind),
-      }),
-    ]
-  : [];
+const cardActions = [
+  downloadFileAction({
+    t,
+    download: (url) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    },
+  }),
+  ...(signedIn
+    ? [
+        keepCopyAction({
+          appOrigin: cloud?.appOrigin || location.origin,
+          t,
+          copy: async (text) => {
+            if (!(await copyText(text))) throw new Error('the clipboard refused it');
+          },
+          say: (message, kind) => siteStore.getState().showToast(message, kind),
+        }),
+      ]
+    : []),
+];
 
 /** The Settings sections this person has here (none: no Settings tab). */
 const sections = siteSections({ signedIn, siteAdmin: !!cloud?.siteAdmin, types: !!(cloud?.siteTypes || cloud?.builtinTypes), models: !!cloud?.sample, media: !!cloud?.media });
@@ -163,30 +178,54 @@ export function startSiteLibrary(): () => void {
   };
 }
 
-/** Both file selection and drop remember where the upload started, even if the library changes meanwhile. */
+/** Both file selection, drag-and-drop and paste remember where the upload started, even if the library changes meanwhile. */
 function upload(files: File[]): void {
   const state = siteStore.getState();
   if (state.importing || state.moveConfirm) return;
   const folder = state.folders.find((f) => f.id === state.folder) ?? null;
   // An explicit destination is filed by finishUpload, with its own sharing confirmation.
-  uploadFiles(files, state.folder === null, (artifact) => state.finishUpload(siteArtifact(artifact), folder));
+  uploadFiles(
+    files,
+    state.folder === null,
+    async (artifact, openAfter) => {
+      const pageArt = siteArtifact(artifact);
+      if (openAfter) {
+        await state.finishUpload(pageArt, folder);
+      } else {
+        if (folder && pageArt.id) await api.folders?.move({ kind: 'artifact', id: pageArt.id }, folder.id, null).catch(() => undefined);
+        await siteStore.getState().reload();
+      }
+    },
+    (count) => siteStore.getState().showToast(t('uploadDoneMany', { count }), 'info'),
+  );
 }
 
-/** Upload: a button with the page's look that picks a .zip and sends it. */
+const fileLimitText = sizeText(cloud?.limits?.fileBytes ?? FILE_UPLOAD_MAX_BYTES);
+
+/** Shared hidden file input trigger so both the header button and the dropzone footer open the same picker. */
+let openUploadPicker: (() => void) | null = null;
+
+/** Upload: a button with the page's look that picks any file (or artifact .zip) and sends it. */
 function UploadTool() {
   const input = useRef<HTMLInputElement>(null);
   const filing = usePage((s) => s.importing);
   const busy = useHome((state) => uploadBusy(state.upload)) || filing;
+  useEffect(() => {
+    openUploadPicker = () => input.current?.click();
+    return () => {
+      openUploadPicker = null;
+    };
+  }, []);
   return (
     <>
-      <button type="button" className="oa-tool" data-label="true" disabled={busy} title={t('uploadHint')} onClick={() => input.current?.click()}>
+      <button type="button" className="oa-tool oa-site-upload-btn" data-label="true" data-testid="upload-file" disabled={busy} title={t('uploadFileHint', { limit: fileLimitText })} onClick={() => input.current?.click()}>
         <Upload size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span className="oa-tool-text">{t('upload')}</span>
+        <span className="oa-tool-text">{t('uploadFile')}</span>
       </button>
       <input
         ref={input}
         type="file"
-        accept=".zip,application/zip,application/x-zip-compressed"
+        multiple
         data-home-upload=""
         hidden
         onChange={(event) => {
@@ -197,6 +236,23 @@ function UploadTool() {
         }}
       />
     </>
+  );
+}
+
+/** Dashed upload hint below the library cards: clickable, keyboard-accessible, and reminds of drag, paste, and 30 MB limit. */
+function UploadZoneFooter() {
+  const filing = usePage((s) => s.importing);
+  const busy = useHome((state) => uploadBusy(state.upload)) || filing;
+  return (
+    <button
+      type="button"
+      className="oa-site-dropzone"
+      data-testid="upload-dropzone"
+      disabled={busy}
+      onClick={() => openUploadPicker?.()}
+    >
+      {t('uploadZoneHint', { limit: fileLimitText })}
+    </button>
   );
 }
 
@@ -257,12 +313,25 @@ function UploadStatus() {
   );
 }
 
-/** The library as a drop target for a .zip (a person who is signed in, the library on screen): an outline and a word. */
+/** The library as a drop and paste target for any file (a person who is signed in, the library on screen). */
 function DropZone({ children }: { children: ReactNode }) {
   const [over, setOver] = useState(false);
   const depth = useRef(0);
   const inSettings = usePage((s) => s.settings !== null) && sections.length > 0;
   const files = (event: DragEvent): boolean => signedIn && !inSettings && dragHasFiles([...event.dataTransfer.types]);
+  useEffect(() => {
+    if (!signedIn || inSettings) return;
+    const onPaste = (event: ClipboardEvent) => {
+      if (event.defaultPrevented || isEditableTarget(event.target)) return;
+      if (document.querySelector('[aria-modal="true"]') !== null) return;
+      const pasted = [...(event.clipboardData?.files ?? [])];
+      if (pasted.length === 0) return;
+      event.preventDefault();
+      upload(pasted);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [inSettings]);
   return (
     <div
       className="oa-site-main"
@@ -296,7 +365,7 @@ function DropZone({ children }: { children: ReactNode }) {
         <div className="oa-site-drop">
           <span>
             <Upload size={16} aria-hidden="true" />
-            {t('uploadDrop')}
+            {t('uploadDropAny')}
           </span>
         </div>
       )}
@@ -335,6 +404,9 @@ export function SiteHome() {
               canCreate={signedIn}
               createSession={false}
               theme={theme}
+              kindFilter={true}
+              fullMobile={true}
+              libraryFooter={signedIn ? <UploadZoneFooter /> : undefined}
               headingTools={<HeadingTools />}
               cardActions={cardActions}
               {...(sections.length ? { settingsSections: siteSettingsSections(sections) } : {})}
@@ -359,6 +431,11 @@ export const SITE_CSS = `
 .oa-site-main{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .oa-site-main>.oa-page{flex:1}
 .oa-site .oa-tool:disabled{opacity:.5;cursor:default}
+.oa-site-upload-btn{border:.5px solid var(--oa-page-border-strong,var(--oa-page-border));padding:0 12px;width:auto;gap:6px;border-radius:10px;color:var(--oa-page-text-primary);font-weight:500}
+.oa-site-dropzone{display:block;width:100%;margin-top:20px;padding:18px 16px;border:1.5px dashed var(--oa-page-border-strong,var(--oa-page-border));border-radius:14px;background:transparent;color:var(--oa-page-text-secondary);font:inherit;font-size:13px;line-height:20px;text-align:center;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.oa-site-dropzone:hover:not(:disabled){border-color:var(--oa-page-accent);background:var(--oa-page-hover-bg);color:var(--oa-page-text-primary)}
+.oa-site-dropzone:focus-visible{outline:2px solid var(--oa-page-accent);outline-offset:2px}
+.oa-site-dropzone:disabled{opacity:.5;cursor:default}
 .oa-site-signin{text-decoration:none}
 .oa-site-builtins{display:flex;flex-wrap:wrap;gap:10px 20px}
 .oa-site-builtins>span{display:inline-flex;align-items:center;gap:8px}

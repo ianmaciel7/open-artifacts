@@ -8,10 +8,10 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { chmod, mkdir, readFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import type { IncomingMessage, Server } from 'node:http';
 import { join } from 'node:path';
-import { LINK_API_PREFIX, OpenHandoffError, titleInHtml, type OpenHandoffErrorCode } from '@openhandoff/protocol';
+import { FILE_TYPE, FILE_UPLOAD_MAX_BYTES, LINK_API_PREFIX, OpenHandoffError, titleInHtml, type OpenHandoffErrorCode } from '@openhandoff/protocol';
 import { archiveEntries, ArchiveTooLarge, attachmentHeader, HttpError, importArchive, isTypeName, readArtifactTitle, TYPES, writeZip } from '@openhandoff/type-server';
 import { APP_MAX_BODY_BYTES, appRouter, createAppHandler, siteTypeRoutes, guardAppOrigin, IMPORT_MAX_BYTES, isPotentiallyTrustworthyOrigin, type AppCtx, type AppServices } from '../core/app/index.ts';
 import { ensureOwnerKey } from '../core/auth/owner-key.ts';
@@ -329,7 +329,7 @@ export function nodeServices(input: { catalog: Catalog; config: HostConfig; room
     refreshAccess: (id) => rooms.refresh(id),
     refreshAccessMany: (ids) => rooms.refreshMany(ids),
     builtinTypes: () => [...Object.entries(TYPES).map(([id, { title }]) => ({ id, title })), ...(rooms.frames?.runs(PAGE_TYPE) ? [{ id: PAGE_TYPE, title: PAGE_TITLE }] : [])],
-    typeInfo: (type) => (isTypeName(type) ? { title: TYPES[type].title } : type === PAGE_TYPE && rooms.frames?.runs(type) ? { title: PAGE_TITLE } : rooms.frames?.runs(type) ? { title: rooms.siteTypes?.row(type)?.name ?? type } : null),
+    typeInfo: (type) => (type === FILE_TYPE ? { title: 'File' } : isTypeName(type) ? { title: TYPES[type].title } : type === PAGE_TYPE && rooms.frames?.runs(type) ? { title: PAGE_TITLE } : rooms.frames?.runs(type) ? { title: rooms.siteTypes?.row(type)?.name ?? type } : null),
     async archive(id, method) {
       const artifact = await catalog.getArtifact(id);
       if (!artifact) throw httpError('not_found', `No artifact ${id}.`, { status: 404 });
@@ -375,6 +375,24 @@ export function nodeServices(input: { catalog: Catalog; config: HostConfig; room
       return new Response(body, { headers });
     },
     importArchive: (id, bytes) => makeFolder(rooms.folders, id, (root) => importInto(root, id, bytes, { pages: !!rooms.frames, siteTypes: rooms.siteTypes })),
+    writeFile: (id, bytes, meta) =>
+      makeFolder(rooms.folders, id, async (root) => {
+        await mkdir(root, { recursive: true });
+        await writeFile(join(root, '.file.json'), JSON.stringify(meta));
+        await writeFile(join(root, 'content'), bytes);
+      }),
+    readFile: async (id) => {
+      await rooms.folders.ready(id);
+      const release = rooms.folders.hold(id);
+      try {
+        return new Uint8Array(await readFile(join(rooms.rootOf(id), 'content')));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+        throw error;
+      } finally {
+        release();
+      }
+    },
     createContent: (artifact) => makeFolder(rooms.folders, artifact.id, (root) => scaffoldArtifact(root, artifact)),
     shellHtml: () => ui.shellHtml(),
     homeHtml: () => ui.homeHtml(),
@@ -384,6 +402,7 @@ export function nodeServices(input: { catalog: Catalog; config: HostConfig; room
     removeArtifact: (id) => removeArtifactFolder(rooms, id),
     trashDays: input.trashDays ?? DEFAULT_TRASH_DAYS,
     importMaxBytes: IMPORT_MAX_BYTES,
+    fileMaxBytes: FILE_UPLOAD_MAX_BYTES,
     ...(input.linkOnline ? { linkOnline: input.linkOnline } : {}),
   };
 }

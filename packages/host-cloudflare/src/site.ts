@@ -35,7 +35,7 @@
  * {@link SiteServices} lets a test add routes or a handler asked first.
  */
 
-import { SHELL_PARAMS, SITE_TYPE_ROUTES, siteTypePagePath, type DaemonHealth } from '@openhandoff/protocol';
+import { FILE_TYPE, FILE_UPLOAD_MAX_BYTES, LIBRARY_ROUTES, SHELL_PARAMS, SITE_TYPE_ROUTES, siteTypePagePath, type DaemonHealth } from '@openhandoff/protocol';
 import {
   AccessCache,
   authRoutes,
@@ -109,6 +109,10 @@ export const REFRESH_AGAIN_MS = 1_000;
 export const CLOUDFLARE_IMPORT_MAX_BYTES = 32 * 1024 * 1024;
 /** The Library's import route. */
 export const IMPORT_PATH = '/api/open-handoff.artifacts.import';
+/** The Library's file upload route. */
+export const FILE_UPLOAD_PATH = `/api/open-handoff.${LIBRARY_ROUTES.fileUpload}`;
+/** Cap on an uploaded file on Cloudflare (30 MiB). */
+export const CLOUDFLARE_FILE_MAX_BYTES = Math.min(FILE_UPLOAD_MAX_BYTES, CLOUDFLARE_IMPORT_MAX_BYTES);
 /** How long an artifact id found in the catalog is remembered by an isolate (for content-host routing), ms. */
 const KNOWN_MS = 60_000;
 /** How long an isolate keeps a published type's row (the Library's type title, the site's MCP), ms. */
@@ -171,6 +175,7 @@ export function productRouter(site: Site, options: { providers?: ProviderDeps; s
   const library = new Router<AppCtx>();
   libraryRoutes(library);
   router.post(IMPORT_PATH, async (request, ctx) => library.handle(cappedRequest(request, CLOUDFLARE_IMPORT_MAX_BYTES, 'The archive'), ctx));
+  router.post(FILE_UPLOAD_PATH, async (request, ctx) => library.handle(cappedRequest(request, CLOUDFLARE_FILE_MAX_BYTES, 'The file'), ctx));
   libraryRoutes(router);
   // The site's own media source (a plugin's `media`), as on Node.
   siteMediaRoutes(router);
@@ -286,6 +291,7 @@ export class Site {
    * lately ({@link publishedType}; the open and import paths read it first, a Library list may show the id).
    */
   typeInfo(type: string): { title: string } | null {
+    if (type === FILE_TYPE) return { title: 'File' };
     const entry = this.#types.get(type);
     if (entry) return { title: entry.title };
     if (!this.pages) return null;
@@ -425,6 +431,11 @@ export class Site {
         if (!this.#builtIn(imported.type)) await this.publishedType(imported.type, true);
         return imported;
       },
+      writeFile: async (id, bytes, meta) => {
+        await this.room(id).uploadFile(bytes, meta);
+        this.#known.set(id, Date.now());
+      },
+      readFile: (id) => this.room(id).readUploadedFile(),
       shellHtml: async () => this.build.shellHtml,
       homeHtml: async () => this.build.homeHtml,
       connected: (id) => this.room(id).connected(),
@@ -438,6 +449,7 @@ export class Site {
       // Checked when the config is parsed, so it does not throw here.
       trashDays: parseTrashDays(stringVars(this.env)),
       importMaxBytes: CLOUDFLARE_IMPORT_MAX_BYTES,
+      fileMaxBytes: CLOUDFLARE_FILE_MAX_BYTES,
       // The hub keeps who has a Link stream open.
       linkOnline: (userId) => this.hub.online(userId),
       eventSocket: true,

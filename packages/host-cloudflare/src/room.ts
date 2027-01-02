@@ -563,6 +563,25 @@ export class ArtifactRoom {
     return this.artifactFiles().read(this.requireId(), path);
   }
 
+  /** Stores an uploaded library file (`type: 'file'`) in this object's mounted folder. */
+  async uploadFile(id: string, bytes: Uint8Array, meta: unknown): Promise<void> {
+    await this.ready(id);
+    await this.boot();
+    const root = this.rootOf(id);
+    mkdirSync(root, { recursive: true });
+    writeFileSync(join(root, '.file.json'), JSON.stringify(meta));
+    writeFileSync(join(root, 'content'), bytes);
+  }
+
+  /** Reads an uploaded library file's raw bytes from this object's mounted folder, or null. */
+  async readUploadedFile(): Promise<Uint8Array | null> {
+    const id = this.requireId();
+    await this.boot();
+    const path = join(this.rootOf(id), 'content');
+    if (!existsSync(path)) return null;
+    return new Uint8Array(readFileSync(path));
+  }
+
   /** The picture a page names for its card now (for the dark scheme when `dark` and it names one), or null. */
   async picture(dark = false): Promise<PagePicture | null> {
     const id = this.requireId();

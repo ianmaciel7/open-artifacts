@@ -27,6 +27,16 @@ const NOT_ON_SITE: Record<string, string> = {
   'Artifact sync': 'joins a computer copy with the site copy, so it starts on the computer',
 };
 
+/**
+ * Site Library browser routes that are intentionally not separate CLI/MCP/Harness actions, and why.
+ * Agents on a site interact with uploaded library files (`type: 'file'`) through the existing `Artifact` actions
+ * (`list`, `read`, `open`, `move`, `delete`, `share`), while local computers already have their own filesystem.
+ */
+const SITE_LIBRARY_ONLY_ROUTES: Record<string, string> = {
+  'files.upload': 'uploading arbitrary files into the site library is done by the person in the browser (computers already have local files)',
+  'file.content': 'serving raw uploaded file bytes with browser download/viewer security headers is a site Library route; MCP uses Artifact read for text files and view_url for binary files',
+};
+
 /** Arguments only one side reads, and why. */
 const ONE_SIDE_ARGS: Record<string, { only: 'computer' | 'site'; why: string }> = {
   'Artifact folder': { only: 'computer', why: 'a path on the computer' },
@@ -200,6 +210,7 @@ test('every argument is read on both sides, or is listed with the reason', () =>
 
 test('the type actions the site refuses are the listed ones', () => {
   assert.deepEqual([...LINK_REFUSED_ACTIONS, MEDIA_ACTION, SEND_ACTION].sort(), Object.keys(TYPE_ACTIONS_NOT_ON_SITE).sort());
+  assert.deepEqual(Object.keys(SITE_LIBRARY_ONLY_ROUTES).sort(), ['file.content', 'files.upload']);
 });
 
 test('every CLI command is a tool, or is listed with why it is not one', () => {

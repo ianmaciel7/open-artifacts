@@ -623,6 +623,12 @@ export const MIGRATIONS: readonly Migration[] = [
     // An address a site admin let in from Settings → People; the row goes once that person has an account.
     statements: [`CREATE TABLE invites (email TEXT PRIMARY KEY, invited_by TEXT NOT NULL, created_at TEXT NOT NULL)`],
   },
+  {
+    version: 29,
+    name: 'library-files',
+    // Uploaded library files (`type = 'file'`): JSON metadata `{ name, mime, size, viewer }`; null for other artifacts.
+    statements: ['ALTER TABLE artifacts ADD COLUMN file_json TEXT'],
+  },
 ];
 
 /** Applies the migrations not yet applied; returns the versions it applied. */

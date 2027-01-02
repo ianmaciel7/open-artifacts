@@ -2,7 +2,7 @@
  * The shapes the library page reads: what a host's routes answer with once they have asked the daemon's Library API
  * (shape.ts makes them). No Node or DOM code here, so both a host's server and the page can import it.
  */
-import type { ArtifactDesignDefault, ArtifactRole, FolderLimits, FolderMovePreview, FolderMovePreviewSite, FolderView, ManifestGallery, ManifestI18n, ManifestInput, ManifestTemplate, OwnerStatus, ReplicaMode, TypeScope } from '@openhandoff/protocol';
+import type { ArtifactDesignDefault, ArtifactFileInfo, ArtifactRole, FolderLimits, FolderMovePreview, FolderMovePreviewSite, FolderView, ManifestGallery, ManifestI18n, ManifestInput, ManifestTemplate, OwnerStatus, ReplicaMode, TypeScope } from '@openhandoff/protocol';
 
 /** Whether version `a` is later than version `b` (`x.y.z`, a prerelease coming before its release). */
 export function isNewer(a: string, b: string): boolean {
@@ -51,6 +51,8 @@ export interface PageArtifact {
   type: string;
   /** Its type's title, for a type the page has no words of its own for. */
   typeTitle: string;
+  /** Set for an uploaded library file (`type === 'file'`): original filename, MIME, size and viewer kind. */
+  file?: ArtifactFileInfo;
   /** The host's session that owns it; empty when it belongs to another harness, or to none. */
   sessionId: string;
   /** The owner session's agent, as its adapter reports it; null without an owner. */

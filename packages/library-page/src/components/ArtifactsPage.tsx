@@ -46,10 +46,10 @@
  * open under a bar with back in place of the tabs; the template dialogs and the start form take the whole page.
  */
 import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DESIGN_SYSTEM_TYPE, folderChainIds, folderDesignSystemChoices } from '@openhandoff/protocol';
+import { DESIGN_SYSTEM_TYPE, FILE_TYPE, LIBRARY_ROUTES, folderChainIds, folderDesignSystemChoices } from '@openhandoff/protocol';
 import type { PageArtifact, PageFolder, TypeTile } from '../library/routes.ts';
 import { usePageEnv, useSessionTitle } from '../env.tsx';
-import { countByType, DATES, isFiltered, NO_FILTERS, NO_PROJECT, projectChoices, projectName, sharedOn, sharingSites, SHARINGS, siteLabel, SORTS, visibleArtifacts, type Filters, type ProjectChoice } from '../filters.ts';
+import { countByType, DATES, isFiltered, NO_FILTERS, NO_PROJECT, projectChoices, projectName, sharedOn, sharingSites, SHARINGS, siteLabel, SORTS, visibleArtifacts, type Filters, type KindFilter, type ProjectChoice } from '../filters.ts';
 import { copyMarkOf, isLocalCopy, linkOf, ownerWords } from '../copies.ts';
 import { isKey, type Translate } from '../i18n.ts';
 import { dragOffersLink, droppedLink, isEditableTarget, sharedLinkIn } from '../import-link.ts';
@@ -92,25 +92,48 @@ function typeAbout(t: Translate, id: string, description?: string): string {
   return isKey(key) ? t(key) : description || '';
 }
 
+/** Formats a byte size in the page's locale (`1.2 MB`, `480 KB`, `1,2 MB`). */
+function fileSizeLabel(bytes: number, locale: string): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ['KB', 'MB', 'GB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const formatted = new Intl.NumberFormat(locale, { maximumFractionDigits: value >= 10 || Number.isInteger(value) ? 0 : 1 }).format(value);
+  return `${formatted} ${units[unit]}`;
+}
+
 // ---------- the picture ----------
 
 function Preview({ artifact }: { artifact: PageArtifact }) {
   const { api } = usePageEnv();
-  const url = artifact.thumbnail === null ? null : api.thumbnailUrl(artifact.id, artifact.thumbnail);
-  const dark = artifact.thumbnail !== null && artifact.darkThumbnail ? api.thumbnailUrl(artifact.id, artifact.thumbnail, 'dark') : null;
+  const isImageFile = artifact.type === FILE_TYPE && artifact.file?.viewer === 'image';
+  const url = isImageFile
+    ? `/api/open-handoff.${LIBRARY_ROUTES.fileContent}?id=${encodeURIComponent(artifact.id)}`
+    : artifact.thumbnail === null
+      ? null
+      : api.thumbnailUrl(artifact.id, artifact.thumbnail);
+  const dark = !isImageFile && artifact.thumbnail !== null && artifact.darkThumbnail ? api.thumbnailUrl(artifact.id, artifact.thumbnail, 'dark') : null;
   const [broken, setBroken] = useState<string | null>(null);
   const shown = url !== null && broken !== url;
   return (
-    <span className="oa-preview" data-stack={shown && artifact.type === 'docs'}>
+    <span className="oa-preview" data-stack={shown && artifact.type === 'docs'} data-file={artifact.type === FILE_TYPE || undefined}>
       {shown ? (
-        <span className="oa-sheet">
-          <picture>
-            {dark && <source media="(prefers-color-scheme: dark)" srcSet={dark} />}
-            <img src={url} alt="" draggable={false} loading="lazy" onError={() => setBroken(url)} />
-          </picture>
-        </span>
+        isImageFile ? (
+          <img className="oa-file-img" src={url} alt="" draggable={false} loading="lazy" onError={() => setBroken(url)} />
+        ) : (
+          <span className="oa-sheet">
+            <picture>
+              {dark && <source media="(prefers-color-scheme: dark)" srcSet={dark} />}
+              <img src={url} alt="" draggable={false} loading="lazy" onError={() => setBroken(url)} />
+            </picture>
+          </span>
+        )
       ) : (
-        <Drawn type={artifact.type} title={artifact.title} />
+        <Drawn type={artifact.type} title={artifact.title} {...(artifact.file ? { file: artifact.file } : {})} />
       )}
     </span>
   );
@@ -753,6 +776,8 @@ interface ItemProps {
   mark?: 'home' | 'excluded' | null;
   /** While artifacts are being chosen: a click chooses it, and its own buttons and dragging wait. */
   pick?: PickItem | undefined;
+  /** Show kind subtitle (`Artifact` / `File · 1.2 MB`) when files live beside artifacts. */
+  showKind?: boolean;
 }
 
 /** An artifact's mark on a folder's page: Home page, or Not shared (left out of the folder's shares). */
@@ -798,8 +823,10 @@ function MoreButton({ artifact, t, menuOpen, onMenu, extra }: Pick<ItemProps, 'a
   );
 }
 
-function Card({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen, onMenu, place, drag, mark, pick }: ItemProps) {
+function Card({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen, onMenu, place, drag, mark, pick, showKind }: ItemProps) {
   const busy = opening === artifact.id;
+  const isFile = artifact.type === FILE_TYPE;
+  const fileMeta = isFile ? (artifact.file ? t('card.fileSize', { size: fileSizeLabel(artifact.file.size, t('time.locale')) }) : t('card.file')) : showKind ? t('card.artifact') : null;
   return (
     <li className="oa-item" data-menu={menuOpen} data-artifact={artifact.id} {...pickedAttrs(pick)} style={typeStyle(artifact.type)} {...dragOf(artifact, pick ? undefined : drag)}>
       <button type="button" className="oa-card" disabled={opening !== null} aria-busy={busy} title={hint(artifact, conversation)} data-type={artifact.type} {...(pick ? pickAttrs(pick, artifact, t) : { onClick: () => onOpen(artifact) })}>
@@ -827,7 +854,7 @@ function Card({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen
               {place ? <span className="oa-place">{place} · </span> : null}
               {ownerWords(artifact, t) && <span className="oa-place" data-theirs="">{ownerWords(artifact, t)} · </span>}
               {artifact.project ? <span className="oa-project" data-project={artifact.project}>{projectName(artifact.project)} · </span> : null}
-              {ago(artifact.openedAt, now, t)}
+              {fileMeta ? <>{fileMeta}</> : ago(artifact.openedAt, now, t)}
             </span>
           </span>
         </span>
@@ -844,8 +871,10 @@ function Card({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen
 
 const pickedAttrs = (pick: PickItem | undefined) => (pick ? { 'data-picked': pick.on, ...(pick.can ? {} : { 'data-pick-off': true }) } : {});
 
-function Row({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen, onMenu, place, drag, mark, pick }: ItemProps) {
+function Row({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen, onMenu, place, drag, mark, pick, showKind }: ItemProps) {
   const busy = opening === artifact.id;
+  const isFile = artifact.type === FILE_TYPE;
+  const fileMeta = isFile ? (artifact.file ? t('card.fileSize', { size: fileSizeLabel(artifact.file.size, t('time.locale')) }) : t('card.file')) : showKind ? t('card.artifact') : null;
   return (
     <li className="oa-item" data-menu={menuOpen} data-artifact={artifact.id} {...pickedAttrs(pick)} style={typeStyle(artifact.type)} {...dragOf(artifact, pick ? undefined : drag)}>
       <button type="button" className="oa-row" disabled={opening !== null} aria-busy={busy} title={hint(artifact, conversation)} data-type={artifact.type} {...(pick ? pickAttrs(pick, artifact, t) : { onClick: () => onOpen(artifact) })}>
@@ -862,6 +891,7 @@ function Row({ artifact, opening, conversation, now, t, onOpen, onPin, menuOpen,
               {place ? <span className="oa-place">{place} · </span> : null}
               {ownerWords(artifact, t) && <span className="oa-place" data-theirs="">{ownerWords(artifact, t)} · </span>}
               {artifact.project ? <span className="oa-project" data-project={artifact.project}>{projectName(artifact.project)} · </span> : null}
+              {fileMeta ? <>{fileMeta} · </> : null}
               {ago(artifact.openedAt, now, t)}
             </>
           )}
@@ -1057,10 +1087,16 @@ export interface ArtifactsPageProps {
   gallery?: boolean;
   /** Only the Templates view, without the page's title, tabs and library: for an app that has these itself (`embedLibrary`'s `view`). */
   only?: 'templates';
+  /** Show the All / Artifacts / Files segmented filter pills over the library list. */
+  kindFilter?: boolean;
+  /** Keep the full library layout on mobile screens (phones) instead of collapsing into the sidebar narrow-home view. */
+  fullMobile?: boolean;
+  /** Optional footer below the library grid/list (e.g., an upload dropzone hint). */
+  libraryFooter?: ReactNode;
 }
 
 /** The page. */
-export function ArtifactsPage({ canCreate, theme, platform, searchButton = true, createButton = true, createSession = true, typeGroups, headingTools, cardActions, settingsSections, pinToSidebar = false, gallery = false, only }: ArtifactsPageProps) {
+export function ArtifactsPage({ canCreate, theme, platform, searchButton = true, createButton = true, createSession = true, typeGroups, headingTools, cardActions, settingsSections, pinToSidebar = false, gallery = false, only, kindFilter = false, fullMobile = false, libraryFooter }: ArtifactsPageProps) {
   const { t, api, settings: settingsRoutes } = usePageEnv();
   const canImport = typeof api.importLink === 'function';
   const sessionTitle = useSessionTitle();
@@ -1161,7 +1197,8 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
   const searchBox = useRef<HTMLInputElement>(null);
   const pageRef = useRef<HTMLElement>(null);
   /** The page is narrow (a side panel): its home, and the library under a bar of its own ({@link NARROW_PAGE}). */
-  const narrow = useNarrowBox(pageRef);
+  const measuredNarrow = useNarrowBox(pageRef);
+  const narrow = !fullMobile && measuredNarrow;
   const narrowHome = narrow && !inView && !inFolder && !allOpen;
   const narrowAll = narrow && !inView && !inFolder && allOpen;
   const now = useNow();
@@ -1349,6 +1386,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
     ...(hasFolders ? { drag } : {}),
     mark: markOf(artifact),
     pick: pickItem(artifact),
+    showKind: kindFilter,
   });
 
   const onFolderMenu = (folder: PageFolder, anchor: HTMLElement) =>
@@ -1666,6 +1704,24 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
       : isFiltered(filters) || query
         ? t('home.artifactsOf', { shown: String(shown.length), count: String(artifacts.length) })
         : String(artifacts.length);
+  const activeKind: KindFilter = filters.kind ?? 'all';
+  const kindPills = kindFilter && !inView ? (
+    <div className="oa-kind-pills" role="group" aria-label={t('kind.label')} data-testid="kind-filter">
+      {(['all', 'artifacts', 'files'] as const).map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          className="oa-kind-pill"
+          data-kind={kind}
+          aria-pressed={activeKind === kind}
+          onClick={() => setFilters({ ...filters, kind })}
+        >
+          {t(kind === 'all' ? 'kind.all' : kind === 'artifacts' ? 'kind.artifacts' : 'kind.files')}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   /** The wide home's heading over its artifacts: Your artifacts, how many, and the library's tools. */
   const homeHead = homeSection ? (
     <div className="oa-home-head" data-testid="home-artifacts">
@@ -1863,6 +1919,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
       data-testid="open-handoff-page"
       data-theme={theme}
       data-platform={platform}
+      {...(fullMobile ? { 'data-full-mobile': 'true' } : {})}
       {...(narrow ? { 'data-narrow': 'true' } : {})}
       {...(drag.active ? { 'data-dragging': 'true' } : {})}
       {...(picked !== null ? { 'data-picking': 'true' } : {})}
@@ -1988,6 +2045,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
               {!inFolder && !narrow && <StatisticsNotice />}
               {shelf && shelfShown && !narrow && <HomeTemplates installed={shelf.installed} official={shelf.official} title={official.title} t={t} canCreate={canCreate} />}
               {homeHead}
+              {kindPills}
               {pickBar}
               {status === 'loading' && artifacts.length === 0 ? (
                 <ul className="oa-grid oa-skeleton" aria-hidden="true">
@@ -2033,6 +2091,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
                   ))}
                 </ul>
               )}
+              {libraryFooter}
               {!inFolder && !narrow && <ChangelogFooter />}
             </>
           )}

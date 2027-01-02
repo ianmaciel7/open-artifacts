@@ -3,7 +3,7 @@
  * `HomeBoot`.
  */
 
-import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, shellPath, type ArtifactDesignDefault, type ArtifactView, type CloudAgentView, type HomeBoot, type ShellBoot, type ShellCloud } from '@openhandoff/protocol';
+import { ARTIFACT_ID, DESIGN_SYSTEM_TYPE, FILE_TYPE, FILE_UPLOAD_MAX_BYTES, shellPath, type ArtifactDesignDefault, type ArtifactView, type CloudAgentView, type HomeBoot, type ShellBoot, type ShellCloud } from '@openhandoff/protocol';
 import { principalRef, type CachedAccess } from '../authz/access.ts';
 import { folderRoles } from '../authz/folders.ts';
 import { authenticate, type Authentication } from '../auth/session.ts';
@@ -87,7 +87,8 @@ export function artifactUrl(ctx: AppCtx, id: string): string {
  */
 export function artifactView(ctx: AppCtx, row: ArtifactRow, role: ArtifactRole, extra: { pinned: boolean; shared: boolean; folderId?: string | null; defaults?: DesignDefaults }): ArtifactView {
   const designDefault = extra.defaults ? designDefaultOf(row, extra.defaults) : undefined;
-  const type = ctx.typeInfo(row.type);
+  const isFile = row.type === FILE_TYPE;
+  const type = isFile ? { title: 'File' } : ctx.typeInfo(row.type);
   const url = artifactUrl(ctx, row.id);
   return {
     id: row.id,
@@ -96,6 +97,7 @@ export function artifactView(ctx: AppCtx, row: ArtifactRow, role: ArtifactRole, 
     type: row.type,
     typeTitle: type?.title ?? row.type,
     typeMissing: !type,
+    ...(row.file ? { file: row.file } : {}),
     root: '',
     view_url: url,
     // The bare page needs a page token minted for one person; the list does not mint them.
@@ -208,7 +210,7 @@ export function homeBoot(ctx: AppCtx, principal: Principal, returnTo = '/'): Hom
     cloud: {
       ...cloudAccount(ctx, principal, returnTo),
       ...(ctx.trashDays !== undefined ? { trashDays: ctx.trashDays } : {}),
-      limits: { importBytes: ctx.importMaxBytes ?? IMPORT_MAX_BYTES },
+      limits: { importBytes: ctx.importMaxBytes ?? IMPORT_MAX_BYTES, fileBytes: ctx.fileMaxBytes ?? FILE_UPLOAD_MAX_BYTES },
       ...(ctx.siteTypes ? { siteTypes: true } : {}),
       ...(siteAdmin ? { siteAdmin: true } : {}),
       ...(builtinTypes ? { builtinTypes: builtinTypes.sort((a, b) => a.id.localeCompare(b.id)) } : {}),
@@ -257,22 +259,30 @@ export async function cloudAgent(
 export async function shellBoot(ctx: AppCtx, artifact: ArtifactRow, principal: Principal, role: ArtifactRole): Promise<ShellBoot> {
   // Read at the same time (one round trip on D1, not four). The page token reads the site epoch itself, so it carries
   // the newest one, not the one the access lookup read; the owner's tokens are read once for both agent fields.
+  const isFile = artifact.type === FILE_TYPE;
   const tokens = liveAgentTokens(ctx.catalog, artifact.ownerUser);
   const told = ctx.catalog.agentOf(artifact.id);
-  const [page, owner, agent, [latest], said] = await Promise.all([ctx.pageFor(artifact, principal, role), ctx.catalog.getUser(artifact.ownerUser), cloudAgent(ctx, artifact, role === 'owner', tokens, told), tokens, told]);
+  const [page, owner, agent, [latest], said] = await Promise.all([
+    isFile ? Promise.resolve({ url: '', pageUrl: '' }) : ctx.pageFor(artifact, principal, role),
+    ctx.catalog.getUser(artifact.ownerUser),
+    cloudAgent(ctx, artifact, role === 'owner', tokens, told),
+    tokens,
+    told,
+  ]);
   // After `pageFor`: a published type's row it reads is what `typeInfo` answers from.
-  const type = ctx.typeInfo(artifact.type);
+  const type = isFile ? { title: 'File' } : ctx.typeInfo(artifact.type);
   return {
     id: artifact.id,
     url: artifactUrl(ctx, artifact.id),
     title: artifact.title,
     type: artifact.type,
     typeTitle: type?.title ?? artifact.type,
+    ...(artifact.file ? { file: artifact.file } : {}),
     root: '',
-    page: page.url,
-    pageUrl: page.pageUrl,
-    pageKind: 'server',
-    problem: type ? null : `The ${artifact.type} type is not installed on this host.`,
+    page: isFile ? null : page.url,
+    pageUrl: isFile ? null : page.pageUrl,
+    pageKind: isFile ? null : 'server',
+    problem: isFile || type ? null : `The ${artifact.type} type is not installed on this host.`,
     empty: false,
     prompt: null,
     owner: null,

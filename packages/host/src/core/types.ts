@@ -6,7 +6,7 @@
  * Platform neutral: no Node or DOM-only APIs.
  */
 
-import type { ArtifactRole, ShareRole, TypesPublishPolicy } from '@openhandoff/protocol';
+import type { ArtifactFileInfo, ArtifactRole, ShareRole, TypesPublishPolicy } from '@openhandoff/protocol';
 
 export type { ArtifactRole, ShareRole };
 
@@ -302,6 +302,8 @@ export interface ArtifactRow {
   thumbnail?: string;
   /** The {@link change} it had then; omitted while nobody looked. */
   thumbnailChange?: number;
+  /** Uploaded file metadata (`type === 'file'`); omitted for other artifacts. */
+  file?: ArtifactFileInfo;
   ownerUser: string;
   workspaceId: string | null;
   generalAccess: GeneralAccess;

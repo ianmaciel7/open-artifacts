@@ -41,6 +41,7 @@ export function pageView(a: Partial<ArtifactView>, harness: string): PageArtifac
     project: a.project ?? '',
     type: a.type ?? '',
     typeTitle: a.typeTitle ?? a.type ?? '',
+    ...(a.file ? { file: a.file } : {}),
     sessionId: owner?.harness === harness && typeof owner.session === 'string' ? owner.session : '',
     ownerStatus: owner ? (owner.live === false ? 'offline' : (owner.status ?? null)) : null,
     title: a.title ?? '',

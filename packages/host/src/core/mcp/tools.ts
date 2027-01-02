@@ -29,6 +29,7 @@
 
 import {
   DESIGN_SYSTEM_TYPE,
+  FILE_TYPE,
   FOLDER_ERRORS,
   FOLDER_ID,
   LIBRARY_TOP,
@@ -965,6 +966,7 @@ export class HostTools {
         updatedAt: row.updatedAt,
         role,
         mine: row.ownerUser === me,
+        ...(row.file ? { file: row.file } : {}),
         ...(this.#libraryFolder(views, folderId) ? { library_folder: this.#libraryFolder(views, folderId)! } : {}),
         ...(level ? { default: level } : {}),
       })),
@@ -1093,6 +1095,9 @@ export class HostTools {
   async #write(args: ArtifactArgs): Promise<ToolCallResult> {
     // A page's capabilities are its owner's to change: an editor writes its files, never what it may reach.
     const { artifact } = await this.#reach(args.url, args.capabilities === undefined ? 'editor' : 'owner', 'artifacts.write', args.capabilities === undefined ? 'change it' : "change a page's capabilities");
+    if (artifact.type === FILE_TYPE) {
+      throw httpError('unsupported', 'Uploaded library files are read-only.', { fix: 'Upload a new file from the site library instead.' });
+    }
     const id = artifact.id;
     if (args.files === undefined && (args.file_path !== undefined || args.asset !== undefined)) {
       throw invalid(
@@ -1275,6 +1280,38 @@ export class HostTools {
       throw invalid('read needs url (an artifact) or type_url (a type).');
     }
     const { artifact, role } = await this.#reach(args.url, 'viewer', 'artifacts.read', 'read it');
+    if (artifact.type === FILE_TYPE) {
+      const id = artifact.id;
+      const file = artifact.file;
+      const readableText = file && (file.viewer === 'text' || file.viewer === 'csv' || file.viewer === 'json');
+      let content: string | undefined;
+      let truncated = false;
+      if (readableText) {
+        const stored = await this.#s.files.read(id, 'content');
+        if (stored) {
+          const decoded = new TextDecoder('utf-8', { fatal: false }).decode(stored.bytes);
+          if (decoded.length > MAX_READ) {
+            content = decoded.slice(0, MAX_READ);
+            truncated = true;
+          } else {
+            content = decoded;
+          }
+        }
+      }
+      return {
+        url: artifactUrl(id),
+        title: artifact.title,
+        type: artifact.type,
+        type_title: 'File',
+        role,
+        mine: artifact.ownerUser === this.#agent.user.id,
+        view_url: this.#viewUrl(id),
+        createdAt: artifact.createdAt,
+        updatedAt: artifact.updatedAt,
+        ...(file ? { file } : {}),
+        ...(content !== undefined ? { content, ...(truncated ? { truncated: true } : {}) } : { note: 'Binary or download-only file: open view_url in the browser to view or download it.' }),
+      };
+    }
     const range = lineRangeOf(args.lines);
     if (range && 'problem' in range) throw invalid(range.problem);
     if (range && (!args.path || args.paths !== undefined)) throw invalid('lines reads one file: give path.');
@@ -1523,6 +1560,9 @@ export class HostTools {
     const found: McpTypeAction | undefined = name === SNAPSHOT_LINK_ACTION.name ? SNAPSHOT_LINK_ACTION : type?.actions.find((a) => a.name === name);
     const effect = found?.effect ?? 'write';
     const { artifact } = effect === 'read' ? await this.#reach(args.url, 'viewer', 'artifacts.read', `run ${name}`) : await this.#reach(args.url, 'editor', 'artifacts.write', `run ${name}`);
+    if (artifact.type === FILE_TYPE) {
+      throw httpError('unsupported', 'Uploaded library files have no type actions.', { fix: 'Use Artifact {action: "read", url} or open view_url.' });
+    }
     if (name === SNAPSHOT_LINK_ACTION.name) {
       const action = this.#snapshotAction(artifact.type);
       if (!action) {
@@ -1620,6 +1660,7 @@ export class HostTools {
     if (!(DATA_ACTIONS as readonly string[]).includes(action)) throw invalid(`action: ${DATA_ACTIONS.join(', ')}.`);
     const reading = action === 'get' || action === 'list' || action === 'query';
     const { artifact } = reading ? await this.#reach(args.url, 'viewer', 'artifacts.read', 'read its data') : await this.#reach(args.url, 'editor', 'artifacts.write', 'change its data');
+    if (artifact.type === FILE_TYPE) throw httpError('unsupported', 'Uploaded library files keep no document store.');
     const id = artifact.id;
     const type = this.#s.types.get(artifact.type);
     const noStore = httpError('unsupported', `${artifact.type} keeps no document store: write its files with Artifact publish.`);
@@ -1717,6 +1758,7 @@ export class HostTools {
     if (args.action === 'wait') return this.#wait(args);
     if (!(COMMENTS_ACTIONS as readonly string[]).includes(args.action)) throw invalid('action: read, reply, resolve, reopen or wait.');
     const { artifact } = await this.#reach(args.url, 'commenter', 'comments', args.action === 'read' ? 'read its comments' : 'answer its comments');
+    if (artifact.type === FILE_TYPE) throw httpError('unsupported', 'Uploaded library files have no comments.');
     const none = httpError('unsupported', `${artifact.type} has no comments.`);
     const comments = (name: string, a: Record<string, unknown>): Promise<ToolCallResult> => this.#action(artifact, name, a, none);
     const url = artifactUrl(artifact.id);

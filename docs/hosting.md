@@ -66,11 +66,16 @@ The product and the code use different words for the same things. The guides use
   Inside a library folder it is filed there. No agent is started: connect one to have it write the artifact.
 - **Unpublish** moves the site's copy to the site's trash. The folder stays on your computer with the latest changes.
   The trash keeps it for `OA_TRASH_DAYS` days (30 by default; `0` keeps it until its owner deletes it forever), and
-  the home page's **Settings → Trash** says how long. **Upload**, at the top of the home page (or a `.zip` dropped on
-  it), takes a `.zip` up to the site's limit (100 MiB on Node, 32 MiB on Cloudflare) and refuses a larger one before
-  sending it. If you repack an export, keep the artifact folder as the ZIP's only top-level folder. The host skips
+  the home page's **Settings → Trash** says how long. **Upload file**, at the top of the home page (or dropping or
+  pasting files on the library), accepts either an artifact `.zip` (up to 100 MiB on Node, 32 MiB on Cloudflare) or any
+  regular file up to **30 MiB** (`POST /api/open-handoff.files.upload`), refusing a larger file before sending it. Files
+  appear beside artifacts with an **All / Artifacts / Files** filter, a built-in viewer for PDF, raster images, text,
+  CSV and JSON (other types such as DOCX/XLSX, as well as HTML and SVG for safety, are download-only), and the same
+  folders, roles, sharing, pin, rename and trash rules as artifacts. File content responses always send `nosniff`,
+  `Content-Disposition: attachment` and a sandboxing CSP so untrusted uploads never run scripts on the app origin.
+  If you repack an export, keep the artifact folder as the ZIP's only top-level folder. The host skips
   zero-byte folder entries and creates only the folders needed for files.
-  Uploading inside a [library folder](library.md#folders-on-a-site) puts the artifact there if you can add to it.
+  Uploading inside a [library folder](library.md#folders-on-a-site) puts the artifact or file there if you can add to it.
   The site asks before a move changes access. Owners can also choose **Move to trash** from the artifact's title menu.
 - The home page is the [library page](library.md), titled with the site's name (its plugins' brand, else
   `OA_SITE_NAME`, else "Open Handoff"), with your account (or **Sign in**) beside Upload and the site's links at the foot of the window. Its

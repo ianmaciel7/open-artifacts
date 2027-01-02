@@ -9,13 +9,19 @@ import {
   ARCHIVE_CONTENT_TYPE,
   DESIGN_SYSTEM_ERRORS,
   DESIGN_SYSTEM_TYPE,
+  FILE_TYPE,
+  FILE_UPLOAD_MAX_BYTES,
   FOLDER_ERRORS,
   FOLDER_ID,
   LIBRARY_ROUTES,
   SITE_NEW_TYPES_ROUTE,
   askRequestText,
+  classifyUploadedFile,
+  downloadFileName,
   folderDescendants,
+  safeServeMime,
   type ArtifactDetail,
+  type ArtifactFileInfo,
   type AskRequest,
   type CloudAskAnswer,
   type DesignSystemDefaultRequest,
@@ -37,6 +43,7 @@ import type { ArtifactRole, ArtifactRow } from '../types.ts';
 import type { GrantSubjectQuery } from '../catalog/catalog.ts';
 import { emitEvent, eventBase, guards } from '../plugins/hooks.ts';
 import { userInfo } from '../plugins/registry.ts';
+import { FILE_CONTENT_CSP } from './security.ts';
 import { IMPORT_MAX_BYTES, type AppCtx } from './services.ts';
 import { openToEveryone } from '../design-defaults.ts';
 import { queueAgentSession } from '../link/outbox.ts';
@@ -50,6 +57,30 @@ export const MAX_TITLE = 200;
 const invalid = (message: string): Error => httpError('invalid_argument', message, { status: 400 });
 const refused = (message: string): Error => httpError('not_granted', message, { status: 403 });
 const isRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/** RFC 5987 `Content-Disposition: attachment` header for an uploaded file download. */
+function fileAttachmentHeader(filename: string): string {
+  const ascii = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\;]/g, '_') || 'file';
+  const encoded = encodeURIComponent(filename).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
+/** Builds the safe HTTP response for an uploaded file's bytes (always attachment, nosniff, and sandboxing CSP). */
+function fileContentResponse(bytes: Uint8Array, artifact: Pick<ArtifactRow, 'title'>, file: ArtifactFileInfo, options: { download: boolean; head: boolean }): Response {
+  const name = downloadFileName(artifact.title, file.name);
+  const headers = new Headers({
+    'content-type': safeServeMime(file, options.download),
+    'content-disposition': fileAttachmentHeader(name),
+    'content-length': String(bytes.byteLength),
+    'content-security-policy': FILE_CONTENT_CSP,
+    'x-content-type-options': 'nosniff',
+    'x-frame-options': 'DENY',
+    'cross-origin-resource-policy': 'same-origin',
+    'referrer-policy': 'no-referrer',
+    'cache-control': 'private, no-store',
+  });
+  return new Response(options.head ? null : (bytes as BodyInit), { status: 200, headers });
+}
 
 /** The `id` of a JSON write body. */
 async function bodyWithId<T extends { id: string }>(request: Request): Promise<T> {
@@ -301,8 +332,62 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     const id = new URL(request.url).searchParams.get('id') ?? '';
     const { access, principal } = await reach(request, ctx, id);
     if (!mayExport(access.role, access.artifact)) throw refused('The owner does not let viewers download this artifact.');
+    if (access.artifact.type === FILE_TYPE && access.artifact.file && ctx.readFile) {
+      await guards.export(ctx, principal, access.artifact, { format: 'file' });
+      const bytes = await ctx.readFile(access.artifact.id);
+      if (!bytes) throw httpError('not_found', 'The file is missing on this host.', { status: 404 });
+      return fileContentResponse(bytes, access.artifact, access.artifact.file, { download: true, head: request.method === 'HEAD' });
+    }
     await guards.export(ctx, principal, access.artifact, { format: 'zip' });
     return ctx.archive(access.artifact.id, request.method === 'HEAD' ? 'HEAD' : 'GET');
+  });
+
+  // Uploaded library files: upload any file (up to 30 MiB) and serve its bytes safely behind artifact permissions.
+  router.post(`/api/open-handoff.${LIBRARY_ROUTES.fileUpload}`, async (request, ctx) => {
+    const { auth, person } = await signedIn(request, ctx);
+    if (!ctx.writeFile) throw httpError('unsupported', 'This host does not store uploaded files.', { status: 501 });
+    const maxBytes = ctx.fileMaxBytes ?? FILE_UPLOAD_MAX_BYTES;
+    const bytes = await readBody(request, maxBytes);
+    const url = new URL(request.url);
+    const rawHeaderName = request.headers.get('x-open-handoff-filename');
+    let rawName = url.searchParams.get('name') ?? '';
+    if (!rawName && rawHeaderName) {
+      try {
+        rawName = decodeURIComponent(rawHeaderName);
+      } catch {
+        rawName = rawHeaderName;
+      }
+    }
+    const declaredMime = request.headers.get('x-open-handoff-content-type') ?? request.headers.get('content-type') ?? 'application/octet-stream';
+    const classified = classifyUploadedFile(rawName || 'file', declaredMime, bytes.subarray(0, 512));
+    const fileInfo: ArtifactFileInfo = { ...classified, size: bytes.byteLength };
+    await guards.import(ctx, auth.principal, { type: null, bytes: bytes.byteLength, via: 'library' });
+    await guards.create(ctx, auth.principal, { type: FILE_TYPE, title: fileInfo.name, via: 'site' });
+    const id = newArtifactId(ctx.now());
+    await ctx.writeFile(id, bytes, fileInfo);
+    const row = await ctx.catalog.createArtifact({ id, type: FILE_TYPE, title: fileInfo.name, ownerUser: person.id, file: fileInfo });
+    if (url.searchParams.get('useDefaultFolder') === '1') await fileInDefaultFolder(ctx, ctx, person, row, 'site');
+    await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, artifactId: id, action: 'artifact.upload', detail: { name: fileInfo.name, mime: fileInfo.mime, size: fileInfo.size } });
+    ctx.events.emit('artifact-changed', { id });
+    emitEvent(ctx, 'artifact.created', { ...eventBase(row, auth.principal), via: 'site' });
+    return json(await artifactViewFor(ctx, row, 'owner', person), { status: 201 });
+  });
+
+  router.get(`/api/open-handoff.${LIBRARY_ROUTES.fileContent}`, async (request, ctx) => {
+    const params = new URL(request.url).searchParams;
+    const id = params.get('id') ?? '';
+    const download = params.get('download') === '1';
+    const { access, principal } = await reach(request, ctx, id);
+    if (access.artifact.type !== FILE_TYPE || !access.artifact.file || !ctx.readFile) {
+      throw httpError('not_found', 'No such file, or it is not shared with you.', { status: 404 });
+    }
+    if (download) {
+      if (!mayExport(access.role, access.artifact)) throw refused('The owner does not let viewers download this file.');
+      await guards.export(ctx, principal, access.artifact, { format: 'file' });
+    }
+    const bytes = await ctx.readFile(access.artifact.id);
+    if (!bytes) throw httpError('not_found', 'The file is missing on this host.', { status: 404 });
+    return fileContentResponse(bytes, access.artifact, access.artifact.file, { download, head: request.method === 'HEAD' });
   });
 
   // What the home page's New offers: the built-in types this site can make.

@@ -14,6 +14,12 @@ import { withSiteIcon } from '../site-identity.ts';
 export const PLAIN_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 
 /**
+ * Sandboxing CSP for untrusted uploaded file responses (`GET /api/open-handoff.file.content`):
+ * enforces a unique opaque origin (`sandbox`), forbids scripts, objects, plugins, framing, and forms.
+ */
+export const FILE_CONTENT_CSP = "sandbox; default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+/**
  * The CSP of the events worker's script (the Shell's `assets/events-worker-<hash>.js`). A worker takes its CSP from
  * its own answer, and it opens the site's event stream for the pages that have no Web Locks (a site over plain http on
  * a LAN address): it may connect to the site, and load nothing.

@@ -94,6 +94,17 @@ export function tooLargeToSend(size: number, importBytes: number | undefined): S
   return { key: 'uploadTooLargeLimit', vars: { limit: sizeText(importBytes) } };
 }
 
+/** Why a regular file of `size` bytes is refused before sending: larger than `fileBytes` (30 MiB). */
+export function fileTooLargeToSend(size: number, fileBytes: number | undefined): Said | null {
+  if (fileBytes === undefined || !(fileBytes > 0) || size <= fileBytes) return null;
+  return { key: 'uploadFileTooLargeLimit', vars: { limit: sizeText(fileBytes) } };
+}
+
+/** Whether an import failure means the `.zip` is a plain archive (not an Open Handoff artifact) and can upload as a file. */
+export function isPlainZipRefusal(failure: UploadFailure): boolean {
+  return failure.status === 400 && (failure.code === 'not_artifact' || failure.code === 'invalid_archive');
+}
+
 /** A drag carries files (a drag of text or a link from the page does not). */
 export function dragHasFiles(types: readonly string[] | null | undefined): boolean {
   return !!types && types.includes('Files');

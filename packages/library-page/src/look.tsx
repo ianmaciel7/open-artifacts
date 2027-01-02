@@ -3,7 +3,7 @@
  * behind its tile, and the drawing a card shows until it has a thumbnail. Keyed by the daemon's type id; a type the page
  * has no entry for gets a neutral look.
  */
-import { OFFICIAL_SITE, type SiteProbe, type SiteView } from '@openhandoff/protocol';
+import { FILE_TYPE, fileExtensionBadge, OFFICIAL_SITE, type ArtifactFileInfo, type SiteProbe, type SiteView } from '@openhandoff/protocol';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 
 /** The types in the order New and the Type filter show them, with design system after design. */
@@ -33,6 +33,7 @@ const COLORS: Record<KnownType, { wash: string; ink: string; tint: string }> = {
 /** Types that are not tiles of their own but still have a look: a free page. */
 const MORE_COLORS: Record<string, { wash: string; ink: string; tint: string }> = {
   page: { wash: '#d6e4ee', ink: '#2c5672', tint: '#4f86ad' },
+  file: { wash: '#ebe9e4', ink: '#57534e', tint: '#8c877f' },
 };
 const NO_COLORS = { wash: '#ececec', ink: '#555555', tint: '#8a8a8a' };
 
@@ -71,7 +72,7 @@ export function SiteIcon({ site, size, className, fallback = null }: { site: Sit
 }
 
 /** The types {@link TypeIcon} has a drawing for (the rest get a plain square). */
-const DRAWN: ReadonlySet<string> = new Set([...TYPE_ORDER, 'page']);
+const DRAWN: ReadonlySet<string> = new Set([...TYPE_ORDER, 'page', FILE_TYPE]);
 
 export function TypeIcon({ type, size = 18 }: { type: string; size?: number }) {
   const p = { stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -95,6 +96,8 @@ export function TypeIcon({ type, size = 18 }: { type: string; size?: number }) {
         return (<><path d="M3.75 6.6h2M1.5 10H5M3.75 13.4h2" {...p} /><circle cx="13.75" cy="10" r="4.75" {...p} /></>);
       case 'page':
         return (<><rect x="2.25" y="3.25" width="15.5" height="13.5" rx="2.75" {...p} /><path d="M2.25 7.25h15.5" {...p} /><circle cx="5" cy="5.25" r=".8" fill="currentColor" stroke="none" /><circle cx="7.4" cy="5.25" r=".8" fill="currentColor" stroke="none" /><path d="m8 10.25-2 1.75 2 1.75M12 10.25l2 1.75-2 1.75" {...p} /></>);
+      case FILE_TYPE:
+        return (<><path d="M5.5 2.25h5.8c.4 0 .78.16 1.06.44l3.45 3.45c.28.28.44.66.44 1.06v8.05A2.5 2.5 0 0 1 13.75 17.75h-8.25A2.5 2.5 0 0 1 3 15.25v-10.5A2.5 2.5 0 0 1 5.5 2.25Z" {...p} /><path d="M11.75 2.4v3.1a1.75 1.75 0 0 0 1.75 1.75h2.7" {...p} /></>);
       default:
         return <rect x="3" y="3" width="14" height="14" rx="2" {...p} />;
     }
@@ -231,8 +234,15 @@ export const ICON = {
 };
 
 /** The card's picture of its type, with the artifact's title in it, until it has a thumbnail (or where none can be taken). */
-export function Drawn({ type, title }: { type: string; title: string }) {
+export function Drawn({ type, title, file }: { type: string; title: string; file?: ArtifactFileInfo }) {
   const name = <div className="oa-paper-title">{title}</div>;
+  if (type === FILE_TYPE) {
+    return (
+      <div className="oa-file-badge" aria-hidden="true">
+        <span>{fileExtensionBadge(file?.name ?? title, file?.mime)}</span>
+      </div>
+    );
+  }
   switch (type) {
     case 'slides':
       return (

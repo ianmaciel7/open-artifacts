@@ -6,6 +6,7 @@
  * The Node host fills it in `node/main.ts`; the tests pass fakes.
  */
 
+import type { ArtifactFileInfo } from '@openhandoff/protocol';
 import type { PrincipalRef } from '../authz/access.ts';
 import type { AccessCache } from '../authz/access.ts';
 import type { HostEvents } from '../events.ts';
@@ -93,6 +94,12 @@ export interface AppServices {
   pluginDescriptions?(): PluginDescription[];
   /** The largest uploaded archive the platform takes, for the home page to refuse a bigger one before uploading it. Default {@link IMPORT_MAX_BYTES}. */
   importMaxBytes?: number;
+  /** The largest uploaded library file the platform takes, bytes. Default `FILE_UPLOAD_MAX_BYTES` (30 MiB). */
+  fileMaxBytes?: number;
+  /** Stores an uploaded file's bytes for artifact `id` (raw bytes under a safe fixed name). */
+  writeFile?(artifactId: string, bytes: Uint8Array, meta: ArtifactFileInfo): Promise<void>;
+  /** Reads an uploaded file's bytes for artifact `id`, or null when missing. */
+  readFile?(artifactId: string): Promise<Uint8Array | null>;
   /**
    * The published types' packages and files (the Link's {@link SiteTypeServices}), for the type pages and the site's
    * type routes (`site-types.ts`). Left out: the site keeps no published types, and those routes answer 404.
