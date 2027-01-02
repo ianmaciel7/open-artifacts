@@ -207,6 +207,21 @@ describe('uploaded library files', () => {
     assert.equal((await app.fetch(`/api/open-handoff.file.content?id=${file.id}`, { cookie: viewer.cookie })).status, 200);
     assert.equal((await app.fetch(`/api/open-handoff.file.content?id=${file.id}&download=1`, { cookie: viewer.cookie })).status, 403);
 
+    // A file with no preview is a download however it is asked for.
+    const doc = await app.fetch('/api/open-handoff.files.upload?name=report.docx', {
+      method: 'POST',
+      cookie: ada.cookie,
+      headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+      body: new Uint8Array([0x50, 0x4b, 3, 4, 0, 0]),
+    });
+    assert.equal(doc.status, 201);
+    const docId = ((await doc.json()) as ArtifactView).id;
+    await app.catalog.upsertGrant({ artifactId: docId, subjectKind: 'user', subject: viewer.user.id, role: 'viewer', createdBy: ada.user.id });
+    assert.equal((await app.fetch(`/api/open-handoff.file.content?id=${docId}`, { cookie: viewer.cookie })).status, 200);
+    await app.fetch('/api/open-handoff.artifact.share', { cookie: ada.cookie, body: { id: docId, settings: { viewersCanExport: false } } });
+    assert.equal((await app.fetch(`/api/open-handoff.file.content?id=${docId}`, { cookie: viewer.cookie })).status, 403);
+    assert.equal((await app.fetch(`/api/open-handoff.file.content?id=${docId}`, { cookie: ada.cookie })).status, 200);
+
     // Revoking viewer access blocks immediately
     await app.catalog.removeGrant(file.id, 'user', viewer.user.id);
     app.ctx.access.invalidate(file.id);

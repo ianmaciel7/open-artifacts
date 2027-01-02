@@ -41,7 +41,7 @@
  * same scope, and `hello` says `features.folders`.
  */
 
-import { ARCHIVE_CONTENT_TYPE, ARTIFACT_ID, ASK_REPLY_MAX_BYTES, HISTORY_ACTIONS, LINK_AGENT_NAME_MAX, LINK_API_PREFIX, LINK_ROUTES, REQUEST_STATES, STORE_ACTIONS, serverWrittenPath, shellPath, type ArtifactRequest, type LinkArtifact, type RequestState, type LinkArtifactSummary, type LinkArtifactsResult, type LinkFile, type LinkHello, type LinkFilesResult, type LinkManifest, type LinkWrite, type ShareRole } from '@openhandoff/protocol';
+import { ARCHIVE_CONTENT_TYPE, ARTIFACT_ID, ASK_REPLY_MAX_BYTES, FILE_TYPE, HISTORY_ACTIONS, LINK_AGENT_NAME_MAX, LINK_API_PREFIX, LINK_ROUTES, REQUEST_STATES, STORE_ACTIONS, serverWrittenPath, shellPath, type ArtifactRequest, type LinkArtifact, type RequestState, type LinkArtifactSummary, type LinkArtifactsResult, type LinkFile, type LinkHello, type LinkFilesResult, type LinkManifest, type LinkWrite, type ShareRole } from '@openhandoff/protocol';
 import type { ArtifactAgent } from '../catalog/catalog.ts';
 import { fileInDefaultFolder } from '../default-filing.ts';
 import { renameArtifact } from '../titles.ts';
@@ -419,6 +419,7 @@ export function linkApiRoutes<C extends BaseCtx>(router: Router<C>, services: Li
       if (role && role !== 'editor') {
         throw httpError('not_granted', `You are a ${role} of this artifact, so what is changed in a copy of it stays there.`, { status: 403, fix: 'Its owner can make you an editor; then the changes can be sent.' });
       }
+      if (artifact.type === FILE_TYPE) throw httpError('unsupported', 'An uploaded file is read-only.', { status: 400, fix: 'Upload the new version as a new file.' });
       const writes = writesOf(body.writes);
       if (body.atomic !== undefined && typeof body.atomic !== 'boolean') throw invalid('atomic is true, or left out.');
       const atomic = body.atomic === true;

@@ -120,7 +120,8 @@ On a hosted site, the library accepts any file alongside your artifacts, up to *
   SVG are never rendered inline as documents, and file responses always send `X-Content-Type-Options: nosniff`,
   `Content-Disposition: attachment`, and a sandboxing CSP.
 - **Organize and share**: folders, sharing roles, pins, rename, and trash work the same way as for artifacts. Viewers
-  can view a shared file and download it when the owner allows viewer exports.
+  can view a shared file and download it when the owner allows viewer exports. With viewer exports off, a viewer still
+  sees the previewable kinds (the preview gives the browser the file's contents), and gets nothing of the others.
 
 ## Local copies
 

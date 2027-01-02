@@ -365,7 +365,14 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     await guards.create(ctx, auth.principal, { type: FILE_TYPE, title: fileInfo.name, via: 'site' });
     const id = newArtifactId(ctx.now());
     await ctx.writeFile(id, bytes, fileInfo);
-    const row = await ctx.catalog.createArtifact({ id, type: FILE_TYPE, title: fileInfo.name, ownerUser: person.id, file: fileInfo });
+    let row: ArtifactRow;
+    try {
+      row = await ctx.catalog.createArtifact({ id, type: FILE_TYPE, title: fileInfo.name, ownerUser: person.id, file: fileInfo });
+    } catch (error) {
+      // No row: the bytes just written would belong to nobody.
+      await ctx.removeArtifact?.(id);
+      throw error;
+    }
     if (url.searchParams.get('useDefaultFolder') === '1') await fileInDefaultFolder(ctx, ctx, person, row, 'site');
     await ctx.catalog.appendAudit({ actorKind: 'user', actorId: person.id, artifactId: id, action: 'artifact.upload', detail: { name: fileInfo.name, mime: fileInfo.mime, size: fileInfo.size } });
     ctx.events.emit('artifact-changed', { id });
@@ -381,7 +388,9 @@ export function libraryRoutes(router: Router<AppCtx>): void {
     if (access.artifact.type !== FILE_TYPE || !access.artifact.file || !ctx.readFile) {
       throw httpError('not_found', 'No such file, or it is not shared with you.', { status: 404 });
     }
-    if (download) {
+    // Showing a PDF, image or text hands its bytes to the page, so it is not a download. A file of any other kind has
+    // no preview: asking for its bytes is a download, whatever the query says.
+    if (download || access.artifact.file.viewer === 'download') {
       if (!mayExport(access.role, access.artifact)) throw refused('The owner does not let viewers download this file.');
       await guards.export(ctx, principal, access.artifact, { format: 'file' });
     }

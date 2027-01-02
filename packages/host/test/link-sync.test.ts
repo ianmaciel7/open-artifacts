@@ -582,3 +582,13 @@ test('agents: a computer that keeps a copy is shown with when it last synced, wh
   assert.equal((await presence(false)).syncedAt, undefined);
   assert.equal((await host.call('agents', one, { agents: [{ ...agent, copy: 'yes' }] })).status, 400);
 });
+
+test('an uploaded file is read-only to a linked computer', async (t) => {
+  const host = await makeLinkHost();
+  t.after(() => host.close());
+  const { user: ada } = await host.person('Ada');
+  const { access } = await host.token(ada);
+  const row = await host.catalog.createArtifact({ type: 'file', title: 'a.txt', ownerUser: ada.id, file: { name: 'a.txt', mime: 'text/plain', size: 1, viewer: 'text' } });
+  const response = await host.call('files', access, { id: row.id, writes: [{ path: 'content', base64: 'eA==' }] });
+  assert.equal(response.status, 400, await response.text());
+});
