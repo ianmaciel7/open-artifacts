@@ -160,7 +160,7 @@ export function VersionRow(props: VersionRowProps) {
         <span className="mt-1 flex min-h-[1lh] items-center text-caption"><Skeleton as="span" decorative width="70%" /></span>}{summary?.kind === 'written' &&
         !isBeingNamed &&
         <span className={`relative mt-1 block text-caption text-primary ${isExpanded || isCurrent ? 'wrap-anywhere' : 'truncate'}`} onPointerEnter={showTitleIfTextOverflows}><span className="sr-only">{versionHistoryMessages.summaryByAgent()}{' '}</span><bdi>{summary.text}</bdi>{' '}</span>}<span className="relative mt-1 flex min-h-4 min-w-0 items-start gap-1.5 text-caption leading-4 text-secondary"><VersionAuthorAvatars authors={authors} /><span className={isExpanded || isCurrent ? 'min-w-0 wrap-anywhere' : 'truncate'} onPointerEnter={showTitleIfTextOverflows}>{versionAuthorsText(authors)}</span></span></>;
-  return <li ref={rowRef} onKeyDownCapture={(event) => event.key === 'Enter' && blockRepeatedEnterOrSpace(event)} {...{
+  return <li ref={rowRef} aria-current={isCurrent || undefined} onKeyDownCapture={(event) => event.key === 'Enter' && blockRepeatedEnterOrSpace(event)} {...{
       [VERSION_ROW_ATTRIBUTE]: firstRevision,
     }} className={`group/version relative px-sm py-0.5 focus-visible:outline-hidden ${isFirst || isExpanded ? '' : 'before:absolute before:inset-x-4 before:top-0 before:h-px before:bg-alpha-1 hover:before:hidden has-focus-visible:before:hidden'}`}><div className={isExpanded ? 'rounded-lg bg-fill-ghost-hover outline-1 -outline-offset-1 outline-transparent' : undefined}><div role="presentation" onContextMenu={(event) => {
             if (isBeingNamed) return;
@@ -531,7 +531,7 @@ export const VersionHistoryPane = React.memo(function (props: VersionHistoryPane
           },
     );
   let whyNotWords = whyNotRead === null ? null : versionHistoryFailureText(whyNotRead);
-  return <SidePane ref={paneRef} title={versionHistoryMessages.title()} width={props.paneWidth} onWidthChange={props.onPaneWidthChange} onClose={props.onShut} onKeyDown={(event: React.KeyboardEvent) => {
+  return <SidePane versionHistory={versionHistory.look ? 'preview' : 'list'} ref={paneRef} title={versionHistoryMessages.title()} width={props.paneWidth} onWidthChange={props.onPaneWidthChange} onClose={props.onShut} onKeyDown={(event: React.KeyboardEvent) => {
       if (event.key === 'Escape' && pickedRevision !== null) {
         event.preventDefault();
         return onAct({

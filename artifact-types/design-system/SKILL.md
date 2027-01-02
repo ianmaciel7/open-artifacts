@@ -12,6 +12,8 @@ description: >-
 
 # Design System — a system kept in local files
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 A design system is a folder, `<root>`, that keeps its content in ITS OWN FILES under `<root>/project/`; icons and
 images are files under `project/assets/` or uploads (`<root>/_blobs/`) named by the index. The page reads those files
 and saves the user's edits back into them. A file you write shows on the page within a second.

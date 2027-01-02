@@ -389,6 +389,19 @@ body {
   width: 100vw;
 }
 
+/* Sheets names its text utilities like the shared kit's button fills. */
+.sheet-side-pane[data-version-panel] .text-primary {
+  color: var(--ui-text-primary);
+}
+
+.sheet-side-pane[data-version-panel] .text-secondary {
+  color: var(--ui-text-secondary);
+}
+
+.sheet-side-pane[data-version-panel] [aria-current="true"] {
+  background-color: var(--ui-bg-accent);
+}
+
 @media (min-width: 600px) {
   :root[data-top-row] .sheet-side-pane {
     top: var(--sheet-formula-row-height);

@@ -144,14 +144,14 @@ describe('the editors’ language', { skip: skip() }, () => {
     assert.deepEqual(sheet.problems, []);
   }));
 
-  it('opens a doc in Portuguese in a Brazilian browser, and a Sheet, which has no Portuguese, in English', T, () => inBrowser('pt-BR', async open => {
+  it('opens Docs and Sheet history in Portuguese in a Brazilian browser', T, () => inBrowser('pt-BR', async open => {
     const doc = await open(ctx.docs);
     assert.equal(await doc.evaluate('document.documentElement.lang'), 'pt-BR');
     assert.ok(await doc.waitFor(EDITOR('docs', 'pt-BR', portuguese('docs', 'Insert')), 20000), 'the doc editor is in Portuguese');
     assert.deepEqual(doc.problems, []);
 
     const sheet = await open(ctx.sheets);
-    assert.ok(await sheet.waitFor(EDITOR('sheets', 'en', 'Formula bar'), 20000), 'the sheet editor is in English');
+    assert.ok(await sheet.waitFor(EDITOR('sheets', 'pt-BR', 'Formula bar'), 20000), 'the Sheet keeps untranslated controls in English');
     assert.deepEqual(sheet.problems, []);
   }));
 

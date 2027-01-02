@@ -6,6 +6,8 @@
 
 > **When NOT to use Data:** Don't use it when the user wants an editable cell/formula spreadsheet (use [Sheets](sheets.md)) or a slide presentation (use [Slides](slides.md)).
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+
 ## Key features
 
 - **Three transparent dataset kinds**:

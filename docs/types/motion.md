@@ -6,6 +6,8 @@
 
 > **When NOT to use Motion:** Don't use it when a human presenter wants to step through static slides at their own pace (use [Slides](slides.md)) or for static marketing graphics (use [Design](design.md)).
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+
 ## Default player
 
 On wide screens, playback sits above the picture and scene names appear below it. Use **Properties** to rename a scene or adjust its length and speed. Attach comments to frames with the **Comments** button at the top right (or press C), and save the complete film as MP4 or GIF with **Export**.

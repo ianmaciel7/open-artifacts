@@ -13,7 +13,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { History, Loader2, RotateCcw, X } from 'lucide-react';
-import { Button, ConfirmDialog, HistoryPanel, cn } from '@openhandoff/ui';
+import { HistoryRail, Button, ConfirmDialog, HistoryPanel, cn } from '@openhandoff/ui';
 import { elementBounds, formatBoardHistoryPath, type Board } from '@openhandoff/whiteboard-core';
 import { exportFrameFor, type ExportFrame } from '../export/frame.ts';
 import { loadPictureAssets } from '../export/images.ts';
@@ -47,7 +47,7 @@ function VersionHistoryPanel(): ReactNode {
   const history = historyCapability();
   if (!open || !history) return null;
   return (
-    <aside className="wb-history-panel" aria-label={uiText("Version history")}>
+    <HistoryRail previewing={previewing !== null} className="wb-history-panel" aria-label={uiText("Version history")}>
       <HistoryPanel
         className="min-h-0 flex-1"
         history={history}
@@ -57,7 +57,7 @@ function VersionHistoryPanel(): ReactNode {
         onClose={() => toggleVersionHistory(false)}
         formatPath={formatBoardHistoryPath}
       />
-    </aside>
+    </HistoryRail>
   );
 }
 

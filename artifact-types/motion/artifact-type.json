@@ -2,7 +2,7 @@
   "slug": "motion",
   "name": "Motion",
   "title": "Motion (animated films)",
-  "description": "Build videos and continuous screen demos with timed HTML, CSS and JavaScript scenes. Place captions, reuse sound effects and revise narration. Adjust scene timing, leave comments on frames and export MP4 or GIF. Compare variants and follow an export while editing on supported devices. Show timed cards or animate a route on a globe. Tools for footage, recording, microphone cleanup and alternate cuts are optional.",
+  "description": "Build videos and continuous screen demos with timed HTML, CSS and JavaScript scenes. Place captions, reuse sound effects and revise narration. Adjust scene timing, leave comments on frames and export MP4 or GIF. Compare variants and follow an export while editing on supported devices. Show timed cards or animate a route on a globe. Tools for footage, recording, microphone cleanup and alternate cuts are optional. Version history opens on the right or fills the editor on phones.",
   "summary": "Make short animated films, adjust scenes and save the film as MP4 or GIF.",
   "artifactTitle": "Untitled motion",
   "category": "Media",

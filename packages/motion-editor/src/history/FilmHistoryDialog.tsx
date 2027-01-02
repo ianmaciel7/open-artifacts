@@ -2,7 +2,8 @@ import { uiText } from '../i18n/labels.ts';
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { HAND_TITLES_MODULE, filmModule, playSeconds, readFilmVersions, retouchedWithPaletteLinks, versionFilmDocuments, versionOrder } from '@openhandoff/motion-core';
 import type { HistoryCapability } from '@openhandoff/runtime';
-import { Button, Dialog, HistoryPanel } from '@openhandoff/ui';
+import { uiFormat, uiLocale, uiText as controlText } from '@openhandoff/ui/language';
+import { ControlLanguage, Button, HistoryDrawer, HistoryPanel } from '@openhandoff/ui';
 import runtime from 'virtual:motion-stage-runtime';
 import { filmColors } from '../engine/records.ts';
 import { StageController } from '../engine/stage-controller.ts';
@@ -10,7 +11,6 @@ import { clearUndo } from '../engine/undo.ts';
 import { pageFontsIo } from '../host/fonts.ts';
 import { withSavedFilm, type FilmDocuments } from '../host/live-film.ts';
 import { session } from '../host/session.ts';
-import { useFilm } from '../stores/film.ts';
 import { stillTime, viewStageFilm } from '../versions/follower.ts';
 import { versionLabel } from '../versions/store.ts';
 import { filmHistorySource, readSavedFilm } from './history.ts';
@@ -125,7 +125,7 @@ function SavedFilm({ history, n }: { history: HistoryCapability; n: number }): R
   const title = stored.get('film/meta')?.title;
   return <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 text-sm" aria-label={uiText('Read-only film preview')}>
     <div className="flex items-center gap-2">
-      <span className="flex-1 truncate">Version {n}{typeof title === 'string' && ` \u00b7 ${title}`}</span>
+      <span className="flex-1 truncate">{uiText('Version {0}', n)}{typeof title === 'string' && ` \u00b7 ${title}`}</span>
       {versions.records.length > 0 && <select aria-label={uiText('Film cut')} value={cut ?? ''} onChange={(event) => setCut(event.target.value || null)}>
         {versionOrder(versions).map((id) => <option key={id ?? ''} value={id ?? ''}>
           {versionLabel(versions, id, 'Original', (index) => `Cut ${index}`)}
@@ -151,21 +151,22 @@ function HistoryContents({ history }: { history: HistoryCapability }): ReactElem
   }
   const source = useMemo(() => filmHistorySource(history, () => useFilmHistory.getState().canRestore && session().canRestore, withSavedFilm), [history]);
   return <>
-    <div ref={contents} className="flex h-[min(65vh,36rem)] gap-4 max-sm:flex-col">
-      <HistoryPanel key={String(canRestore)} history={source} viewerId={session().viewer.id} previewing={preview}
-        onPreview={setPreview} onRestored={restored} className={preview === null ? 'min-w-0 flex-1' : 'w-72 max-w-full shrink max-sm:h-1/2 max-sm:w-full'} />
+    <div ref={contents} className="flex min-h-0 flex-1 flex-col">
+      <HistoryPanel onClose={() => useFilmHistory.setState({ open: false })} key={String(canRestore)} history={source} viewerId={session().viewer.id} previewing={preview}
+        onPreview={setPreview} onRestored={restored} className={preview === null ? 'min-w-0 flex-1' : 'h-1/2 min-h-0 shrink-0'} />
       {preview !== null && <SavedFilm key={preview} history={history} n={preview} />}
     </div>
-    {canRestore && <p className="mt-2 text-xs text-fg-muted">{uiText('Restoring creates a new version and keeps the current one in history.')}</p>}
+    {canRestore && <p className="p-3 text-xs text-fg-muted">{uiText('Restoring creates a new version and keeps the current one in history.')}</p>}
   </>;
 }
 
 export function FilmHistoryDialog(): ReactElement | null {
   const open = useFilmHistory((s) => s.open);
-  const title = useFilm((s) => s.film?.meta?.title);
   const history = open && session().history;
   if (!history) return null;
-  return <Dialog open onOpenChange={(open) => useFilmHistory.setState({ open })} title={title || uiText('Saved versions')} className="w-[min(64rem,calc(100vw-2rem))]">
-    <HistoryContents history={history} />
-  </Dialog>;
+  return <HistoryDrawer label={uiText('Version history')} onClose={() => useFilmHistory.setState({ open: false })}>
+    <ControlLanguage value={{ lang: uiLocale(), uiText: controlText, uiFormat }}>
+      <HistoryContents history={history} />
+    </ControlLanguage>
+  </HistoryDrawer>;
 }

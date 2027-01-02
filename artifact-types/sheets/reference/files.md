@@ -38,7 +38,7 @@ status doesn't list; asked for one, say it is set up in Settings → Models.
 
 ### Version history
 
-The page keeps the Sheet's history: its clock button lists the versions (edits made close together, with who
+The page keeps the Sheet's history: the clock before Share opens the version list on the right (edits made close together, with who
 made them; yours show as the agent), opens one to look at, and restores it. A cell's menu shows that cell's
 and its row's history. Restoring is an edit like any other, so it can be undone or restored past. There is
 no command for it: when the person wants an earlier version back, tell them where it is, or read the cells

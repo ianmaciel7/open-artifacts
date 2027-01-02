@@ -1,9 +1,10 @@
+import { personId } from '@openhandoff/sheets-core/person-ids';
 import { versionHistoryOfPane } from '../state/queries.ts';
 import { withNoEffects, clearPassingNotice, type PageEffect, type PageTransition } from '../state/transitions.ts';
 import { commitEntryInPlaceIfEditing } from '../editor/commit-entry.ts';
 import { showChangedPlace } from '../state/edit-answers.ts';
 import { editRefusalReason } from '../model/refusals.ts';
-import { sheetLanguageTag } from '../i18n/messages.ts';
+import { sheetLanguageTag, translationWithId } from '../i18n/messages.ts';
 import type {
   HistoryWhy,
   LookAtVersion,
@@ -852,14 +853,17 @@ export function takeBackAnswered(state: PageState, workbook: ReadsWithTextMeasur
   }
 }
 export function authorShown(author: EditAuthor, profilesById: Map<string, ProfileOfPerson>, awaitedAuthors: Set<string>): ShownAuthor {
+  // The local server calls its default owner "You". Keep actual profile names intact.
+  const displayName = (id: string, name: string) =>
+    name === 'You' && id === personId('owner') ? translationWithId('You') ?? name : name;
   if (author.kind === 'agent') return {
       kind: 'agent',
-      nameOfPerson: ( author.onBehalfOf === null ? undefined : profilesById.get(author.onBehalfOf))?.name ?? '',
+      nameOfPerson: author.onBehalfOf === null ? '' : displayName(author.onBehalfOf, profilesById.get(author.onBehalfOf)?.name ?? ''),
     };
   let { name = '', avatarUrl = '' }: Partial<ProfileOfPerson> = profilesById.get(author.userId) ?? {};
   return {
     ...author,
-    name: name === '' && awaitedAuthors.has(author.userId) ? null : name,
+    name: name === '' && awaitedAuthors.has(author.userId) ? null : displayName(author.userId, name),
     avatarUrl,
   };
 }

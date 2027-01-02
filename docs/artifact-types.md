@@ -12,6 +12,8 @@ agent follows, the style it keeps and sometimes the first content. You can make 
 [Renaming an artifact](library.md#rename-an-artifact) updates the name saved by its editor. For a `page`, a library
 rename leaves the HTML intact. Editing the page's `<title>` gives it a new name.
 
+The top bar shows people present, Version history, Share, comments, Ask Agent, account and Close in that order. Unavailable controls are omitted. Page has no version history.
+
 ## All 9 built-in types at a glance
 
 | Type ID | Guide | Best for | Storage & folder marker | Imports | Exports | Uses Design System |

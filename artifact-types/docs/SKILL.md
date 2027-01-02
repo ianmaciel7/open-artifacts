@@ -17,6 +17,8 @@ description: >-
 
 # Docs
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 A doc is a live document: a title, one or more **tabs**, and in each tab a tree of **blocks** (headings,
 paragraphs, lists, tables, code, quotes, rules, pictures) whose text can carry chips (a date, a person, a
 dropdown, a link to another tab). A doc is a folder, `<root>`; the doc itself is in `<root>/doc/`, and you write it

@@ -12,17 +12,50 @@
  * {history ? <HistoryPanel history={history} viewerId={me.id} onPreview={setPreview} previewing={preview} /> : null}
  * ```
  */
-import { useControlLabels, type ControlLabels } from './control-language.ts';
+import { historyPt } from './history-pt.ts';
+import { formatLabel } from './language.ts';
+import { ControlLanguage, useControlLabels, type ControlLabels } from './control-language.ts';
 import { ArrowLeft, Eye, FileMinus, FilePen, FilePlus, History as HistoryIcon, RotateCcw, TriangleAlert, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { forwardRef, useSyncExternalStore, type ComponentPropsWithoutRef, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Button, IconButton } from './button.tsx';
 import { cn } from './cn.ts';
 import { dayKey, diffHunks, diffLines, diffStats, groupVersions, type DiffLine } from './history-diff.ts';
 import { EmptyState, toast } from './layout.tsx';
-import { ConfirmDialog } from './overlays.tsx';
+import { ConfirmDialog, DialogPanel } from './overlays.tsx';
 import { ScrollBody } from './scroll.tsx';
 
 export * from './history-diff.ts';
+
+const phoneQuery = '(max-width: 639px)';
+function watchPhone(refresh: () => void) {
+  const query = window.matchMedia(phoneQuery);
+  query.addEventListener('change', refresh);
+  return () => query.removeEventListener('change', refresh);
+}
+
+/** Keep the editor mounted while its version list covers a phone. An external
+ * preview needs the same space, so reveal it until the user leaves preview. */
+export const HistoryRail = forwardRef<HTMLElement, ComponentPropsWithoutRef<'aside'> & { previewing?: boolean | 'split' }>(
+  function HistoryRail({ previewing, style, className, ...props }, ref) {
+    const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(phoneQuery).matches, () => false);
+    return <aside {...props} ref={ref} data-version-panel=""
+      className={cn('flex min-h-0 min-w-0 w-84 shrink-0 flex-col border-l border-line bg-surface', className)}
+      style={phone ? {
+        ...style, position: 'fixed', inset: 0, width: '100%', maxWidth: 'none', height: '100dvh',
+        zIndex: 80, ...(previewing === 'split' ? { top: '50%', height: '50dvh' } : previewing && { display: 'none' }),
+      } : style} />;
+  },
+);
+
+/** Slides and films host their preview inside the focus boundary of the panel. */
+export function HistoryDrawer({ label, onClose, children }: {
+  label: string; onClose(): void; children: ReactNode;
+}) {
+  return <DialogPanel open label={label} onClose={onClose}
+    className="inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-84 max-sm:w-full rounded-none border-l border-line bg-surface [@media(max-height:30em)]:max-h-none">
+    <HistoryRail aria-label={label} className="h-full w-full border-0">{children}</HistoryRail>
+  </DialogPanel>;
+}
 
 /* ------------------------------ Shapes it reads ----------------------------- */
 
@@ -206,7 +239,22 @@ export function HistoryDiffView({ diff }: { diff: HistoryPanelDiff }) {
 /* ----------------------------------- Panel ----------------------------------- */
 
 /** The version history of the open artifact. */
-export function HistoryPanel({ history, viewerId, onPreview, previewing = null, onRestored, onClose, formatPath = defaultFormatPath, className }: HistoryPanelProps) {
+export function HistoryPanel(props: HistoryPanelProps) {
+  const labels = useControlLabels();
+  return <ControlLanguage value={historyLabels(labels)}><HistoryList {...props} /></ControlLanguage>;
+}
+
+export function historyLabels(labels: ControlLabels): ControlLabels {
+  return labels.lang === 'pt-BR' ? portuguese : labels;
+}
+
+const portuguese: ControlLabels = {
+  lang: 'pt-BR',
+  uiText: key => historyPt[key] ?? key,
+  uiFormat: (parts, ...args) => formatLabel(historyPt, parts.reduce((text, part, i) => text + `{${i}}` + part), args),
+};
+
+function HistoryList({ history, viewerId, onPreview, previewing = null, onRestored, onClose, formatPath = defaultFormatPath, className }: HistoryPanelProps) {
   const words = useControlLabels();
   const { uiText, uiFormat, lang } = words;
   const formats = useMemo(() => historyFormats(lang), [lang]);
@@ -270,7 +318,7 @@ export function HistoryPanel({ history, viewerId, onPreview, previewing = null, 
     <div className="flex h-10 shrink-0 items-center gap-1 border-b border-line px-2">
       {back ? <IconButton label={uiText('Back')} icon={<ArrowLeft className="size-4" />} onClick={back} /> : null}
       <div className="min-w-0 flex-1 truncate px-1 text-[13px] font-semibold text-fg">{title}</div>
-      {onClose ? <IconButton label={uiText('Close')} icon={<X className="size-4" />} onClick={onClose} /> : null}
+      {onClose ? <IconButton noTooltip label={uiText('Close')} icon={<X className="size-4" />} onClick={onClose} /> : null}
     </div>
   );
 
@@ -370,7 +418,7 @@ export function HistoryPanel({ history, viewerId, onPreview, previewing = null, 
                     return (
                       <div
                         key={version.n}
-                        className={cn('rounded-control', expanded && 'bg-surface-2', isPreview && 'ring-1 ring-accent')}
+                        className={cn('rounded-control', version.current && 'bg-accent-soft', expanded && 'bg-surface-2', isPreview && 'ring-1 ring-accent')}
                       >
                         <button
                           type="button"

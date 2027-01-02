@@ -6,6 +6,8 @@
 
 > **什么时候不用 Design System：** 不适合做一次性页面草图或自由排版的 HTML 样式指南（请用 [Design](design.zh-CN.md)）。
 
+在顶部栏中，点按**分享**前的**版本历史**按钮即可打开右侧面板。手机上，版本列表占满整个编辑区。
+
 ## 核心功能
 
 - **多主题设计令牌（Tokens）与对比度检查**：在 `project/tokens.json` 中统一管理 `color`（支持 Light/Dark 等多主题并自动检查 WCAG 对比度）、`type`（字体文件，支持可选的 `features`、`unicodeRange` 与用于中西文光学字号校准的 `sizeAdjust`，以及字体栈、文字样式分组）、`spacing`、`radius`、`shadow` 以及自定义令牌族（`opacity`、`zIndex`、`motion` 等）。

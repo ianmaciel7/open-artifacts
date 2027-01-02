@@ -15,6 +15,8 @@ description: >-
 
 # Slides
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 **Write only in `<root>/project/`.** A deck has an index (`deck.json`), a shared `deck.css`
 and one `slides/<id>.html` per slide. The editor shows your writes live and saves user edits
 to those files. Read the relevant guide in `reference/` as you work.

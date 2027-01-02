@@ -10,6 +10,8 @@ description: >-
 
 # Motion
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 Call the result a video and parallel edits variants. In `<root>/db/` each scene draws from time
 `t`. Shared modules supply the plan, pictures and sound. The player shows writes live.
 Preserve variants and the person's editing records. Offer pages, variants, new ratios, sliders

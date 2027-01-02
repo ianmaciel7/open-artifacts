@@ -143,22 +143,12 @@ html[data-larger-text='all'] :is([role^=menuitem], [data-system-nav]) {
   .ds-pages { padding-inline: 8px; }
 }
 
-/* Reserve space for both the selected version and the list of changes. */
+/* On tablets keep the navigation and the document beside the version list. */
 @media (max-width: 1023px) {
-  .ds-workspace > aside { width: 100%; border-inline-start: 0; border-block-start: 1px solid var(--color-line); }
   .ds-preview-bar button { max-width: 100%; height: auto; min-height: 1.75rem; white-space: normal; }
 }
-@media (max-width: 767px) {
-  .ds-workspace > aside { flex-basis: 44%; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .ds-workspace:has(> aside) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 44%;
-  }
-  .ds-workspace:has(> aside) > nav { grid-row: 1 / -1; min-height: 0; }
-  .ds-workspace > aside { grid-column: 2; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .ds-workspace > [data-version-panel] { position: fixed; inset: 0 0 0 auto; z-index: 40; }
 }
 .ds-files { container: files / inline-size; overflow-wrap: anywhere; }
 @container files (max-width: 640px) {

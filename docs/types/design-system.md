@@ -6,6 +6,8 @@
 
 > **When NOT to use Design System:** Don't use it for one-off UI mockups or free-form HTML style guides (use [Design](design.md)).
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones.
+
 ## Key features
 
 - **Multi-theme design tokens with WCAG contrast checks**: Manage `color` (multiple themes like Light/Dark with automatic contrast inspection), `type` (font files with optional `features`, `unicodeRange`, and `sizeAdjust` for optical multi-script calibration, families, text style groups), `spacing`, `radius`, `shadow`, and custom token families (`opacity`, `zIndex`, `motion`, …) in `project/tokens.json`.

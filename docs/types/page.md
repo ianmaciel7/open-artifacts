@@ -6,6 +6,8 @@
 
 > **When NOT to use Page:** Don't use it for a slide deck ([Slides](slides.md)), a UI design or landing page to iterate on ([Design](design.md)), a dashboard from data ([Data](data.md)), a document ([Docs](docs.md)), a spreadsheet ([Sheets](sheets.md)) or an animated film ([Motion](motion.md)).
 
+The Page toolbar offers sharing and comments. Page has no version history button.
+
 ## Key features
 
 - **Your own page, whole**: no template, framework or build step. The page's `<title>` supplies the initial name. A [library rename](../library.md#rename-an-artifact) keeps the HTML intact and lasts until the page's title changes.

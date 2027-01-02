@@ -12,6 +12,8 @@ description: >-
 
 # Whiteboard
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 A board is a folder, `<root>`. Its content is the documents under `<root>/db/`: `db/board/meta.json` (title and
 stacking order) and one `db/elements/<id>.json` per element. A local page draws the board, saves what people change
 back into the same documents, and shows what you write as soon as you write it.

@@ -438,7 +438,7 @@ export function SharePanel() {
         // Where the person left off: a send that runs, or a form they filled in.
         onClick={() => store.openShare(sends && sendTarget ? 'export' : 'share')}
       >
-        <span className={boot.type === 'docs' ? undefined : 'max-sm:hidden'}>{t('share')}</span>
+        <span className="max-sm:hidden">{t('share')}</span>
         {shared && local ? (
           <span
             data-share-dot=""
