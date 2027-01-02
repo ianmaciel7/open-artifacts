@@ -223,19 +223,26 @@ describe('frame-host page mode', () => {
     }
   });
 
-  it('a page with no index.html shows a neutral empty state, not an error', async () => {
+  it('a page with no index.html shows the shared empty screen in any supported language, not an error', async () => {
     const r = await index(BARE);
     assert.equal(r.status, 200, r.text);
     assert.match(r.text, /data-open-handoff-empty/);
+    assert.match(r.text, /data-open-handoff-empty-screen/);
     assert.match(r.text, /lang="en"/);
-    assert.match(r.text, /This page is empty for now/);
+    assert.match(r.text, /Nothing here yet/);
+    assert.match(r.text, /Ask the agent or start editing\./);
     assert.match(r.text, /\/_runtime\/open-handoff-frame\.js/);
     assert.doesNotMatch(r.text, /error/i);
     const pt = await index(BARE, '?open_handoff_empty_lang=pt-BR');
     assert.equal(pt.status, 200, pt.text);
     assert.match(pt.text, /data-open-handoff-empty/);
     assert.match(pt.text, /lang="pt-BR"/);
-    assert.match(pt.text, /Esta página está vazia por enquanto/);
+    assert.match(pt.text, /Ainda não há nada aqui/);
+    assert.match(pt.text, /Peça ao agente ou comece a editar\./);
+    const zh = await index(BARE, '?open_handoff_empty_lang=zh-CN');
+    assert.equal(zh.status, 200, zh.text);
+    assert.match(zh.text, /lang="zh-Hans"/);
+    assert.match(zh.text, /这里还没有内容/);
   });
 
   it('grants come from the marker only; with nothing declared, only artifact, permissions and (with a daemon) embed', async () => {

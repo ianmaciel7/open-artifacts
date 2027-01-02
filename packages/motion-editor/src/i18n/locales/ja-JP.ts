@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'この動画はエクスポートできません',
   'This {0} file is too large to save here.': 'このファイル（{0}）は大きすぎるため、ここには保存できません。',
   'This page can no longer change the video. Reload the page to try again.': 'このページでは動画を変更できなくなりました。もう一度お試しいただくには、ページを再読み込みしてください。',
+  'Nothing here yet': "まだ何もありません",
+  'Describe the video to the agent.': "エージェントに動画の内容を説明してください。",
 };

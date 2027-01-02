@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Zaɓi tsari ko tambayi wakilin.",
   "Dashboard": "Allon bayanai",
+  "Import CSV, Excel or JSON": "Shigo da CSV, Excel ko JSON",
   "Visual analysis": "Nazarin gani",
   "Scrollyteller": "Labari mai bi da gungurawa",
   "Visual short": "Gajeren labarin hoto",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Ba a fara daftarinka ba tukuna. Soke don farawa daga farko.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Ana nuna aikin da aka adana. Danna Sake yi don ganin daftarin kuma.",
   "Nothing here yet": "Babu komai a nan tukuna",
-  "Choose a format.": "Zaɓi salo.",
   "Import a file": "Shigo da fayil",
-  "CSV, Excel, or JSON": "CSV, Excel ko JSON",
   "Importing…": "Ana shigowa…",
   "Not imported": "Ba a shigo da shi ba",
   "Remove {1}": "Cire {1}",

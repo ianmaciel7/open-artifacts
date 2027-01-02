@@ -6,9 +6,10 @@
  * - Import summary dialog and toast
  */
 
-import { useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { FileUp, Upload } from 'lucide-react';
-import { Button, Dialog, cn, errorToast, toast } from '@openhandoff/ui';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Upload } from 'lucide-react';
+import { EmptyScreenLink } from '@openhandoff/editor-kit/react';
+import { Button, Dialog, errorToast, toast } from '@openhandoff/ui';
 import { create } from 'zustand';
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { useDeck } from '../state/deck.ts';
@@ -40,9 +41,14 @@ function stageWords(stage: ImportStage): string {
   return uiText('Reading the file\u2026');
 }
 
-export function ImportPanel({ resume = false }: { resume?: boolean }): ReactNode {
+export function ImportPanel({
+  resume = false,
+  registerDrop,
+}: {
+  resume?: boolean;
+  registerDrop?: (handler: ((file: File) => void) | null) => void;
+}): ReactNode {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
   const stage = useImportStage(s => s.stage);
   const setStage = (next: ImportStage | null): void => useImportStage.setState({ stage: next });
   const [keynoteOpen, setKeynoteOpen] = useState(false);
@@ -84,12 +90,11 @@ export function ImportPanel({ resume = false }: { resume?: boolean }): ReactNode
     inputRef.current?.click();
   };
 
-  const onDrop = (e: DragEvent<HTMLDivElement>): void => {
-    e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) void handleFile(file);
-  };
+  useEffect(() => {
+    if (!registerDrop) return;
+    registerDrop((file) => void handleFile(file));
+    return () => registerDrop(null);
+  });
 
   return (
     <>
@@ -108,30 +113,14 @@ export function ImportPanel({ resume = false }: { resume?: boolean }): ReactNode
         <Button size="sm" variant="primary" disabled={stage !== null} icon={<Upload className="size-3.5" />} onClick={pickFile}>
           {stage ? stageWords(stage) : uiText('Import the rest')}
         </Button>
+      ) : stage ? (
+        <p data-open-handoff-import="" className="text-xs text-chrome-muted" role="status">
+          {stageWords(stage)}
+        </p>
       ) : (
-        <div
-          data-open-handoff-import=""
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
-          className={cn(
-            'mt-2 flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-4 text-center transition-colors',
-            dragging ? 'border-chrome-accent bg-chrome-accent/5' : 'border-chrome-sep bg-surface/40',
-          )}
-        >
-          {stage ? (
-            <p className="text-xs text-chrome-muted" role="status">
-              {stageWords(stage)}
-            </p>
-          ) : (
-            <Button size="sm" variant="ghost" icon={<FileUp className="size-4" />} onClick={pickFile}>
-              {uiText('Import PowerPoint or PDF')}
-            </Button>
-          )}
-        </div>
+        <EmptyScreenLink onClick={pickFile} attrs={{ 'data-open-handoff-import': '' }}>
+          {uiText('Import PowerPoint or PDF')}
+        </EmptyScreenLink>
       )}
 
       <Dialog

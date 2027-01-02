@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Hindi mo ma-e-export ang video na ito.',
   'This {0} file is too large to save here.': 'Masyadong malaki ang {0} na file na ito para mai-save dito.',
   'This page can no longer change the video. Reload the page to try again.': 'Hindi na mababago ang video mula sa page na ito. I-reload ang page para subukan ulit.',
+  'Nothing here yet': "Wala pa rito",
+  'Describe the video to the agent.': "Ilarawan ang video sa agent.",
 };

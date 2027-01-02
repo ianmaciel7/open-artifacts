@@ -1,13 +1,13 @@
 /**
- * The start of an empty deck someone can edit: a heading, one line, and a
+ * The start of an empty deck someone can edit: the shared empty screen with a
  * card per first slide (or, when the deck has design systems, per system and
- * Plain). A card adds that slide, and "Change layout" under it can still swap
- * it for another layout (ChangeLayout.tsx).
+ * Plain) and PowerPoint/PDF import as a link below.
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { LAYOUT_NAMES, type LayoutId } from '@openhandoff/slides-core';
+import { EmptyScreen, type EmptyScreenCard } from '@openhandoff/editor-kit/react';
 import { cn } from '@openhandoff/ui';
 import { addSlide } from '../services/commands.ts';
 import { useDesignSystems, type InstalledSystem } from '../services/design-systems.ts';
@@ -61,15 +61,20 @@ function systemCard(system: InstalledSystem): StartCard {
 /** The empty deck's start: pick a first slide. `agent`: the agent's name when one can be asked. */
 export function StartDeck({ agent }: { agent: string | null }): ReactNode {
   const systems = useDesignSystems((s) => s.systems);
-  const first = useRef<HTMLButtonElement>(null);
-  const lineId = useId();
-  const cards: StartCard[] = systems.length
+  const dropHandler = useRef<((file: File) => void) | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const registerDrop = useCallback((handler: ((file: File) => void) | null) => {
+    dropHandler.current = handler;
+  }, []);
+
+  const rawCards: StartCard[] = systems.length
     ? [
         ...systems.map(systemCard),
         {
           key: 'plain',
           name: uiText('Plain'),
-          layout: 'title',
+          layout: 'title' as LayoutId,
           onPick: () => void start('title'),
         },
       ]
@@ -80,50 +85,45 @@ export function StartDeck({ agent }: { agent: string | null }): ReactNode {
         onPick: () => void start(layout),
       }));
 
-  // Keyboard users land on the first card when nothing else has focus.
-  useEffect(() => {
-    if (document.hasFocus() && (document.activeElement === document.body || document.activeElement === null)) first.current?.focus({ preventScroll: true });
-  }, []);
+  const cards: EmptyScreenCard[] = rawCards.map((card) => ({
+    key: card.key,
+    label: card.name,
+    swatches: card.swatches,
+    onSelect: card.onPick,
+    tileClassName: 'p-1.5',
+    preview: <StartCardSlide layout={card.layout} className="w-full" />,
+  }));
+
+  const onDragOver = (e: DragEvent<HTMLDivElement>): void => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    setDragging(true);
+  };
+
+  const onDragLeave = (e: DragEvent<HTMLDivElement>): void => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+  };
+
+  const onDrop = (e: DragEvent<HTMLDivElement>): void => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) dropHandler.current?.(file);
+  };
 
   return (
-    <div data-open-handoff-empty-deck="" className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-      <div className="m-auto flex w-full max-w-3xl flex-col gap-4 p-6">
-        <div className="flex flex-col gap-1 text-center">
-          <h2 className="text-lg font-medium text-chrome-fg">{startDeckHeading(agent)}</h2>
-          <p id={lineId} className="text-sm text-chrome-muted">
-            {startDeckLine({ systems: systems.length, agent })}
-          </p>
-        </div>
-        <div role="group" aria-labelledby={lineId} className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
-          {cards.map((card, i) => (
-            <button
-              key={card.key}
-              ref={i === 0 ? first : undefined}
-              type="button"
-              data-first-step={i === 0 ? '' : undefined}
-              className="group flex w-full flex-col gap-1.5 rounded-[8px] p-1 text-left outline-none hover:bg-chrome-hover focus-visible:ring-2 focus-visible:ring-chrome-focus"
-              onClick={card.onPick}
-            >
-              <StartCardSlide layout={card.layout} className="group-hover:ring-line-strong" />
-              <span
-                data-start-name=""
-                title={card.name}
-                className="flex items-center gap-1.5 px-0.5 text-[13px] text-chrome-muted group-hover:text-chrome-fg group-focus-visible:text-chrome-fg"
-              >
-                {card.swatches?.length ? (
-                  <span aria-hidden className="flex">
-                    {card.swatches.map((color, n) => (
-                      <span key={n} className={cn('size-2.5 rounded-full ring-1 ring-line', n > 0 && '-ml-0.5')} style={{ background: color }} />
-                    ))}
-                  </span>
-                ) : null}
-                {card.name}
-              </span>
-            </button>
-          ))}
-        </div>
-        <ImportPanel />
-      </div>
-    </div>
+    <EmptyScreen
+      title={startDeckHeading(agent)}
+      description={startDeckLine({ systems: systems.length, agent })}
+      cards={cards}
+      action={<ImportPanel registerDrop={registerDrop} />}
+      autoFocusFirst
+      attrs={{ 'data-open-handoff-empty-deck': '' }}
+      className={cn(dragging && 'outline-2 outline-dashed -outline-offset-8 outline-chrome-accent')}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    />
   );
 }

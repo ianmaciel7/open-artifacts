@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Виберіть формат або запитайте агента.",
   "Dashboard": "Панель даних",
+  "Import CSV, Excel or JSON": "Імпортувати CSV, Excel або JSON",
   "Visual analysis": "Візуальний аналіз",
   "Scrollyteller": "Історія з прокручуванням",
   "Visual short": "Коротка візуальна історія",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Чернетку ще не розпочато. Виберіть «Скасувати», щоб почати спочатку.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Показано збережений матеріал. Виберіть «Повторити дію», щоб знову побачити чернетку.",
   "Nothing here yet": "Тут поки порожньо",
-  "Choose a format.": "Виберіть формат.",
   "Import a file": "Імпортувати файл",
-  "CSV, Excel, or JSON": "CSV, Excel або JSON",
   "Importing…": "Імпортування…",
   "Not imported": "Не імпортовано",
   "Remove {1}": "Вилучити {1}",

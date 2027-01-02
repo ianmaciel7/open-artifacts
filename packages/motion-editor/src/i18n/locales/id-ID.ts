@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Anda tidak dapat mengekspor video ini.',
   'This {0} file is too large to save here.': 'File berukuran {0} ini terlalu besar untuk disimpan di sini.',
   'This page can no longer change the video. Reload the page to try again.': 'Halaman ini tidak dapat lagi mengubah video. Muat ulang halaman untuk mencoba lagi.',
+  'Nothing here yet': "Belum ada apa pun",
+  'Describe the video to the agent.': "Jelaskan video kepada agen.",
 };

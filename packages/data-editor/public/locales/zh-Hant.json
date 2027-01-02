@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "選擇一種形式，或向 Agent 提問。",
   "Dashboard": "資料儀表板",
+  "Import CSV, Excel or JSON": "匯入 CSV、Excel 或 JSON",
   "Visual analysis": "視覺分析",
   "Scrollyteller": "捲動式敘事",
   "Visual short": "視覺短篇",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "草稿尚未開始。取消後可重新開始。",
   "Showing the saved artifact. Press Redo to see the draft again.": "目前顯示已儲存的作品。按「取消復原」可再次查看草稿。",
   "Nothing here yet": "這裡還沒有內容",
-  "Choose a format.": "選擇一種格式。",
   "Import a file": "匯入檔案",
-  "CSV, Excel, or JSON": "CSV、Excel 或 JSON",
   "Importing…": "正在匯入…",
   "Not imported": "未匯入",
   "Remove {1}": "移除 {1}",

@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'இந்த வீடியோவை உங்களால் ஏற்றுமதி செய்ய முடியாது.',
   'This {0} file is too large to save here.': '{0} அளவுள்ள இந்தக் கோப்பு இங்கே சேமிக்க முடியாத அளவுக்குப் பெரியது.',
   'This page can no longer change the video. Reload the page to try again.': 'இந்தப் பக்கத்தால் இனி வீடியோவை மாற்ற முடியாது. மீண்டும் முயற்சிக்க, பக்கத்தை மீண்டும் ஏற்றவும்.',
+  'Nothing here yet': "இன்னும் எதுவும் இல்லை",
+  'Describe the video to the agent.': "வீடியோவை ஏஜென்டிடம் விவரிக்கவும்.",
 };

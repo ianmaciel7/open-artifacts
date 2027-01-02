@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Выберите формат или спросите агента.",
   "Dashboard": "Панель данных",
+  "Import CSV, Excel or JSON": "Импортировать CSV, Excel или JSON",
   "Visual analysis": "Визуальный анализ",
   "Scrollyteller": "История с прокруткой",
   "Visual short": "Короткая визуальная история",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Черновик ещё не начат. Нажмите «Отмена», чтобы начать заново.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Показан сохранённый материал. Нажмите «Повторить», чтобы снова увидеть черновик.",
   "Nothing here yet": "Пока здесь пусто",
-  "Choose a format.": "Выберите формат.",
   "Import a file": "Импортировать файл",
-  "CSV, Excel, or JSON": "CSV, Excel или JSON",
   "Importing…": "Импорт…",
   "Not imported": "Не импортировано",
   "Remove {1}": "Удалить {1}",

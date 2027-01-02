@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "ಸ್ವರೂಪವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಏಜೆಂಟ್ ಅನ್ನು ಕೇಳಿ.",
   "Dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "Import CSV, Excel or JSON": "CSV, Excel ಅಥವಾ JSON ಆಮದು ಮಾಡಿ",
   "Visual analysis": "ದೃಶ್ಯ ವಿಶ್ಲೇಷಣೆ",
   "Scrollyteller": "ಸ್ಕ್ರೋಲ್ ಮಾಡುವ ಕಥೆ",
   "Visual short": "ಚಿತ್ರಗಳಲ್ಲಿ ಸಂಕ್ಷಿಪ್ತವಾಗಿ",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "ನಿಮ್ಮ ಕರಡು ಆರಂಭವಾಗಿಲ್ಲ. ಮತ್ತೆ ಆರಂಭಿಸಲು ರದ್ದು ಮಾಡಿ.",
   "Showing the saved artifact. Press Redo to see the draft again.": "ಉಳಿಸಿದ ಕೃತಿ ಕಾಣುತ್ತಿದೆ. ಕರಡು ಮತ್ತೆ ನೋಡಲು ಮತ್ತೆ ಮಾಡಿ ಒತ್ತಿ.",
   "Nothing here yet": "ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ",
-  "Choose a format.": "ಸ್ವರೂಪ ಆಯ್ಕೆಮಾಡಿ.",
   "Import a file": "ಫೈಲ್ ಆಮದು ಮಾಡಿ",
-  "CSV, Excel, or JSON": "CSV, Excel ಅಥವಾ JSON",
   "Importing…": "ಆಮದಾಗುತ್ತಿದೆ…",
   "Not imported": "ಆಮದಾಗಿಲ್ಲ",
   "Remove {1}": "{1} ತೆಗೆದುಹಾಕಿ",

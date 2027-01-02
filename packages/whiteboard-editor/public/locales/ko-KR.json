@@ -7,6 +7,8 @@
   "1 web embed is": "웹 임베드가 1 개 있습니다.",
   "A board needs at least one page.": "보드에는 최소 한 페이지가 필요합니다.",
   "A heat map needs two numbers of the same kind": "히트맵은 같은 종류의 두 숫자가 필요합니다.",
+  "Ask the agent or start editing.": "에이전트에게 요청하거나 편집을 시작하세요.",
+  "Nothing here yet": "아직 내용이 없습니다",
   "a launch plan": "시작 계획",
   "a spot on the board": "보드 상의 위치",
   "A table holds at most {1} cells, so nothing was pasted. Paste it in parts, as several tables.": "표는 최대 {1} 개의 셀만 포함할 수 있으므로 붙여넣기가 실패했습니다. 여러 개의 표로 나누어 붙여넣으세요.",

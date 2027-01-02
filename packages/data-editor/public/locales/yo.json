@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Yan ọ̀nà ìgbékalẹ̀ kan tàbí bi aṣojú náà.",
   "Dashboard": "Pátákó ìṣàkóso",
+  "Import CSV, Excel or JSON": "Gbé CSV, Excel tàbí JSON wọlé",
   "Visual analysis": "Ìtúpalẹ̀ alójúrí",
   "Scrollyteller": "Ìtàn tí ń ṣípayá bí a ti ń yí",
   "Visual short": "Ìtàn alójúrí kúkúrú",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Àkọ́kọ rẹ kò tíì bẹ̀rẹ̀. Tẹ Fagilé láti bẹ̀rẹ̀ lẹ́ẹ̀kan sí i.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Ń fi iṣẹ́-ọnà tí a fi pamọ́ hàn. Tẹ Tún un ṣe láti rí àkọ́kọ lẹ́ẹ̀kan sí i.",
   "Nothing here yet": "Kò tíì sí ohunkóhun níbí",
-  "Choose a format.": "Yan ìṣètò kan.",
   "Import a file": "Kó fáìlì wọlé",
-  "CSV, Excel, or JSON": "CSV, Excel, tàbí JSON",
   "Importing…": "Ń kó wọlé…",
   "Not imported": "A kò kó o wọlé",
   "Remove {1}": "Yọ {1} kúrò",

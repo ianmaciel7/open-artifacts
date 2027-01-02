@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Du kannst dieses Video nicht exportieren.',
   'This {0} file is too large to save here.': 'Die Datei ist mit {0} zu groß, um sie hier zu speichern.',
   'This page can no longer change the video. Reload the page to try again.': 'Diese Seite kann das Video nicht mehr ändern. Lade die Seite neu, um es noch einmal zu versuchen.',
+  'Nothing here yet': "Noch keine Inhalte",
+  'Describe the video to the agent.': "Beschreibe das Video dem Agenten.",
 };

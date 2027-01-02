@@ -32,8 +32,7 @@ Open the book itself to edit or comment. On supported Android browsers, Back dis
 /open-handoff design-system create a brand book for Acme from these logo files and guidelines
 ```
 
-Without an agent: **Design system** in the home page's **New** menu starts one blank and opens it. On its welcome page, **Start by
-hand** goes to its sections, where you add colors, type, spacing and assets yourself.
+Without an agent: **Design system** in the home page's **New** menu starts one blank and opens it. On its empty screen (**Nothing here yet**), pick **GitHub**, **Connectors**, **Files**, or **Manual** (which goes straight to its sections, where you add colors, type, spacing and assets yourself).
 
 ### Browse, edit & apply across artifacts
 - **Manage files.** The file details link to the section that uses the file. Check the affected sections before deleting. During setup, a file changed since you opened the confirmation stays in the project. Media uploads allow 32 MiB locally and 25 MiB on sites. SVGs allow 2 MiB.

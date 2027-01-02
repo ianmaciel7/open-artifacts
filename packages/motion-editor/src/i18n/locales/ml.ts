@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'നിങ്ങൾക്ക് ഈ വീഡിയോ എക്\u200cസ്\u200cപോർട്ട് ചെയ്യാനാകില്ല.',
   'This {0} file is too large to save here.': '{0} വലുപ്പമുള്ള ഈ ഫയൽ ഇവിടെ സംരക്ഷിക്കാൻ കഴിയാത്തത്ര വലുതാണ്.',
   'This page can no longer change the video. Reload the page to try again.': 'ഈ പേജിന് ഇനി വീഡിയോ മാറ്റാനാകില്ല. വീണ്ടും ശ്രമിക്കാൻ പേജ് വീണ്ടും ലോഡ് ചെയ്യുക.',
+  'Nothing here yet': "ഇവിടെ ഇതുവരെ ഒന്നുമില്ല",
+  'Describe the video to the agent.': "ഏജന്റിന് വീഡിയോ വിവരിക്കുക.",
 };

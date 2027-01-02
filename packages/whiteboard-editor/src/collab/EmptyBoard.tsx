@@ -1,32 +1,20 @@
 /**
- * The empty board's guidance: for its owner while an agent takes requests,
- * the starters (`StartBoard.tsx`); otherwise one tip about asking the agent,
- * with a small scene acting it out, shown once for the scene's length (plus a moment)
- * or until the person starts; and, while the agent fills an empty board,
- * its cursor wandering there with the working line (or, while it waits on
- * the person, "Waiting for you in the chat").
- *
- * What the tips say and how long they show is in `empty-tips.ts`; the
- * scenes are drawn by `tip-scenes.ts`. Viewers and commenters see neither.
+ * The empty board: the shared empty screen ("Nothing here yet" + "Ask the agent
+ * or start editing.") until the person starts acting or the board fills; and,
+ * while the agent fills an empty board, its cursor wandering there with the
+ * working line (or, while it waits on the person, "Waiting for you in the chat").
  */
 
 import { uiText } from '../i18n/locale.ts';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { isApplePlatform } from '../lib/tools.ts';
-import { roomOffer } from '../lib/room-offer.ts';
+import { useEffect, useRef, useState } from 'react';
+import { EmptyScreen } from '@openhandoff/editor-kit/react';
 import { useAgent } from '../services/agent.ts';
 import { maybeSession } from '../services/session.ts';
 import { useBoard } from '../state/board.ts';
-import { usePreferences } from '../state/preferences.ts';
-import { useCoarsePointer, useMediaQuery } from '../ui/hooks.ts';
+import { useTool } from '../state/tool.ts';
 import { TURN_WORDS } from '../lib/agent-turn.ts';
 import { useTurn } from '../services/agent-turn.ts';
-import { TIP_ENDING_EVENTS, WAITING_LATE, dismissesTip, emptyBoardTips, pickTip, startedLine, waitingLineAt, workingLabel, type TipSceneKey } from './empty-tips.ts';
-import { hasRoom } from './presence.ts';
-import { playTipScene } from './tip-scenes.ts';
-import { StartBoard } from './StartBoard.tsx';
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+import { WAITING_LATE, dismissesTip, waitingLineAt, workingLabel } from './empty-tips.ts';
 
 /** True once the person clicked or pressed a key (other than focus moves and modifiers) while `enabled`. */
 function useFirstInput(enabled: boolean): boolean {
@@ -45,92 +33,6 @@ function useFirstInput(enabled: boolean): boolean {
     };
   }, [enabled, acted]);
   return acted;
-}
-
-/** True once the page has been visible (a tab opened in the background waits to show its tip). */
-function useDocumentHasBeenVisible(): boolean {
-  const [seen, setSeen] = useState(() => document.visibilityState !== 'hidden');
-  useEffect(() => {
-    if (seen) return;
-    const onChange = (): void => {
-      if (document.visibilityState !== 'hidden') setSeen(true);
-    };
-    document.addEventListener('visibilitychange', onChange);
-    return () => document.removeEventListener('visibilitychange', onChange);
-  }, [seen]);
-  return seen;
-}
-
-/** A tip's scene, playing in its own box. */
-function TipScene({ scene, name, mac, rest }: { scene: TipSceneKey; name: string; mac: boolean; rest: boolean }) {
-  const host = useRef<HTMLDivElement>(null);
-  useEffect(() => (host.current === null ? undefined : playTipScene(host.current, scene, { rest, mac, name })), [scene, name, mac, rest]);
-  return <div ref={host} data-scene={scene} className="wb-empty-scene" />;
-}
-
-interface EmptyBoardTipProps {
-  button: boolean;
-  touch: boolean;
-  name: string;
-  slash: boolean;
-  /** Picks the tip (0 ≤ chance < 1), fixed for the page. */
-  chance: number;
-  /** The tip is going (the person started, or its time is up). */
-  gone: boolean;
-  onUp: () => void;
-  onShown: () => void;
-}
-
-/** One tip: shows, plays its scene, and fades once gone. */
-function EmptyBoardTip({ button, touch, name, slash, chance, gone, onUp, onShown }: EmptyBoardTipProps) {
-  const [up, setUp] = useState(false);
-  useEffect(() => {
-    setUp(true);
-    onUp();
-  }, [onUp]);
-  const mac = isApplePlatform();
-  const reduced = useMediaQuery(REDUCED_MOTION);
-  const options = { button, touch, name, mac, slash, embeds: true };
-  const tips = emptyBoardTips(options);
-  const [picked] = useState(() => pickTip(tips, chance));
-  // The same tip while it still applies (its words may follow the agent's name).
-  const current = tips.find((tip) => tip.scene === picked?.scene);
-  const scene = (current ?? picked)?.scene;
-  // A tip stays until the person scrolls or pinches (a click or key ends it too); one that no longer applies goes at once.
-  const applies = current !== undefined;
-  useEffect(() => {
-    if (!applies) {
-      const timer = setTimeout(onShown, 0);
-      return () => clearTimeout(timer);
-    }
-    for (const type of TIP_ENDING_EVENTS) window.addEventListener(type, onShown, { capture: true, passive: true, once: true });
-    return () => {
-      for (const type of TIP_ENDING_EVENTS) window.removeEventListener(type, onShown, true);
-    };
-  }, [applies, onShown]);
-  const [goneAtMount] = useState(gone);
-  if (!button && !applies) return null;
-  const { words, keys } = current ?? picked ?? { words: '' };
-  const [before = '', after = ''] = words.split('{}');
-  return (
-    <>
-      <div aria-hidden="true" className="wb-empty-tip" data-up={up && !gone ? '' : undefined}>
-        {scene === undefined || goneAtMount ? null : <TipScene scene={scene} name={name} mac={mac} rest={reduced} />}
-        <p className="wb-empty-line">
-          <span className="wb-empty-label">{uiText("Tip")}</span> {before}
-          {keys === undefined ? null : (
-            <span className="wb-empty-keys">
-              {keys.map((key) => (
-                <kbd key={key}>{key}</kbd>
-              ))}
-            </span>
-          )}
-          {after}
-        </p>
-      </div>
-      <p className="sr-only">{startedLine(options, words)}</p>
-    </>
-  );
 }
 
 /**
@@ -184,88 +86,42 @@ function EmptyBoardWaiting({ name, waits }: { name: string; waits: boolean }) {
   );
 }
 
-interface EmptyBoardStateProps {
-  /** No tip has shown yet. */
-  fresh: boolean;
-  /** The tip is up. */
-  begun: boolean;
-  gone: boolean;
-  chance: number;
-  onUp: () => void;
-  onShown: () => void;
-  /** The starters are up: they take the tip's place. */
-  starters: boolean;
-}
-
-/** The tip while the agent can be asked, or the working line while it works. */
-function EmptyBoardState({ fresh, begun, gone, chance, onUp, onShown, starters }: EmptyBoardStateProps) {
-  const ask = useAgent((state) => state.available) && (maybeSession()?.canAsk ?? false);
-  const [available, setAvailable] = useState(false);
+/** The empty board's unified empty screen, or the agent's working line (nothing once the board has content). */
+export function EmptyBoard() {
+  const empty = useBoard((state) => state.status === 'ready' && state.board.content.elements.length === 0);
+  const filled = useBoard((state) => state.status === 'ready' && state.board.content.elements.length > 0);
+  const claiming = useBoard((state) => (state.board.content.claimed?.length ?? 0) > 0);
+  const tool = useTool((state) => state.tool);
   const phase = useTurn((state) => state.turn.phase);
   const name = useAgent((state) => state.name);
-  // The agent claiming ground (a request in hand) ends the tip.
-  const claiming = useBoard((state) => (state.board.content.claimed?.length ?? 0) > 0);
-  const touch = useCoarsePointer();
-  const letterKeys = usePreferences((state) => state.letterKeys);
-  const visible = useDocumentHasBeenVisible();
+  const canEdit = maybeSession()?.canEdit ?? false;
+  const acted = useFirstInput(canEdit);
+  const [everFilled, setEverFilled] = useState(false);
+
+  useEffect(() => {
+    if (filled) setEverFilled(true);
+  }, [filled]);
+
+  if (!empty) return null;
+
   const working = phase === 'working' || phase === 'waits';
-  useEffect(() => {
-    const agent = maybeSession()?.agent;
-    if (!agent || ask || !visible || working || gone) return;
-    const offer = roomOffer(agent, setAvailable);
-    const poll = (): void => {
-      if (document.visibilityState !== 'hidden') offer.refresh();
-    };
-    const events = new AbortController();
-    window.addEventListener('focus', poll, { signal: events.signal });
-    document.addEventListener('visibilitychange', poll, { signal: events.signal });
-    poll();
-    return () => {
-      events.abort();
-      offer.stop();
-      setAvailable(false);
-    };
-  }, [ask, visible, working, gone]);
-  useEffect(() => {
-    if ((claiming || working) && begun) onShown();
-  }, [claiming, working, begun, onShown]);
-  if (working) {
+  if (working && canEdit) {
     return (
       <div className="wb-empty">
         <EmptyBoardWaiting name={name} waits={phase === 'waits'} />
       </div>
     );
   }
-  if (starters || (!ask && !available)) return null;
-  return (
-    <div className="wb-empty">
-      {!(fresh && claiming) && visible ? (
-        <EmptyBoardTip button={ask} touch={touch} name={name} slash={letterKeys && hasRoom()} chance={chance} gone={gone || claiming} onUp={onUp} onShown={onShown} />
-      ) : null}
-    </div>
-  );
-}
 
-/** The empty board's starters or tip, or the agent's working line (nothing once the board has content). */
-export function EmptyBoard() {
-  const empty = useBoard((state) => state.status === 'ready' && state.board.content.elements.length === 0);
-  const filled = useBoard((state) => state.status === 'ready' && state.board.content.elements.length > 0);
-  const canEdit = maybeSession()?.canEdit ?? false;
-  const acted = useFirstInput(canEdit);
-  const [chance] = useState(Math.random);
-  const [phase, setPhase] = useState<'new' | 'up' | 'over'>('new');
-  const markUp = useCallback(() => setPhase((current) => (current === 'new' ? 'up' : current)), []);
-  const markOver = useCallback(() => setPhase('over'), []);
-  // Once the board has had content, the tip is over for good.
-  useEffect(() => {
-    if (filled) setPhase('over');
-  }, [filled]);
-  const [starters, setStarters] = useState(false);
-  if (!canEdit) return null;
+  if (everFilled || claiming || acted || tool !== 'select') return null;
+
   return (
-    <>
-      <StartBoard onUp={setStarters} />
-      {empty ? <EmptyBoardState fresh={phase === 'new'} begun={phase === 'up'} gone={acted || phase === 'over'} chance={chance} onUp={markUp} onShown={markOver} starters={starters} /> : null}
-    </>
+    <div className="wb-empty" data-uncommentable="">
+      <EmptyScreen
+        title={uiText('Nothing here yet')}
+        description={canEdit ? uiText('Ask the agent or start editing.') : undefined}
+        className="pointer-events-none"
+      />
+    </div>
   );
 }

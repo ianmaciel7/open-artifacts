@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Bu videoyu dışa aktaramazsınız.',
   'This {0} file is too large to save here.': '{0} boyutundaki bu dosya, burada kaydedilemeyecek kadar büyük.',
   'This page can no longer change the video. Reload the page to try again.': 'Bu sayfa artık videoyu değiştiremez. Tekrar denemek için sayfayı yeniden yükleyin.',
+  'Nothing here yet': "Henüz burada bir şey yok",
+  'Describe the video to the agent.': "Videoyu aracıya açıklayın.",
 };

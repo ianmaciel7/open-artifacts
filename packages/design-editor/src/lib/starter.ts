@@ -48,6 +48,7 @@ export const STARTER_WORDS = {
 
 export const START_HEADING = uiText('Nothing here yet');
 export const START_LINE = uiText('Choose a first artboard.');
+export const START_AGENT_LINE = uiText('Choose a first artboard or ask the agent.');
 /** The line when the canvas has design systems: each card adds the first artboard in one of them. */
 export const START_SYSTEM_LINE = uiText('Choose a design system to add your first artboard.');
 /** The card that adds the first artboard without a design system. */

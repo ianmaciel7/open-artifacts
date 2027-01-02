@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Chọn định dạng hoặc hỏi tác nhân.",
   "Dashboard": "Bảng điều khiển",
+  "Import CSV, Excel or JSON": "Nhập CSV, Excel hoặc JSON",
   "Visual analysis": "Phân tích trực quan",
   "Scrollyteller": "Câu chuyện cuộn",
   "Visual short": "Chuyện ngắn bằng hình",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Bản nháp của bạn chưa bắt đầu. Chọn Hủy để bắt đầu lại.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Đang hiện sản phẩm đã lưu. Nhấn Làm lại để xem lại bản nháp.",
   "Nothing here yet": "Chưa có nội dung",
-  "Choose a format.": "Chọn định dạng.",
   "Import a file": "Nhập tệp",
-  "CSV, Excel, or JSON": "CSV, Excel hoặc JSON",
   "Importing…": "Đang nhập…",
   "Not imported": "Chưa nhập",
   "Remove {1}": "Xóa {1}",

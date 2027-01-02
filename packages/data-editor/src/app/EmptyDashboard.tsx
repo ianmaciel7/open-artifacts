@@ -2,17 +2,18 @@
  * The empty page: "Nothing here yet", or, while the agent builds the first
  * page for someone who can edit, its working line cycling through how long
  * it takes and what the page will offer. With an agent to ask, an editor
- * picks the format the first page takes, imports files to build it from (listed
- * by name once picked), and presses Build to send the agent both; the page then
- * says what became of the request.
+ * picks the format the first page takes, imports files via the link below
+ * (listed by name once picked), and presses Build to send the agent both;
+ * the page then says what became of the request.
  */
 
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
-import { Check, CircleAlert, FileUp, Hourglass, LoaderCircle, Sparkles, X } from 'lucide-react';
+import { Check, CircleAlert, Hourglass, LoaderCircle, Sparkles, X } from 'lucide-react';
 import { DASHBOARD_FORMS, IMPORT_FILE_ACCEPT } from '@openhandoff/data-core';
 import { syncedNote } from '@openhandoff/editor-kit';
-import { Button, IconButton, cn } from '@openhandoff/ui';
+import { EmptyScreen, EmptyScreenLink, type EmptyScreenCard } from '@openhandoff/editor-kit/react';
+import { Button, IconButton } from '@openhandoff/ui';
 import { FormPicture } from '../drafts/FormPictures.tsx';
 import { AGENT_WORKING_TEXT } from '../page/check.ts';
 import { pickForm, storingFiles, useEmptyPage, type BuildSent, type PickedImport } from '../state/empty-page.ts';
@@ -23,8 +24,8 @@ import {
   CHOOSE_FORMAT_TEXT,
   EMPTY_DASHBOARD_TEXT,
   FILE_NOT_STORED_LABEL,
-  IMPORT_FILE_HINT,
   IMPORT_FILE_LABEL,
+  IMPORT_LINK_LABEL,
   STAGED_NOTE,
   STAGED_TEXT,
   STORING_FILE_LABEL,
@@ -59,60 +60,13 @@ function WorkingLine(): ReactElement {
   );
 }
 
-function FormChoice(): ReactElement {
-  const form = useEmptyPage((state) => state.form);
-  const name = useId();
-  return (
-    <fieldset className="flex w-full flex-col items-center gap-4">
-      <legend className="mb-4 w-full text-center text-[14px] text-chrome-muted">{CHOOSE_FORMAT_TEXT}</legend>
-      {/* Narrow: one row per format, a small picture beside its name. Wide enough: the formats side by side. */}
-      <div className="dash-forms">
-        {DASHBOARD_FORMS.map(({ key, name: label }) => {
-          const checked = key === form;
-          return (
-            <label key={key} className="dash-form group cursor-pointer" data-form={key} data-checked={checked ? '' : undefined}>
-              <input type="radio" className="peer sr-only" name={name} value={key} checked={checked} onChange={() => pickForm(key)} />
-              <span className="dash-form-face">
-                <span
-                  className={cn(
-                    'dash-form-picture overflow-hidden border border-chrome-line bg-chrome-hover transition-colors',
-                    'group-hover:border-chrome-accent/60 group-has-[:focus-visible]:ring-2 group-has-[:focus-visible]:ring-chrome-focus',
-                    checked && 'border-chrome-accent ring-2 ring-chrome-accent/40',
-                  )}
-                  aria-hidden="true"
-                >
-                  <FormPicture form={key} className="size-full" />
-                </span>
-                <span className={checked ? 'font-medium text-chrome-fg' : 'text-chrome-muted'}>{uiText(label)}</span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
-}
-
-function ImportButton(): ReactElement {
+function ImportLink(): ReactElement {
   const picker = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button
-        type="button"
-        onClick={() => picker.current?.click()}
-        className={cn(
-          'flex w-full items-center gap-3 rounded-xl border border-chrome-line bg-chrome px-4 py-3 text-left outline-none transition-colors',
-          'hover:border-chrome-accent/60 focus-visible:ring-3 focus-visible:ring-chrome-focus/50',
-        )}
-      >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-chrome-hover text-chrome-muted" aria-hidden="true">
-          <FileUp className="size-4" />
-        </span>
-        <span className="flex flex-col">
-          <span className="text-[14px] text-chrome-fg">{IMPORT_FILE_LABEL}</span>
-          <span className="text-[13px] text-chrome-muted">{IMPORT_FILE_HINT}</span>
-        </span>
-      </button>
+      <EmptyScreenLink onClick={() => picker.current?.click()}>
+        {IMPORT_LINK_LABEL}
+      </EmptyScreenLink>
       <input
         ref={picker}
         type="file"
@@ -136,7 +90,7 @@ function PickedFiles(): ReactElement | null {
   const files = useEmptyPage((state) => state.files);
   if (files.length === 0) return null;
   return (
-    <ul className="dash-picked flex w-full flex-col gap-1" aria-label={IMPORT_FILE_LABEL}>
+    <ul className="dash-picked flex w-full max-w-sm flex-col gap-1 text-left" aria-label={IMPORT_FILE_LABEL}>
       {files.map((file) => (
         <li key={file.key} className="dash-picked-file flex items-center gap-2 rounded-lg bg-chrome-hover py-1 pl-3 pr-1 text-[13px]" data-state={file.state}>
           {file.state === 'storing' ? (
@@ -199,25 +153,48 @@ function BuildSentNote({ sent }: { sent: BuildSent }): ReactElement {
   );
 }
 
-/** The choices for the first build: the format, the files, and Build; once sent, what became of it. */
+/** The choices for the first build: the format cards, the import link, and once files are picked, the file list and Build. */
 function StartChoices(): ReactElement {
+  const form = useEmptyPage((state) => state.form);
+  const files = useEmptyPage((state) => state.files);
   const sent = useEmptyPage((state) => state.sent);
+  const name = useId();
   if (sent !== null) return <BuildSentNote sent={sent} />;
+
+  const cards: EmptyScreenCard[] = DASHBOARD_FORMS.map(({ key, name: label }) => ({
+    key,
+    value: key,
+    label: uiText(label),
+    selected: key === form,
+    onSelect: () => pickForm(key),
+    className: 'dash-form',
+    tileClassName: 'dash-form-picture bg-chrome-hover p-0',
+    attrs: { 'data-form': key },
+    preview: <FormPicture form={key} className="size-full" />,
+  }));
+
   return (
-    <>
-      <FormChoice />
-      <div className="flex w-full max-w-sm flex-col gap-2">
-        <ImportButton />
-        <PickedFiles />
-      </div>
-      <BuildButton />
-    </>
+    <EmptyScreen
+      title={EMPTY_DASHBOARD_TEXT}
+      description={CHOOSE_FORMAT_TEXT}
+      cards={cards}
+      radioName={name}
+      cardsClassName="dash-forms"
+      action={<ImportLink />}
+    >
+      {files.length > 0 ? (
+        <>
+          <PickedFiles />
+          <BuildButton />
+        </>
+      ) : null}
+    </EmptyScreen>
   );
 }
 
 /**
- * The page with no files: the agent's working line while it builds one for an editor; with `offer`, the format
- * picker and the import; else "Nothing here yet".
+ * The page with no files: the agent's working line while it builds one for an editor; with `offer`, the shared
+ * empty screen with format choices and import link; else "Nothing here yet".
  */
 export function EmptyDashboard({ editable, working, offer }: { editable: boolean; working: boolean; offer: boolean }): ReactElement {
   const busy = editable && working;
@@ -226,12 +203,9 @@ export function EmptyDashboard({ editable, working, offer }: { editable: boolean
       {busy ? (
         <WorkingLine />
       ) : offer ? (
-        <div className="flex w-full max-w-3xl flex-col items-center gap-8 px-4 py-8">
-          <h2 className="text-[16px] font-semibold text-chrome-fg">{EMPTY_DASHBOARD_TEXT}</h2>
-          <StartChoices />
-        </div>
+        <StartChoices />
       ) : (
-        <p className="max-w-sm px-4 text-center text-[14px] text-chrome-muted">{EMPTY_DASHBOARD_TEXT}</p>
+        <EmptyScreen title={EMPTY_DASHBOARD_TEXT} />
       )}
     </div>
   );

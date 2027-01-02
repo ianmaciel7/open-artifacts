@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': '您無法匯出此影片。',
   'This {0} file is too large to save here.': '此檔案大小為 {0}，過大而無法儲存在這裡。',
   'This page can no longer change the video. Reload the page to try again.': '此頁面已無法再變更影片。請重新載入頁面後再試一次。',
+  'Nothing here yet': "這裡還沒有內容",
+  'Describe the video to the agent.': "向 Agent 描述你想做的影片。",
 };

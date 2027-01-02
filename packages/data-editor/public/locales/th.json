@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "เลือกรูปแบบหรือถามเอเจนต์",
   "Dashboard": "แดชบอร์ด",
+  "Import CSV, Excel or JSON": "นำเข้า CSV, Excel หรือ JSON",
   "Visual analysis": "วิเคราะห์ด้วยภาพ",
   "Scrollyteller": "เรื่องเล่าแบบเลื่อน",
   "Visual short": "เรื่องสั้นด้วยภาพ",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "ฉบับร่างยังไม่เริ่ม เลือกยกเลิกเพื่อเริ่มใหม่",
   "Showing the saved artifact. Press Redo to see the draft again.": "กำลังแสดงผลงานที่บันทึกไว้ กดทำซ้ำเพื่อดูฉบับร่างอีกครั้ง",
   "Nothing here yet": "ยังไม่มีเนื้อหา",
-  "Choose a format.": "เลือกรูปแบบ",
   "Import a file": "นำเข้าไฟล์",
-  "CSV, Excel, or JSON": "CSV, Excel หรือ JSON",
   "Importing…": "กำลังนำเข้า…",
   "Not imported": "ไม่ได้นำเข้า",
   "Remove {1}": "นำ {1} ออก",

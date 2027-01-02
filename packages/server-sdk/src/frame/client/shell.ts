@@ -428,7 +428,11 @@ type Any = any;
     }
   }
 
-  const emptyLanguage = !openPath && params.get('open_handoff_empty_lang') === 'pt-BR' ? '?open_handoff_empty_lang=pt-BR' : '';
+  const rawEmptyLang = !openPath ? params.get('open_handoff_empty_lang') : null;
+  const emptyLanguage =
+    rawEmptyLang && /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(rawEmptyLang)
+      ? `?open_handoff_empty_lang=${encodeURIComponent(rawEmptyLang)}`
+      : '';
   const pageUrl = (v: string): string => `${contentOrigin}/_f/${encodeURIComponent(v)}/${openPath}${emptyLanguage}${location.hash}`;
   /** A `path` as the end of a page's address, or '' for one that does not stay in the artifact's folder. */
   function pageAt(path: string | null): string {

@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Valitse muoto tai kysy agentilta.",
   "Dashboard": "Koontinäyttö",
+  "Import CSV, Excel or JSON": "Tuo CSV, Excel tai JSON",
   "Visual analysis": "Visuaalinen analyysi",
   "Scrollyteller": "Vieritettävä tarina",
   "Visual short": "Lyhyt kuvakertomus",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Luonnosta ei ole vielä aloitettu. Aloita alusta valitsemalla Peruuta.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Näet tallennetun työn. Näytä luonnos taas valitsemalla Tee uudelleen.",
   "Nothing here yet": "Täällä ei ole vielä mitään",
-  "Choose a format.": "Valitse muoto.",
   "Import a file": "Tuo tiedosto",
-  "CSV, Excel, or JSON": "CSV, Excel tai JSON",
   "Importing…": "Tuodaan…",
   "Not imported": "Ei tuotu",
   "Remove {1}": "Poista {1}",

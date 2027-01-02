@@ -49,9 +49,9 @@ export const DRAFT_UNSTARTED_TEXT = uiText('Your draft hasn\u2019t started. Canc
 export const SAVED_SHOWN_TEXT = uiText('Showing the saved artifact. Press Redo to see the draft again.');
 
 export const EMPTY_DASHBOARD_TEXT = uiText('Nothing here yet');
-export const CHOOSE_FORMAT_TEXT = uiText('Choose a format.');
+export const CHOOSE_FORMAT_TEXT = uiText('Choose a format or ask the agent.');
 export const IMPORT_FILE_LABEL = uiText('Import a file');
-export const IMPORT_FILE_HINT = uiText('CSV, Excel, or JSON');
+export const IMPORT_LINK_LABEL = uiText('Import CSV, Excel or JSON');
 export const STORING_FILE_LABEL = uiText('Importing\u2026');
 export const FILE_NOT_STORED_LABEL = uiText('Not imported');
 export const removeFileLabel = (name: string): string => uiFormat`Remove ${name}`;

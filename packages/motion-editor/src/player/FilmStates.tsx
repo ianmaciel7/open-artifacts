@@ -1,6 +1,7 @@
 import { videoFlags } from '../host/flags.ts';
 import type { ReactElement, ReactNode } from 'react';
-import { CircleAlert, Clapperboard, LoaderCircle } from 'lucide-react';
+import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { EmptyScreen } from '@openhandoff/editor-kit/react';
 import { Button } from '@openhandoff/ui';
 import { ratioName, shapeIdOfSize, shownRatio, type ScenesFile } from '@openhandoff/motion-core';
 import { askFixError } from '../agent/requests.ts';
@@ -131,10 +132,12 @@ export function FilmStates(): ReactElement | null {
     case 'empty':
       return (
         <Cover>
-          <Clapperboard className="size-6 text-chrome-muted" aria-hidden="true" />
-          <p className="text-[15px] font-medium">{words.NO_ANIMATION}</p>
-          <p className="text-[13px] text-chrome-muted">{canAsk ? words.NOTHING_TO_PLAY : words.PLAYS_HERE}</p>
-          <EmptyFilmAdd />
+          <EmptyScreen
+            title={words.EMPTY_TITLE}
+            description={canAsk ? words.EMPTY_LINE : words.PLAYS_HERE}
+            action={<EmptyFilmAdd />}
+            className="w-full"
+          />
         </Cover>
       );
     case 'error':

@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "ቅርጸት ይምረጡ ወይም ወኪሉን ይጠይቁ።",
   "Dashboard": "ዳሽቦርድ",
+  "Import CSV, Excel or JSON": "CSV፣ Excel ወይም JSON አስመጣ",
   "Visual analysis": "የእይታ ትንተና",
   "Scrollyteller": "በማሸብለል የሚነበብ ታሪክ",
   "Visual short": "አጭር ምስላዊ ታሪክ",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "ረቂቅዎ ገና አልተጀመረም። እንደገና ለመጀመር «ተው» ይጫኑ።",
   "Showing the saved artifact. Press Redo to see the draft again.": "የተቀመጠው ሥራ ይታያል። ረቂቁን እንደገና ለማየት ድገም ይጫኑ።",
   "Nothing here yet": "እዚህ ገና ምንም የለም",
-  "Choose a format.": "ቅርጸት ይምረጡ።",
   "Import a file": "ፋይል አስመጣ",
-  "CSV, Excel, or JSON": "CSV፣ Excel ወይም JSON",
   "Importing…": "እያስመጣ ነው…",
   "Not imported": "አልገባም",
   "Remove {1}": "{1} አስወግድ",

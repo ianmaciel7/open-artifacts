@@ -7,6 +7,8 @@
   "1 web embed is": "1 个网页嵌入项",
   "A board needs at least one page.": "白板至少需要一个页面。",
   "A heat map needs two numbers of the same kind": "热力图至少需要两个同类数值",
+  "Ask the agent or start editing.": "向 Agent 提问，或直接开始编辑。",
+  "Nothing here yet": "这里还没有内容",
   "a launch plan": "发布计划",
   "a spot on the board": "白板上的一个位置",
   "A table holds at most {1} cells, so nothing was pasted. Paste it in parts, as several tables.": "每张表格最多可容纳 {1} 个单元格，未能粘贴。请分批粘贴为多张表格。",

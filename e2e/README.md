@@ -306,7 +306,7 @@ line has them). `lib/fake-agent-bin.mjs` runs it as a program and appends its ar
 
 **Slides: an empty deck** (`slides.test.mjs`, a deck of its own with an empty `order`, Chrome only)
 
-- The start is a heading and one line ("Start your deck" or "Nothing here yet", then "Choose a first slide." or "Pick a first slide, or ask the agent.") centred on the whole stage, within 2px, then a group of cards named by that line: Title, Bullets, Image + caption and Blank, each card's preview hidden from screen readers so it reads as its name. There is no top-left Add slide or View card, and `deck.json` still has no slides.
+- The start is a heading and one line ("Nothing here yet", then "Choose a first slide." or "Pick a first slide, or ask the agent.") centred on the whole stage, within 2px, then a group of cards named by that line: Title, Bullets, Image + caption and Blank, each card's preview hidden from screen readers so it reads as its name, and an import link below. There is no top-left Add slide or View card, and `deck.json` still has no slides.
 - The Title card adds one slide to the rail and saves it with the Title layout's text. Under that only slide, the Change layout strip offers Title, Title + body, Bullets, Two columns, Image + caption and Blank with Title current; Bullets swaps the slide for that layout.
 
 **Slides: where the controls sit** (`slides.test.mjs`, the two-slide inline-style deck, Chrome only)

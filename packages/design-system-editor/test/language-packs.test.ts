@@ -10,7 +10,7 @@ function messages(): Set<string> {
   // Selected by paragraph style, intake method, font section, category or change type.
   const keys = new Set([
     'That comment is too long.', 'That\u2019s too long to send.',
-    'Body', 'Title', 'Text style', 'Sync from GitHub', 'Build from connectors',
+    'Body', 'Title', 'Text style',
     'On this computer', 'Design system', 'All fonts', 'Google Fonts', 'All', 'Sans serif', 'Serif',
     'Display', 'Handwriting', 'Monospace', 'edited', 'added', 'deleted', 'Wait for the current change to finish.',
   ]);

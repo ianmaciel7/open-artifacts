@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "ఫార్మాట్‌ను ఎంచుకోండి లేదా ఏజెంట్‌ను అడగండి.",
   "Dashboard": "డాష్‌బోర్డ్",
+  "Import CSV, Excel or JSON": "CSV, Excel లేదా JSON దిగుమతి చేయండి",
   "Visual analysis": "దృశ్య విశ్లేషణ",
   "Scrollyteller": "స్క్రోల్ చేస్తూ చదివే కథ",
   "Visual short": "చిత్రాల్లో సంక్షిప్తంగా",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "మీ డ్రాఫ్ట్ మొదలు కాలేదు. కొత్తగా మొదలుపెట్టడానికి రద్దు చేయండి.",
   "Showing the saved artifact. Press Redo to see the draft again.": "సేవ్ చేసిన కృతి కనిపిస్తోంది. డ్రాఫ్ట్ మళ్లీ చూడటానికి మళ్లీ చేయండి నొక్కండి.",
   "Nothing here yet": "ఇక్కడ ఇంకా ఏమీ లేదు",
-  "Choose a format.": "ఫార్మాట్ ఎంచుకోండి.",
   "Import a file": "ఫైల్ దిగుమతి చేయండి",
-  "CSV, Excel, or JSON": "CSV, Excel లేదా JSON",
   "Importing…": "దిగుమతి అవుతోంది…",
   "Not imported": "దిగుమతి కాలేదు",
   "Remove {1}": "{1} తీసివేయండి",

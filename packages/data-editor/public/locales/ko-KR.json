@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "형식을 선택하거나 에이전트에게 요청하세요.",
   "Dashboard": "대시보드",
+  "Import CSV, Excel or JSON": "CSV, Excel 또는 JSON 가져오기",
   "Visual analysis": "시각적 분석",
   "Scrollyteller": "스크롤 이야기",
   "Visual short": "짧은 시각 이야기",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "초안 작업을 아직 시작하지 않았습니다. 취소를 눌러 처음부터 다시 시작하세요.",
   "Showing the saved artifact. Press Redo to see the draft again.": "저장된 작업물을 표시하고 있습니다. 다시 실행을 눌러 초안을 확인하세요.",
   "Nothing here yet": "아직 내용이 없습니다",
-  "Choose a format.": "형식을 선택하세요.",
   "Import a file": "파일 가져오기",
-  "CSV, Excel, or JSON": "CSV, Excel 또는 JSON",
   "Importing…": "가져오는 중…",
   "Not imported": "가져오지 않음",
   "Remove {1}": "{1} 제거",

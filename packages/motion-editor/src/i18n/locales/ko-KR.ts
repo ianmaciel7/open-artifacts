@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': '이 동영상을 내보낼 수 없습니다.',
   'This {0} file is too large to save here.': '이 파일({0})은 너무 커서 여기에 저장할 수 없습니다.',
   'This page can no longer change the video. Reload the page to try again.': '이 페이지에서는 더 이상 동영상을 변경할 수 없습니다. 다시 시도하려면 페이지를 새로고침하세요.',
+  'Nothing here yet': "아직 내용이 없습니다",
+  'Describe the video to the agent.': "에이전트에게 영상을 설명하세요.",
 };

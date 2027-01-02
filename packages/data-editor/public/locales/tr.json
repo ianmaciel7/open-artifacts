@@ -1,5 +1,7 @@
 {
+  "Choose a format or ask the agent.": "Bir biçim seçin veya aracıya sorun.",
   "Dashboard": "Gösterge paneli",
+  "Import CSV, Excel or JSON": "CSV, Excel veya JSON içe aktar",
   "Visual analysis": "Görsel analiz",
   "Scrollyteller": "Kaydırmalı anlatı",
   "Visual short": "Kısa görsel anlatı",
@@ -85,9 +87,7 @@
   "Your draft hasn’t started. Cancel to start over.": "Taslağınız henüz başlatılmadı. Baştan başlamak için iptal edin.",
   "Showing the saved artifact. Press Redo to see the draft again.": "Kayıtlı çalışma gösteriliyor. Taslağı tekrar görmek için Yinele seçeneğini kullanın.",
   "Nothing here yet": "Henüz burada bir şey yok",
-  "Choose a format.": "Bir biçim seçin.",
   "Import a file": "Dosya içe aktar",
-  "CSV, Excel, or JSON": "CSV, Excel veya JSON",
   "Importing…": "İçe aktarılıyor…",
   "Not imported": "İçe aktarılmadı",
   "Remove {1}": "{1} öğesini kaldır",

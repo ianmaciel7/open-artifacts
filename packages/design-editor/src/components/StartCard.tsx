@@ -1,13 +1,11 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useState, type ReactElement } from 'react';
+import { EmptyScreen, type EmptyScreenCard } from '@openhandoff/editor-kit/react';
 import { starterTips } from '../lib/starter-tips.ts';
 import { session } from '../services/session.ts';
-import { moveAmongCards } from '@openhandoff/editor-kit';
-import { Card } from '@openhandoff/editor-kit/react';
-import { PLAIN_CARD, PLAIN_PAINT, START_HEADING, START_LINE, START_SYSTEM_LINE, starterLabel, starterSizes, systemPaint, type StarterPaint, type StarterSize } from '../lib/starter.ts';
+import { PLAIN_CARD, PLAIN_PAINT, START_AGENT_LINE, START_HEADING, START_LINE, START_SYSTEM_LINE, starterLabel, starterSizes, systemPaint, type StarterPaint, type StarterSize } from '../lib/starter.ts';
 import { useDesignSystems } from '../services/design-systems.ts';
 import { useAgent } from '../services/agent.ts';
-import { useView } from '../state/view.ts';
 import { addStarter } from '../services/first-artboard.ts';
 
 /** The longer side of a size's page drawing, in px. */
@@ -51,9 +49,6 @@ function cardName(title: string): string {
   return rest.join(' ') || title.trim();
 }
 
-const CARD_CLASS =
-  'flex w-[84px] flex-col items-center gap-1.5 rounded-[8px] px-1 pt-2 pb-1.5 text-[12px] hover:bg-chrome-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-chrome-focus';
-
 /** Progress stays available to the screen reader while the visual hint changes. */
 export function StarterHint() {
   const { canEdit, viewer } = session();
@@ -68,8 +63,8 @@ export function StarterHint() {
 }
 
 /** On an empty canvas the viewer can edit: pick a size for the first artboard, or a design system for it. */
-export function StartCard(): ReactElement {
-  const available = useAgent(s => s.status.available);
+export function StartCard({ onDropImage }: { onDropImage?: () => void }): ReactElement {
+  const available = useAgent((s) => s.status.available);
   const systems = useDesignSystems((state) => state.systems);
   const painted = systems
     .map((system) => ({ key: system.namespace, name: cardName(system.title), paint: systemPaint(system.look?.style) }))
@@ -77,60 +72,38 @@ export function StartCard(): ReactElement {
     .slice(0, 4);
   const sizes = starterSizes(available);
   const desktop = sizes[0]!;
-  const heading = available ? uiText('Start your design') : START_HEADING;
+
+  const cards: EmptyScreenCard[] = painted.length
+    ? [...painted, { key: '', name: PLAIN_CARD, paint: PLAIN_PAINT }].map((card, index) => ({
+        key: card.key || 'plain',
+        label: card.name,
+        onSelect: () => addStarter(desktop, available, card.paint),
+        attrs: {
+          'data-first-system': card.key,
+          ...(index === 0 ? { 'aria-current': 'true' } : {}),
+        },
+        preview: <PageShape size={desktop} blank={available} paint={card.paint === PLAIN_PAINT ? undefined : card.paint} />,
+      }))
+    : sizes.map((size) => ({
+        key: size.id,
+        label: starterLabel(size),
+        onSelect: () => addStarter(size, available),
+        attrs: { 'data-first-size': size.id },
+        preview: <PageShape size={size} blank={available} />,
+      }));
+
   return (
-    <Card
-      className="flex-col items-stretch gap-3 px-5 py-4"
-      data-start-card=""
-      role="group"
-      aria-label={heading}
-      // A press here is the card's, not the start of a canvas drag.
-      onPointerDown={(event) => event.stopPropagation()}
-      onDoubleClick={(event) => event.stopPropagation()}
-    >
-      <div className="text-center">
-        <div className="text-[14px] font-semibold">{heading}</div>
-        <div className="text-[13px] text-chrome-muted">
-          {painted.length ? START_SYSTEM_LINE : available ? (
-            <button type="button" className="hover:underline" onClick={() => useView.getState().setComposer(true)}>{uiText("Pick a size, or ask the agent.")}</button>
-          ) : START_LINE}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-end justify-center gap-2" onKeyDown={moveAmongCards}>
-        {painted.length
-          ? [...painted, { key: '', name: PLAIN_CARD, paint: PLAIN_PAINT }].map((card, index) => (
-              <button
-                key={card.key || 'plain'}
-                type="button"
-                className={CARD_CLASS}
-                data-first-system={card.key}
-                aria-current={index === 0 ? true : undefined}
-                {...(index === 0 ? { 'data-first-step': '' } : {})}
-                onClick={() => addStarter(desktop, available, card.paint)}
-              >
-                <span className="flex h-[64px] items-end">
-                  <PageShape size={desktop} blank={available} paint={card.paint === PLAIN_PAINT ? undefined : card.paint} />
-                </span>
-                {card.name}
-              </button>
-            ))
-          : sizes.map((size, index) => (
-              <button
-                key={size.id}
-                type="button"
-                className={CARD_CLASS}
-                data-first-size={size.id}
-                {...(index === 0 ? { 'data-first-step': '' } : {})}
-                onClick={() => addStarter(size, available)}
-              >
-                <span className="flex h-[64px] items-end">
-                  <PageShape size={size} blank={available} />
-                </span>
-                {starterLabel(size)}
-              </button>
-            ))}
-      </div>
-      <div className="text-center text-[12px] text-chrome-muted">{uiText("Drag in an image from your computer.")}</div>
-    </Card>
+    <EmptyScreen
+      title={START_HEADING}
+      description={painted.length ? START_SYSTEM_LINE : available ? START_AGENT_LINE : START_LINE}
+      cards={cards}
+      action={onDropImage ? { label: uiText('Drop an image'), onClick: onDropImage } : undefined}
+      className="pointer-events-none"
+      contentClassName="pointer-events-auto"
+      contentAttrs={{ 'data-start-card': '', role: 'group', 'aria-label': START_HEADING }}
+      // A press on the cards or link is theirs, not the start of a canvas drag.
+      onContentPointerDown={(event) => event.stopPropagation()}
+      onContentDoubleClick={(event) => event.stopPropagation()}
+    />
   );
 }

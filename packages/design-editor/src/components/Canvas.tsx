@@ -42,7 +42,9 @@ import {
 import { imageLook, shapeLook } from '../lib/note-look.ts';
 import { SpacingMarks } from './SpacingMarks.tsx';
 import { Loader2 } from 'lucide-react';
+import { EmptyScreen } from '@openhandoff/editor-kit/react';
 import { StartCard, StarterHint } from './StartCard.tsx';
+import { START_AGENT_LINE, START_HEADING, START_LINE } from '../lib/starter.ts';
 import { cn, toast } from '@openhandoff/ui';
 import { useDocument } from '../state/document.ts';
 import { NO_SELECTION, toWorld, useView, type Camera, type ElementSelection, type ViewState } from '../state/view.ts';
@@ -1946,12 +1948,15 @@ export function Canvas() {
               <StarterHint />
             </>
           ) : readOnly ? (
-            uiText('This page is empty.')
+            <EmptyScreen title={START_HEADING} description={uiText('This page is empty.')} className="pointer-events-none" />
+          ) : firstOnCanvas ? (
+            <StartCard onDropImage={() => pickImages({ x: 0, y: 0 })} />
           ) : (
-            <>
-              {firstOnCanvas ? <StartCard /> : null}
-              <span>{uiText("Press B and drag to add an artboard, or ask your agent to design something.")}</span>
-            </>
+            <EmptyScreen
+              title={START_HEADING}
+              description={agentStatus.available ? START_AGENT_LINE : START_LINE}
+              className="pointer-events-none"
+            />
           )}
         </div>
       ) : null}

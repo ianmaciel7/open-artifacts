@@ -2273,4 +2273,6 @@ export default {
   'You can’t export this video.': 'Ba za ka iya fitar da wannan bidiyon ba.',
   'This {0} file is too large to save here.': 'Wannan fayil mai girman {0} ya yi girma da yawa da ba za a iya ajiye shi a nan ba.',
   'This page can no longer change the video. Reload the page to try again.': 'Wannan shafin ba zai ƙara iya canza bidiyon ba. Sake loda shafin don sake gwadawa.',
+  'Nothing here yet': "Babu komai a nan tukuna",
+  'Describe the video to the agent.': "Bayyana bidiyon ga wakilin.",
 };

@@ -7,6 +7,8 @@
   "1 web embed is": "เว็บฝังมี 1 รายการ",
   "A board needs at least one page.": "ไวท์บอร์ดต้องมีหน้าอย่างน้อยหนึ่งหน้า",
   "A heat map needs two numbers of the same kind": "แผนที่ความร้อนต้องมีตัวเลขสองตัวที่เหมือนกัน",
+  "Ask the agent or start editing.": "ถามเอเจนต์หรือเริ่มแก้ไขได้เลย",
+  "Nothing here yet": "ยังไม่มีเนื้อหา",
   "a launch plan": "แผนการเปิดตัว",
   "a spot on the board": "ตำแหน่งบนไวท์บอร์ด",
   "A table holds at most {1} cells, so nothing was pasted. Paste it in parts, as several tables.": "ตารางรองรับได้สูงสุด {1} เซลล์ จึงไม่สามารถวางได้ กรุณาวางเป็นส่วนๆ เป็นหลายตาราง",
