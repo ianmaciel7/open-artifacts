@@ -10,7 +10,7 @@ import { ANNOTATE_WORDS } from '@openhandoff/editor-kit';
 import { dictionaryFor, matchLanguage } from '@openhandoff/ui/language';
 import { FUNCTION_CATALOG } from '../src/formulas/function-catalog.ts';
 import { SHEETS_LANGUAGES } from '../src/i18n/locale.ts';
-import { functionArgumentNamesOf, setActiveSheetLocale, translateMessage } from '../src/i18n/messages.ts';
+import { functionArgumentNamesOf, setActiveSheetLocale, translateMessage, translationWithId } from '../src/i18n/messages.ts';
 
 const here = join(import.meta.dirname, '..');
 const pack = JSON.parse(readFileSync(join(here, 'public/locales/zh-Hans.json'), 'utf8')) as Record<string, string>;
@@ -98,7 +98,29 @@ it('translates every message, shared word and function, with the same arguments'
   }
 });
 
-it('is picked for Simplified Chinese and Korean only', () => {
+it('covers version history in Portuguese and falls back for unrelated controls', () => {
+  const messages = JSON.parse(readFileSync(join(here, 'public/locales/pt-BR.json'), 'utf8')) as Record<string, string>;
+  const source = readFileSync(join(here, 'src/history/version-text.ts'), 'utf8');
+  for (const [, id] of source.matchAll(/id: '([^']+)'/g)) {
+    assert.ok(messages[id!]?.trim(), id);
+    new IntlMessageFormat(messages[id!]!, 'pt-BR');
+  }
+  setActiveSheetLocale({ tag: 'pt-BR', translations: new Map(Object.entries(messages)) });
+  try {
+    assert.equal(translateMessage({ defaultMessage: 'Version history', id: 'a/antv1YPn' }), 'Histórico de versões');
+    assert.equal(translateMessage({ defaultMessage: 'Restore this version', id: 'RTgaY8vlvo' }), 'Restaurar esta versão');
+    assert.equal(translateMessage({ defaultMessage: 'Bold', id: 'MkFnHIam8T' }), 'Negrito');
+    assert.equal(translationWithId('Your agent'), 'Seu agente');
+    assert.equal(translateMessage({ defaultMessage: 'Agent for {name}', id: 'qdczxA5Aa0' }, { name: 'Ana' }), 'Agente de Ana');
+    assert.equal(translateMessage({ defaultMessage: 'Sheet', id: '5oHo/izHhB' }), 'Sheet');
+  } finally {
+    setActiveSheetLocale(null);
+  }
+  assert.equal(translationWithId('Your agent'), undefined);
+});
+
+it('picks supported editor languages including the partial Portuguese pack', () => {
+  assert.equal(matchLanguage('pt-BR', SHEETS_LANGUAGES), 'pt-BR');
   for (const [asked, pick] of [['zh', 'zh-Hans'], ['zh-CN', 'zh-Hans'], ['zh-SG', 'zh-Hans'], ['ko', 'ko-KR'], ['ko-KR', 'ko-KR'], ['zh-TW', undefined], ['ja-JP', undefined], ['en-US', undefined]] as const) {
     assert.equal(matchLanguage(asked, SHEETS_LANGUAGES), pick, asked);
   }

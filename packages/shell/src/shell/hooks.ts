@@ -27,7 +27,8 @@ export function useNow(every = 30_000): number {
 
 /** What the Shell calls the agent: the owner session's app's name for it, else the host's, else the boot's, else "Agent". */
 export function useAgentName(): string {
-  return useShell((state) => agentNameIn(state, t('agent')));
+  const name = useShell((state) => agentNameIn(state, 'Agent'));
+  return name === 'Agent' ? t('agent') : name;
 }
 
 /** The artifact's title: the library's (it follows renames), else the boot's. */

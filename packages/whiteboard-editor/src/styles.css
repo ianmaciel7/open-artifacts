@@ -1458,23 +1458,16 @@ html[data-frame-capture] :is(.wb-foot, .wb-pill, .wb-pages, .wb-pages-panel, .wb
 }
 
 /* ---- Version history ------------------------------------------------------
- * The panel sits on the right under the pill; a previewed version covers the
+ * The panel sits along the right edge; a previewed version covers the
  * board (the panel stays above it). Pick boxes outline elements of the
  * preview that can be restored on their own.
  */
 .wb-history-panel {
   position: absolute;
   z-index: 32;
-  right: 12px;
-  top: calc(60px + env(safe-area-inset-top, 0px));
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  width: min(336px, calc(100% - 24px));
-  display: flex;
-  flex-direction: column;
+  inset: 0 0 0 auto;
   overflow: hidden;
-  border-radius: 12px;
   background: var(--wbc-card);
-  box-shadow: var(--wbc-popup-shadow);
 }
 
 .wb-history-preview {
@@ -1535,10 +1528,6 @@ html[data-frame-capture] :is(.wb-foot, .wb-pill, .wb-pages, .wb-pages-panel, .wb
   .wb-history-banner,
   .wb-history-stage {
     margin-right: 12px;
-  }
-  .wb-history-panel {
-    top: auto;
-    height: 45%;
   }
 }
 

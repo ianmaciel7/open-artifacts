@@ -26,7 +26,7 @@ export function NetworkAccess({ view, change, aside }: { view: ShareView; change
   return (
     <div className={cn(ROW, 'items-start')}>
       <Circle>{view.lan ? <Network className="size-4" /> : <Lock className="size-4" />}</Circle>
-      <div className="min-w-0 flex-1 pt-0.5">
+      <div className="min-w-0 flex-1">
         <PanelMenu
           align="start"
           trigger={selectTrigger(view.lan ? t('onLan') : t('onlyThisComputer'), { 'aria-label': t('generalAccess') }, true)}

@@ -141,6 +141,8 @@ export class DrawnPress {
   key(event: KeyboardEvent): boolean {
     if (!this.holds(this.block.view.state.selection)) return false;
     const { key } = event;
+    // Let the editor handle Ctrl+Alt+M on a held label, while keeping AltGr text out of the source.
+    if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey && key === 'm' && !event.getModifierState('AltGraph')) return false;
     const typesWithAlt = event.getModifierState('AltGraph') || (event.ctrlKey && event.altKey && !event.metaKey && key.length === 1);
     const chord = (event.metaKey || event.ctrlKey) && !typesWithAlt;
     const deletes = key === 'Backspace' || key === 'Delete' || (event.ctrlKey && !event.metaKey && !event.altKey && /^[hd]$/i.test(key) && /Mac|iP(?:hone|ad)/.test(navigator.platform));

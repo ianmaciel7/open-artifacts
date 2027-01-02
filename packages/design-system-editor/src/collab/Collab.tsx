@@ -7,7 +7,7 @@
 import { uiFormat, uiText } from '../i18n/locale.ts';
 import { Bot, Eye, History, Loader2, RotateCcw, Undo2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Button, ConfirmDialog, HistoryPanel, IconButton, Tooltip, cn } from '@openhandoff/ui';
+import { HistoryRail, Button, ConfirmDialog, HistoryPanel, IconButton, Tooltip, cn } from '@openhandoff/ui';
 import { sectionName } from '../i18n/items.ts';
 import { initials } from './peers.ts';
 import { bringBack, dismissNotice, historyCapability, previewVersion, restoreVersion, toggleHistory, useHistory } from '../history/history.ts';
@@ -50,7 +50,7 @@ export function HistoryAside(): ReactNode {
   const history = historyCapability();
   if (!history) return null;
   return (
-    <aside className="flex w-84 min-h-0 min-w-0 shrink-0 flex-col border-l border-line bg-surface" aria-label={uiText('Version history')}>
+    <HistoryRail previewing={previewing !== null} aria-label={uiText('Version history')}>
       <HistoryPanel
         className="min-h-0 flex-1"
         history={history}
@@ -60,7 +60,7 @@ export function HistoryAside(): ReactNode {
         onRestored={() => void previewVersion(null)}
         onClose={() => toggleHistory(false)}
       />
-    </aside>
+    </HistoryRail>
   );
 }
 

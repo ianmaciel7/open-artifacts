@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/locale.ts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { deckReading, LIMITS, readDeckSlide, slideDimensions, slidePath, type Slide } from '@openhandoff/slides-core';
-import { Dialog, HistoryPanel } from '@openhandoff/ui';
+import { HistoryDrawer, HistoryPanel } from '@openhandoff/ui';
 import { SlideView, useElementSize } from '../render/SlideView.tsx';
 import { slideHistory } from '../services/history.ts';
 import { resolveSrc, session } from '../services/session.ts';
@@ -68,12 +68,12 @@ export function HistoryDialog(): ReactNode {
   const { open, previewing, preview, error, loading } = slideHistory.store();
   const history = slideHistory.capability();
   if (!history || !open) return null;
-  return <Dialog open onOpenChange={value => slideHistory.toggle(value)} title={uiText('Version history')} className="w-[min(64rem,calc(100vw-2rem))]">
-    <div className="flex h-[min(65vh,36rem)] gap-4 max-sm:flex-col">
-      <HistoryPanel history={history} viewerId={session().viewer.id} previewing={previewing}
-        onPreview={n => void slideHistory.preview(n)} className={previewing === null ? 'min-w-0 flex-1' : 'min-h-0 w-72 max-w-full shrink overflow-auto'} />
+  return <HistoryDrawer label={uiText('Version history')} onClose={() => slideHistory.toggle(false)}>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <HistoryPanel onClose={() => slideHistory.toggle(false)} history={history} viewerId={session().viewer.id} previewing={previewing}
+        onPreview={n => void slideHistory.preview(n)} className={previewing === null ? 'min-w-0 flex-1' : 'h-1/2 min-h-0 shrink-0'} />
       {previewing !== null && (loading || error ? <p role="status">{error || uiText('Loading version\u2026')}</p> :
         preview && <PreviousSlides key={preview.version} preview={preview} />)}
     </div>
-  </Dialog>;
+  </HistoryDrawer>;
 }

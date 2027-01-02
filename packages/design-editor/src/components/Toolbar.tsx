@@ -867,7 +867,7 @@ function AskButton({ short }: { short: boolean }) {
         onClick={() => setComposer(!composer)}
       >
         {status.busy ? <span className={cn('size-1.5 shrink-0 animate-pulse rounded-full bg-warning', compact && 'absolute right-1 top-1')} /> : null}
-        <span className={compact ? 'sr-only' : 'truncate'}>{status.available ? uiFormat`Ask ${name}` : uiText('Ask agent')}</span>
+        <span className={compact ? 'sr-only' : 'truncate'}>{status.available && name !== uiText('Agent') ? uiFormat`Ask ${name}` : uiText('Ask agent')}</span>
         {compact ? <Ellipsis className="size-4" /> : null}
       </ChromeButton>
     </Tip>

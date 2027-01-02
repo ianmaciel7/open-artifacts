@@ -12,6 +12,8 @@ description: >-
 
 # Data
 
+For earlier versions, use Version history before Share. It opens on the right (full screen on phones).
+
 A dashboard is a folder, `<root>`, and a page that works itself out again each time someone opens it. Its content
 is the documents under `<root>/db/`. **Datasets** say where its numbers come from, and the **page** is HTML whose
 scripts draw them. Nothing is published as a page file: the page is the document `files/index.html`. A local page

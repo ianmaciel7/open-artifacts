@@ -428,7 +428,8 @@ type Any = any;
     }
   }
 
-  const pageUrl = (v: string): string => `${contentOrigin}/_f/${encodeURIComponent(v)}/${openPath}${location.hash}`;
+  const emptyLanguage = !openPath && params.get('open_handoff_empty_lang') === 'pt-BR' ? '?open_handoff_empty_lang=pt-BR' : '';
+  const pageUrl = (v: string): string => `${contentOrigin}/_f/${encodeURIComponent(v)}/${openPath}${emptyLanguage}${location.hash}`;
   /** A `path` as the end of a page's address, or '' for one that does not stay in the artifact's folder. */
   function pageAt(path: string | null): string {
     if (!path || path.length > 2000 || /[\s#\\]/.test(path)) return '';

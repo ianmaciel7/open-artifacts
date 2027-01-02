@@ -151,7 +151,7 @@ export function startPresence(): void {
 
   watchAgentStatus(agent, (status) =>
     useAgent.setState((state) => ({
-      status,
+      status: status.name === 'Agent' ? { ...status, name: uiText('Agent') } : status,
       shownBefore: state.shownBefore === undefined ? (status.shows?.n ?? null) : state.shownBefore,
       // Taken when the work starts: what the request sent from here was about.
       workingOn: !status.busy ? [] : state.status.busy ? state.workingOn : boardsOfSelection(useView.getState().selection),

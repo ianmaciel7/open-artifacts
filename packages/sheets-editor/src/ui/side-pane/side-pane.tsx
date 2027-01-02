@@ -1,3 +1,4 @@
+import { HistoryRail } from '@openhandoff/ui';
 import { FoldingPropertySection, WrappingPropertyRow } from '../../kit/property-fold.tsx';
 import { usesBaseMessageLocale } from '../../i18n/messages.ts';
 import { Menu } from '../../kit/menu.tsx';
@@ -51,6 +52,7 @@ export interface SidePaneCaret {
 }
 export type PaneButtonProps = React.ComponentProps<typeof Button>;
 export interface SidePaneProps {
+  versionHistory?: 'list' | 'preview';
   ref: React.RefObject<HTMLElement | null>;
   title: string;
   width: number;
@@ -386,6 +388,7 @@ export function useSidePaneCaret({
   }, [isOpen, paneRef, giveAfterClose]);
 }
 export function SidePane(props: SidePaneProps) {
+  const Panel = props.versionHistory ? HistoryRail : 'aside';
   let { ref, title, width, onWidthChange, onClose, onKeyDown } = props;
   let { beforeTitle, actions, foot, view, onPressed, children } = props;
   let { wasPointerPressedLast } = useLayerFocusContext();
@@ -461,11 +464,11 @@ export function SidePane(props: SidePaneProps) {
       if (target instanceof Element && ref.current?.contains(target) === true && target.closest('button[type="submit"]') === null) onPressed?.();
     }} onContextMenu={(event) => {
       if ((event.target instanceof Element && ref.current?.contains(event.target)) === true && opensMenuAtPointer(event)) onPressed?.();
-    }} onSubmit={() => onPressed?.()}><aside ref={ref} aria-label={title} style={isPaneHidden
+    }} onSubmit={() => onPressed?.()}><Panel {...(props.versionHistory === 'preview' ? { previewing: 'split' as const } : {})} ref={ref} aria-label={title} style={isPaneHidden
         ? {
             display: 'none',
           }
-        : undefined} onPointerEnter={heldTooltip.end} data-mc-card={(isPolishOn && windowWidth >= 600 && !props.isInDialog) || undefined} className={`${props.isInDialog ? '' : 'sheet-side-pane'} @container-[size] absolute end-0 bottom-0 flex flex-col border-alpha-2 bg-surface-panel min-[600px]:top-0 min-[600px]:w-[312px] min-[768px]:w-(--sheet-side-pane-width) min-[600px]:border-s max-[600px]:h-(--sheet-side-pane-at-foot) max-[600px]:w-full max-[600px]:border-t max-[600px]:pb-[var(--sheet-strip-at-foot,0px)]`}><div className={`flex ${isPolishOn ? 'min-h-11 gap-1 max-[600px]:pointer-coarse:py-sm [&_[data-ui=Button]]:text-primary [:root:is([data-top-row],[data-header-window])_&]:min-h-11' : 'min-h-10 gap-xs max-[600px]:pointer-coarse:py-md'} min-w-0 shrink-0 items-center pe-sm min-[600px]:min-h-(--sheet-formula-row-height) ${beforeTitle === undefined ? 'ps-lg' : 'ps-sm'}`}><TooltipGroup>{beforeTitle}<h2 {...{
+        : undefined} onPointerEnter={heldTooltip.end} data-mc-card={(!props.versionHistory && isPolishOn && windowWidth >= 600 && !props.isInDialog) || undefined} className={`${props.isInDialog ? '' : 'sheet-side-pane'} @container-[size] absolute end-0 bottom-0 flex flex-col border-alpha-2 bg-surface-panel min-[600px]:top-0 min-[600px]:w-[312px] min-[768px]:w-(--sheet-side-pane-width) min-[600px]:border-s max-[600px]:h-(--sheet-side-pane-at-foot) max-[600px]:w-full max-[600px]:border-t max-[600px]:pb-[var(--sheet-strip-at-foot,0px)]`}><div className={`flex ${isPolishOn ? 'min-h-11 gap-1 max-[600px]:pointer-coarse:py-sm [&_[data-ui=Button]]:text-primary [:root:is([data-top-row],[data-header-window])_&]:min-h-11' : 'min-h-10 gap-xs max-[600px]:pointer-coarse:py-md'} min-w-0 shrink-0 items-center pe-sm min-[600px]:min-h-(--sheet-formula-row-height) ${beforeTitle === undefined ? 'ps-lg' : 'ps-sm'}`}><TooltipGroup>{beforeTitle}<h2 {...{
                   [SIDE_PANE_TITLE_ATTRIBUTE]: true,
                 }} className={`min-w-0 flex-1 truncate text-primary outline-none ${isPolishOn ? 'text-body font-normal font-control' : 'text-body-semibold'}`}>{title}</h2>{actions}<Button ref={closeButtonRef} variant="ghost" iconOnly icon={isPolishOn
                   ? 'X'
@@ -488,7 +491,7 @@ export function SidePane(props: SidePaneProps) {
             if (!didResize || draftWidthRef.current === widthAtResizeStartRef.current) return;
             onWidthChange(draftWidthRef.current);
             storeSidePaneWidth(draftWidthRef.current);
-          }} /></aside></ContentsBox>;
+          }} /></Panel></ContentsBox>;
 }
 export function PaneSection(props: PaneSectionProps) {
   let { title, actions, className = '', above, doesTitleStay, fold, children } = props,

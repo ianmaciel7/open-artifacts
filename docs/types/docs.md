@@ -6,6 +6,8 @@
 
 > **When NOT to use Docs:** Don't use it for one-off answers read once in chat, for editing an existing `.docx` in place as Word, or for slide presentations (use [Slides](slides.md)).
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version. The list covers the active tab.
+
 ## Key features
 
 - **Tabs & nested subtabs**: Organize complex proposals, specs, or handbooks into multiple tabs and subtabs inside one artifact, with live cross-tab link chips.

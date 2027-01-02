@@ -395,6 +395,12 @@ html.dash-no-page #dash-root {
     min-height: 0;
   }
 
+  .dash-side[data-version-panel] {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 40;
+  }
+
   .dash-side[data-sheet] {
     width: 100%;
     max-width: none;

@@ -160,8 +160,8 @@ describe('frame-host page mode', () => {
     assert.equal(r.status, 200, r.text);
     return r.json;
   };
-  const index = (id: string): Promise<Reply> =>
-    http(port, { path: '/_f/v/', host: `${id}.frame.localhost:${port}`, headers: { 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Site': 'cross-site', Referer: `http://127.0.0.1:${port}/` } });
+  const index = (id: string, query = ''): Promise<Reply> =>
+    http(port, { path: `/_f/v/${query}`, host: `${id}.frame.localhost:${port}`, headers: { 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Site': 'cross-site', Referer: `http://127.0.0.1:${port}/` } });
 
   it('pageDeclaration reads the marker, drops false values, and is empty without one', () => {
     assert.deepEqual(pageDeclaration(capsRoot).capabilities, { db: true, assets: {}, mcp: true });
@@ -227,8 +227,15 @@ describe('frame-host page mode', () => {
     const r = await index(BARE);
     assert.equal(r.status, 200, r.text);
     assert.match(r.text, /data-open-handoff-empty/);
+    assert.match(r.text, /lang="en"/);
+    assert.match(r.text, /This page is empty for now/);
     assert.match(r.text, /\/_runtime\/open-handoff-frame\.js/);
     assert.doesNotMatch(r.text, /error/i);
+    const pt = await index(BARE, '?open_handoff_empty_lang=pt-BR');
+    assert.equal(pt.status, 200, pt.text);
+    assert.match(pt.text, /data-open-handoff-empty/);
+    assert.match(pt.text, /lang="pt-BR"/);
+    assert.match(pt.text, /Esta página está vazia por enquanto/);
   });
 
   it('grants come from the marker only; with nothing declared, only artifact, permissions and (with a daemon) embed', async () => {

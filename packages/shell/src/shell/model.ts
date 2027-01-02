@@ -439,6 +439,7 @@ export function pageAddress(boot: Pick<ShellBoot, 'page' | 'id'> & Partial<Pick<
     // A browser in English leaves the editor to its default; a language the person chose is said, English too.
     const language = shell.searchParams.get('lang') ?? (!chosen && baseLanguage(viewer) === 'en' ? null : viewer || null);
     if (language !== null && boot.type !== undefined && EDITORS_TOLD_A_LANGUAGE.has(boot.type)) at.searchParams.set('lang', language);
+    if (boot.type === 'page' && language && baseLanguage(language) === 'pt') at.searchParams.set('open_handoff_empty_lang', 'pt-BR');
     if (boot.type === 'slides') {
       const path = boot.typeServer ? shell.pathname : `/a/${encodeURIComponent(boot.id)}`;
       at.searchParams.set('slide_link_base', shell.origin + path);

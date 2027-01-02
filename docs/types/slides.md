@@ -6,6 +6,8 @@
 
 > **When NOT to use Slides:** Don't use it for long-form reading documents (use [Docs](docs.md)) or a one-off single-file HTML page.
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version.
+
 ## Key features
 
 - **Direct slide editing**: Retype text, move/resize elements, tweak typography and colors, and reorder slides in the slide rail or section overview.

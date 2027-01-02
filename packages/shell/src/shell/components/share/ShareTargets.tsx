@@ -6,7 +6,7 @@
  */
 
 import { SiteIcon } from '@openhandoff/library-page';
-import { LOCAL_SITE, OFFICIAL_SITE, type SiteCaps } from '@openhandoff/protocol';
+import { LOCAL_SITE, OFFICIAL_SITE, OFFICIAL_SITE_URL, type SiteCaps } from '@openhandoff/protocol';
 import { Check, Globe, LoaderCircle, Plus, TriangleAlert } from 'lucide-react';
 import { useContext, useId, useState } from 'react';
 import { TextInput } from '@openhandoff/ui';
@@ -260,13 +260,13 @@ function AddSite() {
 }
 
 /**
- * Holds the room of the two cards there always are (this network, the official site) and of the line below them until
+ * Holds the room of the built-in cards and the line below them until
  * they come, so that the panel's foot does not move from under the pointer.
  */
 function CardsLoading() {
   return (
     <div role="status" aria-label={t('loading')} data-share-loading="" className="mt-2">
-      {[LOCAL_SITE, OFFICIAL_SITE].map((site) => (
+      {(OFFICIAL_SITE_URL ? [LOCAL_SITE, OFFICIAL_SITE] : [LOCAL_SITE]).map((site) => (
         <div key={site} className="mt-2 rounded-2xl border border-line px-3.5">
           <div className="flex min-h-12 items-center gap-2.5 py-1.5">
             <span className="ms-6.5 size-7 shrink-0 rounded-full bg-surface-2" />
@@ -274,7 +274,7 @@ function CardsLoading() {
               <span className="flex h-lh items-center">
                 <span className="h-3 w-28 rounded bg-surface-2" />
               </span>
-              <span className="flex h-lh items-center text-note">
+              <span className="flex h-lh items-center">
                 <span className="h-2.5 w-40 rounded bg-surface-2" />
               </span>
             </span>

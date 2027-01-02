@@ -11,8 +11,9 @@ import { uiFormat } from '../i18n/locale.ts';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactElement } from 'react';
 import type { DashboardFile, Dataset } from '@openhandoff/data-core';
-import { IconButton, isComposingKey } from '@openhandoff/ui';
+import { HistoryRail, IconButton, isComposingKey } from '@openhandoff/ui';
 import { DesignPanel } from '../design/DesignPanel.tsx';
+import { useVersionHistory } from '../history/store.ts';
 import { HistoryPanel } from '../history/HistoryPanel.tsx';
 import type { PageSnapshot } from '../page/runtime.ts';
 import { SourcesPanel, type SourcesUsage } from '../sources/SourcesPanel.tsx';
@@ -329,13 +330,14 @@ export interface SidePanelProps {
 
 export function SidePanel({ usage, onAskWhy }: SidePanelProps): ReactElement | null {
   const panel = usePanel();
+  const previewing = useVersionHistory(state => state.shown !== null);
   const width = usePanels((state) => state.width);
   const datasets = useDatasets((state) => state.datasets);
   const files = useShownContent().content.files;
   const used = useMemo(() => sourcesUsage(usage, datasets, files), [usage, datasets, files]);
   const aside = useRef<HTMLElement>(null);
   const pointerLast = usePointerLast();
-  const asSheet = useSheetLayout();
+  const asSheet = useSheetLayout() && panel !== 'history';
   const sheet = useSheetHeight();
   // A panel that opens takes the focus on the next frame, once its rows are drawn.
   useEffect(() => {
@@ -365,8 +367,10 @@ export function SidePanel({ usage, onAskWhy }: SidePanelProps): ReactElement | n
     if (!canAsk && panel === 'design' && document.hasFocus() && document.activeElement === document.body) panelButton('design')?.focus({ preventScroll: true });
   }, [canAsk, panel]);
   if (panel === null) return null;
+  const Panel = panel === 'history' ? HistoryRail : 'aside';
   return (
-    <aside
+    <Panel
+      {...(panel === 'history' && previewing ? { previewing: 'split' as const } : {})}
       ref={aside}
       tabIndex={-1}
       className="dash-side outline-none"
@@ -390,6 +394,6 @@ export function SidePanel({ usage, onAskWhy }: SidePanelProps): ReactElement | n
           <HistoryPanel />
         </Titled>
       )}
-    </aside>
+    </Panel>
   );
 }

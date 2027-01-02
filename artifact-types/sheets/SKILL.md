@@ -153,7 +153,7 @@ either. Before you trace a number, send a walkthrough or make a link, read `refe
 
 ## Version history
 
-The page's clock button lists the Sheet's versions, and restores one. There is no command for it: when the person wants
+The clock before Share opens version history on the right (full screen on phones). There is no command for it: when the person wants
 an earlier version back, tell them where it is, or read `reference/files.md`, Version history.
 
 ## Files in and out

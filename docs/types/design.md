@@ -6,6 +6,8 @@
 
 > **When NOT to use Design:** Don't use it for slide decks (use [Slides](slides.md)) or freeform team sticky-note brainstorming (use [Whiteboard](whiteboard.md)).
 
+Select **Version history** just before **Share** in the top bar. The list opens on the right and fills the editor on phones. Each version row shows the date, time and author. A **Current** badge marks the active version.
+
 ## Key features
 
 - **Infinite multi-page canvas**: Place multiple artboards side by side, organize them across up to 40 pages, add section titles, sticky notes, shapes, arrows, and freehand annotations.

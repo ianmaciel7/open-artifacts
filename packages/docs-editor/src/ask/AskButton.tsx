@@ -44,13 +44,13 @@ export function AskFootButton(): ReactNode {
   const ready = useEditor(state => !!state.view);
   const held = useHeldReason();
   if (!offered) return null;
-  const label = uiFormat`Ask ${name}`;
+  const label = name === 'Agent' ? uiText('Ask Agent') : uiFormat`Ask ${name}`;
   return (
     <>
       <ChromeDivider />
       <OnlineButton
         held={held}
-        tip={busy ? uiFormat`${name} is working on the doc` : uiFormat`Ask ${name} to write or edit here`}
+        tip={busy ? uiFormat`${name} is working on the doc` : name === 'Agent' ? uiText('Ask Agent to write or edit here') : uiFormat`Ask ${name} to write or edit here`}
         side="top"
         // Named only while the tip is the reason it is off, which is read after the name.
         aria-label={held ? label : undefined}

@@ -1,6 +1,6 @@
 /** The panel beside the page: the open tab's versions, newest first, and the files added to the document. */
 import { Tip } from '@openhandoff/editor-kit/react';
-import { Button, cn, isComposingKey } from '@openhandoff/ui';
+import { HistoryRail, Button, cn, isComposingKey } from '@openhandoff/ui';
 import { uiText } from '@openhandoff/ui/language';
 import { X } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
@@ -35,6 +35,7 @@ export function HistoryPanel(): ReactNode {
 function HistoryAside({ tab }: { tab: string }): ReactNode {
   useHistoryFollowsTab(tab);
   const [shown, setShown] = useState<PanelTab>('history');
+  const previewing = useVersionHistory(state => !!state.preview);
   const asked = useVersionHistory(state => state.asked !== null);
   if (asked && shown !== 'history') setShown('history');
   const pick = (next: PanelTab) => {
@@ -43,7 +44,7 @@ function HistoryAside({ tab }: { tab: string }): ReactNode {
   };
   const title = PANEL_TABS.find(item => item.id === shown)!.title;
   return (
-    <aside className="flex w-80 flex-none flex-col border-l border-chrome-line bg-chrome text-chrome-fg" aria-label={title} data-testid="history-panel">
+    <HistoryRail previewing={previewing} className="border-line bg-surface text-fg" aria-label={title} data-testid="history-panel">
       <div className="flex h-12 flex-none items-center gap-1 border-b border-chrome-line px-4">
         <div className="flex flex-1 gap-3">
           {PANEL_TABS.map(item => (
@@ -58,7 +59,7 @@ function HistoryAside({ tab }: { tab: string }): ReactNode {
                 shown === item.id ? 'text-chrome-fg' : 'text-chrome-muted hover:text-chrome-fg',
               )}
             >
-              {item.label}
+              {shown === item.id ? item.title : item.label}
             </button>
           ))}
         </div>
@@ -74,7 +75,7 @@ function HistoryAside({ tab }: { tab: string }): ReactNode {
         </Tip>
       </div>
       {shown === 'history' ? <VersionList tab={tab} /> : <FilesList />}
-    </aside>
+    </HistoryRail>
   );
 }
 
@@ -143,7 +144,7 @@ function VersionList({ tab }: { tab: string }): ReactNode {
       role="group"
       aria-label={uiText('Versions')}
       aria-busy={loading}
-      className="min-h-0 flex-1 overflow-y-auto px-2 py-2"
+      className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-2"
       data-testid="history-list"
       onKeyDown={stepThroughVersions}
     >

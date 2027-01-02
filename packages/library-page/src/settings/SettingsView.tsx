@@ -129,8 +129,9 @@ export function SettingsView({ sections = DEFAULT_SETTINGS_SECTIONS, canCreate, 
   const { t, settings } = usePageEnv();
   const [at, start] = usePage((s) => s.settings ?? '').split('/');
   const openSettings = usePage((s) => s.openSettings);
+  const endpoint = usePage((s) => s.statistics?.endpoint);
   const entries = sections
-    .filter((entry) => entry !== 'statistics' || Boolean(STATISTICS_ENDPOINT))
+    .filter((entry) => entry !== 'statistics' || Boolean(endpoint || STATISTICS_ENDPOINT || (at === entry && endpoint === undefined)))
     .map((entry) => resolve(entry, t, canCreate, !!settings?.browserKeys, gallery, !!settings?.language))
     .filter((entry): entry is Resolved => entry !== null);
   const current = entries.find((entry) => entry.id === at) ?? entries[0];

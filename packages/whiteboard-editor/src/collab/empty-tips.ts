@@ -14,7 +14,7 @@
  */
 
 /** Window events that end a shown tip: a scroll, or a pinch on a trackpad. */
-import { uiFormat, uiText } from '../i18n/locale.ts';
+import { defaultAgentLabel, uiFormat, uiText } from '../i18n/locale.ts';
 export const TIP_ENDING_EVENTS = ['wheel', 'gesturestart'] as const;
 
 /** The working line first says the agent is working for this long, ms. */
@@ -82,7 +82,9 @@ export function agentWho(name: string): string {
 
 /** The name of the tool bar's Ask button. */
 export function askButtonName(name: string): string {
-  return uiFormat`Ask ${name.trim() || 'Agent'}`;
+  const label = name.trim() || 'Agent';
+  if (label === 'Agent' && defaultAgentLabel() !== label) return uiText('Ask the agent');
+  return uiFormat`Ask ${label}`;
 }
 
 /** The ⌘K (Ctrl+K) key caps. */

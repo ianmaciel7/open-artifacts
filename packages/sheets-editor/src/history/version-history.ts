@@ -1,9 +1,10 @@
+import { personId } from '@openhandoff/sheets-core/person-ids';
 import { versionHistoryOfPane } from '../state/queries.ts';
 import { withNoEffects, clearPassingNotice, type PageEffect, type PageTransition } from '../state/transitions.ts';
 import { commitEntryInPlaceIfEditing } from '../editor/commit-entry.ts';
 import { showChangedPlace } from '../state/edit-answers.ts';
 import { editRefusalReason } from '../model/refusals.ts';
-import { sheetLanguageTag } from '../i18n/messages.ts';
+import { sheetLanguageTag, translationWithId } from '../i18n/messages.ts';
 import type {
   HistoryWhy,
   LookAtVersion,
@@ -43,7 +44,7 @@ interface VersionsListed {
 }
 /** An author of a version as the pane shows it: a person's name is null while their profile is awaited. */
 /** Who made a version: the agent (with the name of the person it worked for, or '' when none), or a person. */
-export type ShownAuthor = { kind: 'agent'; nameOfPerson: string } | { kind: 'person'; userId: string; name: string | null; avatarUrl: string };
+export type ShownAuthor = { kind: 'agent'; nameOfPerson: string; forViewer?: boolean } | { kind: 'person'; userId: string; name: string | null; avatarUrl: string };
 /** A version as the pane lists it. */
 export interface ShownVersion {
   revision: number;
@@ -852,14 +853,22 @@ export function takeBackAnswered(state: PageState, workbook: ReadsWithTextMeasur
   }
 }
 export function authorShown(author: EditAuthor, profilesById: Map<string, ProfileOfPerson>, awaitedAuthors: Set<string>): ShownAuthor {
-  if (author.kind === 'agent') return {
+  // The local server calls its default owner "You". Keep actual profile names intact.
+  const displayName = (id: string, name: string) =>
+    name === 'You' && id === personId('owner') ? translationWithId('You') ?? name : name;
+  if (author.kind === 'agent') {
+    const id = author.onBehalfOf;
+    const name = id === null ? '' : profilesById.get(id)?.name ?? '';
+    return {
       kind: 'agent',
-      nameOfPerson: ( author.onBehalfOf === null ? undefined : profilesById.get(author.onBehalfOf))?.name ?? '',
+      ...(id === personId('owner') && name === 'You' ? { forViewer: true } : {}),
+      nameOfPerson: id === null ? '' : displayName(id, name),
     };
+  }
   let { name = '', avatarUrl = '' }: Partial<ProfileOfPerson> = profilesById.get(author.userId) ?? {};
   return {
     ...author,
-    name: name === '' && awaitedAuthors.has(author.userId) ? null : name,
+    name: name === '' && awaitedAuthors.has(author.userId) ? null : displayName(author.userId, name),
     avatarUrl,
   };
 }

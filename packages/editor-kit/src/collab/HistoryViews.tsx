@@ -12,7 +12,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { History, Loader2, RotateCcw, X } from 'lucide-react';
-import { Button, ConfirmDialog, HistoryPanel, isComposingKey } from '@openhandoff/ui';
+import { uiText, uiFormat, uiLocale } from '../language.ts';
+import { ControlLanguage, historyLabels, HistoryRail, Button, ConfirmDialog, HistoryPanel, isComposingKey } from '@openhandoff/ui';
 import type { HistoryController } from './history.ts';
 import type { Box, Camera } from './pins.ts';
 
@@ -22,16 +23,18 @@ export function HistoryAside<P>({ history, viewerId }: { history: HistoryControl
   const capability = history.capability();
   if (!capability) return null;
   return (
-    <aside className="flex w-84 shrink-0 flex-col border-l border-line bg-surface" aria-label="Version history">
-      <HistoryPanel
-        className="min-h-0 flex-1"
-        history={capability}
-        viewerId={viewerId}
-        previewing={previewing}
-        onPreview={(n) => void history.preview(n)}
-        onClose={() => history.toggle(false)}
-      />
-    </aside>
+    <ControlLanguage value={{ uiText, uiFormat, lang: uiLocale() }}>
+      <HistoryRail previewing={previewing !== null} aria-label={uiText('Version history')}>
+        <HistoryPanel
+          className="min-h-0 flex-1"
+          history={capability}
+          viewerId={viewerId}
+          previewing={previewing}
+          onPreview={(n) => void history.preview(n)}
+          onClose={() => history.toggle(false)}
+        />
+      </HistoryRail>
+    </ControlLanguage>
   );
 }
 
@@ -117,22 +120,23 @@ export function VersionPreview<P>({ history, readOnly, bounds, renderWorld, rend
   }, [previewing, confirm, history]);
 
   if (previewing === null) return null;
+  const words = historyLabels({ uiText, uiFormat, lang: uiLocale() });
   const restorable = canRestore && !readOnly;
 
   return (
-    <div className="absolute inset-0 z-[30] flex flex-col bg-canvas" aria-label={`Version ${previewing}, read-only`}>
+    <div className="absolute inset-0 z-[30] flex flex-col bg-canvas" aria-label={words.uiFormat`Version ${previewing}, read-only`}>
       <div role="status" className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-3 text-[13px] text-fg">
         <History className="size-4 text-fg-muted" />
-        <span className="font-medium">Version {previewing}</span>
-        <span className="text-fg-muted">Read-only preview{readOnly ? '' : ' · go back to the latest version to edit'}</span>
+        <span className="font-medium">{words.uiFormat`Version ${previewing}`}</span>
+        <span className="text-fg-muted max-sm:hidden">{readOnly ? words.uiText('Read-only preview') : words.uiText('Read-only preview · go back to the latest version to edit')}</span>
         <span className="flex-1" />
         {restorable ? (
           <Button size="sm" variant="secondary" icon={<RotateCcw className="size-3.5" />} onClick={() => setConfirm(true)}>
-            Restore this version
+            {words.uiText('Restore this version')}
           </Button>
         ) : null}
         <Button size="sm" variant="primary" icon={<X className="size-3.5" />} onClick={() => void history.preview(null)}>
-          Back to latest
+          {words.uiText('Back to latest')}
         </Button>
       </div>
       <div
@@ -153,7 +157,7 @@ export function VersionPreview<P>({ history, readOnly, bounds, renderWorld, rend
       >
         {loading || !preview ? (
           <div className="absolute inset-0 flex items-center justify-center text-[13px] text-fg-muted">
-            {error ? `Version ${previewing} could not be read: ${error}` : <Loader2 className="size-5 animate-spin" aria-label="Loading the version" />}
+            {error ? words.uiFormat`Version ${previewing} could not be read: ${error}` : <Loader2 className="size-5 animate-spin" aria-label={words.uiText('Loading the version')} />}
           </div>
         ) : (
           <>
@@ -170,9 +174,9 @@ export function VersionPreview<P>({ history, readOnly, bounds, renderWorld, rend
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title={`Restore version ${previewing}?`}
-        description="Every file goes back to how this version left it. The current state stays in the history, so this can be undone by restoring it."
-        confirmLabel="Restore"
+        title={words.uiFormat`Restore version ${previewing}?`}
+        description={words.uiText('Every file goes back to how this version left it. The current state stays in the history, so this can be undone by restoring it.')}
+        confirmLabel={words.uiText('Restore')} cancelLabel={words.uiText('Cancel')}
         onConfirm={() => void history.restore(previewing)}
       />
     </div>
