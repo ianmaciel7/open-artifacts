@@ -347,7 +347,7 @@ html[data-larger-text='all'] :is([role^=menuitem], [data-system-nav]) {
   [data-annotate-toolbar],
   [data-agent-surface],
   .ds-format-bar,
-  .ds-pages :is(button.rounded-control, [data-comment-badge], .ds-row-actions, .ds-palette-tools button),
+  .ds-pages :is(button.rounded-control, button:is([data-slot="button"], [data-slot="tooltip-trigger"]):not([data-token-cell] *, .ds-type-sample, .leading-snug.text-left, [aria-label^="Edit "]), button.border-input, [data-comment-badge], .ds-row-actions, .ds-palette-tools button),
   /* An empty field's prompt; a type sample's stands in for the sample. */
   .ds-pages button[data-empty]:not(.ds-type-sample) { display: none; }
 

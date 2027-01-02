@@ -11,7 +11,7 @@ interface Props {
   root: RefObject<HTMLDivElement | null>;
   fit: number;
   zoom: number;
-  setZoom: (z: number) => void;
+  setZoom: React.Dispatch<React.SetStateAction<number>>;
   current: number;
   boards: GridBoard[];
 }
@@ -92,7 +92,8 @@ export function GridZoom({ root, fit, zoom, setZoom, current, boards }: Props): 
     if (!root.current || pinch.current || factor === 1) return;
     const point = { x, y };
     const keep = pin(root.current, point);
-    update(zoom * factor, () => keep?.(point), false);
+    after.current = keep ? () => keep(point) : null;
+    setZoom(current => clampZoom(current * factor, limits.max));
   });
   // The zoom controls sit beside the scrolling grid, over its lower edge.
   useEffect(() => {

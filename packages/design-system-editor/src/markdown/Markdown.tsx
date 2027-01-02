@@ -557,7 +557,7 @@ function RichMarkdown({ source, from, onCommit, placeholder }: EditableMarkdownP
         else openLinkField();
       }
     }}>
-    {focused && <div className="ds-format-bar pointer-events-none sticky top-12 z-10 flex h-0 items-end">
+    {focused && <div className="ds-format-bar pointer-events-none sticky top-16 z-10 flex h-0 items-end">
     <div role="toolbar" onKeyDownCapture={(event) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || isComposingKey(event.nativeEvent)) return;
       const tools = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
