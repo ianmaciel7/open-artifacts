@@ -3129,3 +3129,7 @@ outline (up to 9000 characters). The server returns it as `element` and saves on
 ticket first. The editor reads the saved canvas, source and imports through history, using current asset URLs.
 The version number and a newline prefix that PNG so an older editor cannot return today's board as `before.image`.
 Ordinary hosted snapshots still return temporary read-only page addresses.
+
+## Local Design branches
+
+Daemon `branches.ts` compares two authorized local projects with the copy’s `history/branch.json`. Its original ID, version and project hashes pin SHA-256 objects across history pruning. The merge revision covers both trees and the base. A successful merge records `mergedFrom` on the original and advances the comparison baseline to the copy’s current files. Hosted MCP refuses these actions.
