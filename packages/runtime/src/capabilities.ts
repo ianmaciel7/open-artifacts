@@ -243,7 +243,7 @@ export interface ArtifactCapability {
   /** Calls `listener` with the new answer when {@link outsiders} changes (since 1.11.0). Returns an unsubscribe function. */
   onOutsiders?(listener: (outsiders: boolean) => void): () => void;
   /** Capture one Design artboard on an owner or editor page. Only that page can return the PNG. */
-  onBoardSnapshot?(listener: (request: { board: string; ticket: string }) => void): () => void;
+  onBoardSnapshot?(listener: (request: { board: string; ticket: string; inspect?: string; version?: number }) => void): () => void;
   replyBoardSnapshot?(ticket: string, png: Blob): Promise<void>;
   /** Stable artifact id. */
   readonly id: string;
@@ -854,6 +854,7 @@ export interface HistoryVersion {
   files: HistoryFileChange[];
   /** A restore: the version it brought back. */
   restoredFrom?: number;
+  mergedFrom?: string;
   /** The newest version: what the files hold now. */
   current?: true;
   /** Changes made moments before by someone else that this version undid, at least in part. */
